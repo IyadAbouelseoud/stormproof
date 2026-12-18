@@ -24,7 +24,8 @@ const argv = process.argv.slice(2);
 const outFlag = argv.indexOf('--out');
 const modelsOut = outFlag >= 0 ? path.resolve(argv[outFlag + 1]) : path.join(root, 'web/public/models');
 const manifestPath = path.join(modelsOut, 'manifests/models.json');
-const NOT_MODELS = new Set(['common.py']);
+const NOT_MODELS = new Set(['common.py', 'family.py']);
+const gltfTransform = path.join(root, 'node_modules/@gltf-transform/cli/bin/cli.js');
 
 const wanted = argv.filter((a, i) => !(outFlag >= 0 && (i === outFlag || i === outFlag + 1)));
 const scripts = fs
@@ -89,29 +90,47 @@ for (const script of scripts) {
     console.error(`FAILED: ${script} (exit ${res.status ?? res.error?.message})`);
     continue;
   }
-  const entry = JSON.parse(fs.readFileSync(entryFile, 'utf8'));
-  const glbPath = path.join(stage, entry.file);
-  const { bytes, json } = normaliseGlb(fs.readFileSync(glbPath), `STORMPROOF assets/blender/${script} (Blender ${entry.blenderVersion})`);
-  fs.writeFileSync(glbPath, bytes);
+  // a script hands over one manifest entry, or {entries: [...]} when it exports several GLBs
+  const raw = JSON.parse(fs.readFileSync(entryFile, 'utf8'));
+  const list = Array.isArray(raw.entries) ? raw.entries.map((e) => ({ ...e, blenderVersion: raw.blenderVersion })) : [raw];
+  for (const entry of list) {
+    const glbPath = path.join(stage, entry.file);
+    if (entry.compress === 'meshopt') {
+      // D3: meshopt via @gltf-transform/cli (quantise + EXT_meshopt_compression; the runtime decoder is
+      // bundled JS, no fetch). Named nodes, extras and animated hinge nodes keep their transforms.
+      const raw = `${glbPath}.raw.glb`;
+      fs.renameSync(glbPath, raw);
+      entry.bytesUncompressed = fs.statSync(raw).size;
+      const mo = spawnSync(process.execPath, [gltfTransform, 'meshopt', raw, glbPath, '--level', 'medium'], { cwd: root, encoding: 'utf8' });
+      if (mo.status !== 0) {
+        failed = true;
+        console.error(`${mo.stdout}${mo.stderr}\nFAILED: meshopt ${entry.file}`);
+        continue;
+      }
+      fs.rmSync(raw);
+    }
+    const { bytes, json } = normaliseGlb(fs.readFileSync(glbPath), `STORMPROOF assets/blender/${script} (Blender ${entry.blenderVersion})`);
+    fs.writeFileSync(glbPath, bytes);
 
-  // sanity: every declared node and clip is in the GLB
-  const names = new Set((json.nodes ?? []).map((n) => n.name));
-  const clips = new Set((json.animations ?? []).map((a) => a.name));
-  const missing = [...entry.nodes.filter((n) => !names.has(n)), ...entry.clips.map((c) => c.name).filter((n) => !clips.has(n))];
-  if (missing.length) {
-    failed = true;
-    console.error(`FAILED: ${script}: GLB is missing ${missing.join(', ')}`);
-    continue;
+    // sanity: every declared node and clip is in the GLB
+    const names = new Set((json.nodes ?? []).map((n) => n.name));
+    const clips = new Set((json.animations ?? []).map((a) => a.name));
+    const missing = [...entry.nodes.filter((n) => !names.has(n)), ...entry.clips.map((c) => c.name).filter((n) => !clips.has(n))];
+    if (missing.length) {
+      failed = true;
+      console.error(`FAILED: ${script}: ${entry.file} is missing ${missing.join(', ')}`);
+      continue;
+    }
+    const tris = (json.meshes ?? []).reduce(
+      (s, m) => s + m.primitives.reduce((t, p) => t + (p.indices !== undefined ? json.accessors[p.indices].count / 3 : 0), 0),
+      0,
+    );
+    entry.bytes = bytes.length;
+    entry.sha256 = createHash('sha256').update(bytes).digest('hex');
+    entry.triangles = tris;
+    entries.push(entry);
+    console.log(`   ${entry.file}  ${bytes.length} B  ${tris} tris  sha256 ${entry.sha256.slice(0, 16)}…  (Blender ${entry.blenderVersion})`);
   }
-  const tris = (json.meshes ?? []).reduce(
-    (s, m) => s + m.primitives.reduce((t, p) => t + (p.indices !== undefined ? json.accessors[p.indices].count / 3 : 0), 0),
-    0,
-  );
-  entry.bytes = bytes.length;
-  entry.sha256 = createHash('sha256').update(bytes).digest('hex');
-  entry.triangles = tris;
-  entries.push(entry);
-  console.log(`   ${entry.file}  ${bytes.length} B  ${tris} tris  sha256 ${entry.sha256.slice(0, 16)}…  (Blender ${entry.blenderVersion})`);
 }
 if (failed) {
   fs.rmSync(tmp, { recursive: true, force: true });
@@ -138,3 +157,9 @@ const sortKeys = (v) =>
 fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
 fs.writeFileSync(manifestPath, `${JSON.stringify(sortKeys(manifest), null, 2)}\n`);
 console.log(`\nWrote ${path.relative(root, manifestPath)} (${manifest.models.length} model(s), Blender ${manifest.blenderVersion})`);
+
+// keep content/assembly/*.json in sync with the GLBs (only for the real output folder)
+if (outFlag < 0) {
+  const gen = spawnSync(process.execPath, [path.join(here, 'export_metadata.mjs')], { cwd: root, stdio: 'inherit' });
+  if (gen.status !== 0) process.exit(gen.status ?? 1);
+}
