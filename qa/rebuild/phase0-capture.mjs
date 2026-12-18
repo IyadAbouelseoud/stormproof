@@ -8,6 +8,7 @@
 //   node qa/rebuild/phase0-capture.mjs                 # local `vite preview` of web/dist
 //   BASE=https://iyadabouelseoud.github.io/stormproof/ node qa/rebuild/phase0-capture.mjs   # live site
 //   ONLY=1440-en-cadet-solo VIDEO=1 node qa/rebuild/phase0-capture.mjs
+//   HASH=#classic node qa/rebuild/phase0-capture.mjs   # once the game shell is the default (Phase 3+)
 // Output: qa/rebuild/phase0/shots/<combo>/<nn-screen>.png (git-ignored),
 //         qa/rebuild/phase0/<label>-capture.json (summary, committed).
 import { spawn } from 'node:child_process';
@@ -105,7 +106,7 @@ for (const c of combos) {
   };
   try {
     const t0 = Date.now();
-    await page.goto(BASE);
+    await page.goto(BASE + (process.env.HASH || ''));
     await page.waitForFunction(() => !document.querySelector('.engine-status'), null, { timeout: 30000 });
     rec.engineReadyMs = Date.now() - t0;
     if (c.lang === 'ar') await page.click('.lang-toggle-btn');
