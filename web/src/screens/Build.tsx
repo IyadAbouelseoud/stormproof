@@ -5,7 +5,8 @@ import { useI18n } from '../i18n';
 import { fmtNum, fmtSigned, reducedMotion } from '../format';
 import { partName } from '../content';
 import { useMission } from '../store';
-import { GAUGE_ORDER, PART_SLOTS, knockOnTrail, mbPerPass, panelGenW, partById, partsFor, simulate } from '../engineAdapter';
+import { GAUGE_ORDER, PART_SLOTS, knockOnTrail, partById, partsFor } from '../engineAdapter';
+import { cardStats, equipPreview } from '../ui/equipPreview';
 import { Button, Gauge, PartThumb, SlotIcon, SrcTag, unitText } from '../ui/components';
 import { PartDetail } from '../ui/PartDetail';
 import { playPartSnap } from '../sound';
@@ -14,6 +15,7 @@ import { ReqTracker } from '../ui/ReqTracker';
 import { Term } from '../ui/Cadet';
 import couplingsJson from '../../../content/text/couplings.json';
 import { ScreenFrame } from './ScreenFrame';
+import { HangarGate } from '../game/HangarGate';
 
 const FRAMES: FormFactor[] = ['1U', '3U', '6U'];
 /** H1 jargon help next to each slot. */
@@ -42,29 +44,6 @@ function useSheet(): boolean {
     return () => mq.removeEventListener('change', on);
   }, []);
   return m;
-}
-
-/** Key stats of a part for its card: [label key, value, unit]. Cadet shows the radio as MB per pass. */
-function cardStats(p: Part, cadet: boolean, design: ReturnType<typeof useMission.getState>['design']): [string, number, string][] {
-  const out: [string, number, string][] = [];
-  const add = (label: string, v: number | undefined, unit: string) => {
-    if (typeof v === 'number') out.push([label, v, unit]);
-  };
-  add('part.mass', p.massKg, 'kg');
-  if (p.powerW > 0) add('part.power', p.powerW, 'W');
-  add('part.cost', p.costUsd, 'USD');
-  add('part.gsd', p.gsdAt500M, 'm');
-  add('part.swath', p.swathAt500Km, 'km');
-  if (p.effectiveAreaM2 !== undefined) add('part.makes', Math.round(panelGenW(p, design.orbit.altitudeKm) * 10) / 10, 'W');
-  add('part.capacity', p.capacityWh, 'Wh');
-  if (p.downlinkMbps !== undefined) {
-    if (cadet) add('part.per_pass', Math.round(mbPerPass(p, design) * 10) / 10, 'MB/pass');
-    else add('part.downlink', p.downlinkMbps, 'Mbps');
-  }
-  add('part.storage', p.storageMB, 'MB');
-  add('part.offnadir', p.offNadirFactor, 'x');
-  add('part.dv', p.deltaVMs, 'm/s');
-  return out;
 }
 
 /** Compact live gauges for the bay (the full dials sit below it). Flash when a value changes. */
@@ -101,17 +80,10 @@ function BenchCard({ part, slot, equipped, onEquip, onInspect, flash }: { part: 
   const design = useMission((s) => s.design);
   const result = useMission((s) => s.result);
   const name = partName(part.id, lang, part.name);
-  const preview = useMemo(() => {
-    if (equipped) return null;
-    const r = simulate({ ...design, mode: 'truth', parts: { ...design.parts, [slot]: part.id } });
-    const gauges = knockOnTrail(result, r).map((s) => ({ ...s, state: r.gauges[s.gauge].state }));
-    const goals = r.score.requirements
-      .map((q) => ({ q, before: result.score.requirements.find((x) => x.id === q.id)?.met ?? q.met }))
-      .filter((x) => x.before !== x.q.met)
-      .map((x) => ({ id: x.q.id, fixes: x.q.met }));
-    return { gauges, goals, score: r.score.total - result.score.total };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, result, slot, part.id, equipped]);
+  const preview = useMemo(
+    () => (equipped ? null : equipPreview(design, result, slot, part.id)),
+    [design, result, slot, part.id, equipped],
+  );
   const stats = cardStats(part, cadet, design);
   return (
     <article className={`bench-card ${equipped ? 'bench-card--on' : ''} ${flash ? 'bench-card--pop' : ''}`} data-slot={slot}>
@@ -454,7 +426,7 @@ export function Build(): React.JSX.Element {
       <div className="tracker-sticky">
         <ReqTracker />
       </div>
-      <Bay />
+      <HangarGate classic={<Bay />} />
       <GaugeRow />
     </ScreenFrame>
   );

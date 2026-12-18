@@ -1,0 +1,9 @@
+Budgets
+  PASS  main JS growth (gzip): 4.5 KB (limit 15.0 KB)
+  PASS  lazy dispose.js (gzip): 252.3 KB (limit 350.0 KB)
+  PASS  lazy HangarScene.js (gzip): 46.7 KB (limit 350.0 KB)
+  PASS  lazy Gltf.js (gzip): 20.8 KB (limit 350.0 KB)
+  PASS  lazy fallbackMeshes.js (gzip): 6.5 KB (limit 350.0 KB)
+  PASS  lazy AssetsPreviewRoute.js (gzip): 3.7 KB (limit 350.0 KB)
+  PASS  lazy SpikeRoute.js (gzip): 2.6 KB (limit 350.0 KB)
+  PASS  new initial-load bytes (raw, lazy excluded): 41.5 KB (limit 900.0 KB)

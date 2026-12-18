@@ -37,6 +37,10 @@ export interface GameCanvasProps {
   onRenderer?: (gl: WebGLRenderer | null) => void;
   camera?: { position: [number, number, number]; fov?: number; near?: number; far?: number };
   className?: string;
+  /** A click on the canvas that hit no 3D object (R3F onPointerMissed). */
+  onPointerMissed?: (e: MouseEvent) => void;
+  /** 'img' for a picture; 'group' when the scene holds focusable HTML (hangar socket buttons). */
+  role?: 'img' | 'group';
 }
 
 interface LossWatchProps {
@@ -67,7 +71,7 @@ function LossWatch({ onLost, onRestored, onRenderer }: LossWatchProps): null {
   return null;
 }
 
-export function GameCanvas({ children, onFallback, label, onRenderer, camera, className }: GameCanvasProps): React.JSX.Element {
+export function GameCanvas({ children, onFallback, label, onRenderer, camera, className, onPointerMissed, role = 'img' }: GameCanvasProps): React.JSX.Element {
   const { t } = useI18n();
   const quality = useSettings((s) => s.quality);
   const hints = useMemo(readDeviceHints, []);
@@ -145,12 +149,13 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
       <Canvas
         key={canvasKey}
         aria-label={label}
-        role="img"
+        role={role}
         dpr={profile.dpr}
         frameloop={lost ? 'never' : continuous > 0 ? 'always' : 'demand'}
         gl={{ antialias: profile.antialias, powerPreference: 'high-performance', alpha: true }}
         camera={{ position: camera?.position ?? [0.6, 0.35, 0.75], fov: camera?.fov ?? 35, near: camera?.near ?? 0.01, far: camera?.far ?? 50 }}
         style={{ touchAction: 'none' }}
+        onPointerMissed={onPointerMissed}
       >
         <LossWatch onLost={handleLost} onRestored={handleRestored} onRenderer={handleRenderer} />
         <FrameloopCtx.Provider value={frameloopApi}>

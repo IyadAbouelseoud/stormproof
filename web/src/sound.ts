@@ -165,3 +165,40 @@ export function playSuccessChord(): void {
     });
   } catch {}
 }
+
+function blip(type: OscillatorType, from: number, to: number, dur: number, vol: number, delay = 0): void {
+  if (!canPlay()) return;
+  const ac = getAudioContext();
+  if (!ac) return;
+  try {
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    const now = ac.currentTime + delay;
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, now);
+    osc.frequency.exponentialRampToValueAtTime(to, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  } catch {}
+}
+
+/** Hangar: a part lifted off the rack or its mount (soft rising tick). Sound stays off by default. */
+export function playPartLift(): void {
+  blip('triangle', 420, 640, 0.06, 0.06);
+}
+
+/** Hangar: a part seats on its mount (snap, then a short latch click). */
+export function playPartLatch(): void {
+  playPartSnap();
+  blip('square', 1800, 1200, 0.018, 0.04, 0.07);
+}
+
+/** Hangar: a placement was refused (two low taps; the reason is always shown as text too). */
+export function playPartReject(): void {
+  blip('sine', 220, 180, 0.07, 0.08);
+  blip('sine', 200, 160, 0.07, 0.08, 0.1);
+}
