@@ -31,3 +31,4 @@ qa-t2-preview.log
 # game rebuild QA captures (regenerate with qa/rebuild/phase0-capture.mjs)
 qa/rebuild/phase0/shots/
 qa/rebuild/phase0/video/
+qa/rebuild/phase1/shots/

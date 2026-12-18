@@ -58,6 +58,49 @@ class ModelBoundary extends Component<{ children: React.ReactNode; onError: () =
   }
 }
 
+/**
+ * Dev-only renderer stats, sampled twice a second in its own component so the canvas subtree never
+ * re-renders for it, and only when a number changed (an idle scene must draw no frames).
+ */
+function StatsPanel({
+  glRef,
+  title,
+  toggleLabel,
+  onToggle,
+}: {
+  glRef: React.RefObject<WebGLRenderer | null>;
+  title: string;
+  toggleLabel: string;
+  onToggle: () => void;
+}): React.JSX.Element {
+  const [stats, setStats] = useState<RendererStats | null>(null);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const next = glRef.current ? readStats(glRef.current) : null;
+      setStats((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [glRef]);
+  return (
+    <section className="spike3d__stats type-data" aria-label={title} data-testid="stats" dir="ltr">
+      <h4 className="type-label">{title}</h4>
+      {stats && (
+        <dl>
+          {(Object.keys(stats) as Array<keyof RendererStats>).map((k) => (
+            <React.Fragment key={k}>
+              <dt>{k}</dt>
+              <dd data-stat={k}>{stats[k]}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      )}
+      <button type="button" className="sp-btn sp-btn--quiet" data-testid="toggle-model" onClick={onToggle}>
+        {toggleLabel}
+      </button>
+    </section>
+  );
+}
+
 export default function SpikeRoute({ onFallback }: { onFallback: () => void }): React.JSX.Element {
   const { t } = useI18n();
   const quality = useSettings((s) => s.quality);
@@ -68,7 +111,6 @@ export default function SpikeRoute({ onFallback }: { onFallback: () => void }): 
   const [nodes, setNodes] = useState<NodeId[]>([]);
   const [modelError, setModelError] = useState(false);
   const [modelMounted, setModelMounted] = useState(true);
-  const [stats, setStats] = useState<RendererStats | null>(null);
   const glRef = useRef<WebGLRenderer | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -81,16 +123,14 @@ export default function SpikeRoute({ onFallback }: { onFallback: () => void }): 
   const onPose = useCallback((p: Pose) => setPose(p), []);
   const onSelect = useCallback((id: NodeId) => setSelected((cur) => (cur === id ? null : id)), []);
 
-  // dev-only renderer stats, sampled twice a second (never per frame)
+  // dev-only test hook (A11)
   useEffect(() => {
     if (!DEBUG_3D) return undefined;
-    const id = window.setInterval(() => setStats(glRef.current ? readStats(glRef.current) : null), 500);
     window.__spDebug = {
       stats: () => (glRef.current ? readStats(glRef.current) : null),
       setModelMounted,
     };
     return () => {
-      window.clearInterval(id);
       delete window.__spDebug;
     };
   }, []);
@@ -196,26 +236,12 @@ export default function SpikeRoute({ onFallback }: { onFallback: () => void }): 
         </button>
 
         {DEBUG_3D && (
-          <section className="spike3d__stats type-data" aria-label={t('spike.stats')} data-testid="stats" dir="ltr">
-            <h4 className="type-label">{t('spike.stats')}</h4>
-            {stats && (
-              <dl>
-                <dt>draw calls</dt>
-                <dd data-stat="calls">{stats.calls}</dd>
-                <dt>triangles</dt>
-                <dd data-stat="triangles">{stats.triangles}</dd>
-                <dt>geometries</dt>
-                <dd data-stat="geometries">{stats.geometries}</dd>
-                <dt>textures</dt>
-                <dd data-stat="textures">{stats.textures}</dd>
-                <dt>programs</dt>
-                <dd data-stat="programs">{stats.programs}</dd>
-              </dl>
-            )}
-            <button type="button" className="sp-btn sp-btn--quiet" data-testid="toggle-model" onClick={() => setModelMounted((m) => !m)}>
-              {modelMounted ? t('spike.unload') : t('spike.load')}
-            </button>
-          </section>
+          <StatsPanel
+            glRef={glRef}
+            title={t('spike.stats')}
+            toggleLabel={modelMounted ? t('spike.unload') : t('spike.load')}
+            onToggle={() => setModelMounted((m) => !m)}
+          />
         )}
       </aside>
     </section>
