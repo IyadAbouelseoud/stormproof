@@ -5,7 +5,7 @@ Added in rebuild Phase 1 (18 Dec 2026). All versions are pinned exactly in `pack
 | Package | Version | Where | Licence | Why |
 |---|---|---|---|---|
 | `three` | 0.187.0 | web, runtime | MIT | WebGL renderer, GLTFLoader, meshopt decoder (bundled in `three/examples`, no fetch) |
-| `@react-three/fiber` | 9.8.2 | web, runtime | MIT | React renderer for three. v9 is the line that pairs with React 19 (peer `react ^19.0.0`, `three >=0.156`) |
+| `@react-three/fiber` | 9.8.2 | web, runtime | MIT | React renderer for three. v9 is the line that pairs with React 19 (9.8.2 peers: `react >=19 <19.4`, `react-dom >=19 <19.4`, `three >=0.156`; installed react 19.3.1) |
 | `@react-three/drei` | 10.7.9 | web, runtime | MIT | Only `useGLTF`, `OrbitControls` and `Bounds`-style helpers are imported. Peer `@react-three/fiber ^9.0.0`, `react ^19`, `three >=0.159` |
 | `@types/three` | 0.187.0 | web, dev | MIT | Types matching `three` 0.187 |
 | `@gltf-transform/cli` | 4.5.1 | root, dev | MIT | `gltf-transform inspect` / meshopt compression of Blender GLBs (owner decision D3). Never shipped |
