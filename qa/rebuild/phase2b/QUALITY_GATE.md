@@ -31,7 +31,7 @@ The test also writes extra shots to `shots/`, which is git-ignored.
 | HUD clarity | **4** | One primary action per panel: rack = pick, inspector = install or remove, toolbar = view tools. Numbers carry units (kg, W, USD, Wh, MB per pass). "If you equip it" shows the score change, goal breaks and gauge deltas. The fit status is one line. EN/AR mirrored. WCAG 2.2 AA check: 5 fails found and fixed, axe clean (`WCAG.md`). | Mobile: the rack's third card is half visible (it scrolls; a fade cue would help). |
 | Functional honesty | **5** | Every part maps 1:1 to a catalogue ID and `MissionDesign`. The A11 mirror proves installed = design = rendered after every action (E2E, 203 checks). Rotate and flip are visual only and say so. Empty mounts block Launch (rule G1, game-balanced, `content/assembly/RULES.md`). Nothing from §1.2: no fixed "+20% Power", no fake temperature, no undefined progress bar. | None. |
 
-Every row scores 4 or more. **Owner sign-off: pending (Iyad, in the PR).** Agents never mark this done.
+Every row scores 4 or more. **Owner sign-off: Iyad, 2026-12-19 ("Signed off, merge").**
 
 ## Static-substitute check
 
