@@ -611,6 +611,8 @@ The new direction is **mission-simulation game with tactile industrial equipment
 - Reserve the warm orange colour for Sun/weather effects and critical atmospheric conditions, consistent with existing tokens.
 - Use animation to communicate function. Do not animate decorative loops just to keep the page moving.
 
+**Level of finish (amendment A18, 18 Dec 2026):** the owner's benchmark image and the binding finish standards, per-scene specs and quality gate are in `docs/rebuild/QUALITY_BAR.md`. Every visual element must correspond to a real interaction or simulation state; no static illustration substitutes for a functional 3D system.
+
 ### 5.3 Interaction feedback
 
 Every important action needs four responses:

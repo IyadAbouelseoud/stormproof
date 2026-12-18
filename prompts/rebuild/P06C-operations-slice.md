@@ -39,12 +39,20 @@ You are a gameplay engineer turning engine-computed observation and contact wind
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- The target reticle appears only during an engine observation window. The link line to Funda appears only during an engine contact window. Both animate with the window's real progress.
+- An observation preview, if shown, is GIBS imagery for the scenario's real place and date (credited), or nothing. Never a stock or AI image (`QUALITY_BAR.md` §1.2).
+- Capture and Transmit panels follow the instrument style. The primary button carries the remaining window time from the engine.
+</quality>
+
 <acceptance>
 - [ ] The player must actively capture at least one useful observation and transmit it.
 - [ ] Missing or not transmitting changes the data result, and the debrief explains why.
 - [ ] Captures ≤ the daily allowance; throughput ≤ bitrate × contact duration (asserted from engine output).
 - [ ] The same command log + seed gives identical results; Jeddah uses only the documented cloud tags.
 - [ ] Playable with sound off and reduced motion; timed windows can be paused or extended; gates green.
+- [ ] A18 gate: `qa/rebuild/phase6c/benchmark-compare.jpg` (capture and transmit moments vs the benchmark's lower panels); Living state, HUD clarity and Functional honesty ≥ 4.
 </acceptance>
 
 <stop_conditions>Stop and ask if: the measured window frequency makes the loop tedious (for example, more than 30 required presses per mission under the approved D1). Propose an automation option before shipping it.</stop_conditions>

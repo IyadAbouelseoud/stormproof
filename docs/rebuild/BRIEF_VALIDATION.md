@@ -95,6 +95,13 @@ The smoke and E2E scripts already flag external requests and must stay at zero. 
 
 Phase 1 updates AGENTS.md rule 2 to match.
 
+**A18. Visual quality bar (owner decision, 18 Dec 2026).** The owner supplied a benchmark image (`docs/rebuild/benchmark/quality-benchmark.webp`, AI concept, reference only, never shipped) as the **level of finish** for the rebuild: physical 3D assembly, a cinematic launch, an immersive orbital world and instrument-grade mission control. It is a quality standard, not a design to imitate. STORMPROOF keeps its own tokens, type and copy. Binding rules are in `docs/rebuild/QUALITY_BAR.md`:
+- every visual element corresponds to a real implemented interaction or simulation state; no static illustration substitutes for a functional 3D system (§1);
+- asset finish standards: PBR material library, real bevels, detail at three scales, budgets used rather than left empty (§2);
+- per-scene finish standards; post-processing from `three/examples/jsm` only, which adds no dependency (§3);
+- a quality gate in every visual phase: a benchmark comparison sheet and a six-row rubric, where any row below 4 means the phase is not done (§6).
+Phase 2A applies it first: the greybox-grade 2A models get a full art pass before the 2A PR.
+
 **L1. Local workflow (owner decision, 18 Dec 2026).** From Phase 1 every phase runs in Claude Code on the owner's computer, in a git clone (not a ZIP download) with push access. Each phase works on `rebuild/p<NN>-<slug>` from `origin/rebuild/game-experience`, pushes only that branch at every checkpoint, and opens a PR into `rebuild/game-experience` (`gh pr create`, or a printed compare link). The owner merges. Parallel chats use separate git worktrees. Nothing stays only on the local disk at the end of a session. Details: `prompts/rebuild/README.md` and `_SHARED.md` §2.
 
 **L2. Local Blender MCP.** See A7. If the MCP is not connected, the phase continues with `build.mjs` and asks the owner before any step that needs a Blender viewport look.

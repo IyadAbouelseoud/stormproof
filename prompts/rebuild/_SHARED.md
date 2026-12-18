@@ -4,7 +4,8 @@ Every phase prompt tells you to read this file first. It holds the rules common 
 
 ## 1. Read before touching anything (in this order)
 1. `AGENTS.md` (hard rules; CLAUDE.md imports it)
-2. `docs/rebuild/BRIEF_VALIDATION.md` (amendments A1–A17, local workflow L1–L3, decisions D0–D8, and the status of each)
+2. `docs/rebuild/BRIEF_VALIDATION.md` (amendments A1–A18, local workflow L1–L3, decisions D0–D8, and the status of each)
+   - then `docs/rebuild/QUALITY_BAR.md` (A18) and look at `docs/rebuild/benchmark/quality-benchmark.webp`. It is the owner's level of finish for every visual phase: a standard, not a design to copy.
 3. The brief sections your phase prompt names, in `docs/rebuild/GAME_REBUILD_BRIEF.md`. Read §0, §6 and §12 fully every time; read the rest as named.
 4. `HANDOFF.md`: the top "Done" lines from the rebuild, and "Next (resume prompt)"
 5. `ISSUES.md`: newest sections first
@@ -33,6 +34,7 @@ From Phase 1 the owner runs every phase in **Claude Code on their own computer**
 - **Secrets:** never read or print `pipeline/.env` or the NASA key. Agents may not `Read` `web/public/data/**`; use engine/test loaders that print aggregates only.
 - **Accessibility:** every drag has a tap/click and keyboard alternative; no information by colour alone; reduced motion is respected; focus is managed; EN/AR keys stay symmetric; RTL uses CSS logical properties; telemetry/number islands are LTR on purpose.
 - **Copy:** use brief §12 strings exactly, unless a phase prompt or A13/A15 says otherwise. No hype, no exclamation spam, no invented quotes.
+- **Functional visuals (A18):** every visual element corresponds to a real implemented interaction or simulation state. The main subject of each 3D scene is a live 3D object driven by game state, never a static illustration. Nothing from `QUALITY_BAR.md` §1.2 (for example temperature readouts or a flaming Sun) appears in the game.
 
 ## 4. Local machine facts (A12, L1–L3)
 - Toolchain: git, Node 22 LTS, pnpm 10.34.6 (`corepack enable`), uv. Install: `pnpm install --frozen-lockfile` (after a dependency change, `pnpm install` and commit the lockfile). Pipeline: `cd pipeline && uv sync`.
@@ -70,6 +72,7 @@ Expected baseline (Phase 0): engine **164 passed + 3 expected fail + 7 skipped**
 - Use the skills your phase prompt names (superpowers process skills first, then domain skills). Use `worker` subagents only for bounded mechanical jobs (fixtures, boilerplate, screenshot sweeps). Do not spawn verifier agents for routine checks; run the real commands.
 - After each task: run the gates for that area, commit with a clear message, and print `✅ <task> — <evidence: command + result>`.
 - Visual work is not done until you have looked at screenshots at 1440×900 and 390×844, in EN and AR.
+- **Quality gate (A18, `QUALITY_BAR.md` §6), in every visual phase:** build `qa/rebuild/<phase>/benchmark-compare.jpg` (your best 1440×900 shots next to the matching benchmark crop), score the six rubric rows 1–5 in the PR body with a screenshot path each, and fix any row below 4 before the PR. If you cannot, list it under "Not done" and ask the owner. Judge your own screenshots honestly: "it renders" is not "it is finished". Use the art-direction skills (`frontend-design`, `impeccable`) for the HTML layers, and the Blender MCP for asset look-dev.
 - Measure; don't guess. Bundle sizes come from `vite build` output, model sizes from file sizes, draw calls from `renderer.info`.
 
 ## 7. Stop and ask the owner before
@@ -85,7 +88,7 @@ Expected baseline (Phase 0): engine **164 passed + 3 expected fail + 7 skipped**
 
 ## 9. Final report format (end of every phase)
 1. **Shipped:** bullets, each with evidence (test name, screenshot path, command output).
-2. **Gates:** the exact counts from §5.
+2. **Gates:** the exact counts from §5, and for visual phases the A18 rubric scores with the path of the benchmark sheet.
 3. **Not done / deviations:** with reasons.
 4. **Decisions needed:** numbered, each with a recommendation.
 5. **PR link** and the next phase prompt path.

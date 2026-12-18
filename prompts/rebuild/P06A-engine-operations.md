@@ -61,6 +61,11 @@ You are the engine owner of a deterministic, test-guarded orbital-decay science 
 3. Before the PR: run the whole engine suite three times (flake check) and paste the counts. Engine counts rise; the 3 expected failures and 7 skips are unchanged.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Engine-only phase, so there is no visual gate. The outputs you add (`ObservationOpportunity`, `GroundContactWindow`, operations totals) are the only sources the 6B/6C HUD may show for target countdowns, capture and transmit (`QUALITY_BAR.md` §1.1). Give each a stable ID and the fields a HUD needs (start, end, reason), so the UI never has to invent one.
+</quality>
+
 <acceptance>
 - [ ] Measurements doc and owner-approved contract recorded in ISSUES.md.
 - [ ] Legacy path byte-identical (hashes, demos, challenges, golden).

@@ -43,6 +43,12 @@ You are the finishing lead: copy editor, accessibility engineer, bilingual (EN/A
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Run the full `QUALITY_BAR.md` §6 rubric across every scene, after the copy and a11y changes. Fix any regression in finish (contrast fixes must not flatten the lighting or the hierarchy).
+- Tune the feel timings (§4: eased moves, 400–900 ms for UI-driven camera moves) and confirm that low quality removes bloom, shadows and particles first, never functional content.
+</quality>
+
 <acceptance>
 - [ ] No placeholder copy remains in the active game; the validator passes; EN/AR symmetric.
 - [ ] A keyboard-only player can assemble and launch; a tap-only player can assemble without dragging.
@@ -50,6 +56,7 @@ You are the finishing lead: copy editor, accessibility engineer, bilingual (EN/A
 - [ ] axe: zero serious/critical in the 16-combination matrix.
 - [ ] No visible SI tag in the shipped UI; provenance still recorded; README AI line kept.
 - [ ] Reduced motion, mute and low quality work in every scene; gates green.
+- [ ] A18 gate: one rubric per scene in `qa/rebuild/phase9/`; no row below 4 in any scene.
 </acceptance>
 
 <stop_conditions>Stop and ask if a §12 string is factually wrong against the engine (propose a fix in both languages), or if removing the classic-flow keys would break `#classic` before D5.</stop_conditions>

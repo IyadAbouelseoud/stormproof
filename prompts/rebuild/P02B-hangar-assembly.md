@@ -60,6 +60,15 @@ You are a senior game UX engineer building the tactile heart of the game: a 3D C
 4. Code review skill → verification → HANDOFF → PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Hangar finish per `QUALITY_BAR.md` §3.1: a workbench stage (dark, slightly reflective bench using the owner's `tex-workbench-mat` if present), a contact shadow under the craft, and the owner's `bg-hangar-wall` far behind, darkened so the craft reads first. Reuse `StudioLights` (key/fill/rim + PMREM).
+- Use ACES or AgX tone mapping. Bloom only on emissive cues (socket rings, LEDs) through `three/examples/jsm/postprocessing` (no new dependency); low quality drops it.
+- The satellite fills ≥ 50% of the canvas height at the default view. Preset changes ease (cut in reduced motion).
+- Install is physical: the part travels to the socket, seats with an ease and a latch cue, and the socket ring confirms by shape and label. Removal lifts the part out. The rack shows live 3D thumbnails of the real GLB variants, not icons or images.
+- Selecting a part frames a close-up inspector camera that shows its fastener-scale detail.
+</quality>
+
 <acceptance>
 - [ ] All seven slots changeable in 3D; every one of the 21 IDs installs and shows the right model.
 - [ ] Valid snap, invalid reject with a reason, no mutation on reject, nothing lost off-scene.
@@ -67,6 +76,7 @@ You are a senior game UX engineer building the tactile heart of the game: a 3D C
 - [ ] Frame size visibly changes the chassis; the engine sees only part IDs and the form factor (asserted).
 - [ ] Tap-only and keyboard-only routes complete the same E2E as drag.
 - [ ] The E2E passes at 1440/390 EN/AR; zero console errors and external requests; gates unchanged or higher.
+- [ ] A18 gate: `qa/rebuild/phase2b/benchmark-compare.jpg` vs the benchmark's assembly-bay panel; all six rubric rows ≥ 4.
 </acceptance>
 
 <stop_conditions>
