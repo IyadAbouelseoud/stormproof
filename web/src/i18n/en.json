@@ -753,6 +753,7 @@
   "error.restore": "Restore 3D view",
   "help.mouse_orbit": "Drag empty space to rotate the view.",
   "help.mouse_zoom": "Use the wheel to zoom.",
+  "help.mouse_pan": "Right-drag to pan.",
   "help.touch_spike": "One finger rotates. Pinch to zoom, two fingers to pan.",
   "loading.model": "Loading the satellite model…",
   "settings.quality": "Graphics quality",

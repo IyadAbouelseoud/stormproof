@@ -20,6 +20,8 @@ PowerShell: `$env:BLENDER_BIN = "D:\blender.exe"; node assets/blender/build.mjs`
 - Output: GLBs under `web/public/models/`, and `web/public/models/manifests/models.json`, which is merged and sorted. Do not edit it by hand.
 - The runner exits non-zero if a script fails, or if a node or clip a script declares is missing from its GLB.
 
+**Fallback vs committed files:** the committed GLBs were built with Blender 5.3.0 (`models.json`). The `bpy==5.0.1` fallback produces the same geometry but a different generator string, so its files, sha256 and `blenderVersion` differ: use it to check that scripts run (`--out <dir>`), and commit GLBs built with the recorded Blender version.
+
 **Determinism:** Blender's GLB has no timestamp. The runner replaces `asset.generator` with a fixed string (`STORMPROOF assets/blender/<script> (Blender <version>)`). Two runs with the same Blender version give byte-identical files (sha256 in `models.json`). Different Blender versions may differ; commit GLBs built with one version and record it.
 
 ## Conventions

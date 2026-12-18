@@ -26,13 +26,18 @@ function Fallback({ messageKey }: { messageKey: string }): React.JSX.Element {
 }
 
 /** A chunk that fails to load (offline before it was cached) must not leave a blank screen. */
-class ChunkBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true };
+/** A failed dynamic import (chunk not cached, offline) vs any other render error in the 3D route. */
+const isChunkLoadError = (e: unknown): boolean =>
+  e instanceof Error && (e.name === 'ChunkLoadError' || /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(e.message));
+
+class ChunkBoundary extends Component<{ children: React.ReactNode }, { error: unknown }> {
+  state: { error: unknown } = { error: null };
+  static getDerivedStateFromError(error: unknown): { error: unknown } {
+    return { error: error ?? new Error('unknown') };
   }
   render(): React.ReactNode {
-    return this.state.failed ? <Fallback messageKey="error.offline_missing" /> : this.props.children;
+    if (!this.state.error) return this.props.children;
+    return <Fallback messageKey={isChunkLoadError(this.state.error) ? 'error.offline_missing' : 'error.webgl'} />;
   }
 }
 

@@ -45,18 +45,18 @@
           "programs": 1
         }
       ],
-      "heapBytesBefore": 14867710,
-      "heapBytesAfter20": 15974115
+      "heapBytesBefore": 15252486,
+      "heapBytesAfter20": 16155234
     }
   },
   "timing": {
     "idleFramesPerSecond": 0,
     "deploy": {
       "framesSampled": 89,
-      "renderedDuringSample": 86,
-      "meanMs": 8.43,
+      "renderedDuringSample": 87,
+      "meanMs": 8.33,
       "p95Ms": 8.4,
-      "maxMs": 16.6
+      "maxMs": 8.5
     },
     "renderedAfterDeploy": 0
   },
@@ -109,6 +109,11 @@
     },
     {
       "name": "1440-en context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en focus moves to Restore when the view pauses",
       "ok": true,
       "detail": ""
     },
@@ -183,6 +188,11 @@
       "detail": ""
     },
     {
+      "name": "1440-ar focus moves to Restore when the view pauses",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "1440-ar restoreContext re-mounts the scene",
       "ok": true,
       "detail": ""
@@ -240,7 +250,7 @@
     {
       "name": "390-en page did not scroll during touch",
       "ok": true,
-      "detail": "454.5 -> 454.5"
+      "detail": "472.5 -> 472.5"
     },
     {
       "name": "390-en deploy clip plays to the deployed pose",
@@ -249,6 +259,11 @@
     },
     {
       "name": "390-en context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en focus moves to Restore when the view pauses",
       "ok": true,
       "detail": ""
     },
@@ -310,7 +325,7 @@
     {
       "name": "390-ar page did not scroll during touch",
       "ok": true,
-      "detail": "436 -> 436"
+      "detail": "454.5 -> 454.5"
     },
     {
       "name": "390-ar deploy clip plays to the deployed pose",
@@ -319,6 +334,11 @@
     },
     {
       "name": "390-ar context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar focus moves to Restore when the view pauses",
       "ok": true,
       "detail": ""
     },
@@ -345,7 +365,7 @@
     {
       "name": "reduced motion: deploy jumps to the final pose",
       "ok": true,
-      "detail": "56 ms"
+      "detail": "80 ms"
     },
     {
       "name": "reduced motion: zero console errors",
@@ -388,6 +408,11 @@
       "detail": "click [\"chassis\"], list [\"chassis\"], pressed [\"chassis\"]"
     },
     {
+      "name": "quality high -> low -> high: same counts, selection still highlights",
+      "ok": true,
+      "detail": "{\"calls\":9,\"triangles\":1320,\"geometries\":9,\"textures\":2,\"programs\":1} -> {\"calls\":9,\"triangles\":1320,\"geometries\":9,\"textures\":2,\"programs\":1}, lit [\"wing_right\"]"
+    },
+    {
       "name": "no frames rendered while idle (demand frameloop)",
       "ok": true,
       "detail": "0 frames in 1 s idle"
@@ -410,7 +435,7 @@
     {
       "name": "route x20 JS heap (after gc) within +10%",
       "ok": true,
-      "detail": "14867710 -> 15974115 bytes"
+      "detail": "15252486 -> 16155234 bytes"
     },
     {
       "name": "test build zero console errors",

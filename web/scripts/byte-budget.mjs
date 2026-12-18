@@ -7,6 +7,7 @@
 //   node web/scripts/byte-budget.mjs --base-ref v1.0.1     # any commit, tag or branch
 //   node web/scripts/byte-budget.mjs --base-dist <dir>     # reuse an existing baseline dist (no worktree)
 //   node web/scripts/byte-budget.mjs --json out.json       # also write the report as JSON
+//   node web/scripts/byte-budget.mjs --new-dist <dir>      # measure another build instead of web/dist
 //
 // Budgets (exit 1 if any fails):
 //   1. main (entry) JS chunk grows by at most 15 KB gzip;
@@ -69,14 +70,17 @@ if (!baseDist) {
 
 function cleanup() {
   if (!worktree) return;
+  const wt = worktree;
+  worktree = null;
   try {
-    run('git', ['worktree', 'remove', '--force', worktree], repo);
+    run('git', ['worktree', 'remove', '--force', wt], repo);
   } catch {
-    fs.rmSync(worktree, { recursive: true, force: true });
+    fs.rmSync(wt, { recursive: true, force: true });
     run('git', ['worktree', 'prune'], repo);
   }
 }
 
+process.on('exit', cleanup); // the temp worktree is removed even if measuring throws
 // ---- measure ---------------------------------------------------------------------------------
 const walk = (dir, base = dir, out = new Map()) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -158,5 +162,4 @@ if (JSON_OUT) {
     `${JSON.stringify({ baseRef: flag('--base-dist') ? null : BASE_REF, before: before.chunks, after: after.chunks, checks }, null, 2)}\n`,
   );
 }
-cleanup();
 process.exit(lazyOver.length || checks.some((c) => !c.ok) ? 1 : 0);

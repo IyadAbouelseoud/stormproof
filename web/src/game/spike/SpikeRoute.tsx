@@ -136,6 +136,7 @@ export default function SpikeRoute({ onFallback }: { onFallback: () => void }): 
   }, []);
 
   useEffect(() => {
+    if (modelMounted) setModelError(false);
     if (!modelMounted) {
       setNodes([]);
       setSelected(null);
@@ -167,7 +168,7 @@ export default function SpikeRoute({ onFallback }: { onFallback: () => void }): 
         </h2>
         <p className="type-body">{t('spike.intro')}</p>
         <p className="type-small spike3d__help">
-          {t('help.mouse_orbit')} {t('help.mouse_zoom')} {t('help.touch_spike')}
+          {t('help.mouse_orbit')} {t('help.mouse_zoom')} {t('help.mouse_pan')} {t('help.touch_spike')}
         </p>
       </header>
 

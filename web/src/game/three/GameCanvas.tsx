@@ -79,6 +79,9 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
   const [continuous, setContinuous] = useState(0);
   const glRef = useRef<WebGLRenderer | null>(null);
   const restoreTimer = useRef<number | undefined>(undefined);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const restoreBtn = useRef<HTMLButtonElement>(null);
+  const hadFocus = useRef(false);
 
   const frameloopApi = useMemo<FrameloopApi>(
     () => ({
@@ -123,12 +126,22 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
     }, 1200);
   };
   useEffect(() => () => window.clearTimeout(restoreTimer.current), []);
+  // focus: the Restore button when the view pauses; back to the canvas region once it is restored
+  useEffect(() => {
+    if (lost) {
+      restoreBtn.current?.focus();
+      hadFocus.current = true;
+    } else if (hadFocus.current) {
+      hadFocus.current = false;
+      wrapRef.current?.focus();
+    }
+  }, [lost]);
 
   // antialias is a context attribute: changing it needs a new context, so it is part of the key
   const canvasKey = `${canvasGen}-${profile.antialias ? 'aa' : 'noaa'}`;
 
   return (
-    <div className={`game-canvas ${className ?? ''}`} data-testid="game-canvas" data-lost={lost ? 'true' : 'false'}>
+    <div ref={wrapRef} tabIndex={-1} className={`game-canvas ${className ?? ''}`} data-testid="game-canvas" data-lost={lost ? 'true' : 'false'}>
       <Canvas
         key={canvasKey}
         aria-label={label}
@@ -148,7 +161,7 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
         <div className="game-canvas__lost" role="alert" data-testid="webgl-lost">
           <p className="type-body">{t('error.webgl_lost')}</p>
           <div className="game-canvas__actions">
-            <button type="button" className="sp-btn sp-btn--primary" onClick={restore}>
+            <button type="button" ref={restoreBtn} className="sp-btn sp-btn--primary" onClick={restore}>
               {t('error.restore')}
             </button>
             <button type="button" className="sp-btn sp-btn--secondary" onClick={onFallback}>

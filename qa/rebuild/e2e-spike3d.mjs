@@ -235,6 +235,10 @@ for (const c of combos) {
   });
   await page.locator('[data-testid=webgl-lost]').waitFor({ timeout: 5000 });
   check(`${c.id} context loss shows the recoverable message`, await page.locator('[data-testid=webgl-lost]').isVisible());
+  check(
+    `${c.id} focus moves to Restore when the view pauses`,
+    (await page.evaluate(() => document.activeElement?.closest('[data-testid=webgl-lost]') !== null && document.activeElement?.tagName === 'BUTTON')),
+  );
   await png(page, `${c.id}-03-context-lost.png`);
   if (c.id === '1440-en') await jpg(page, 'spike-context-lost.jpg');
   await page.evaluate(() => window.__lose.restoreContext());
@@ -333,6 +337,25 @@ const timing = {};
   }
   await page.locator('[data-node=chassis]').click(); // clear selection
   await settle(page);
+
+  // quality switch: low drops antialias (a new WebGL context), then back to high
+  const before = await stats();
+  for (const q of ['low', 'high']) {
+    await page.locator('[data-testid=quality]').selectOption(q);
+    await page.waitForFunction((sel) => document.querySelector(sel)?.getAttribute('data-quality'), SPIKE);
+    await loaded(page);
+    await page.waitForTimeout(400);
+  }
+  const afterQ = await stats();
+  await page.locator('[data-node=wing_right]').click();
+  await settle(page);
+  const litAfterQ = await page.evaluate(() => window.__spProbe.highlighted());
+  await page.locator('[data-node=wing_right]').click();
+  check(
+    'quality high -> low -> high: same counts, selection still highlights',
+    JSON.stringify(before) === JSON.stringify(afterQ) && JSON.stringify(litAfterQ) === '["wing_right"]',
+    `${JSON.stringify(before)} -> ${JSON.stringify(afterQ)}, lit ${JSON.stringify(litAfterQ)}`,
+  );
 
   // frame times while the deploy clip runs (frameloop "always" only during the clip)
   const idleFramesBefore = await page.evaluate(() => window.__spProbe.frames());

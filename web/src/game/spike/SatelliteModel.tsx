@@ -91,8 +91,9 @@ function highlight(root: Object3D, id: NodeId | null): () => void {
 }
 
 export function SatelliteModel({ selected, onSelect, command, onPose, onNodes }: SatelliteModelProps): React.JSX.Element {
-  // useDraco=false: no Draco decoder (its default path is a CDN, A8). useMeshopt=true: bundled decoder.
-  const gltf = useGLTF(SPIKE_MODEL_URL, false, true);
+  // useDraco=false: no Draco decoder (its default path is a CDN, A8). useMeshopt=false until a model is
+  // actually meshopt-compressed (Phase 2A), so the unused wasm decoder is not shipped.
+  const gltf = useGLTF(SPIKE_MODEL_URL, false, false);
   const scene = gltf.scene;
   const invalidate = useThree((s) => s.invalidate);
   const mixer = useMemo(() => new AnimationMixer(scene), [scene]);
