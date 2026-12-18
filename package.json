@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test": "pnpm -r --if-present test",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "models": "node assets/blender/build.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.1"
