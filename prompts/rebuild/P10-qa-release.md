@@ -1,6 +1,6 @@
 # Rebuild Phase 10: QA, performance, offline and release
 
-**Model:** Claude Code, **Fable 5.2** (effort: high; the AGENTS.md tradition for the final release pass) or Opus 5.5 · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 9 … DONE"
+**Model:** Claude Code, **Fable 5.2** (effort: high; the AGENTS.md tradition for the final release pass) or Opus 5.5 · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p10-qa-release` · **Prerequisite:** "Rebuild Phase 9 … DONE"
 
 <role>
 You are the release QA lead. You trust only evidence from real commands and real browsers. You verify the whole rebuild against the brief's definition of done, fix what fails within scope, and prepare a release the owner can sign off.
@@ -15,17 +15,18 @@ You are the release QA lead. You trust only evidence from real commands and real
 <task>
 1. **Full gates:** `pnpm test`, pipeline pytest, web build, the copy validator, i18n, every `qa/rebuild/e2e-*.mjs`, the Phase 0 classic capture with `HASH=#classic` (if classic is still present), `demo-walk`/`smoke` updated to the game flow (or retired with a replacement that covers the same assertions; document the mapping).
 2. **Matrix:** all four mode combinations × EN/AR × {1440×900, 1280×800, 390×844, a small landscape phone 844×390}, in Chromium, Firefox and WebKit (install the Playwright browsers if the network allows; otherwise record it as a limit). Where WebGL is unavailable, the fallback must appear (never a blank screen).
-3. **Headed inspection:** `xvfb-run` + Playwright MCP through every scene. Look at the screenshots, not just the DOM. Release screenshots go to `qa/rebuild/release/`.
+3. **Headed inspection:** Playwright MCP in a real browser window through every scene. Look at the screenshots, not just the DOM. Release screenshots go to `qa/rebuild/release/`.
 4. **Robustness:**
    - WebGL context loss/restore in each 3D scene;
    - offline after first load (cut the network in Playwright, then play a full mission): zero required third-party requests;
    - storage disabled/full/corrupt;
    - unhandled promise, React key, `NaN`/undefined timeline and out-of-range checks (console clean).
-5. **Performance evidence** (honest about SwiftShader):
+5. **Performance evidence** (measured on the owner's real GPU; record OS, CPU, GPU and browser next to every number):
    - JS chunk sizes (byte-budget vs `main`), model and texture sizes (≤ 4 MB first 3D scene, ≤ 12 MB total, §10.3);
    - draw calls, triangles and texture memory per scene from `renderer.info`;
    - no render loop while paused on static scenes;
-   - DPR clamps verified.
+   - DPR clamps verified;
+   - frame time (median and 95th percentile) per scene at 1440×900 and in a 390×844 emulation, with quality low/medium/high.
    - Write `docs/rebuild/PERFORMANCE.md` with measured numbers and the owner's device-test checklist.
 6. **Science integrity (§14.3):** re-run the engine goldens, the Angola hashes, the demo/challenge locks and `qa/independent_check.py`. Grep the UI for any numeric literal shown to players that does not come from the engine, data or a game-balanced source (document any exceptions). Battery labelled as an estimate; storm visuals labelled illustrative; interpolation labelled.
 7. **Security and hygiene:** the `security-review` skill on the full diff vs `main`; no secrets; `.claude/settings.json` reviewed (the `echo $NASA_API_KEY` allow flagged in ISSUES.md); no scratch files, caches or unused assets in the diff.

@@ -1,6 +1,6 @@
 # Rebuild Phase 6A: engine operations contract (per-event storms, observation and contact windows, SP2 codes)
 
-**Model:** Claude Code, Opus 5.5 (effort: xhigh) or Fable 5.2 · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 0 … DONE" (independent of Phases 1–5: it touches only `engine/`, `docs/`, `ISSUES.md`, `HANDOFF.md`, and the web adapter's type re-exports if needed)
+**Model:** Claude Code, Opus 5.5 (effort: xhigh) or Fable 5.2 · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p06a-engine-operations` · **Prerequisite:** "Rebuild Phase 0 … DONE" (independent of Phases 1–5: it touches only `engine/`, `docs/`, `ISSUES.md`, `HANDOFF.md`, and the web adapter's type re-exports if needed)
 
 <role>
 You are the engine owner of a deterministic, test-guarded orbital-decay science simulation. You add an **additive** operations model without changing a single byte of legacy output. You work test-first, measure before you design, and stop for the owner's approval at the contract gate.
@@ -25,8 +25,8 @@ You are the engine owner of a deterministic, test-guarded orbital-decay science 
    - target windows per mission and their mean spacing vs `revisitDays()`;
    - Funda contacts per day (mean/min/max) and mean contact minutes vs the legacy `contactMinPerDay` (gap %);
    - the runtime cost per simulate (ms), for both the full-flight and the lazy per-day approaches.
-3. For the data economy (A5), compute delivered GB and the presses needed under **Option A** (capture-only, the brief literally) and **Option B** (autopilot + priority ops, D1 recommended).
-4. **STOP:** post the measurements and a proposed contract (types + rules) in `ISSUES.md` under "2026-12 Operations contract (proposal)" and in your chat reply. Ask the owner to confirm D1, D6 and D7 and to approve the contract. Do not edit `engine/src/**` until the owner answers in this chat.
+3. For the data economy (A5), compute delivered GB and the presses needed under **Option A** (capture-only, the brief literally) and **Option B** (autopilot + priority ops; the owner approved B in principle on 18 Dec 2026, subject to these numbers).
+4. **STOP:** post the measurements and a proposed contract (types + rules) in `ISSUES.md` under "2026-12 Operations contract (proposal)" and in your chat reply. D1 (B), D6 and D7 are approved in principle; say plainly whether the numbers support B, and ask the owner to approve the contract. Do not edit `engine/src/**` until the owner answers in this chat.
 
 **Part 2: implement the approved contract** (test-first; adapt names to what was approved):
 5. Contracts (additive): `StormDecision {eventId, eventDate, policy}`, `OperationCommand {opportunityId, kind: 'capture' | 'transmit', acceptedAtSeconds}`, `OperationsPlan {stormDecisions, commands, standingPolicy?}`, `ObservationOpportunity {id, date, startS, endS, target, usable, reason: Msg, maxCaptureMB}`, `GroundContactWindow {id, date, startS, endS, capacityMB}`, and the output `SimResult.operations?` with opportunities, contacts, accepted/rejected/missed commands, storm decisions and outcomes, and per-day action totals. `MissionDesign.operations?: OperationsPlan`. **Absent operations ⇒ the legacy path, byte-identical.**
@@ -52,7 +52,7 @@ You are the engine owner of a deterministic, test-guarded orbital-decay science 
 - NEVER let a storm response change orbit lifetime or density (brief §4.10 "How this joins with storms").
 - NEVER expose a battery-drain or attitude effect (brief §4.11).
 - Pure TypeScript, strict, no new dependencies, no DOM/Node APIs in `engine/src`.
-- Performance: `simulate()` with an operations plan ≤ 250 ms for a 9,800-day flight on this container (measure and report); the legacy path is not slower than today (±10%).
+- Performance: `simulate()` with an operations plan ≤ 250 ms for a 9,800-day flight on the owner's machine (record OS and CPU; measure and report); the legacy path is not slower than today (±10%).
 </constraints>
 
 <steps>

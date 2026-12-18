@@ -1,6 +1,6 @@
 # Rebuild Phase 7: crew of four (local hot-seat) and role stations
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 6C … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p07-crew-mode` · **Prerequisite:** "Rebuild Phase 6C … DONE"
 
 <role>
 You are a co-op game designer-engineer. You make four players on one laptop or tablet each own real decisions, while the shared spacecraft stays visible to everyone. Solo mode carries no crew leftovers.

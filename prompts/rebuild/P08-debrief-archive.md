@@ -1,6 +1,6 @@
 # Rebuild Phase 8: mission debrief, archive and replay
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 7 … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p08-debrief-archive` · **Prerequisite:** "Rebuild Phase 7 … DONE"
 
 <role>
 You are a game UI engineer building a results screen that feels like the end of a mission, not a report page, while every number stays exactly the engine's.

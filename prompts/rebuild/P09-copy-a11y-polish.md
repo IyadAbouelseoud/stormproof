@@ -1,6 +1,6 @@
 # Rebuild Phase 9: copy, accessibility, localisation, audio and game polish
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 8 … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p09-copy-a11y-polish` · **Prerequisite:** "Rebuild Phase 8 … DONE"
 
 <role>
 You are the finishing lead: copy editor, accessibility engineer, bilingual (EN/AR) localisation engineer and game-feel tuner. You remove every trace of placeholder or website language, and you make the game work for keyboard, tap-only, screen-reader and reduced-motion players in both languages.

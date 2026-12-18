@@ -1,6 +1,6 @@
 # Rebuild Phase 5: launch cinematic
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 4 … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p05-launch-cinematic` · **Prerequisite:** "Rebuild Phase 4 … DONE"
 
 <role>
 You are a real-time cinematics engineer. You build a short, skippable, interruptible launch sequence in Three.js that turns the player's build into a memorable departure. It is honest that ascent is authored animation, not simulated flight dynamics.
@@ -13,7 +13,7 @@ You are a real-time cinematics engineer. You build a short, skippable, interrupt
 </context>
 
 <task>
-1. **Models (Blender-as-code, A7):** `assets/blender/rocket_light.py` → `web/public/models/launch/rocket-light.glb` (a small two-stage launcher for the `electron` choice) and `rocket_rideshare.py` → `rocket-rideshare.glb` (a larger two-stage rideshare launcher). These are fictional, generic designs: **no real logos, names or liveries**. Named nodes: `stage1`, `stage2`, `fairing_left`, `fairing_right`, `payload_adapter`, `engine_nozzle*`. Also `launchpad.py` → `launchpad.glb` (pad, tower, flame trench). Add them to the manifest with `provenance: "blender-script"`. Budget ≤ 1.5 MB total.
+1. **Models (Blender-as-code, A7; author and review them in the owner's Blender through the MCP, export only with `node assets/blender/build.mjs`; save one render per model to `qa/rebuild/phase5/`):** `assets/blender/rocket_light.py` → `web/public/models/launch/rocket-light.glb` (a small two-stage launcher for the `electron` choice) and `rocket_rideshare.py` → `rocket-rideshare.glb` (a larger two-stage rideshare launcher). These are fictional, generic designs: **no real logos, names or liveries**. Named nodes: `stage1`, `stage2`, `fairing_left`, `fairing_right`, `payload_adapter`, `engine_nozzle*`. Also `launchpad.py` → `launchpad.glb` (pad, tower, flame trench). Add them to the manifest with `provenance: "blender-script"`. Budget ≤ 1.5 MB total.
 2. **Final checks beat:** the checklist animates through the actual `SimResult.fit` verdicts (`launch.checks_running` → per-check result with the engine reason). Any fail → `launch.blocked`, with buttons back to the hangar or orbit (deep link to the failing slot or setting). Launch never starts with a failing required check.
 3. **Sequence** (`web/src/game/scenes/LaunchScene.tsx` + a timeline module `launchTimeline.ts`, pure and tested): pad reveal → T−10…T−0 subtitles (`launch.t_minus`) with an optional tick → ignition (plume shader/sprites, pad light, short camera shake, **no strobing**, disabled by the motion setting) → liftoff and tracking shot → stage separation → fairing release → orbit insertion (Earth from Phase 4 + the selected orbit) → spacecraft separation → deploy (the player's **actual** assembled satellite from `assemblyStore` + 2A assets; wings and antenna unfold) → `launch.signal` → `launch.enter_ops`. Target 8–14 s at full motion; measure and report it.
 4. **Subtitles and captions** for every beat (§12.5 keys) in an `aria-live="polite"` region; the audio is optional and starts only after a gesture.

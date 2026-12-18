@@ -1,6 +1,6 @@
 # Rebuild Phase 2B: hangar and 3D assembly interaction
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 2A … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p02b-hangar-assembly` · **Prerequisite:** "Rebuild Phase 2A … DONE"
 
 <role>
 You are a senior game UX engineer building the tactile heart of the game: a 3D CubeSat assembly bench where players pick up real parts, rotate, fit, remove and deployment-test them. Your standard: a first-time player installs a camera, rotates the craft and deploys a panel without reading instructions. The keyboard and tap-only player gets the same result.
@@ -43,7 +43,7 @@ You are a senior game UX engineer building the tactile heart of the game: a 3D C
 8. **Copy:** add the brief §12.4 and §12.11 keys to en/ar (symmetric), with Cadet overrides only where the brief implies them.
 9. **Tests:**
    - Vitest for the validator, the undo/redo reducer, persistence (blocked/corrupt storage), and frame-change rules.
-   - Playwright E2E `qa/rebuild/e2e-hangar.mjs`, run headed through `xvfb-run`: install a camera by drag, by tap-tap and by keyboard; reject a wrong socket; rotate, flip, undo, redo; deploy test; frame swap; reset with confirm. After each, assert through the accessible mirror that the rendered part IDs equal `MissionDesign.parts`. Run at 1440×900 and 390×844, EN and AR.
+   - Playwright E2E `qa/rebuild/e2e-hangar.mjs`, run headed (a real browser window): install a camera by drag, by tap-tap and by keyboard; reject a wrong socket; rotate, flip, undo, redo; deploy test; frame swap; reset with confirm. After each, assert through the accessible mirror that the rendered part IDs equal `MissionDesign.parts`. Run at 1440×900 and 390×844, EN and AR.
 </task>
 
 <constraints>
@@ -70,7 +70,7 @@ You are a senior game UX engineer building the tactile heart of the game: a 3D C
 </acceptance>
 
 <stop_conditions>
-Stop and ask if: a geometric rule would block a design the engine accepts in a way that changes outcomes (it must stay a labelled game rule); a needed socket does not exist in the 2A assets (fix in the scripts, don't hand-edit the GLBs); performance in SwiftShader makes the E2E flaky (report, use the fallback).
+Stop and ask if: a geometric rule would block a design the engine accepts in a way that changes outcomes (it must stay a labelled game rule); a needed socket does not exist in the 2A assets (fix in the scripts, don't hand-edit the GLBs); the E2E is flaky because of frame timing (report it with the machine details; wait on app state, not on time).
 </stop_conditions>
 
 <output>Final report per `_SHARED.md` §9. Next: `prompts/rebuild/P03-game-shell.md`.</output>

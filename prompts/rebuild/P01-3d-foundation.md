@@ -1,6 +1,6 @@
 # Rebuild Phase 1: 3D foundation spike
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** HANDOFF line "Rebuild Phase 0 … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p01-3d-foundation` · **Prerequisite:** HANDOFF line "Rebuild Phase 0 … DONE"
 
 <role>
 You are the senior graphics engineer integrating Three.js into an existing, well-tested React 19 science game. You value correctness, offline reliability and clean GPU resource handling over visual flourish. Deliver what this phase asks and nothing beyond it.
@@ -10,7 +10,7 @@ You are the senior graphics engineer integrating Three.js into an existing, well
 - Read `prompts/rebuild/_SHARED.md` first and follow it. Then read `docs/rebuild/BRIEF_VALIDATION.md` (A1, A7, A8, A9, A10, A11, A12, A17, D0, D3) and brief §0, §3, §5.5, §6.1–6.2, §8 "Phase 1", §10.3, §15 refs 6–11.
 - The stack today: Vite 6, React 19, TypeScript 5.7 (web), Zustand 5, plain CSS tokens. The build is one 768.5 KB JS chunk (198.8 KB gzip). `vite.config.ts` has `base: './'` (GitHub Pages subpath).
 - Code to read: `web/src/App.tsx`, `web/src/main.tsx`, `web/src/ui/Starfield.tsx`, `web/src/engineAdapter.ts` (skim), `web/vite.config.ts`, `web/scripts/byte-budget.mjs`, `web/scripts/smoke.mjs`.
-- The owner authorized these runtime packages: `three`, `@react-three/fiber@9`, `@react-three/drei`, `@types/three` (dev). D3 recommends the dev-only tools `bpy==5.0.1` (through `uv --with`, never installed into the repo) and `@gltf-transform/cli` (devDependency). If D3 is not marked approved in BRIEF_VALIDATION.md, ask before adding `@gltf-transform/cli`; bpy through `uv run --with` is a tool invocation, not a repo dependency.
+- The owner authorized these runtime packages: `three`, `@react-three/fiber@9`, `@react-three/drei`, `@types/three` (dev). D3 is **approved** (18 Dec 2026): the dev tools are the owner's local Blender (driven through the Blender MCP and `BLENDER_BIN`; `bpy==5.0.1` through `uv run --with` as the fallback, never installed into the repo) and `@gltf-transform/cli` (devDependency).
 </context>
 
 <task>
@@ -30,9 +30,10 @@ Prove real 3D works inside the existing app, safely, before any game scene is bu
 6. **Blender-as-code pipeline (A7).** Create `assets/blender/`:
    - `common.py`: units in metres, named nodes, an origin/pivot helper, material helpers, deterministic export settings (GLB, `export_yup=True`, apply modifiers, no cameras or lights).
    - `spike_satellite.py`: a recognisable temporary 3U CubeSat. A chassis with rails, two solar wings as separate nodes `wing_left` and `wing_right` with their origins on the hinge line, a camera node `camera_body` + `camera_lens`, an antenna node `antenna`, and a `deploy` animation clip that unfolds both wings.
-   - `build.sh`: runs every script with `uv run --no-project --python 3.11 --with bpy==5.0.1` and writes to `web/public/models/`.
+   - `build.mjs` (Node, cross-platform; add `"models": "node assets/blender/build.mjs"` to the root package.json scripts): runs every script with `"$BLENDER_BIN" --background --factory-startup --python-exit-code 1 --python <script>`. If `BLENDER_BIN` is unset, it falls back to `uv run --no-project --python 3.11 --with bpy==5.0.1 python <script>`. It writes to `web/public/models/`, prints the Blender version it used, and exits non-zero on any script error.
+   - Use the Blender MCP to run `spike_satellite.py` in the owner's open Blender and render one viewport screenshot (`qa/rebuild/phase1/blender-spike.png`) for the owner. Any change you try there goes back into the script before you commit.
    - `README.md`: units, axis convention, node naming, pivot rules, and how to regenerate.
-   - Output: `web/public/models/spike/satellite-3u.glb` and `web/public/models/manifests/models.json` (`{id, file, nodes[], boundsM, pivots, clips[], provenance: "blender-script", script, version}`).
+   - Output: `web/public/models/spike/satellite-3u.glb` and `web/public/models/manifests/models.json` (`{id, file, nodes[], boundsM, pivots, clips[], provenance: "blender-script", script, blenderVersion, version}`).
    - Rebuild twice and confirm the output is identical (strip or zero the exporter's generator timestamp if needed).
 7. **Viewer spike** at `#spike3d` (dev and prod, linked nowhere):
    - loads the GLB with `useGLTF` from a **relative** URL (`import.meta.env.BASE_URL + 'models/…'`), with no Draco and no CDN;
@@ -56,7 +57,7 @@ Prove real 3D works inside the existing app, safely, before any game scene is bu
 1. Branch setup per `_SHARED.md` §2. Run the gates once and record the numbers.
 2. Skills: `superpowers:writing-plans` (short plan in the PR description, not a new file), then work task by task. Use `run` to launch the app for manual checks.
 3. Do tasks 1→9 in order. After each: gates for that area, commit, `✅` line.
-4. Headed check: `xvfb-run -a` + Playwright (or Playwright MCP) at 1440×900 and 390×844:
+4. Headed check in a real browser window (Playwright script with `headless: false`, or the Playwright MCP) at 1440×900 and 390×844:
    - open `#spike3d`, rotate, zoom, select a node by click and by the accessible list, run the deployment;
    - simulate context loss via `WEBGL_lose_context` (`loseContext()` then `restoreContext()`), confirm the message and the recovery;
    - confirm zero console errors and zero external requests;
@@ -72,13 +73,13 @@ Prove real 3D works inside the existing app, safely, before any game scene is bu
 - [ ] The context-loss test shows the recoverable message and restores; no-WebGL shows the 2D fallback (test with `--disable-gpu --disable-software-rasterizer` or a stubbed `getContext`).
 - [ ] Mount/unmount ×20 leaves `renderer.info.memory` at its starting counts.
 - [ ] The 3D code is in a lazy chunk; the main chunk grew ≤ 15 KB gzip; the 3D chunk size is reported.
-- [ ] `assets/blender/build.sh` twice gives identical GLBs.
+- [ ] `node assets/blender/build.mjs` twice with the same Blender gives identical GLBs; `models.json` records the Blender version.
 - [ ] The engine/web/pipeline gates are unchanged or higher; the classic capture is clean; i18n is symmetric.
 - [ ] AGENTS.md (cut list, rule 2, deps, layout) and `docs/rebuild/DEPENDENCIES.md` are updated.
 </acceptance>
 
 <stop_conditions>
-Stop and ask if: a required package version conflicts with React 19, Vite 6 or TS 5.7; a license is not MIT/Apache/BSD/ISC; the 3D chunk exceeds 350 KB gzip after reasonable tree-shaking; bpy cannot export a valid GLB; any engine or golden test changes.
+Stop and ask if: a required package version conflicts with React 19, Vite 6 or TS 5.7; a license is not MIT/Apache/BSD/ISC; the 3D chunk exceeds 350 KB gzip after reasonable tree-shaking; neither the local Blender nor the bpy fallback can export a valid GLB; any engine or golden test changes.
 </stop_conditions>
 
 <output>Final report per `_SHARED.md` §9. Next phase: `prompts/rebuild/P02A-satellite-assets.md` (and `P06A-engine-operations.md` can start in parallel).</output>

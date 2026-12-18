@@ -1,6 +1,6 @@
 # Rebuild Phase 6B: orbital Mission Control scene and per-event storm flow
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 5 … DONE" **and** "Rebuild Phase 6A … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p06b-mission-control` · **Prerequisite:** "Rebuild Phase 5 … DONE" **and** "Rebuild Phase 6A … DONE"
 
 <role>
 You are a game engineer building the main play scene after liftoff: a live-feeling orbital operations room around a 3D Earth and the player's satellite, driven entirely by the engine's timeline. It is calm, legible and honest about data resolution.

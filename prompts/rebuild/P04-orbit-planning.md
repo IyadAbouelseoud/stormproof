@@ -1,6 +1,6 @@
 # Rebuild Phase 4: orbit planning scene (3D Earth)
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` (allows `gibs.earthdata.nasa.gov`) · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 3 … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p04-orbit-planning` · **Prerequisite:** "Rebuild Phase 3 … DONE"
 
 <role>
 You are a graphics engineer and orbital-mechanics-literate UI developer. You put the orbit decision inside a real 3D Earth scene, driven only by engine and adapter outputs, with every number traceable.
@@ -14,7 +14,7 @@ You are a graphics engineer and orbital-mechanics-literate UI developer. You put
 </context>
 
 <task>
-1. **Earth texture (D4):** add `pipeline/fetch_earth.py` (idempotent, uv, requests), which downloads a NASA public-domain Earth texture at build time (GIBS `BlueMarble_ShadedRelief_Bathymetry` or equivalent; record the exact layer and URL) and writes `web/public/img/earth/earth-day-2048.jpg` and `earth-day-1024.jpg` (≤ 450 KB and ≤ 150 KB), plus a night-lights texture if available (`VIIRS_Black_Marble` / `VIIRS_CityLights_2012`) for the title and ops scenes. Credit them in `web/public/img/earth/credits.json`, `content/sources.csv` and Settings → About. If the host is unreachable, STOP and ask the owner to drop the files into `assets/incoming/nasa/` (never generate an Earth texture with AI).
+1. **Earth texture (D4):** add `pipeline/fetch_earth.py` (idempotent, uv, requests), which downloads a NASA public-domain Earth texture at build time (GIBS `BlueMarble_ShadedRelief_Bathymetry` or equivalent; record the exact layer and URL) and writes `web/public/img/earth/earth-day-2048.jpg` and `earth-day-1024.jpg` (≤ 450 KB and ≤ 150 KB), plus a night-lights texture if available (`VIIRS_Black_Marble` / `VIIRS_CityLights_2012`) for the title and ops scenes. Credit them in `web/public/img/earth/credits.json`, `content/sources.csv` and Settings → About. If the host is unreachable from the owner's network, STOP and ask the owner to drop the files into `assets/incoming/nasa/` (never generate an Earth texture with AI).
 2. **`EarthGlobe.tsx`** (in `web/src/game/three/`): textured sphere (1 unit = Earth radius in this scene; document the scale), mobile texture selection by quality, an optional terminator by date (visual), lat/lon → vector helper (tested), and markers for the mission target (`scenario.targetLatDeg/targetLonDeg`) and Funda (`FUNDA_LAT/LON`, labelled "approximate"). HTML-overlay labels, LTR for coordinates.
 3. **`OrbitPath.tsx`:** the orbit from `groundTrack()`/`trackFromResult()` + altitude, drawn as a tube or line at the scaled radius. SSO vs 51.6° are visibly different (inclination). Animate the satellite marker along it (interpolation is display-only). The live altitude preview updates the radius.
 4. **`OrbitPlanningScene.tsx`:**

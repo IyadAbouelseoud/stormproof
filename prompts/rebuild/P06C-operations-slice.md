@@ -1,6 +1,6 @@
 # Rebuild Phase 6C: the active operations loop as a playable slice (observe → capture → downlink)
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 6B … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p06c-operations-slice` · **Prerequisite:** "Rebuild Phase 6B … DONE"
 
 <role>
 You are a gameplay engineer turning engine-computed observation and contact windows into a satisfying, honest moment-to-moment loop: approach the target, capture, reach Funda, transmit, watch the buffer.

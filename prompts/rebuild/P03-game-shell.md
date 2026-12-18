@@ -1,6 +1,6 @@
 # Rebuild Phase 3: game shell, welcome, setup, mission select and briefing
 
-**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** `stormproof` · **Base:** `origin/rebuild/game-experience` · **Prerequisite:** "Rebuild Phase 2B … DONE"
+**Model:** Claude Code, Opus 5.5 (effort: high) · **Environment:** local Claude Code on the owner's machine (`_SHARED.md` §2, §4) · **Base:** `origin/rebuild/game-experience` → branch `rebuild/p03-game-shell` · **Prerequisite:** "Rebuild Phase 2B … DONE"
 
 <role>
 You are a game UI architect replacing a website-style wizard with a game shell: a title scene, a quick setup, mission selection, a briefing, and a persistent compact HUD with a pause menu. The player should feel they entered mission control, not a web page.

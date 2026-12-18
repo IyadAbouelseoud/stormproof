@@ -1,6 +1,6 @@
 # Game rebuild Phase 0: baseline record
 
-**Date:** 18 December 2026 · **Commit audited:** `main` = `origin/main` = `5b24d0eb0726a271abc138528cf66b4fd86f6eba` ("Add 7-slide pitch deck PDF …") · **Work branch:** `claude/festive-albattani-zobzm9` (= main + Phase 0 docs; the integration branch `rebuild/game-experience` is created from the same commit, see D2) · **Brief:** `docs/rebuild/GAME_REBUILD_BRIEF.md`
+**Date:** 18 December 2026 · **Commit audited:** `main` = `origin/main` = `5b24d0eb0726a271abc138528cf66b4fd86f6eba` ("Add 7-slide pitch deck PDF …") · **Work branch:** `claude/festive-albattani-zobzm9` (merged to `main` with the Phase 0 docs; `rebuild/game-experience` starts from the same commit) · **Brief:** `docs/rebuild/GAME_REBUILD_BRIEF.md`
 
 ## 1. Environment
 | Item | Value |
@@ -77,4 +77,6 @@ Not reproduced: the historical headless-Chrome Flight crash (HANDOFF) did not oc
 - [x] The work branch is clean and based on the audited main commit `5b24d0e`.
 - [x] No source files changed. Only docs, the QA capture script, `.gitignore` (capture folders) and `prompts/rebuild/` were added.
 - [x] `HANDOFF.md` is the single checkpoint log (no competing status file).
-- [ ] Integration branch `rebuild/game-experience` pushed: **awaiting owner go-ahead (D2)**. The harness lets this session push only to its `claude/*` branch.
+- [x] Integration branch `rebuild/game-experience` pushed (owner approved D2 on 18 Dec 2026; Phase 0 also merged to `main` on the owner's instruction).
+
+**From Phase 1 the phases run locally on the owner's computer (L1), not in the cloud.** Section 1 describes the Phase 0 cloud machine only; the local setup is in `prompts/rebuild/README.md`.
