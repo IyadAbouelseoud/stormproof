@@ -13,7 +13,7 @@ export const goTo2D = (): void => {
   window.location.hash = '';
 };
 
-function Fallback({ messageKey }: { messageKey: string }): React.JSX.Element {
+export function Fallback({ messageKey }: { messageKey: string }): React.JSX.Element {
   const { t } = useI18n();
   return (
     <section className="spike3d-fallback" role="alert" data-testid="webgl-fallback">
@@ -30,7 +30,7 @@ function Fallback({ messageKey }: { messageKey: string }): React.JSX.Element {
 const isChunkLoadError = (e: unknown): boolean =>
   e instanceof Error && (e.name === 'ChunkLoadError' || /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(e.message));
 
-class ChunkBoundary extends Component<{ children: React.ReactNode }, { error: unknown }> {
+export class ChunkBoundary extends Component<{ children: React.ReactNode }, { error: unknown }> {
   state: { error: unknown } = { error: null };
   static getDerivedStateFromError(error: unknown): { error: unknown } {
     return { error: error ?? new Error('unknown') };

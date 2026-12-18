@@ -129,3 +129,28 @@ Updated by the agent at every checkpoint (tests green, committed).
 - 2026-11-14 15:45: prompt C gained a <carryover> block (Flight crash first, axe never run, groundTrack/art P3/P5/P6, Arabic gaps, README limits, both VITE_JEDDAH builds, Pages source, Jeddah demo codes). Renad's prompt G work is NOT on GitHub yet (lane/renad last push 11:41); feature/jeddah (57dac71) is complete but unmerged.
 - 2026-11-14 16:30: Build exploded view now has live hotspots (spotlight + detail card, en/ar). New prompts: G2 (game feel round 2: header strip, briefing-style Brief, dial gauges, medals, orbit mini-diagram), D3 (emblem, medals, orbit header, role emblems, autopsy plate for Dua). Prompt C: Track 6 (functional + data integrity, qa/FUNCTIONAL.md), run order 1,6,2,3,4,5, sound default OFF.
 - 2026-11-14 16:40 Iyad decision: Night theme + CSS star backdrop (ui/Starfield) for the whole mission; Paper optional. Pushed backdrop; prompt G3 written (Orbit, Launch, Flight, Report, Re-fly redesign); G/G2/C/B and design/README updated. Revert: App.tsx theme rule.
+
+## Checkpoint 2026-12-18: Rebuild Phase 2A (branch rebuild/p02a-satellite-assets, based on origin/main because Phase 1 is merged there)
+Done: frames 1U/3U/6U + 7 family GLBs (meshopt, ~577 KB total), sockets.json + parts-visual.json generator (--check), web/test/assembly-assets.test.ts (12 tests), fallbackMeshes.ts, #assets3d preview route (EN/AR i18n keys), Blender MCP renders in qa/rebuild/phase2a/, qa/rebuild/e2e-assets3d.mjs written (not yet run).
+A18 quality pass (same day, after the owner's benchmark image):
+- Docs: `docs/rebuild/QUALITY_BAR.md` (A18; binding) and `docs/rebuild/benchmark/quality-benchmark.webp`. A `<quality>` block and a gate line went into every phase prompt P02A–P10 and into `_SHARED.md`, the brief and AGENTS (commit 3dcdeff).
+- Art pass on every Blender script (v2):
+  - a PBR library in `family.py`, plus the owner's round-2 Gemini textures (`tex-solar-cells-space`, `tex-mli-blanket`, `tex-machined-aluminium`; `pcb` graded);
+  - weighted bevels, screws, connectors and a status LED;
+  - frame face panels with gold MLI and aluminium fields, and enclosed wheel cans.
+- Three-point `StudioLights`.
+- `#assets3d` labels are 11 px, with no clipping.
+- Determinism fixed: `export_glb` applies modifiers, then re-projects the UVs. The old battery/frame-3u byte mismatch is explained (bevel UV drift of ~3e-8). Three builds are byte-identical.
+- Satellite GLBs total 1.24 MB with meshopt (budget 2.5 MB). Triangles: frame-6u 14,320 and pointing 6,696 (≤ 8k per part).
+- Renders on the new bench rig: `blender-<family>.png`, `hero-6u.jpg`, `hero-6u-open.jpg`, `hero-3u.jpg`, `benchmark-compare.jpg`. Rubric in `qa/rebuild/phase2a/QUALITY_GATE.md`: Material 4, Lighting 4 on the bench and 3 in-browser, Honesty 5; the scene rows are Phase 2B. Owner signed off 2026-12-18; merged to main via PR #2.
+- Gemini round 2 is recorded in `assets/incoming/gemini/manifest.json`. `tex-anodized-black` is unused so far; `tex-rocket-skin` and `tex-launchpad-concrete` are for Phase 5.
+- e2e-assets3d: 46/46.
+
+Next (resume prompt): "Phase 2A is merged to main. Run Phase 2B: Read prompts/rebuild/_SHARED.md, then prompts/rebuild/P02B-*.md, and execute that phase exactly."
+
+Disclosed limits:
+- Panels are 0.080 x 0.095 m on all frames.
+- The internal bay layout is game-balanced.
+- No normal maps yet.
+- Textures are duplicated in each GLB (fine within the budget).
+- The review grid on `#assets3d` is a catalogue, not the Phase 2B hangar.

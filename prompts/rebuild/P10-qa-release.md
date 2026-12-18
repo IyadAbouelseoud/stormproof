@@ -47,12 +47,18 @@ You are the release QA lead. You trust only evidence from real commands and real
 2. Gates → matrix → headed → robustness → performance → science → security → docs → verification doc → ask the owner → release PR → post-merge live check.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Release-level A18 check: `qa/rebuild/release/benchmark-compare-<scene>.jpg` for the hangar, launch and mission control, with the full rubric for every scene in `docs/rebuild/VERIFICATION.md`. Record frame times for each quality level next to the rubric, because performance is part of quality (`QUALITY_BAR.md` §5).
+</quality>
+
 <acceptance>
 - [ ] All original tests pass (3 known DAS fails still disclosed); all new tests pass.
 - [ ] Zero serious/critical axe findings across the matrix; zero missing assets; zero runtime external requests.
 - [ ] Every mode combination works in EN and AR; the 3D fallback exists on every 3D scene.
 - [ ] `VERIFICATION.md` complete with evidence; owner-only items listed.
 - [ ] The release PR is ready; the live check is done after the owner merges.
+- [ ] A18 gate: every scene scores ≥ 4 on all six rows; the owner signs off on the benchmark sheets (never marked done by an agent).
 </acceptance>
 
 <stop_conditions>Stop and ask before: merging, tagging, removing `#classic`, or any engine/golden change. Stop if a legacy demo value changed.</stop_conditions>

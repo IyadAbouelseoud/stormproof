@@ -46,12 +46,20 @@ You are a graphics engineer and orbital-mechanics-literate UI developer. You put
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Earth finish per `QUALITY_BAR.md` §3.3: NASA day texture, night lights on the dark side blended at the terminator from the selected date's Sun direction, a Fresnel atmosphere rim shader, and a specular ocean only from a NASA mask. Clouds only from a credited NASA layer, never generated.
+- The orbit is a smooth, anti-aliased line or tube with a direction cue. Altitude bands read as engineering overlays (thin rings with labels), not neon. The starfield is instanced and dimmer than the HUD.
+- The 30 draw-call limit stands: the atmosphere and night lights live in the globe's own shader, not in extra meshes.
+</quality>
+
 <acceptance>
 - [ ] The orbit visual responds to the altitude and orbit type; SSO and 51.6° are visibly distinct.
 - [ ] Every number shown matches `SimResult`/adapter outputs (E2E asserts); band edges match the existing tests.
 - [ ] Rocket/date fit checks stay authoritative; invalid choices explain and route to the fix.
 - [ ] The Earth texture is bundled, credited and under budget; zero external requests.
 - [ ] Gates unchanged or higher; `#classic` capture clean.
+- [ ] A18 gate: `qa/rebuild/phase4/benchmark-compare.jpg` vs the benchmark's orbital panel; Lighting, Composition and Living state ≥ 4.
 </acceptance>
 
 <stop_conditions>Stop and ask if: the NASA texture host fails (ask for a manual drop); an adapter function lacks a value the scene needs (propose an adapter addition that returns engine-derived values; don't compute it in the UI).</stop_conditions>

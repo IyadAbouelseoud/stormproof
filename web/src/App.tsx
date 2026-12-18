@@ -17,10 +17,11 @@ import { HeaderOrbitScene } from './ui/HeaderOrbitScene';
 import { TokenSwatches } from './screens/TokenSwatches';
 import { ModeToggle } from './ui/Cadet';
 import { Spike3DGate } from './game/Spike3DGate';
+import { Assets3DGate } from './game/Assets3DGate';
 
 const SCREEN_COMPONENTS: Record<ScreenId, React.ComponentType> = { Brief, Build, Orbit, Launch, Flight, Report, Refly };
 
-type View = 'mission' | 'gallery' | 'tokens' | 'spike3d';
+type View = 'mission' | 'gallery' | 'tokens' | 'spike3d' | 'assets3d';
 const viewOf = (hash: string): View =>
   hash === '#gallery'
     ? 'gallery'
@@ -28,7 +29,9 @@ const viewOf = (hash: string): View =>
       ? 'tokens'
       : hash === '#spike3d' // rebuild Phase 1 3D test bench; linked nowhere
         ? 'spike3d'
-        : 'mission';
+        : hash === '#assets3d' // rebuild Phase 2A art-review page; linked nowhere
+          ? 'assets3d'
+          : 'mission';
 
 function ScoreCountUp({ target }: { target: number }): React.JSX.Element {
   const [val, setVal] = useState(target);
@@ -181,7 +184,7 @@ export default function App(): React.JSX.Element {
     } catch {}
   };
 
-  const theme = view === 'mission' ? missionTheme : view === 'spike3d' ? 'night' : 'paper';
+  const theme = view === 'mission' ? missionTheme : view === 'spike3d' || view === 'assets3d' ? 'night' : 'paper';
   const prevTheme = useRef(theme);
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -244,6 +247,8 @@ export default function App(): React.JSX.Element {
           <TokenSwatches />
         ) : view === 'spike3d' ? (
           <Spike3DGate />
+        ) : view === 'assets3d' ? (
+          <Assets3DGate />
         ) : (
           <section className="mission-flow-container">
             <CmlRail />

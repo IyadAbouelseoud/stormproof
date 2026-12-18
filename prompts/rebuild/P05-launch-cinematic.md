@@ -39,12 +39,21 @@ You are a real-time cinematics engineer. You build a short, skippable, interrupt
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Rocket and pad at the `QUALITY_BAR.md` §2 finish: panel lines, interstage, engine bells, umbilical tower with lights, flame trench. Fictional and logo-free.
+- Plume: a shader cone with core-to-edge falloff and timeline-driven flicker, plus an instanced smoke and steam system at the pad (soft particles, noise texture built in code). Bloom on the plume core only. Nothing flashes more than 3 times per second.
+- Cinematography is written down: a shot list in `launchTimeline.ts` (pad reveal low angle, countdown tight, ignition wide with smoke, tracking, staging side view, fairing release, insertion over Earth, separation and deploy of the player's own satellite), each with a framing note. Every move is eased and motivated.
+- The coast backdrop (`bg-launch-coast-dawn`) is distant background only; the rocket, pad and smoke are live 3D.
+</quality>
+
 <acceptance>
 - [ ] A failing fit check blocks launch with the exact engine reason and routes to the fix.
 - [ ] The passing path completes and ends in ops; the separated satellite matches the player's assembly.
 - [ ] Skip/abort/repeat never duplicate a launch or simulation and never get stuck (E2E ×10).
 - [ ] The reduced-motion variant completes without heavy camera movement; subtitles carry every beat.
 - [ ] Assets are within budget, deterministic and logo-free; zero external requests; gates green.
+- [ ] A18 gate: `qa/rebuild/phase5/benchmark-compare.jpg` (ignition and deploy frames vs the benchmark's launch panel); all six rubric rows ≥ 4.
 </acceptance>
 
 <stop_conditions>Stop and ask if: the cinematic exceeds 14 s at full motion and cannot be tightened without losing a required beat; any vehicle detail would imply a specific real vehicle's branding.</stop_conditions>

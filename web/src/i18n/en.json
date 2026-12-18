@@ -777,5 +777,22 @@
   "node.wing_right": "Right solar wing",
   "node.camera_body": "Camera body",
   "node.camera_lens": "Camera lens",
-  "node.antenna": "Antenna"
+  "node.antenna": "Antenna",
+  "assets3d.title": "Satellite parts: art review",
+  "assets3d.intro": "Every frame and every catalogue part as a 3D model, built from Blender scripts. Each family has its own scale, so compare tiers within a family.",
+  "assets3d.frames": "Frames",
+  "assets3d.list": "Models on this page",
+  "assets3d.status_loading": "loading",
+  "assets3d.status_loaded": "loaded",
+  "assets3d.status_fallback": "basic model",
+  "assets3d.triangles": "{n} triangles",
+  "assets3d.deployed": "Solar wings and antennas are deployed.",
+  "assets3d.stow": "Stow again",
+  "assets3d.scroll_hint": "Scroll to see every family.",
+  "hangar.deploy": "Test deployment",
+  "hangar.hide_shell": "Hide outer shell",
+  "hangar.show_shell": "Show outer shell",
+  "hangar.frame.1u": "1U frame",
+  "hangar.frame.3u": "3U frame",
+  "hangar.frame.6u": "6U frame"
 }

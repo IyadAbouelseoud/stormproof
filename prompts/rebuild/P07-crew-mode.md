@@ -42,12 +42,18 @@ You are a co-op game designer-engineer. You make four players on one laptop or t
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- The handover overlay keeps the live scene visible and lit behind it (A16), at the same finish as the scene. The role strip and role cards use the instrument style from `QUALITY_BAR.md` §3.5.
+</quality>
+
 <acceptance>
 - [ ] Four players complete assembly, orbit setup, launch and storm response on one device.
 - [ ] Every role has meaningful decisions; no single role controls the whole game.
 - [ ] Handover never resets a scene or loses a draft; the design stays visible.
 - [ ] Vote tally correct for all combinations, including ties and missing votes.
 - [ ] Solo mode contains no dead crew UI; gates green.
+- [ ] A18 gate: `qa/rebuild/phase7/benchmark-compare.jpg`; HUD clarity and Composition ≥ 4 at 1440×900, 1024×768 and 390×844.
 </acceptance>
 
 <stop_conditions>Stop and ask if a role ends up with no decision in a scenario (for example, Science on a fixed-camera challenge). Propose a meaningful responsibility rather than a token button.</stop_conditions>

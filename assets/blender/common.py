@@ -35,6 +35,7 @@ Vec3 = Sequence[float]
 def reset_scene(fps: int = 24) -> bpy.types.Scene:
     """Empty factory scene, metric, metres, fixed frame rate."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _UV_PARAMS.clear()
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
@@ -107,7 +108,27 @@ def add_box(bm: bmesh.types.BMesh, center: Vec3, size: Vec3, mat_index: int = 0)
         face = bm.faces.new([v[i] for i in f])
         face.material_index = mat_index
         out.append(face)
+    bw = _bevel_layer(bm)
+    for face in out:  # box edges carry bevel weight: bevel() only rounds these, never fasteners or cylinders
+        for e in face.edges:
+            e[bw] = 1.0
+            e.smooth = False
     return out
+
+
+def _bevel_layer(bm: bmesh.types.BMesh):
+    return bm.edges.layers.float.get("bevel_weight_edge") or bm.edges.layers.float.new("bevel_weight_edge")
+
+
+def _sharpen(verts) -> None:
+    """Marks hard edges (> 40 degrees, e.g. cylinder caps) sharp so smooth shading keeps them crisp."""
+    limit = math.radians(40)
+    faces = {f for v in verts for f in v.link_faces}
+    for f in faces:
+        f.normal_update()
+    for e in {e for v in verts for e in v.link_edges}:
+        if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > limit:
+            e.smooth = False
 
 
 def add_cylinder(
@@ -127,6 +148,7 @@ def add_cylinder(
     )
     for f in {f for v in res["verts"] for f in v.link_faces}:
         f.material_index = mat_index
+    _sharpen(res["verts"])
 
 
 def mesh_object(
@@ -135,31 +157,236 @@ def mesh_object(
     materials: Iterable[bpy.types.Material],
     location: Vec3 = (0, 0, 0),
     parent: bpy.types.Object | None = None,
-    smooth: bool = False,
+    smooth: bool | str = False,
 ) -> bpy.types.Object:
     """Creates a named mesh object. `build(bm)` adds geometry relative to the object's origin,
-    so `location` is the pivot."""
+    so `location` is the pivot. smooth="auto" smooths curved surfaces and keeps edges sharper than
+    40 degrees (cylinder caps, box corners) crisp."""
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     build(bm)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if smooth == "auto":
+        limit = math.radians(40)
+        for e in bm.edges:
+            if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > limit:
+                e.smooth = False
+        for f in bm.faces:
+            f.smooth = True
     bm.to_mesh(mesh)
     bm.free()
     for m in materials:
         mesh.materials.append(m)
-    for p in mesh.polygons:
-        p.use_smooth = smooth
+    if smooth != "auto":
+        for p in mesh.polygons:
+            p.use_smooth = smooth
     obj = bpy.data.objects.new(name, mesh)
     obj.location = location
     return link(obj, parent)
 
 
-def bevel(obj: bpy.types.Object, width: float, segments: int = 1) -> None:
-    """Small edge bevel so edges catch light; applied at export (export_apply)."""
+def bevel(obj: bpy.types.Object, width: float, segments: int = 2, harden: bool = True) -> None:
+    """Edge bevel so silhouettes and corners catch light (A18, QUALITY_BAR §2.2); applied at export.
+
+    Only edges with bevel weight are rounded (every add_box edge; fasteners and cylinders are not),
+    which keeps the triangle budget for silhouettes. With `harden` the mesh is smooth-shaded: edges
+    marked sharp stay crisp, the bevels shade round, flat faces next to them keep hard normals, and
+    cylinder walls shade smooth."""
+    if harden:
+        for p in obj.data.polygons:
+            p.use_smooth = True
     mod = obj.modifiers.new("bevel", "BEVEL")
     mod.width = width
     mod.segments = segments
-    mod.limit_method = "ANGLE"
+    mod.limit_method = "WEIGHT"
+    mod.harden_normals = harden
+    mod.miter_outer = "MITER_ARC"
+
+
+def add_screw(bm: bmesh.types.BMesh, center: Vec3, radius: float = 0.0012, axis: str = "Z", sign: int = 1, mat_index: int = 0) -> None:
+    """A socket-head cap screw: a short 8-sided head standing on the surface at `center`, facing
+    +axis (sign=1) or -axis (sign=-1). Reads as a fastener at inspector distance."""
+    h = radius * 0.7
+    off = {"X": (sign * h / 2, 0, 0), "Y": (0, sign * h / 2, 0), "Z": (0, 0, sign * h / 2)}[axis]
+    add_cylinder(bm, tuple(a + b for a, b in zip(center, off)), radius, h, segments=8, axis=axis, mat_index=mat_index)
+
+
+def add_cone(
+    bm: bmesh.types.BMesh,
+    center: Vec3,
+    radius_bottom: float,
+    radius_top: float,
+    depth: float,
+    segments: int = 16,
+    mat_index: int = 0,
+    caps: bool = True,
+) -> None:
+    """Adds a truncated cone along Z (bottom at center.z - depth/2); caps=False makes an open tube."""
+    res = bmesh.ops.create_cone(
+        bm,
+        cap_ends=caps,
+        cap_tris=False,
+        segments=segments,
+        radius1=radius_bottom,
+        radius2=radius_top,
+        depth=depth,
+        matrix=Matrix.Translation(Vector(center)),
+    )
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.material_index = mat_index
+    _sharpen(res["verts"])
+
+
+def uv_box_project(obj: bpy.types.Object, tile: float | None = None, fit: float = 1.0) -> None:
+    """Box-projection UVs on a mesh object (cheap, deterministic, no unwrap operator).
+
+    Each face is projected along its dominant normal axis. With `tile` (metres per texture repeat)
+    the texture keeps a constant scale; without it each face spans `fit` of the texture across the
+    object's bounding box (one cell grid / one board image per face).
+
+    The parameters are remembered: export_glb() applies the modifiers (bevels) and projects again
+    from the final vertex positions, because the bevel's UV interpolation is not bit-stable between
+    runs (about 3e-8 drift), while positions are."""
+    _UV_PARAMS[obj.name] = (tile, fit)
+    _project_uvs(obj, tile, fit)
+
+
+_UV_PARAMS: dict[str, tuple] = {}
+
+
+def _project_uvs(obj: bpy.types.Object, tile: float | None, fit: float) -> None:
+    mesh = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    uv = bm.loops.layers.uv.verify()
+    xs = [v.co.x for v in bm.verts]
+    ys = [v.co.y for v in bm.verts]
+    zs = [v.co.z for v in bm.verts]
+    lo = (min(xs), min(ys), min(zs))
+    size = (max(max(xs) - lo[0], 1e-6), max(max(ys) - lo[1], 1e-6), max(max(zs) - lo[2], 1e-6))
+    for face in bm.faces:
+        n = face.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        a, b = [i for i in range(3) if i != ax]
+        for loop in face.loops:
+            co = loop.vert.co
+            if tile:
+                loop[uv].uv = (round(co[a] / tile, 6), round(co[b] / tile, 6))
+            else:
+                loop[uv].uv = (round((co[a] - lo[a]) / size[a] * fit, 6), round((co[b] - lo[b]) / size[b] * fit, 6))
+    bm.to_mesh(mesh)
+    bm.free()
+
+
+def image_material(
+    name: str,
+    image_path: str,
+    size: int,
+    metallic: float = 0.0,
+    roughness: float = 0.5,
+    viewport: Vec3 = (0.5, 0.5, 0.5),
+) -> bpy.types.Material:
+    """Principled material whose base colour is an image, resized in Blender to `size` px square
+    (export with image_format="JPEG"). Reused by name."""
+    mat = bpy.data.materials.get(name)
+    if mat is not None:
+        return mat
+    img = bpy.data.images.load(image_path, check_existing=False)
+    img.name = name
+    if img.size[0] != size or img.size[1] != size:
+        img.scale(size, size)
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.extension = "REPEAT"
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    mat.diffuse_color = (*viewport, 1.0)
+    mat.use_backface_culling = True
+    return mat
+
+
+def incoming_texture(stem: str) -> str:
+    """Absolute path of an owner Gemini texture in assets/incoming/gemini/ (A17 provenance)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.path.normpath(os.path.join(here, "..", "incoming", "gemini", f"{stem}.jpeg"))
+
+
+def orient(z_dir: Vec3, y_dir: Vec3) -> tuple[float, float, float]:
+    """Euler rotation whose local +Z points along `z_dir` and local +Y along `y_dir` (Blender axes)."""
+    z = Vector(z_dir).normalized()
+    y = Vector(y_dir).normalized()
+    x = y.cross(z)
+    m = Matrix((x, y, z)).transposed()  # columns are the local axes
+    e = m.to_euler("XYZ")
+    return (round(e.x, 6), round(e.y, 6), round(e.z, 6))
+
+
+def socket(
+    name: str,
+    slot: str,
+    accepts: Sequence[str],
+    face: str,
+    location: Vec3,
+    rotation: Vec3,
+    parent: bpy.types.Object,
+) -> bpy.types.Object:
+    """Named socket empty (exported as a glTF node with extras slot/accepts/face; export with extras=True).
+    `accepts` is stored comma-separated (string arrays are not ID properties)."""
+    obj = empty(name, location, parent)
+    obj.rotation_euler = rotation
+    obj.empty_display_type = "ARROWS"
+    obj["slot"] = slot
+    obj["accepts"] = ",".join(accepts)
+    obj["face"] = face
+    return obj
+
+
+def local_point_in(obj: bpy.types.Object, root: bpy.types.Object, p: Vec3) -> list[float]:
+    """A point in `obj`'s local Blender coordinates, expressed in `root`'s local glTF axes."""
+    m = root.matrix_world.inverted() @ obj.matrix_world
+    return to_gltf_axes(m @ Vector(p))
+
+
+def local_dir_in(obj: bpy.types.Object, root: bpy.types.Object, d: Vec3) -> list[float]:
+    m = (root.matrix_world.inverted() @ obj.matrix_world).to_3x3()
+    v = (m @ Vector(d)).normalized()
+    return [round(v.x, 4), round(v.z, 4), round(-v.y + 0.0, 4)]
+
+
+def bounds_in(objects: Iterable[bpy.types.Object], root: bpy.types.Object) -> dict:
+    """Axis-aligned bounds of evaluated meshes in `root`'s local glTF axes (metres)."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    inv = root.matrix_world.inverted()
+    lo = [math.inf] * 3
+    hi = [-math.inf] * 3
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        ev = obj.evaluated_get(deps)
+        for corner in ev.bound_box:
+            g = to_gltf_axes(inv @ ev.matrix_world @ Vector(corner))
+            lo = [min(a, b) for a, b in zip(lo, g)]
+            hi = [max(a, b) for a, b in zip(hi, g)]
+    return {"min": [round(a, 4) for a in lo], "max": [round(b, 4) for b in hi], "size": [round(b - a, 4) for a, b in zip(lo, hi)]}
+
+
+def union_bounds(boxes: Iterable[dict]) -> dict:
+    boxes = list(boxes)
+    lo = [min(b["min"][i] for b in boxes) for i in range(3)]
+    hi = [max(b["max"][i] for b in boxes) for i in range(3)]
+    return {"min": lo, "max": hi, "size": [round(h - l, 4) for l, h in zip(lo, hi)]}
+
+
+def descendants(obj: bpy.types.Object) -> list[bpy.types.Object]:
+    out = [obj]
+    for ch in sorted(obj.children, key=lambda o: o.name):
+        out.extend(descendants(ch))
+    return out
 
 
 # --------------------------------------------------------------------------- animation
@@ -220,11 +447,15 @@ def out_dir() -> str:
     return path
 
 
-def export_glb(rel_path: str) -> str:
-    """Deterministic GLB export of the whole scene. Returns the absolute path."""
+def export_glb(rel_path: str, extras: bool = False, image_format: str = "AUTO", image_quality: int = 75) -> str:
+    """Deterministic GLB export of the whole scene. Returns the absolute path.
+
+    `extras=True` writes object custom properties as glTF node extras (the socket empties use this).
+    `image_format="JPEG"` re-encodes textures (resized in Blender) at `image_quality`."""
     path = os.path.join(out_dir(), rel_path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.context.scene.frame_set(1)
+    _bake_modifiers_and_uvs()
     bpy.ops.export_scene.gltf(
         filepath=path,
         export_format="GLB",
@@ -232,7 +463,10 @@ def export_glb(rel_path: str) -> str:
         export_apply=True,
         export_cameras=False,
         export_lights=False,
-        export_extras=False,
+        export_extras=extras,
+        export_image_format=image_format,
+        export_jpeg_quality=image_quality,
+        export_image_quality=image_quality,
         export_texcoords=True,
         export_normals=True,
         export_tangents=False,
@@ -248,6 +482,23 @@ def export_glb(rel_path: str) -> str:
         use_renderable=False,
     )
     return path
+
+
+def _bake_modifiers_and_uvs() -> None:
+    """Applies every object's modifiers (in name order), then re-projects the box UVs of objects
+    that asked for them, from the final geometry. Makes the exported bytes reproducible."""
+    for obj in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if obj.type != "MESH" or not obj.modifiers:
+            continue
+        if obj.data.users > 1:
+            raise RuntimeError(f"{obj.name}: modifiers on shared mesh data cannot be applied")
+        with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]):
+            for mod in list(obj.modifiers):
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+    for name, (tile, fit) in sorted(_UV_PARAMS.items()):
+        obj = bpy.data.objects.get(name)
+        if obj is not None:
+            _project_uvs(obj, tile, fit)
 
 
 def write_manifest_entry(entry: dict) -> None:

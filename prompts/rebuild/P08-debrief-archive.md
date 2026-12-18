@@ -37,11 +37,17 @@ You are a game UI engineer building a results screen that feels like the end of 
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- The debrief opens on the player's satellite on a lit plinth (or the re-entry streak), with a deliberate reveal camera move (a cut in reduced motion), per `QUALITY_BAR.md` §3.6. The figures and cause chain stay engine-true and sit in instrument-style panels.
+</quality>
+
 <acceptance>
 - [ ] Debrief values equal engine values for every outcome type; the demo codes still match their locked numbers.
 - [ ] Old mission codes decode; SP2 codes round-trip.
 - [ ] Storage unavailable or full never crashes mission completion; export/import works.
 - [ ] Best next fix returns to the hangar with the right candidate; gates green.
+- [ ] A18 gate: `qa/rebuild/phase8/benchmark-compare.jpg`; all six rubric rows ≥ 4.
 </acceptance>
 
 <stop_conditions>Stop and ask if any demo-locked value differs (never edit the demo file to match).</stop_conditions>

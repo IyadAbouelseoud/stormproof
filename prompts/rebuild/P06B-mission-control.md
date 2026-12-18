@@ -57,6 +57,13 @@ You are a game engineer building the main play scene after liftoff: a live-feeli
 3. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- Mission control finish per `QUALITY_BAR.md` §3.5: full-bleed Phase 4 Earth, the player's own satellite readable as hardware in `ops.follow` (deployed wings visible, lit by the real Sun direction), an orbit trail, target and Funda markers.
+- HUD as instruments: glass panels, IBM Plex Mono numbers with units, one icon set, Cadet vs Engineer density. Every element maps to the table in `QUALITY_BAR.md` §1.1 with a `data-*` hook. No temperature, no flaming Sun, no undefined progress percentage (§1.2).
+- The storm treatment is data-driven: the halo intensity follows the timeline density, the alert strip follows the DONKI Kp, and field hint lines. The Sun appears only as a light and glare in its real direction.
+</quality>
+
 <acceptance>
 - [ ] Satellite location and altitude follow the engine timeline and track; HUD values match the shipped data and `SimResult` (E2E reads `data-*`).
 - [ ] Each qualifying storm pauses on the right date with the real Kp; distinct decisions are saved per event ID; results are reproducible.
@@ -64,6 +71,7 @@ You are a game engineer building the main play scene after liftoff: a live-feeli
 - [ ] Pause/resume/replay keep the cursor and decisions; reload-while-paused restores.
 - [ ] No visual implies a physical effect the engine did not compute; the battery is labelled an estimate.
 - [ ] 2D fallback and context-loss recovery work; gates green; zero external requests.
+- [ ] A18 gate: `qa/rebuild/phase6b/benchmark-compare.jpg` vs the benchmark's mission-control panel; all six rubric rows ≥ 4.
 </acceptance>
 
 <stop_conditions>Stop and ask if: the 6A contract lacks a value the HUD must show (request an engine addition, don't compute it in the UI); the per-storm pause count for a typical mission exceeds 15 (propose pacing to the owner).</stop_conditions>

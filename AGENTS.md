@@ -49,7 +49,7 @@ content/             parts.json, rockets.json, scenarios/angola.json, i18n/, sou
 design/              brief + generated tokens
 assets/blender/      Blender-as-code scripts (*.py) + build.mjs runner; source/ for hand-authored .blend
 content/assembly/    assembly visuals and sockets (rebuild Phase 2)
-docs/rebuild/        game rebuild brief, validation, dependencies
+docs/rebuild/        game rebuild brief, validation, dependencies, QUALITY_BAR.md (A18 visual bar, binding for every visual phase)
 prompts/rebuild/     rebuild phase prompts
 qa/  .github/workflows/
 ```

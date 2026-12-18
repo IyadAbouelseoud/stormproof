@@ -57,7 +57,7 @@ From Phase 1, every phase runs in **Claude Code on your own computer** (decision
 
 **Nothing is lost between machines:** every chat commits and pushes its branch at each checkpoint, and HANDOFF.md carries the resume prompt. If a chat stops mid-phase, the next chat (on any machine) switches to the same `rebuild/p<NN>-…` branch and continues from it.
 
-The rules every chat follows (branching, gates, offline, science honesty, Blender, stop conditions, final report) live once in `_SHARED.md`. The phase files add the phase-specific work.
+The rules every chat follows (branching, gates, offline, science honesty, Blender, stop conditions, final report) live once in `_SHARED.md`. The phase files add the phase-specific work, including a `<quality>` block that applies the A18 visual bar (`docs/rebuild/QUALITY_BAR.md`) to that phase.
 
 ## Order and dependencies
 | # | Prompt | Depends on | Model (effort) | What it ships |
@@ -89,6 +89,7 @@ The rules every chat follows (branching, gates, offline, science honesty, Blende
 ## Where things live
 - Brief (source of truth): `docs/rebuild/GAME_REBUILD_BRIEF.md`
 - Amendments and decisions: `docs/rebuild/BRIEF_VALIDATION.md`
+- Visual quality bar (A18, binding): `docs/rebuild/QUALITY_BAR.md` + `docs/rebuild/benchmark/quality-benchmark.webp`
 - Baseline (tests, screenshots, defects): `docs/rebuild/PHASE0_BASELINE.md`, `qa/rebuild/phase0/`
 - Progress log: `HANDOFF.md` (the single checkpoint log; no other status files)
 - Contract proposals and owner decisions: `ISSUES.md`

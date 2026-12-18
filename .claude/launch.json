@@ -4,8 +4,31 @@
     {
       "name": "web-dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@stormproof/web", "exec", "vite", "--port", "3000", "--strictPort"],
+      "runtimeArgs": [
+        "--filter",
+        "@stormproof/web",
+        "exec",
+        "vite",
+        "--port",
+        "3000",
+        "--strictPort"
+      ],
       "port": 3000
+    },
+    {
+      "name": "web-prod-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stormproof/web",
+        "exec",
+        "vite",
+        "preview",
+        "--port",
+        "4193",
+        "--strictPort"
+      ],
+      "port": 4193
     }
   ]
 }

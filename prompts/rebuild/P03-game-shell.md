@@ -43,12 +43,20 @@ You are a game UI architect replacing a website-style wizard with a game shell: 
 4. Code review, verification, HANDOFF, PR.
 </steps>
 
+<quality>
+Level of finish (A18; read `docs/rebuild/QUALITY_BAR.md` and look at `docs/rebuild/benchmark/quality-benchmark.webp` as a standard, not a design to copy):
+- The welcome scene's main view is live 3D (Earth + a satellite crossing, inside `GameCanvas`). The owner's title art is the non-WebGL fallback only (`QUALITY_BAR.md` §1, §3.2).
+- HUD, pause and settings panels follow the instrument style in `QUALITY_BAR.md` §3.5: glass panels, brass hairlines, one primary action per panel, no glow-everywhere. Use `frontend-design`/`impeccable` for the HTML layer.
+- Mission cards may use owner art, but no card or HUD element shows a number without an engine or content source.
+</quality>
+
 <acceptance>
 - [ ] Title → setup → mission → briefing → hangar works in all four mode combinations, EN and AR, 1440 and 390.
 - [ ] Mode switching never alters the design, values or score (tests); play-mode switching never loses parts.
 - [ ] Continue and archive work with no login; corrupt or blocked storage does not crash.
 - [ ] Settings are reachable from every scene; credits and the licence note are reachable.
 - [ ] `#classic` still passes the Phase 0 capture with zero problems; the gates are unchanged or higher; i18n is symmetric.
+- [ ] A18 gate: `qa/rebuild/phase3/benchmark-compare.jpg`; rubric rows Composition, HUD clarity and Functional honesty ≥ 4.
 </acceptance>
 
 <stop_conditions>Stop and ask if: removing the classic header would break an existing test that guards a legal/credit requirement (move it, don't delete it); a §12 string conflicts with an engine fact (report it, propose a fix).</stop_conditions>
