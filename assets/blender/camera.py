@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c  # noqa: E402
 import family as fam  # noqa: E402
 
-VERSION = 1
+VERSION = 2  # A18 art pass: machined barrel with focus rings, coated glass, steel fasteners
 FLANGE_T = 0.003
 
 OPTICAL = {
@@ -38,7 +38,7 @@ OPTICAL = {
 
 def build() -> dict:
     c.reset_scene(fps=fam.FPS)
-    names = ["anodised_black", "aluminium", "lens_glass", "baffle_black", "white_paint", "copper", "satin_panel"]
+    names = ["anodised_black", "aluminium", "lens_glass", "baffle_black", "white_paint", "copper", "steel", "connector_black", "gold_plate"]
     m = {n: fam.mat(n) for n in names}
     variants = {}
 
@@ -49,13 +49,17 @@ def build() -> dict:
 
         def body(bm, bw=bw, bd=bd, br=br, bl=bl):
             c.add_box(bm, (0, 0, -bd / 2), (bw, bw, bd), mat_index=0)  # housing, inside the frame
-            c.add_box(bm, (0, 0, FLANGE_T / 2), (bw + 0.008, bw + 0.008, FLANGE_T), mat_index=2)  # flange
-            c.add_cylinder(bm, (0, 0, FLANGE_T + bl / 2), br, bl, segments=24, mat_index=1)  # barrel
+            c.add_box(bm, (0, 0, FLANGE_T / 2), (bw + 0.008, bw + 0.008, FLANGE_T), mat_index=1)  # flange
+            c.add_cylinder(bm, (0, 0, FLANGE_T + bl / 2), br, bl, segments=32, mat_index=1)  # barrel
+            for k in range(2 if bl > 0.015 else 1):  # focus / clamp rings on the barrel
+                c.add_cylinder(bm, (0, 0, FLANGE_T + bl * (0.3 + 0.4 * k)), br + 0.0012, 0.0022, segments=32, mat_index=0)
             for sx in (-1, 1):
                 for sy in (-1, 1):  # flange screws
-                    c.add_cylinder(bm, (sx * (bw / 2), sy * (bw / 2), FLANGE_T + 0.0004), 0.0018, 0.0008, segments=6, mat_index=1)
+                    c.add_screw(bm, (sx * (bw / 2), sy * (bw / 2), FLANGE_T), 0.0015, mat_index=2)
+            c.add_box(bm, (bw / 2 + 0.003, 0, -bd * 0.6), (0.006, 0.014, 0.008), mat_index=3)  # harness connector
+            c.add_box(bm, (bw / 2 + 0.0061, 0, -bd * 0.6), (0.0004, 0.010, 0.004), mat_index=4)
 
-        body_obj = c.mesh_object(f"{part_id}_body", body, [m["anodised_black"], m["aluminium"], m["satin_panel"]], parent=root, smooth=False)
+        body_obj = c.mesh_object(f"{part_id}_body", body, [m["anodised_black"], m["aluminium"], m["steel"], m["connector_black"], m["gold_plate"]], parent=root)
         c.bevel(body_obj, 0.0006)
         front = FLANGE_T + bl
         rr, rl = p["baffle"]
@@ -81,8 +85,11 @@ def build() -> dict:
     def radar_body(bm):
         c.add_box(bm, (0, 0, -0.035), (0.08, 0.08, 0.07), mat_index=0)
         c.add_box(bm, (0, 0, FLANGE_T / 2), (0.088, 0.088, FLANGE_T), mat_index=1)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                c.add_screw(bm, (sx * 0.0405, sy * 0.0405, FLANGE_T), 0.0015, mat_index=2)
 
-    rb = c.mesh_object(f"{part_id}_body", radar_body, [m["anodised_black"], m["aluminium"]], parent=root)
+    rb = c.mesh_object(f"{part_id}_body", radar_body, [m["anodised_black"], m["aluminium"], m["steel"]], parent=root)
     c.bevel(rb, 0.0006)
 
     def antenna(bm):

@@ -21,7 +21,7 @@
       "boundsM": {
         "stowed": {
           "max": [
-            0.0315,
+            0.0338,
             0.019,
             0.0315
           ],
@@ -31,7 +31,7 @@
             -0.0315
           ],
           "size": [
-            0.063,
+            0.0653,
             0.049,
             0.063
           ]
@@ -76,7 +76,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-camera",
-      "triangles": 688,
+      "triangles": 932,
       "provenance": "blender-script",
       "script": "assets/blender/camera.py",
       "textures": []
@@ -95,7 +95,7 @@
       "boundsM": {
         "stowed": {
           "max": [
-            0.039,
+            0.0413,
             0.039,
             0.039
           ],
@@ -105,7 +105,7 @@
             -0.039
           ],
           "size": [
-            0.078,
+            0.0803,
             0.084,
             0.078
           ]
@@ -150,7 +150,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-camera",
-      "triangles": 688,
+      "triangles": 1056,
       "provenance": "blender-script",
       "script": "assets/blender/camera.py",
       "textures": []
@@ -169,7 +169,7 @@
       "boundsM": {
         "stowed": {
           "max": [
-            0.044,
+            0.0463,
             0.081,
             0.044
           ],
@@ -179,7 +179,7 @@
             -0.044
           ],
           "size": [
-            0.088,
+            0.0903,
             0.141,
             0.088
           ]
@@ -224,7 +224,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-camera",
-      "triangles": 964,
+      "triangles": 1332,
       "provenance": "blender-script",
       "script": "assets/blender/camera.py",
       "textures": []
@@ -297,7 +297,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-camera",
-      "triangles": 292,
+      "triangles": 532,
       "provenance": "blender-script",
       "script": "assets/blender/camera.py",
       "textures": []
@@ -447,7 +447,7 @@
       "script": "assets/blender/panels.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-solar-cells.jpeg",
+          "file": "assets/incoming/gemini/tex-solar-cells-space.jpeg",
           "material": "solar_cells",
           "provenance": "ai-generated",
           "sizePx": 512,
@@ -644,7 +644,7 @@
       "script": "assets/blender/panels.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-solar-cells.jpeg",
+          "file": "assets/incoming/gemini/tex-solar-cells-space.jpeg",
           "material": "solar_cells",
           "provenance": "ai-generated",
           "sizePx": 512,
@@ -885,7 +885,7 @@
       "script": "assets/blender/panels.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-solar-cells.jpeg",
+          "file": "assets/incoming/gemini/tex-solar-cells-space.jpeg",
           "material": "solar_cells",
           "provenance": "ai-generated",
           "sizePx": 512,
@@ -911,12 +911,12 @@
             0.0232
           ],
           "min": [
-            -0.0385,
+            -0.0405,
             0,
             -0.0232
           ],
           "size": [
-            0.08,
+            0.082,
             0.0242,
             0.0464
           ]
@@ -961,13 +961,21 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-battery",
-      "triangles": 376,
+      "triangles": 1116,
       "provenance": "blender-script",
       "script": "assets/blender/battery.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
+          "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
@@ -992,12 +1000,12 @@
             0.0424
           ],
           "min": [
-            -0.0385,
+            -0.0405,
             0,
             -0.0424
           ],
           "size": [
-            0.08,
+            0.082,
             0.0242,
             0.0848
           ]
@@ -1042,13 +1050,21 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-battery",
-      "triangles": 464,
+      "triangles": 1204,
       "provenance": "blender-script",
       "script": "assets/blender/battery.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
+          "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
@@ -1073,12 +1089,12 @@
             0.0424
           ],
           "min": [
-            -0.0385,
+            -0.0405,
             0,
             -0.0424
           ],
           "size": [
-            0.08,
+            0.082,
             0.0434,
             0.0848
           ]
@@ -1123,13 +1139,21 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-battery",
-      "triangles": 640,
+      "triangles": 1404,
       "provenance": "blender-script",
       "script": "assets/blender/battery.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
+          "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
@@ -1149,7 +1173,7 @@
       "boundsM": {
         "deployed": {
           "max": [
-            0.026,
+            0.0265,
             0.1013,
             0.0175
           ],
@@ -1159,7 +1183,7 @@
             -0.0175
           ],
           "size": [
-            0.0462,
+            0.0467,
             0.1013,
             0.035
           ]
@@ -1282,7 +1306,7 @@
         ]
       },
       "fallbackMeshId": "fallback-radio",
-      "triangles": 252,
+      "triangles": 500,
       "provenance": "blender-script",
       "script": "assets/blender/radio.py",
       "textures": []
@@ -1300,7 +1324,7 @@
       "boundsM": {
         "deployed": {
           "max": [
-            0.031,
+            0.0315,
             0.0984,
             0.0255
           ],
@@ -1310,7 +1334,7 @@
             -0.0255
           ],
           "size": [
-            0.056,
+            0.0565,
             0.0984,
             0.051
           ]
@@ -1433,7 +1457,7 @@
         ]
       },
       "fallbackMeshId": "fallback-radio",
-      "triangles": 368,
+      "triangles": 580,
       "provenance": "blender-script",
       "script": "assets/blender/radio.py",
       "textures": []
@@ -1451,7 +1475,7 @@
       "boundsM": {
         "deployed": {
           "max": [
-            0.036,
+            0.0365,
             0.0743,
             0.028
           ],
@@ -1461,14 +1485,14 @@
             -0.028
           ],
           "size": [
-            0.066,
+            0.0665,
             0.0746,
             0.056
           ]
         },
         "stowed": {
           "max": [
-            0.036,
+            0.0365,
             0.0184,
             0.028
           ],
@@ -1478,7 +1502,7 @@
             -0.028
           ],
           "size": [
-            0.066,
+            0.0665,
             0.0187,
             0.056
           ]
@@ -1568,7 +1592,7 @@
       "clearanceEnvelope": {
         "kind": "swept-aabb",
         "max": [
-          0.036,
+          0.0365,
           0.0743,
           0.028
         ],
@@ -1578,13 +1602,13 @@
           -0.028
         ],
         "size": [
-          0.066,
+          0.0665,
           0.0746,
           0.056
         ]
       },
       "fallbackMeshId": "fallback-radio",
-      "triangles": 728,
+      "triangles": 1388,
       "provenance": "blender-script",
       "script": "assets/blender/radio.py",
       "textures": []
@@ -1603,7 +1627,7 @@
         "stowed": {
           "max": [
             0.04,
-            0.01,
+            0.0116,
             0.04
           ],
           "min": [
@@ -1613,7 +1637,7 @@
           ],
           "size": [
             0.08,
-            0.01,
+            0.0116,
             0.08
           ]
         }
@@ -1657,13 +1681,14 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-computer",
-      "triangles": 172,
+      "triangles": 256,
       "provenance": "blender-script",
       "script": "assets/blender/computer.py",
       "textures": [
         {
           "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
           "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
@@ -1684,7 +1709,7 @@
         "stowed": {
           "max": [
             0.04,
-            0.025,
+            0.0266,
             0.04
           ],
           "min": [
@@ -1694,7 +1719,7 @@
           ],
           "size": [
             0.08,
-            0.025,
+            0.0266,
             0.08
           ]
         }
@@ -1738,13 +1763,14 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-computer",
-      "triangles": 232,
+      "triangles": 352,
       "provenance": "blender-script",
       "script": "assets/blender/computer.py",
       "textures": [
         {
           "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
           "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
@@ -1819,13 +1845,14 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-computer",
-      "triangles": 436,
+      "triangles": 1300,
       "provenance": "blender-script",
       "script": "assets/blender/computer.py",
       "textures": [
         {
           "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
           "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
@@ -1846,7 +1873,7 @@
         "stowed": {
           "max": [
             0.025,
-            0.0116,
+            0.0117,
             0.025
           ],
           "min": [
@@ -1856,7 +1883,7 @@
           ],
           "size": [
             0.05,
-            0.0296,
+            0.0297,
             0.05
           ]
         }
@@ -1900,7 +1927,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-pointing",
-      "triangles": 300,
+      "triangles": 1328,
       "provenance": "blender-script",
       "script": "assets/blender/pointing.py",
       "textures": []
@@ -1918,18 +1945,18 @@
       "boundsM": {
         "stowed": {
           "max": [
-            0.0285,
-            0.0156,
+            0.0301,
+            0.0157,
             0.025
           ],
           "min": [
             -0.025,
-            -0.053,
+            -0.0546,
             -0.025
           ],
           "size": [
-            0.0535,
-            0.0686,
+            0.0551,
+            0.0703,
             0.05
           ]
         }
@@ -1973,7 +2000,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-pointing",
-      "triangles": 576,
+      "triangles": 2496,
       "provenance": "blender-script",
       "script": "assets/blender/pointing.py",
       "textures": []
@@ -1992,18 +2019,18 @@
       "boundsM": {
         "stowed": {
           "max": [
-            0.0285,
+            0.0301,
             0.071,
             0.025
           ],
           "min": [
             -0.025,
-            -0.053,
+            -0.0546,
             -0.025
           ],
           "size": [
-            0.0535,
-            0.124,
+            0.0551,
+            0.1256,
             0.05
           ]
         }
@@ -2047,7 +2074,7 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-pointing",
-      "triangles": 776,
+      "triangles": 2872,
       "provenance": "blender-script",
       "script": "assets/blender/pointing.py",
       "textures": []
@@ -2120,12 +2147,12 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-fuel",
-      "triangles": 344,
+      "triangles": 664,
       "provenance": "blender-script",
       "script": "assets/blender/fuel.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
           "provenance": "ai-generated",
           "sizePx": 512,
@@ -2201,12 +2228,12 @@
       "deployDurationS": null,
       "clearanceEnvelope": null,
       "fallbackMeshId": "fallback-fuel",
-      "triangles": 628,
+      "triangles": 1100,
       "provenance": "blender-script",
       "script": "assets/blender/fuel.py",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
           "provenance": "ai-generated",
           "sizePx": 512,

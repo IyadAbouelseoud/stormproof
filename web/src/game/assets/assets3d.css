@@ -59,11 +59,12 @@
 .assets3d__label {
   display: inline-block;
   padding-block: 0.1em;
-  padding-inline: 0.45em;
+  padding-inline: 0.35em;
   border-radius: var(--radius-4);
   background: color-mix(in srgb, var(--color-ground-sunken) 78%, transparent);
   color: var(--color-ink);
-  font-size: 0.75rem;
+  font-size: 0.6875rem; /* 11 px: three-wide families must not clip at 1440 */
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .assets3d__block-title {

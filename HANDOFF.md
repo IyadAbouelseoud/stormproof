@@ -132,5 +132,25 @@ Updated by the agent at every checkpoint (tests green, committed).
 
 ## Checkpoint 2026-12-18: Rebuild Phase 2A (branch rebuild/p02a-satellite-assets, based on origin/main because Phase 1 is merged there)
 Done: frames 1U/3U/6U + 7 family GLBs (meshopt, ~577 KB total), sockets.json + parts-visual.json generator (--check), web/test/assembly-assets.test.ts (12 tests), fallbackMeshes.ts, #assets3d preview route (EN/AR i18n keys), Blender MCP renders in qa/rebuild/phase2a/, qa/rebuild/e2e-assets3d.mjs written (not yet run).
-Next (resume prompt): "Continue Phase 2A on rebuild/p02a-satellite-assets: run `node qa/rebuild/e2e-assets3d.mjs` headed, inspect the JPEGs in qa/rebuild/phase2a/ and fix visual issues; rerun pnpm test (i18n symmetry), pipeline pytest, web build, qa/rebuild/phase0-capture.mjs; update assets/blender/README.md; code review; finish this HANDOFF entry; open PR into main (`gh pr create --base main --head rebuild/p02a-satellite-assets`)."
-Disclosed limits: one battery.glb byte mismatch in the first double build, not reproduced in 7 + 3 later builds; panels 0.080x0.095 m for all frames; internal bay layout game-balanced; blender-radio.png predates the 1.8 mm knuckle; .claude/launch.json has an uncommitted web-prod-preview entry.
+A18 quality pass (same day, after the owner's benchmark image):
+- Docs: `docs/rebuild/QUALITY_BAR.md` (A18; binding) and `docs/rebuild/benchmark/quality-benchmark.webp`. A `<quality>` block and a gate line went into every phase prompt P02A–P10 and into `_SHARED.md`, the brief and AGENTS (commit 3dcdeff).
+- Art pass on every Blender script (v2):
+  - a PBR library in `family.py`, plus the owner's round-2 Gemini textures (`tex-solar-cells-space`, `tex-mli-blanket`, `tex-machined-aluminium`; `pcb` graded);
+  - weighted bevels, screws, connectors and a status LED;
+  - frame face panels with gold MLI and aluminium fields, and enclosed wheel cans.
+- Three-point `StudioLights`.
+- `#assets3d` labels are 11 px, with no clipping.
+- Determinism fixed: `export_glb` applies modifiers, then re-projects the UVs. The old battery/frame-3u byte mismatch is explained (bevel UV drift of ~3e-8). Three builds are byte-identical.
+- Satellite GLBs total 1.24 MB with meshopt (budget 2.5 MB). Triangles: frame-6u 14,320 and pointing 6,696 (≤ 8k per part).
+- Renders on the new bench rig: `blender-<family>.png`, `hero-6u.jpg`, `hero-6u-open.jpg`, `hero-3u.jpg`, `benchmark-compare.jpg`. Rubric in `qa/rebuild/phase2a/QUALITY_GATE.md`: Material 4, Lighting 4 on the bench and 3 in-browser, Honesty 5; the scene rows are Phase 2B. Owner sign-off is pending.
+- Gemini round 2 is recorded in `assets/incoming/gemini/manifest.json`. `tex-anodized-black` is unused so far; `tex-rocket-skin` and `tex-launchpad-concrete` are for Phase 5.
+- e2e-assets3d: 46/46.
+
+Next (resume prompt): "Phase 2A is in the PR from rebuild/p02a-satellite-assets into main. Review the PR and the QUALITY_GATE rubric; on owner sign-off merge, then run Phase 2B: Read prompts/rebuild/_SHARED.md, then prompts/rebuild/P02B-*.md, and execute that phase exactly."
+
+Disclosed limits:
+- Panels are 0.080 x 0.095 m on all frames.
+- The internal bay layout is game-balanced.
+- No normal maps yet.
+- Textures are duplicated in each GLB (fine within the budget).
+- The review grid on `#assets3d` is a catalogue, not the Phase 2B hangar.

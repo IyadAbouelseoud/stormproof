@@ -163,6 +163,40 @@ A bold, simple app icon: a stylised 3U CubeSat with two solar wings in front of 
 
 ---
 
+## Round 2: A18 quality pass (requested 18 Dec 2026, optional, nothing blocks on it)
+
+Written after the Phase 2A art pass against the owner's quality benchmark (`docs/rebuild/QUALITY_BAR.md`). Each file replaces or adds one material. Until a file arrives, the scripts use the round-1 texture plus an in-script grade (for example, `family.py` grades the round-1 solar cells toward space-grade blue). Same rules and drop folder as above. All are 1:1, seamless, evenly lit and straight-on. The agent tiles them and downsizes them to 512–1024 px.
+
+### `tex-solar-cells-space.png` · 1:1
+```
+Flat, orthographic, evenly lit material texture of spacecraft-grade triple-junction solar cells, viewed perfectly straight on, filling the frame edge to edge. Cells are deep blue with a faint violet anti-reflective sheen, packed tightly in a regular grid of exactly 4 columns by 4 rows, each cell a rectangle with two small clipped corners. The narrow gaps between cells show a dark charcoal substrate, not white. Thin silver interconnect tabs bridge the gaps between neighbouring cells, and each cell has very fine silver grid fingers and two thin busbars. Uniform across the whole image so it tiles seamlessly. No perspective, no shadows, no vignette, no reflections of light sources, no frame. Photographic material reference quality. No text, no logos, no people, no watermark. Square image.
+```
+
+### `tex-mli-blanket.png` · 1:1
+```
+Flat, orthographic, evenly lit material texture of spacecraft multi-layer insulation blanket, viewed straight on, filling the frame edge to edge. Bright gold-coloured aluminised polyimide film with soft, shallow crinkles (not deep crumples), a few faint straight stitch lines and one strip of matching gold tape running edge to edge, warm metallic sheen with even brightness across the image, no dark creases or brown shadows. Uniform so it tiles seamlessly. No perspective, no vignette, no light-source reflections. Photographic material reference quality. No text, no logos, no people, no watermark. Square image.
+```
+
+### `tex-anodized-black.png` · 1:1
+```
+Flat, orthographic, evenly lit material texture of black hard-anodised machined aluminium, viewed straight on, filling the frame edge to edge. Deep charcoal-black satin surface with very fine, regular circular milling marks and a subtle micro-grain, slightly lighter at the tool-path overlaps, no scratches, dents or stains. Uniform so it tiles seamlessly. No perspective, no vignette, no light-source reflections. Photographic material reference quality. No text, no logos, no people, no watermark. Square image.
+```
+
+### `tex-machined-aluminium.png` · 1:1
+```
+Flat, orthographic, evenly lit material texture of bead-blasted then lightly brushed aerospace aluminium, viewed straight on, filling the frame edge to edge. Cool silver-grey with a fine uniform satin grain running horizontally, very subtle variation in brightness, no scratches, no fingerprints, no stains. Uniform so it tiles seamlessly. No perspective, no vignette, no light-source reflections. Photographic material reference quality. No text, no logos, no people, no watermark. Square image.
+```
+
+### `tex-rocket-skin.png` · 1:1 (Phase 5)
+```
+Flat, orthographic, evenly lit material texture of a launch vehicle's painted composite skin, viewed straight on, filling the frame edge to edge. Off-white satin paint over carbon composite, with faint horizontal panel seams every quarter of the image, a few rows of small flush rivet heads along the seams, very light grey soot weathering toward the bottom edge. Uniform left to right so it tiles horizontally. No perspective, no vignette, no logos, no flags, no lettering, no numbers, no people, no watermark. Photographic material reference quality. Square image.
+```
+
+### `tex-launchpad-concrete.png` · 1:1 (Phase 5)
+```
+Flat, orthographic, evenly lit material texture of a rocket launch pad's concrete deck, viewed straight down, filling the frame edge to edge. Pale grey poured concrete with expansion joints in a regular grid, faint heat discolouration and soot streaks, small drainage grates, no painted markings, no lettering. Uniform so it tiles seamlessly. No perspective, no vignette, no people, no vehicles, no logos, no watermark. Photographic material reference quality. Square image.
+```
+
 ## Hand-off checklist (for the phase agents)
 - [ ] Only the files that exist are used; a missing file never blocks a phase (fall back to procedural materials or 3D scenes).
 - [ ] Each used file is processed (cropped, resized, WebP/JPEG for UI, 1024 px tiles for textures) into `web/public/img/game/` or baked into the GLB. The raw PNGs stay in `assets/incoming/gemini/`. Check the repo size first; if a raw is over 2 MB, keep it outside the repo and record its checksum.

@@ -35,6 +35,7 @@ Vec3 = Sequence[float]
 def reset_scene(fps: int = 24) -> bpy.types.Scene:
     """Empty factory scene, metric, metres, fixed frame rate."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _UV_PARAMS.clear()
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
@@ -107,7 +108,27 @@ def add_box(bm: bmesh.types.BMesh, center: Vec3, size: Vec3, mat_index: int = 0)
         face = bm.faces.new([v[i] for i in f])
         face.material_index = mat_index
         out.append(face)
+    bw = _bevel_layer(bm)
+    for face in out:  # box edges carry bevel weight: bevel() only rounds these, never fasteners or cylinders
+        for e in face.edges:
+            e[bw] = 1.0
+            e.smooth = False
     return out
+
+
+def _bevel_layer(bm: bmesh.types.BMesh):
+    return bm.edges.layers.float.get("bevel_weight_edge") or bm.edges.layers.float.new("bevel_weight_edge")
+
+
+def _sharpen(verts) -> None:
+    """Marks hard edges (> 40 degrees, e.g. cylinder caps) sharp so smooth shading keeps them crisp."""
+    limit = math.radians(40)
+    faces = {f for v in verts for f in v.link_faces}
+    for f in faces:
+        f.normal_update()
+    for e in {e for v in verts for e in v.link_edges}:
+        if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > limit:
+            e.smooth = False
 
 
 def add_cylinder(
@@ -127,6 +148,7 @@ def add_cylinder(
     )
     for f in {f for v in res["verts"] for f in v.link_faces}:
         f.material_index = mat_index
+    _sharpen(res["verts"])
 
 
 def mesh_object(
@@ -163,12 +185,30 @@ def mesh_object(
     return link(obj, parent)
 
 
-def bevel(obj: bpy.types.Object, width: float, segments: int = 1) -> None:
-    """Small edge bevel so edges catch light; applied at export (export_apply)."""
+def bevel(obj: bpy.types.Object, width: float, segments: int = 2, harden: bool = True) -> None:
+    """Edge bevel so silhouettes and corners catch light (A18, QUALITY_BAR §2.2); applied at export.
+
+    Only edges with bevel weight are rounded (every add_box edge; fasteners and cylinders are not),
+    which keeps the triangle budget for silhouettes. With `harden` the mesh is smooth-shaded: edges
+    marked sharp stay crisp, the bevels shade round, flat faces next to them keep hard normals, and
+    cylinder walls shade smooth."""
+    if harden:
+        for p in obj.data.polygons:
+            p.use_smooth = True
     mod = obj.modifiers.new("bevel", "BEVEL")
     mod.width = width
     mod.segments = segments
-    mod.limit_method = "ANGLE"
+    mod.limit_method = "WEIGHT"
+    mod.harden_normals = harden
+    mod.miter_outer = "MITER_ARC"
+
+
+def add_screw(bm: bmesh.types.BMesh, center: Vec3, radius: float = 0.0012, axis: str = "Z", sign: int = 1, mat_index: int = 0) -> None:
+    """A socket-head cap screw: a short 8-sided head standing on the surface at `center`, facing
+    +axis (sign=1) or -axis (sign=-1). Reads as a fastener at inspector distance."""
+    h = radius * 0.7
+    off = {"X": (sign * h / 2, 0, 0), "Y": (0, sign * h / 2, 0), "Z": (0, 0, sign * h / 2)}[axis]
+    add_cylinder(bm, tuple(a + b for a, b in zip(center, off)), radius, h, segments=8, axis=axis, mat_index=mat_index)
 
 
 def add_cone(
@@ -194,6 +234,7 @@ def add_cone(
     )
     for f in {f for v in res["verts"] for f in v.link_faces}:
         f.material_index = mat_index
+    _sharpen(res["verts"])
 
 
 def uv_box_project(obj: bpy.types.Object, tile: float | None = None, fit: float = 1.0) -> None:
@@ -201,7 +242,19 @@ def uv_box_project(obj: bpy.types.Object, tile: float | None = None, fit: float 
 
     Each face is projected along its dominant normal axis. With `tile` (metres per texture repeat)
     the texture keeps a constant scale; without it each face spans `fit` of the texture across the
-    object's bounding box (one cell grid / one board image per face)."""
+    object's bounding box (one cell grid / one board image per face).
+
+    The parameters are remembered: export_glb() applies the modifiers (bevels) and projects again
+    from the final vertex positions, because the bevel's UV interpolation is not bit-stable between
+    runs (about 3e-8 drift), while positions are."""
+    _UV_PARAMS[obj.name] = (tile, fit)
+    _project_uvs(obj, tile, fit)
+
+
+_UV_PARAMS: dict[str, tuple] = {}
+
+
+def _project_uvs(obj: bpy.types.Object, tile: float | None, fit: float) -> None:
     mesh = obj.data
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -402,6 +455,7 @@ def export_glb(rel_path: str, extras: bool = False, image_format: str = "AUTO", 
     path = os.path.join(out_dir(), rel_path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.context.scene.frame_set(1)
+    _bake_modifiers_and_uvs()
     bpy.ops.export_scene.gltf(
         filepath=path,
         export_format="GLB",
@@ -428,6 +482,23 @@ def export_glb(rel_path: str, extras: bool = False, image_format: str = "AUTO", 
         use_renderable=False,
     )
     return path
+
+
+def _bake_modifiers_and_uvs() -> None:
+    """Applies every object's modifiers (in name order), then re-projects the box UVs of objects
+    that asked for them, from the final geometry. Makes the exported bytes reproducible."""
+    for obj in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if obj.type != "MESH" or not obj.modifiers:
+            continue
+        if obj.data.users > 1:
+            raise RuntimeError(f"{obj.name}: modifiers on shared mesh data cannot be applied")
+        with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]):
+            for mod in list(obj.modifiers):
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+    for name, (tile, fit) in sorted(_UV_PARAMS.items()):
+        obj = bpy.data.objects.get(name)
+        if obj is not None:
+            _project_uvs(obj, tile, fit)
 
 
 def write_manifest_entry(entry: dict) -> None:

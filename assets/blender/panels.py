@@ -25,7 +25,7 @@ import common as c  # noqa: E402
 import family as fam  # noqa: E402
 from frames import WING_L, WING_W  # noqa: E402
 
-VERSION = 1
+VERSION = 2  # A18 art pass: white back sheet, coated cell glass
 T = 0.0024  # panel thickness
 GAP = 0.0012  # stowed gap between stacked panels / off the face
 SWING_END = 30
@@ -51,7 +51,7 @@ def build() -> dict:
 
     # one shared panel mesh for every wing node of every variant
     proto = c.mesh_object("panel_proto", panel, [m_cells, m_sub, m_al])
-    c.uv_box_project(proto, fit=0.5)  # 4 x 4 cells of the texture per panel face
+    c.uv_box_project(proto, fit=1.0)  # the whole 4 x 4-cell texture on each panel face
     shared_mesh = proto.data
     shared_mesh.name = "solar_panel"
     import bpy

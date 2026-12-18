@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c  # noqa: E402
 import family as fam  # noqa: E402
 
-VERSION = 1
+VERSION = 2  # A18 art pass: black anodised module, aluminium lid, gold SMA connectors, fasteners
 DEPLOY_FRAMES = 36
 KNUCKLE_R = 0.0018
 TIERS = {
@@ -36,7 +36,7 @@ WHIP_R = 0.0016
 
 def build() -> dict:
     c.reset_scene(fps=fam.FPS)
-    names = ["satin_panel", "brass", "aluminium", "white_paint", "copper", "anodised_black"]
+    names = ["anodised_black", "brass", "aluminium", "white_paint", "copper", "gold_plate", "steel"]
     m = {n: fam.mat(n) for n in names}
     variants = {}
     for part_id, p in TIERS.items():
@@ -45,16 +45,21 @@ def build() -> dict:
         kind = p["antenna"]
 
         def module(bm, mw=mw, md=md, mh=mh, kind=kind):
-            c.add_box(bm, (0, 0, mh / 2), (mw, md, mh), mat_index=0)
-            for i in range(2 if kind != "whip" else 1):  # RF connectors on the +x side
-                c.add_cylinder(bm, (mw / 2 + 0.003, -0.008 + i * 0.016, mh / 2), 0.0028, 0.006, segments=10, axis="X", mat_index=1)
+            c.add_box(bm, (0, 0, mh / 2 - 0.0006), (mw, md, mh - 0.0012), mat_index=0)
+            c.add_box(bm, (0, 0, mh - 0.0006), (mw - 0.003, md - 0.003, 0.0012), mat_index=2)  # machined lid
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    c.add_screw(bm, (sx * (mw / 2 - 0.004), sy * (md / 2 - 0.004), mh), 0.0010, mat_index=4)
+            for i in range(2 if kind != "whip" else 1):  # gold SMA connectors on the +x side
+                c.add_cylinder(bm, (mw / 2 + 0.0015, -0.008 + i * 0.016, mh / 2), 0.0034, 0.003, segments=6, axis="X", mat_index=3)
+                c.add_cylinder(bm, (mw / 2 + 0.0045, -0.008 + i * 0.016, mh / 2), 0.0026, 0.004, segments=16, axis="X", mat_index=3)
             if kind == "patch":  # heat-sink fins on the high-rate radio
                 for i in range(5):
                     c.add_box(bm, (-mw / 2 + 0.012 + i * 0.009, 0, -0.0), (0.0012, md - 0.006, 0.0005), mat_index=2)
                 for sy in (-1, 1):
                     c.add_box(bm, (0, sy * (md / 2 + 0.0015), mh / 2), (mw - 0.01, 0.003, mh - 0.004), mat_index=2)
 
-        mod = c.mesh_object(f"{part_id}_module", module, [m["satin_panel"], m["brass"], m["aluminium"]], parent=root)
+        mod = c.mesh_object(f"{part_id}_module", module, [m["anodised_black"], m["brass"], m["aluminium"], m["gold_plate"], m["steel"]], parent=root)
         c.bevel(mod, 0.0006)
 
         hinge_w = 0.03 if kind == "patch" else 0.012

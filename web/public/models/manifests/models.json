@@ -3,8 +3,8 @@
   "models": [
     {
       "blenderVersion": "5.3.0",
-      "bytes": 82780,
-      "bytesUncompressed": 134500,
+      "bytes": 163192,
+      "bytesUncompressed": 254824,
       "clips": [],
       "compress": "meshopt",
       "family": "battery",
@@ -15,8 +15,12 @@
         "aluminium",
         "anodised_black",
         "cell_sleeve",
+        "connector_black",
         "copper",
-        "mli_gold"
+        "kapton",
+        "mli_gold",
+        "pcb",
+        "steel"
       ],
       "nodes": [
         "battery-small",
@@ -31,17 +35,25 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/battery.py",
-      "sha256": "1175e2bb8e33222442ee0ee87939d63ead9b7f8b77b19c3317d6e686659c9da7",
+      "sha256": "d02029babb1b183c25bef115938ee0e48b12614b282988ffe5ccb22b51492194",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
+          "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
         }
       ],
-      "triangles": 1480,
+      "triangles": 3724,
       "variants": {
         "battery-large": {
           "boundsM": {
@@ -52,12 +64,12 @@
                 0.0424
               ],
               "min": [
-                -0.0385,
+                -0.0405,
                 0,
                 -0.0424
               ],
               "size": [
-                0.08,
+                0.082,
                 0.0434,
                 0.0848
               ]
@@ -89,12 +101,12 @@
                 0.0424
               ],
               "min": [
-                -0.0385,
+                -0.0405,
                 0,
                 -0.0424
               ],
               "size": [
-                0.08,
+                0.082,
                 0.0242,
                 0.0848
               ]
@@ -126,12 +138,12 @@
                 0.0232
               ],
               "min": [
-                -0.0385,
+                -0.0405,
                 0,
                 -0.0232
               ],
               "size": [
-                0.08,
+                0.082,
                 0.0242,
                 0.0464
               ]
@@ -155,12 +167,12 @@
           ]
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
-      "bytes": 42152,
-      "bytesUncompressed": 123976,
+      "bytes": 55028,
+      "bytesUncompressed": 126896,
       "clips": [],
       "compress": "meshopt",
       "family": "camera",
@@ -171,9 +183,11 @@
         "aluminium",
         "anodised_black",
         "baffle_black",
+        "connector_black",
         "copper",
+        "gold_plate",
         "lens_glass",
-        "satin_panel",
+        "steel",
         "white_paint"
       ],
       "nodes": [
@@ -195,15 +209,15 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/camera.py",
-      "sha256": "43582ffacd4bf1dfd08ea38f99f8761e4854acdc6295c13a9f2ef33e332b5c68",
+      "sha256": "757e409df3f44839826a5fd4702fa78efb4fb6315ba67d54b597219dbbe89936",
       "textures": [],
-      "triangles": 2632,
+      "triangles": 3852,
       "variants": {
         "camera-budget": {
           "boundsM": {
             "stowed": {
               "max": [
-                0.0315,
+                0.0338,
                 0.019,
                 0.0315
               ],
@@ -213,7 +227,7 @@
                 -0.0315
               ],
               "size": [
-                0.063,
+                0.0653,
                 0.049,
                 0.063
               ]
@@ -278,7 +292,7 @@
           "boundsM": {
             "stowed": {
               "max": [
-                0.044,
+                0.0463,
                 0.081,
                 0.044
               ],
@@ -288,7 +302,7 @@
                 -0.044
               ],
               "size": [
-                0.088,
+                0.0903,
                 0.141,
                 0.088
               ]
@@ -316,7 +330,7 @@
           "boundsM": {
             "stowed": {
               "max": [
-                0.039,
+                0.0413,
                 0.039,
                 0.039
               ],
@@ -326,7 +340,7 @@
                 -0.039
               ],
               "size": [
-                0.078,
+                0.0803,
                 0.084,
                 0.078
               ]
@@ -351,12 +365,12 @@
           ]
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
-      "bytes": 117344,
-      "bytesUncompressed": 147744,
+      "bytes": 112300,
+      "bytesUncompressed": 166060,
       "clips": [],
       "compress": "meshopt",
       "family": "computer",
@@ -366,8 +380,11 @@
       "materials": [
         "aluminium",
         "anodised_black",
-        "brass",
-        "pcb"
+        "connector_black",
+        "gold_plate",
+        "led_status",
+        "pcb",
+        "steel"
       ],
       "nodes": [
         "computer-basic",
@@ -382,24 +399,25 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/computer.py",
-      "sha256": "06038073c69e9f77708b9976ee1294a11d06f232df9ca9b2ea22a66aad719ec2",
+      "sha256": "cdeff5e27668e1e8c6130a04c7a7ea5a35c2b6e98854753a6092189c23ab0c30",
       "textures": [
         {
           "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
           "material": "pcb",
+          "processing": "colour-graded in assets/blender/family.py",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
         }
       ],
-      "triangles": 840,
+      "triangles": 1908,
       "variants": {
         "computer-basic": {
           "boundsM": {
             "stowed": {
               "max": [
                 0.04,
-                0.01,
+                0.0116,
                 0.04
               ],
               "min": [
@@ -409,7 +427,7 @@
               ],
               "size": [
                 0.08,
-                0.01,
+                0.0116,
                 0.08
               ]
             }
@@ -473,7 +491,7 @@
             "stowed": {
               "max": [
                 0.04,
-                0.025,
+                0.0266,
                 0.04
               ],
               "min": [
@@ -483,7 +501,7 @@
               ],
               "size": [
                 0.08,
-                0.025,
+                0.0266,
                 0.08
               ]
             }
@@ -506,12 +524,12 @@
           ]
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
-      "bytes": 72052,
-      "bytesUncompressed": 93076,
+      "bytes": 73076,
+      "bytesUncompressed": 117464,
       "clips": [],
       "compress": "meshopt",
       "family": "fuel",
@@ -523,7 +541,8 @@
         "anodised_black",
         "baffle_black",
         "copper",
-        "mli_gold"
+        "mli_gold",
+        "steel"
       ],
       "nodes": [
         "fuel-small",
@@ -535,17 +554,17 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/fuel.py",
-      "sha256": "63d4693d7a39c9333fbf070aab0be7aabd322f2d7fa079a6cf370436994d31ed",
+      "sha256": "67d00ca7aa9a908dd306276a6fb705eb4dcb2e5833f267fcb5a45f49568ace5e",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
           "material": "mli_gold",
           "provenance": "ai-generated",
           "sizePx": 512,
           "source": "Gemini (owner-generated)"
         }
       ],
-      "triangles": 972,
+      "triangles": 1764,
       "variants": {
         "fuel-large": {
           "boundsM": {
@@ -622,12 +641,12 @@
           ]
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
-      "bytes": 83780,
-      "bytesUncompressed": 89120,
+      "bytes": 67316,
+      "bytesUncompressed": 72740,
       "clips": [
         {
           "durationS": 2.4583,
@@ -665,10 +684,10 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/panels.py",
-      "sha256": "8e326a7c8c936458c0f0a246a6e36f11074c93b932aa836cb70caae6c6510482",
+      "sha256": "0bc0f5a5964893b985c5978ac8ad6550e1f32fe4f3a86ad914900302df48ce8c",
       "textures": [
         {
-          "file": "assets/incoming/gemini/tex-solar-cells.jpeg",
+          "file": "assets/incoming/gemini/tex-solar-cells-space.jpeg",
           "material": "solar_cells",
           "provenance": "ai-generated",
           "sizePx": 512,
@@ -1143,12 +1162,12 @@
           "orientationSteps": []
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
-      "bytes": 29712,
-      "bytesUncompressed": 76032,
+      "bytes": 60936,
+      "bytesUncompressed": 214660,
       "clips": [],
       "compress": "meshopt",
       "family": "pointing",
@@ -1159,9 +1178,10 @@
         "aluminium",
         "anodised_black",
         "baffle_black",
-        "brass",
+        "connector_black",
+        "gold_plate",
         "lens_glass",
-        "satin_panel"
+        "steel"
       ],
       "nodes": [
         "pointing-basic",
@@ -1177,16 +1197,16 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/pointing.py",
-      "sha256": "65c224127f895d3f2013b229c69854847df3ed0ebe6a44b30314f6f4b134e414",
+      "sha256": "acc60e60bc9ac96c599460ebb9f7895de12aa68be468cabc65ce74d0a502ca32",
       "textures": [],
-      "triangles": 1652,
+      "triangles": 6696,
       "variants": {
         "pointing-basic": {
           "boundsM": {
             "stowed": {
               "max": [
                 0.025,
-                0.0116,
+                0.0117,
                 0.025
               ],
               "min": [
@@ -1196,7 +1216,7 @@
               ],
               "size": [
                 0.05,
-                0.0296,
+                0.0297,
                 0.05
               ]
             }
@@ -1222,18 +1242,18 @@
           "boundsM": {
             "stowed": {
               "max": [
-                0.0285,
+                0.0301,
                 0.071,
                 0.025
               ],
               "min": [
                 -0.025,
-                -0.053,
+                -0.0546,
                 -0.025
               ],
               "size": [
-                0.0535,
-                0.124,
+                0.0551,
+                0.1256,
                 0.05
               ]
             }
@@ -1260,18 +1280,18 @@
           "boundsM": {
             "stowed": {
               "max": [
-                0.0285,
-                0.0156,
+                0.0301,
+                0.0157,
                 0.025
               ],
               "min": [
                 -0.025,
-                -0.053,
+                -0.0546,
                 -0.025
               ],
               "size": [
-                0.0535,
-                0.0686,
+                0.0551,
+                0.0703,
                 0.05
               ]
             }
@@ -1294,12 +1314,12 @@
           ]
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
-      "bytes": 32676,
-      "bytesUncompressed": 81360,
+      "bytes": 36736,
+      "bytesUncompressed": 80960,
       "clips": [
         {
           "durationS": 1.5,
@@ -1324,7 +1344,8 @@
         "anodised_black",
         "brass",
         "copper",
-        "satin_panel",
+        "gold_plate",
+        "steel",
         "white_paint"
       ],
       "nodes": [
@@ -1340,15 +1361,15 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/radio.py",
-      "sha256": "abbbfda6aaa414afdd4480834fc968a15a63690cdbab400db084a1740f9b155a",
+      "sha256": "75ef81e1992be4895c3b27136efbcb23ac29dc012009e5198f5d95997b9ccb63",
       "textures": [],
-      "triangles": 1348,
+      "triangles": 2468,
       "variants": {
         "radio-fast": {
           "boundsM": {
             "deployed": {
               "max": [
-                0.036,
+                0.0365,
                 0.0743,
                 0.028
               ],
@@ -1358,14 +1379,14 @@
                 -0.028
               ],
               "size": [
-                0.066,
+                0.0665,
                 0.0746,
                 0.056
               ]
             },
             "stowed": {
               "max": [
-                0.036,
+                0.0365,
                 0.0184,
                 0.028
               ],
@@ -1375,7 +1396,7 @@
                 -0.028
               ],
               "size": [
-                0.066,
+                0.0665,
                 0.0187,
                 0.056
               ]
@@ -1384,7 +1405,7 @@
           "clearanceEnvelope": {
             "kind": "swept-aabb",
             "max": [
-              0.036,
+              0.0365,
               0.0743,
               0.028
             ],
@@ -1394,7 +1415,7 @@
               -0.028
             ],
             "size": [
-              0.066,
+              0.0665,
               0.0746,
               0.056
             ]
@@ -1464,7 +1485,7 @@
           "boundsM": {
             "deployed": {
               "max": [
-                0.026,
+                0.0265,
                 0.1013,
                 0.0175
               ],
@@ -1474,7 +1495,7 @@
                 -0.0175
               ],
               "size": [
-                0.0462,
+                0.0467,
                 0.1013,
                 0.035
               ]
@@ -1580,7 +1601,7 @@
           "boundsM": {
             "deployed": {
               "max": [
-                0.031,
+                0.0315,
                 0.0984,
                 0.0255
               ],
@@ -1590,7 +1611,7 @@
                 -0.0255
               ],
               "size": [
-                0.056,
+                0.0565,
                 0.0984,
                 0.051
               ]
@@ -1693,7 +1714,7 @@
           ]
         }
       },
-      "version": 1
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
@@ -1705,17 +1726,17 @@
         ],
         "min": [
           -0.05,
-          -0.0567,
+          -0.0583,
           -0.05
         ],
         "size": [
           0.1,
-          0.1134,
+          0.115,
           0.1
         ]
       },
-      "bytes": 31060,
-      "bytesUncompressed": 97468,
+      "bytes": 137376,
+      "bytesUncompressed": 231368,
       "clips": [],
       "compress": "meshopt",
       "envelopeM": [
@@ -1728,9 +1749,11 @@
       "id": "frame-1u",
       "kind": "frame",
       "materials": [
-        "aluminium_rail",
-        "anodised_black",
-        "satin_panel"
+        "aluminium",
+        "brushed_aluminium",
+        "hard_anodised",
+        "mli_gold",
+        "steel"
       ],
       "nodes": [
         "frame_1u",
@@ -1747,10 +1770,26 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/frames.py",
-      "sha256": "4670c81f76c72181f1f37aa8743b34184c2cf72cdcc4045edc3fb773b0e56185",
+      "sha256": "34df6d41a80bc3eb573dd389611f79f2b8a1ab42e38cf1c6610308e70cda8de9",
       "shellNode": "shell",
-      "triangles": 1720,
-      "version": 1
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-machined-aluminium.jpeg",
+          "material": "brushed_aluminium",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
+          "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 4000,
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
@@ -1762,17 +1801,17 @@
         ],
         "min": [
           -0.05,
-          -0.1702,
+          -0.1718,
           -0.05
         ],
         "size": [
           0.1,
-          0.3404,
+          0.342,
           0.1
         ]
       },
-      "bytes": 39984,
-      "bytesUncompressed": 138556,
+      "bytes": 233188,
+      "bytesUncompressed": 465352,
       "clips": [],
       "compress": "meshopt",
       "envelopeM": [
@@ -1785,9 +1824,11 @@
       "id": "frame-3u",
       "kind": "frame",
       "materials": [
-        "aluminium_rail",
-        "anodised_black",
-        "satin_panel"
+        "aluminium",
+        "brushed_aluminium",
+        "hard_anodised",
+        "mli_gold",
+        "steel"
       ],
       "nodes": [
         "frame_3u",
@@ -1804,10 +1845,26 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/frames.py",
-      "sha256": "10b730375715c8b8b00a32ea8c984f109567e4af9e923c2f3f432908ed6b96d2",
+      "sha256": "715a90fbda17b2f51729cae455411d0a5a25f35cd9b5d587cd280e78371d8f7f",
       "shellNode": "shell",
-      "triangles": 2424,
-      "version": 1
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-machined-aluminium.jpeg",
+          "material": "brushed_aluminium",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
+          "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 10080,
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
@@ -1819,17 +1876,17 @@
         ],
         "min": [
           -0.1132,
-          -0.183,
+          -0.1846,
           -0.05
         ],
         "size": [
           0.2264,
-          0.366,
+          0.3676,
           0.1
         ]
       },
-      "bytes": 45496,
-      "bytesUncompressed": 159196,
+      "bytes": 305100,
+      "bytesUncompressed": 638540,
       "clips": [],
       "compress": "meshopt",
       "envelopeM": [
@@ -1842,9 +1899,11 @@
       "id": "frame-6u",
       "kind": "frame",
       "materials": [
-        "aluminium_rail",
-        "anodised_black",
-        "satin_panel"
+        "aluminium",
+        "brushed_aluminium",
+        "hard_anodised",
+        "mli_gold",
+        "steel"
       ],
       "nodes": [
         "frame_6u",
@@ -1861,10 +1920,26 @@
       ],
       "provenance": "blender-script",
       "script": "assets/blender/frames.py",
-      "sha256": "505f95a9f356a03347022a8d2607e4ee2de746207c3559fcc41e47d28c46e5fe",
+      "sha256": "4c5fec51ebb8c851a7e5285cd84ba706bcf7503fa734943556348b95725ada30",
       "shellNode": "shell",
-      "triangles": 2776,
-      "version": 1
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-machined-aluminium.jpeg",
+          "material": "brushed_aluminium",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        },
+        {
+          "file": "assets/incoming/gemini/tex-mli-blanket.jpeg",
+          "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 14320,
+      "version": 2
     },
     {
       "blenderVersion": "5.3.0",
@@ -1904,7 +1979,7 @@
           ]
         }
       },
-      "bytes": 66992,
+      "bytes": 67576,
       "clips": [
         {
           "durationS": 2,
@@ -1967,8 +2042,8 @@
       },
       "provenance": "blender-script",
       "script": "assets/blender/spike_satellite.py",
-      "sha256": "c088d624a2f5fa3ca35581531415bc4f542d886cb52da14127939b61d89927d6",
-      "triangles": 1320,
+      "sha256": "265006abb681c0a84fb5ffcbb328410029f69464e214bdafe0d7be7502854c84",
+      "triangles": 1768,
       "version": 1
     }
   ],

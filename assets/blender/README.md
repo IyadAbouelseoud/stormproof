@@ -33,14 +33,18 @@ PowerShell: `$env:BLENDER_BIN = "D:\blender.exe"; node assets/blender/build.mjs`
 | Node names | Every object and mesh gets an explicit, stable snake_case name (`chassis`, `wing_left`, `camera_lens`). Never rely on `Cube.017`. The game finds nodes by these names; renaming one is a breaking change. Bump the model `version`. |
 | Pivots | An object's origin is its pivot. A hinged part puts its origin on the hinge line, so a rotation about one axis is the deployment. Build geometry relative to the origin (`common.mesh_object(build=…, location=pivot)`), never by moving the origin afterwards. |
 | Hierarchy | One root empty per model (`satellite_3u`); parts are its children; sub-parts are children of their part (`camera_lens` under `camera_body`). |
-| Materials | Principled BSDF only (exports as glTF PBR metallic-roughness), reused by name, backface culling on (closed meshes). Keep the count low. No textures in the spike. |
+| Materials | Principled BSDF only (exports as glTF PBR metallic-roughness), reused by name, backface culling on (closed meshes). The A18 library lives in `family.py`: `PALETTE` (aluminium, hard/black anodise, steel, brass, copper, gold plate, kapton, connector black, lens glass, white paint, …), `EMISSION` (status LED), `COAT` (clearcoat on lens glass and cell glass) and `TEXTURES` (owner's Gemini textures from `assets/incoming/gemini/`, resized to 512² and embedded as JPEG q82). `GRADES` holds deterministic numpy colour grades applied after the resize (today only `pcb`: the source is ~1% albedo and read beige under the studio environment); graded textures are marked `processing` in models.json. |
+| Finish (A18) | `common.bevel()` bevels only edges tagged by `add_box` (bevel-weight limit, harden normals); `add_cylinder`/`add_cone` mark caps sharp instead of bevelling them (bevelling screw heads blew the triangle budget 2×). `add_screw()` adds an 8-segment head. Face panels on frames: rim, recessed field, corner screws. |
 | Animation | Keyframe each object, then `common.push_to_nla(obj, "<clip>")`. The exporter (NLA_TRACKS mode) merges tracks with the same name into one glTF animation, so `deploy` drives both wings. Frame 1 is the rest pose that ships in the node transforms. |
-| Export | `common.export_glb()`: GLB, modifiers applied, no cameras, no lights, no extras, sampled animation at every frame. No Draco (A8); meshopt via `@gltf-transform/cli` when models grow. |
+| Export | `common.export_glb()`: applies every modifier first (in name order), then re-projects the box UVs from the final vertex positions, then writes the GLB: no cameras, no lights, sampled animation at every frame. No Draco (A8); meshopt via `@gltf-transform/cli`. Re-projecting matters: the bevel modifier's UV interpolation drifts by ~3e-8 between runs while positions do not, which is what made frame-3u and battery bytes differ between builds. Three back-to-back builds are now byte-identical. |
 | Manifest entry | `{id, file, nodes[], boundsM, pivots, clips[], provenance, script, blenderVersion, version}`. The runner adds `bytes`, `sha256`, `triangles`. |
 | Provenance | `blender-script` for these files. A hand-polished `.blend` goes under `assets/blender/source/` and is marked `hand-authored` (A7). |
 | Forbidden | The Blender MCP's asset downloads and AI generation (Poly Haven, Sketchfab, Hyper3D/Rodin): offline, provenance and licensing rules. |
 
 ## Working in a live Blender (Blender MCP)
+
+Review renders use the A18 bench rig (`qa/rebuild/phase2a/bench_rig.py`: key/fill/rim area lights, softbox strips, satin bench, AgX). `render_family.py` renders every tier of one family; `render_hero.py` assembles a full 3U/6U on its sockets (shell on or open) for the hero shots and `benchmark-compare.jpg`.
+
 
 Run a script in the open session, inspect the scene, render a viewport look, try a change. Then copy every change you keep back into the script before you commit, and export only through `build.mjs`.
 

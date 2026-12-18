@@ -191,6 +191,46 @@
       "phase": "2A"
     },
     {
+      "file": "tex-anodized-black.jpeg",
+      "promptId": "tex-anodized-black.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 607192,
+      "sha256": "b37d0b37d325effb1a70698cf1c5d0095907e8d8b9af00344bfb05922402dc8c",
+      "phase": "2A",
+      "round": 2
+    },
+    {
+      "file": "tex-launchpad-concrete.jpeg",
+      "promptId": "tex-launchpad-concrete.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 952193,
+      "sha256": "7cb508d5b76efe1178cc174cadde037a7e0ee4091894e5b3de96ad2da747ea97",
+      "phase": "5",
+      "round": 2
+    },
+    {
+      "file": "tex-machined-aluminium.jpeg",
+      "promptId": "tex-machined-aluminium.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 810387,
+      "sha256": "9095475dcc2a8850c464a792bfeceb46654c03cf5983f558973996f3ea77e0a8",
+      "phase": "2A",
+      "round": 2
+    },
+    {
+      "file": "tex-mli-blanket.jpeg",
+      "promptId": "tex-mli-blanket.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 551146,
+      "sha256": "2c9df69449412eb41d38fb3e1bbdb18fbc32050efe08caa69b1b19f77eb242dc",
+      "phase": "2A",
+      "round": 2
+    },
+    {
       "file": "tex-mli-gold.jpeg",
       "promptId": "tex-mli-gold.png",
       "width": 1024,
@@ -207,6 +247,26 @@
       "bytes": 1144347,
       "sha256": "3793e08e72eb376aabad444759d94f39cbb599c245c51cddb140b5e9d2945e49",
       "phase": "2A"
+    },
+    {
+      "file": "tex-rocket-skin.jpeg",
+      "promptId": "tex-rocket-skin.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 491062,
+      "sha256": "e8f4b75de3e5a0337649399db9679a1d157723c9ae16aff17fa3a86880498378",
+      "phase": "5",
+      "round": 2
+    },
+    {
+      "file": "tex-solar-cells-space.jpeg",
+      "promptId": "tex-solar-cells-space.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 795496,
+      "sha256": "1773b5be9d0848f5b3ff8dee223f624790d564829bc9bab69572d8e34dd50959",
+      "phase": "2A",
+      "round": 2
     },
     {
       "file": "tex-solar-cells.jpeg",
@@ -244,5 +304,6 @@
       "sha256": "35db75ee56b50e842b5adaca5a092ceb9af6aa7bb234f5f1646a5f14147abaed",
       "phase": "3"
     }
-  ]
+  ],
+  "reviewedRound2": "2026-12-18, Phase 2A session: the 6 round-2 textures viewed; no people, no logos, flags or insignia, no readable text"
 }

@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-18T16:40:55.890Z",
+  "machine": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "browser": "Chromium 159.0.8154.6",
+    "headless": false
+  },
+  "renderer": {
+    "stowed": {
+      "calls": 172,
+      "triangles": 49676,
+      "geometries": 152,
+      "textures": 13
+    },
+    "deployed": {
+      "calls": 172,
+      "triangles": 49676,
+      "geometries": 152,
+      "textures": 13
+    }
+  },
+  "passed": 46,
+  "total": 46,
+  "results": [
+    {
+      "name": "1440-en all 24 models loaded (3 frames + 21 parts)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1440-en rendered ids == catalogue ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en 10 GLBs, same-origin subpath",
+      "ok": true,
+      "detail": "models/satellite/frames/frame-1u.glb models/satellite/frames/frame-3u.glb models/satellite/frames/frame-6u.glb models/satellite/components/camera.glb models/satellite/components/panels.glb models/satellite/components/battery.glb models/satellite/components/radio.glb models/satellite/components/computer.glb models/satellite/components/pointing.glb models/satellite/components/fuel.glb"
+    },
+    {
+      "name": "1440-en every id has an on-canvas label",
+      "ok": true,
+      "detail": "24 labels"
+    },
+    {
+      "name": "1440-en deploy test reaches deployed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en deployed message is announced",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en hide shell",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en show shell",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en stow again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar all 24 models loaded (3 frames + 21 parts)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1440-ar rendered ids == catalogue ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar 10 GLBs, same-origin subpath",
+      "ok": true,
+      "detail": "models/satellite/frames/frame-1u.glb models/satellite/frames/frame-3u.glb models/satellite/frames/frame-6u.glb models/satellite/components/camera.glb models/satellite/components/panels.glb models/satellite/components/battery.glb models/satellite/components/radio.glb models/satellite/components/computer.glb models/satellite/components/pointing.glb models/satellite/components/fuel.glb"
+    },
+    {
+      "name": "1440-ar every id has an on-canvas label",
+      "ok": true,
+      "detail": "24 labels"
+    },
+    {
+      "name": "1440-ar deploy test reaches deployed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar deployed message is announced",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar stow again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en all 24 models loaded (3 frames + 21 parts)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390-en rendered ids == catalogue ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en 10 GLBs, same-origin subpath",
+      "ok": true,
+      "detail": "models/satellite/frames/frame-1u.glb models/satellite/frames/frame-3u.glb models/satellite/frames/frame-6u.glb models/satellite/components/camera.glb models/satellite/components/panels.glb models/satellite/components/battery.glb models/satellite/components/radio.glb models/satellite/components/computer.glb models/satellite/components/pointing.glb models/satellite/components/fuel.glb"
+    },
+    {
+      "name": "390-en every id has an on-canvas label",
+      "ok": true,
+      "detail": "24 labels"
+    },
+    {
+      "name": "390-en deploy test reaches deployed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en deployed message is announced",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en stow again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar all 24 models loaded (3 frames + 21 parts)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390-ar rendered ids == catalogue ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar 10 GLBs, same-origin subpath",
+      "ok": true,
+      "detail": "models/satellite/frames/frame-1u.glb models/satellite/frames/frame-3u.glb models/satellite/frames/frame-6u.glb models/satellite/components/camera.glb models/satellite/components/panels.glb models/satellite/components/battery.glb models/satellite/components/radio.glb models/satellite/components/computer.glb models/satellite/components/pointing.glb models/satellite/components/fuel.glb"
+    },
+    {
+      "name": "390-ar every id has an on-canvas label",
+      "ok": true,
+      "detail": "24 labels"
+    },
+    {
+      "name": "390-ar deploy test reaches deployed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar deployed message is announced",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar stow again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: deploy jumps to the end pose",
+      "ok": true,
+      "detail": "67 ms"
+    },
+    {
+      "name": "reduced motion: zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed GLB: radio items show the basic model",
+      "ok": true,
+      "detail": "[\"fallback\",\"fallback\",\"fallback\"]"
+    },
+    {
+      "name": "failed GLB: other families still load",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed GLB: error.model line shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed GLB: no uncaught page errors",
+      "ok": true,
+      "detail": "Failed to load resource: net::ERR_FAILED | Error: Could not load ./models/satellite/components/radio.glb: Failed to fetch"
+    },
+    {
+      "name": "test build exposes renderer stats",
+      "ok": true,
+      "detail": "{\"stowed\":{\"calls\":172,\"triangles\":49676,\"geometries\":152,\"textures\":13},\"deployed\":{\"calls\":172,\"triangles\":49676,\"geometries\":152,\"textures\":13}}"
+    },
+    {
+      "name": "production build has no debug hook (A11)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

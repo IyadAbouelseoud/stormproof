@@ -28,12 +28,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common as c  # noqa: E402
+import family as fam  # noqa: E402
 
-VERSION = 1
+VERSION = 2  # A18 art pass: machined shell panels, MLI fields, fasteners, PBR library
 RAIL = 0.0085
 STANDOFF = 0.002  # corner standoff height at each rail end
 SHELL_INSET = 0.0015  # shell panel outer face sits this far inside the rail outer faces
 SHELL_T = 0.002
+FIELD_DEPTH = 0.0009  # shell panel field recess below the rim
 PLATE_T = 0.004
 
 # Blender dims (X, Y, Z), Z = long axis. CDS envelopes.
@@ -80,67 +82,103 @@ def socket_layout(ff: str, W: float, D: float, H: float) -> list[dict]:
     ]
 
 
+def _face_panel(bm, axis: str, sign: int, outer: float, center_uv, size_uv, field_mat: int) -> None:
+    """One machined shell panel on an X or Y face: a raised rim flush with `outer`, a field recessed
+    by FIELD_DEPTH, and a socket-head screw in each corner of the rim (A18 detail at three scales)."""
+    (cu, cz), (su, sz) = center_uv, size_uv
+    rim = 0.0042
+
+    def box(u, z, du, dz, t0, t1, mat):
+        n0, n1 = sorted((sign * t0, sign * t1))
+        nc, nd = (n0 + n1) / 2, n1 - n0
+        if axis == "X":
+            c.add_box(bm, (nc, u, z), (nd, du, dz), mat_index=mat)
+        else:
+            c.add_box(bm, (u, nc, z), (du, nd, dz), mat_index=mat)
+
+    back = outer - SHELL_T
+    box(cu, cz, su - 2 * rim + 0.0004, sz - 2 * rim + 0.0004, back, outer - FIELD_DEPTH, field_mat)  # field
+    for k in (-1, 1):  # rim: long sides then short sides
+        box(cu + k * (su / 2 - rim / 2), cz, rim, sz, back, outer, 0)
+        box(cu, cz + k * (sz / 2 - rim / 2), su - 2 * rim, rim, back, outer, 0)
+    for ku in (-1, 1):
+        for kz in (-1, 1):
+            u, z = cu + ku * (su / 2 - rim / 2), cz + kz * (sz / 2 - rim / 2)
+            pos = (sign * outer, u, z) if axis == "X" else (u, sign * outer, z)
+            c.add_screw(bm, pos, 0.0011, axis=axis, sign=sign, mat_index=2)
+
+
 def build_frame(ff: str) -> dict:
     spec = FRAMES[ff]
     W, D, H = spec["dims"]
     nz, ncols = spec["units_z"], spec["cols_x"]
     c.reset_scene(fps=24)
-    m_rail = c.material("aluminium_rail", (0.78, 0.79, 0.80), metallic=1.0, roughness=0.32)
-    m_dark = c.material("anodised_black", (0.06, 0.065, 0.075), metallic=0.4, roughness=0.5)
-    m_shell = c.material("satin_panel", (0.30, 0.32, 0.35), metallic=0.55, roughness=0.45)
+    mats = {n: fam.mat(n) for n in ("aluminium", "hard_anodised", "steel", "brushed_aluminium", "mli_gold")}
 
     root = c.empty(f"frame_{ff}")
 
     def structure(bm):
+        # material slots: 0 hard-anodised rails, 1 brushed end plates, 2 steel, 3 machined aluminium
         rail_h = H - 2 * STANDOFF
         for sx in (-1, 1):
             for sy in (-1, 1):
                 x, y = sx * (W / 2 - RAIL / 2), sy * (D / 2 - RAIL / 2)
                 c.add_box(bm, (x, y, 0), (RAIL, RAIL, rail_h), mat_index=0)
                 for sz in (-1, 1):  # corner standoffs (rail feet)
-                    c.add_cylinder(bm, (x, y, sz * (H / 2 - STANDOFF / 2)), 0.0028, STANDOFF, segments=8, mat_index=0)
-        # end plates (dark), inset between the rails
+                    c.add_cylinder(bm, (x, y, sz * (H / 2 - STANDOFF / 2)), 0.0028, STANDOFF, segments=12, mat_index=3)
+                if sx == sy:  # separation-switch plungers on two diagonal -Z rail feet (CDS deployment switches)
+                    c.add_cylinder(bm, (x, y, -H / 2 - 0.0008), 0.0013, 0.0016, segments=8, mat_index=2)
+        # end plates (brushed aluminium), inset between the rails, with a screw ring
         for sz in (-1, 1):
-            c.add_box(bm, (0, 0, sz * (rail_h / 2 - PLATE_T / 2)), (W - 0.006, D - 0.006, PLATE_T), mat_index=1)
-            # screw heads near the plate corners
-            for sx in (-1, 1):
+            zc = sz * (rail_h / 2 - PLATE_T / 2)
+            c.add_box(bm, (0, 0, zc), (W - 0.006, D - 0.006, PLATE_T), mat_index=1)
+            face = sz * rail_h / 2
+            px, py = W / 2 - RAIL - 0.005, D / 2 - RAIL - 0.005
+            nx = 3 if ncols == 2 else 2
+            for i in range(nx):
                 for sy in (-1, 1):
-                    c.add_cylinder(
-                        bm, (sx * (W / 2 - RAIL - 0.006), sy * (D / 2 - RAIL - 0.006), sz * (rail_h / 2 + 0.0004)), 0.0022, 0.0008, segments=6, mat_index=0
-                    )
+                    x = -px + i * (2 * px / (nx - 1))
+                    c.add_screw(bm, (x, sy * py, face), 0.0013, axis="Z", sign=sz, mat_index=2)
+            for sx in (-1, 1):
+                c.add_screw(bm, (sx * px, 0, face), 0.0013, axis="Z", sign=sz, mat_index=2)
         # ribs on every U boundary (four bars around the perimeter) so the U count reads from afar
         u = rail_h / nz
         for k in range(1, nz):
             z = -rail_h / 2 + k * u
             for sx in (-1, 1):
-                c.add_box(bm, (sx * (W / 2 - RAIL / 2), 0, z), (RAIL * 0.8, D - 2 * RAIL, 0.004), mat_index=0)
+                c.add_box(bm, (sx * (W / 2 - RAIL / 2), 0, z), (RAIL * 0.8, D - 2 * RAIL, 0.004), mat_index=3)
             for sy in (-1, 1):
-                c.add_box(bm, (0, sy * (D / 2 - RAIL / 2), z), (W - 2 * RAIL, RAIL * 0.8, 0.004), mat_index=0)
+                c.add_box(bm, (0, sy * (D / 2 - RAIL / 2), z), (W - 2 * RAIL, RAIL * 0.8, 0.004), mat_index=3)
         # 6U: the middle column rail on the two wide faces
         if ncols == 2:
             for sy in (-1, 1):
-                c.add_box(bm, (0, sy * (D / 2 - RAIL / 2), 0), (0.006, RAIL * 0.8, rail_h - 0.01), mat_index=0)
+                c.add_box(bm, (0, sy * (D / 2 - RAIL / 2), 0), (0.006, RAIL * 0.8, rail_h - 0.01), mat_index=3)
 
-    structure_obj = c.mesh_object("structure", structure, [m_rail, m_dark], parent=root)
-    c.bevel(structure_obj, 0.0006)
+    structure_obj = c.mesh_object(
+        "structure", structure, [mats["hard_anodised"], mats["brushed_aluminium"], mats["steel"], mats["aluminium"]], parent=root
+    )
+    c.uv_box_project(structure_obj, tile=0.12)
+    c.bevel(structure_obj, 0.0007)
 
     def shell(bm):
+        # material slots: 0 brushed aluminium rim/field, 1 gold MLI field, 2 steel screws
         rail_h = H - 2 * STANDOFF - 2 * PLATE_T
         u = rail_h / nz
         gap = 0.003
         for k in range(nz):
             z = -rail_h / 2 + (k + 0.5) * u
-            # +/-X faces: one panel per U
+            # +/-X faces (wing faces): one aluminium panel per U
             for sx in (-1, 1):
-                c.add_box(bm, (sx * (W / 2 - SHELL_INSET - SHELL_T / 2), 0, z), (SHELL_T, D - 2 * RAIL - gap, u - gap), mat_index=0)
-            # +/-Y faces: one panel per U per column
+                _face_panel(bm, "X", sx, W / 2 - SHELL_INSET, (0, z), (D - 2 * RAIL - gap, u - gap), field_mat=0)
+            # +/-Y faces: one panel per U per column, gold MLI field
             cw = (W - 2 * RAIL) / ncols
             for j in range(ncols):
                 x = -W / 2 + RAIL + (j + 0.5) * cw
                 for sy in (-1, 1):
-                    c.add_box(bm, (x, sy * (D / 2 - SHELL_INSET - SHELL_T / 2), z), (cw - gap, SHELL_T, u - gap), mat_index=0)
+                    _face_panel(bm, "Y", sy, D / 2 - SHELL_INSET, (x, z), (cw - gap, u - gap), field_mat=1)
 
-    shell_obj = c.mesh_object("shell", shell, [m_shell], parent=root)
+    shell_obj = c.mesh_object("shell", shell, [mats["brushed_aluminium"], mats["mli_gold"], mats["steel"]], parent=root)
+    c.uv_box_project(shell_obj, tile=0.09)
     c.bevel(shell_obj, 0.0005)
 
     sockets = socket_layout(ff, W, D, H)
@@ -149,7 +187,7 @@ def build_frame(ff: str) -> dict:
 
     rel = f"satellite/frames/frame-{ff}.glb"
     bounds = c.bounds_m([structure_obj, shell_obj])
-    c.export_glb(rel, extras=True)
+    c.export_glb(rel, extras=True, image_format="JPEG", image_quality=82)
     return {
         "id": f"frame-{ff}",
         "file": rel,
@@ -164,7 +202,8 @@ def build_frame(ff: str) -> dict:
         "provenance": "blender-script",
         "script": "assets/blender/frames.py",
         "version": VERSION,
-        "materials": sorted(m.name for m in (m_rail, m_dark, m_shell)),
+        "materials": sorted(mats),
+        "textures": fam.texture_records(list(mats)),
     }
 
 

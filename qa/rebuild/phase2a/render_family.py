@@ -121,36 +121,13 @@ for r in roots:
 center = (lo + hi) / 2
 extent = max((hi - lo).x, (hi - lo).z * 2.0, 0.2)
 
-cam_data = bpy.data.cameras.new("review_cam")
-cam_data.type = "ORTHO"
-cam_data.ortho_scale = extent * 1.18
-cam = bpy.data.objects.new("review_cam", cam_data)
-scene.collection.objects.link(cam)
-direction = Vector((0.35, -1.0, 0.55)).normalized()
-cam.location = center + direction * 2.0
-cam.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
-scene.camera = cam
+# A18 bench rig (QUALITY_BAR §2.5): the same lighting the hangar uses, not a flat grey stage
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bench_rig  # noqa: E402
 
-for name, energy, rot in (("key", 3.2, (50, 10, 30)), ("fill", 0.9, (65, 0, -140)), ("rim", 1.6, (-35, 0, 200))):
-    ld = bpy.data.lights.new(name, "SUN")
-    ld.energy = energy
-    lo_ = bpy.data.objects.new(name, ld)
-    lo_.rotation_euler = tuple(math.radians(a) for a in rot)
-    scene.collection.objects.link(lo_)
-
-world = bpy.data.worlds.new("review_world")
-world.use_nodes = True
-bg = world.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.051, 0.063, 0.086, 1.0)  # night ground #0D1016 family
-bg.inputs["Strength"].default_value = 1.6  # brighter so metals read
-scene.world = world
-
-scene.render.engine = "BLENDER_EEVEE"
-scene.render.resolution_x = 1600
-scene.render.resolution_y = 900
-scene.render.film_transparent = False
-scene.view_settings.view_transform = "AgX" if "AgX" in [i.identifier for i in scene.view_settings.bl_rna.properties["view_transform"].enum_items] else "Standard"
-scene.render.filepath = os.path.join(HERE, f"blender-{FAMILY}.png")
-scene.render.image_settings.file_format = "PNG"
+if "bench_rig" in sys.modules:
+    importlib.reload(bench_rig)
+bench_rig.setup(center, extent * 0.72, direction=(0.42, -1.0, 0.5), lens_mm=70.0, out_path=os.path.join(HERE, f"blender-{FAMILY}.png"), floor_z=lo.z)
 bpy.ops.render.render(write_still=True)
-print("wrote", scene.render.filepath)
+print("wrote", bpy.context.scene.render.filepath)
