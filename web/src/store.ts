@@ -40,6 +40,8 @@ export interface MissionState {
   refresh: () => void;
   setPart: (slot: PartSlot, id: string) => void;
   setFormFactor: (ff: FormFactor) => void;
+  /** Several part slots and/or the frame at once (hangar undo/redo/reset): one engine run. */
+  setBuild: (parts: Partial<Record<PartSlot, string>>, ff?: FormFactor) => void;
   setOrbitType: (t: OrbitType) => void;
   setAltitude: (km: number) => void;
   setRocket: (id: string) => void;
@@ -110,6 +112,15 @@ export const useMission = create<MissionState>((set, get) => {
       const d = get().design;
       if (d.formFactor === ff) return;
       change({ ...d, formFactor: ff }, 'formFactor');
+    },
+    setBuild: (parts, ff) => {
+      const d = get().design;
+      const nextParts = { ...d.parts, ...parts };
+      const formFactor = ff ?? d.formFactor;
+      const changed = (Object.keys(nextParts) as PartSlot[]).filter((k) => nextParts[k] !== d.parts[k]);
+      if (!changed.length && formFactor === d.formFactor) return;
+      const last: MissionState['lastChange'] = changed.length === 1 && formFactor === d.formFactor ? changed[0]! : changed.length === 0 ? 'formFactor' : null;
+      change({ ...d, parts: nextParts, formFactor }, last);
     },
     setOrbitType: (t) => {
       const d = get().design;
