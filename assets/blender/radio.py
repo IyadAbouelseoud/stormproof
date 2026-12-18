@@ -24,7 +24,7 @@ import family as fam  # noqa: E402
 
 VERSION = 1
 DEPLOY_FRAMES = 36
-KNUCKLE_R = 0.0025
+KNUCKLE_R = 0.0018
 TIERS = {
     "radio-slow": {"module": (0.040, 0.035, 0.010), "antenna": "whip"},
     "radio-standard": {"module": (0.050, 0.040, 0.012), "antenna": "dual"},

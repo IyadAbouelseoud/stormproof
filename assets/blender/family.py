@@ -81,6 +81,7 @@ def texture_records(used: list[str]) -> list[dict]:
 
 def hinge(obj, root, axis_local, edge_a, edge_b, deploy_rad: float) -> dict:
     """Describes a hinge: node origin, axis and the hinge edge, in root space and node-local glTF axes."""
+    bpy.context.view_layer.update()  # matrix_world is stale until the depsgraph updates
     return {
         "node": obj.name,
         "originM": c.local_point_in(obj, root, (0, 0, 0)),
