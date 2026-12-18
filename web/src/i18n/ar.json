@@ -777,5 +777,22 @@
   "node.wing_right": "الجناح الشمسي الأيمن",
   "node.camera_body": "جسم الكاميرا",
   "node.camera_lens": "عدسة الكاميرا",
-  "node.antenna": "الهوائي"
+  "node.antenna": "الهوائي",
+  "assets3d.title": "مكونات القمر: مراجعة النماذج",
+  "assets3d.intro": "كل هيكل وكل مكون في الكتالوج كنموذج ثلاثي الأبعاد مبني من نصوص Blender البرمجية. لكل عائلة مقياسها الخاص، فقارن المستويات داخل العائلة نفسها.",
+  "assets3d.frames": "الهياكل",
+  "assets3d.list": "النماذج في هذه الصفحة",
+  "assets3d.status_loading": "جارٍ التحميل",
+  "assets3d.status_loaded": "جاهز",
+  "assets3d.status_fallback": "نموذج بديل",
+  "assets3d.triangles": "{n} مثلثًا",
+  "assets3d.deployed": "الألواح الشمسية والهوائيات في وضع النشر.",
+  "assets3d.stow": "أعد الطي",
+  "assets3d.scroll_hint": "مرّر لرؤية كل العائلات.",
+  "hangar.deploy": "اختبر آلية النشر",
+  "hangar.hide_shell": "أخفِ الغلاف الخارجي",
+  "hangar.show_shell": "أظهر الغلاف الخارجي",
+  "hangar.frame.1u": "هيكل 1U",
+  "hangar.frame.3u": "هيكل 3U",
+  "hangar.frame.6u": "هيكل 6U"
 }
