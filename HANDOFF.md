@@ -142,11 +142,11 @@ A18 quality pass (same day, after the owner's benchmark image):
 - `#assets3d` labels are 11 px, with no clipping.
 - Determinism fixed: `export_glb` applies modifiers, then re-projects the UVs. The old battery/frame-3u byte mismatch is explained (bevel UV drift of ~3e-8). Three builds are byte-identical.
 - Satellite GLBs total 1.24 MB with meshopt (budget 2.5 MB). Triangles: frame-6u 14,320 and pointing 6,696 (≤ 8k per part).
-- Renders on the new bench rig: `blender-<family>.png`, `hero-6u.jpg`, `hero-6u-open.jpg`, `hero-3u.jpg`, `benchmark-compare.jpg`. Rubric in `qa/rebuild/phase2a/QUALITY_GATE.md`: Material 4, Lighting 4 on the bench and 3 in-browser, Honesty 5; the scene rows are Phase 2B. Owner sign-off is pending.
+- Renders on the new bench rig: `blender-<family>.png`, `hero-6u.jpg`, `hero-6u-open.jpg`, `hero-3u.jpg`, `benchmark-compare.jpg`. Rubric in `qa/rebuild/phase2a/QUALITY_GATE.md`: Material 4, Lighting 4 on the bench and 3 in-browser, Honesty 5; the scene rows are Phase 2B. Owner signed off 2026-12-18; merged to main via PR #2.
 - Gemini round 2 is recorded in `assets/incoming/gemini/manifest.json`. `tex-anodized-black` is unused so far; `tex-rocket-skin` and `tex-launchpad-concrete` are for Phase 5.
 - e2e-assets3d: 46/46.
 
-Next (resume prompt): "Phase 2A is in the PR from rebuild/p02a-satellite-assets into main. Review the PR and the QUALITY_GATE rubric; on owner sign-off merge, then run Phase 2B: Read prompts/rebuild/_SHARED.md, then prompts/rebuild/P02B-*.md, and execute that phase exactly."
+Next (resume prompt): "Phase 2A is merged to main. Run Phase 2B: Read prompts/rebuild/_SHARED.md, then prompts/rebuild/P02B-*.md, and execute that phase exactly."
 
 Disclosed limits:
 - Panels are 0.080 x 0.095 m on all frames.

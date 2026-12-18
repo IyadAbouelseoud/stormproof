@@ -13,6 +13,6 @@ Scope reminder: Phase 2A ships the **assets** (models, materials, sockets, deplo
 | HUD clarity | n/a (2B) | The labels on the 3D canvas are 11 px, and no labels are clipped at 1440. | 2B and later. |
 | Functional honesty | **5** | Every 3D part maps 1:1 to one of the 21 catalogue ids, and every slot sits on every frame (tests). There are no static stand-ins: a failed GLB falls back to a basic mesh, labelled, with no illustration. | None. |
 
-Phase 2A acceptance: Material fidelity ≥ 4 and Lighting ≥ 4. Both are met on the bench rig. **Owner sign-off: pending.**
+Phase 2A acceptance: Material fidelity ≥ 4 and Lighting ≥ 4. Both are met on the bench rig. **Owner sign-off: Iyad, 2026-12-18 ("Signed off, merge").**
 
 Not reproduced from the benchmark, as QUALITY_BAR §1 requires: Temp 22 °C, the flaming Sun, the fixed "+20 % Power", the undefined 72 % progress, rocket logos and the hurricane photo.
