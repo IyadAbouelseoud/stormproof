@@ -23,8 +23,6 @@
 }
 .assets3d__error {
   color: var(--color-ink);
-  border-inline-start: 3px solid var(--color-brass, currentColor);
-  padding-inline-start: var(--space-8);
 }
 .assets3d__hint {
   color: var(--color-ink-muted);
