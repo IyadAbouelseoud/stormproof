@@ -15,6 +15,7 @@ import { ReqTracker } from '../ui/ReqTracker';
 import { Term } from '../ui/Cadet';
 import couplingsJson from '../../../content/text/couplings.json';
 import { ScreenFrame } from './ScreenFrame';
+import { HangarGate } from '../game/HangarGate';
 
 const FRAMES: FormFactor[] = ['1U', '3U', '6U'];
 /** H1 jargon help next to each slot. */
@@ -425,7 +426,7 @@ export function Build(): React.JSX.Element {
       <div className="tracker-sticky">
         <ReqTracker />
       </div>
-      <Bay />
+      <HangarGate classic={<Bay />} />
       <GaugeRow />
     </ScreenFrame>
   );

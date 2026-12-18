@@ -894,5 +894,6 @@
   "hangar.history": "سجل التصميم",
   "hangar.slots": "أنواع المكونات",
   "hangar.dismiss": "إخفاء",
-  "hangar.part_details": "تفاصيل المكون"
+  "hangar.part_details": "تفاصيل المكون",
+  "hangar.back_to_hangar": "اذهب إلى الحظيرة"
 }

@@ -894,5 +894,6 @@
   "hangar.history": "Build history",
   "hangar.slots": "Part types",
   "hangar.dismiss": "Dismiss",
-  "hangar.part_details": "Part details"
+  "hangar.part_details": "Part details",
+  "hangar.back_to_hangar": "Go to the hangar"
 }

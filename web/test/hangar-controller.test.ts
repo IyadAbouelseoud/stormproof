@@ -42,7 +42,7 @@ describe('hangar controller ↔ MissionDesign', () => {
     ctl.pickFromRack('camera-sharp', 'tap');
     expect(ctl.dropHeld('socket_camera_1')).toBe(false);
     expect(toastKey()).toBe('hangar.socket_blocked');
-    expect(ctl.useHangarFeed.getState().toast?.action).toEqual({ kind: 'remove', slot: 'camera' });
+    expect(ctl.useHangarFeed.getState().toast?.action).toEqual({ kind: 'remove', slot: 'camera', then: 'camera-sharp' });
     expect(design()).toEqual(d);
     expect(assembly.getState().doc).toEqual(doc);
     expect(assembly.getState().ui.held).toBeNull(); // the part went back: nothing is lost
@@ -63,6 +63,20 @@ describe('hangar controller ↔ MissionDesign', () => {
     expect(ctl.dropHeld('socket_camera_1')).toBe(true);
     expect(design()).toEqual({ ...before, parts: { ...before.parts, camera: next } });
     expect(installedIds()).toEqual(design().parts);
+  });
+
+  it('blocked socket recovery: Remove empties the mount and shows the wanted part, ready to install', () => {
+    const current = assembly.getState().doc.installed.camera!.partId;
+    const wanted = otherTier('camera', current);
+    ctl.pickFromRack(wanted, 'tap');
+    expect(ctl.dropHeld('socket_camera_1')).toBe(false);
+    const action = ctl.useHangarFeed.getState().toast!.action!;
+    ctl.removeSlot(action.slot, action.then);
+    expect(assembly.getState().doc.installed.camera).toBeNull();
+    expect(assembly.getState().ui.inspectPart).toBe(wanted);
+    ctl.installPart(wanted);
+    expect(assembly.getState().doc.installed.camera?.partId).toBe(wanted);
+    expect(design().parts.camera).toBe(wanted);
   });
 
   it('rotate and flip are visual only: design and engine result unchanged', () => {
@@ -109,4 +123,20 @@ describe('hangar controller ↔ MissionDesign', () => {
       expect(assembly.getState().doc.installed[p.slot]?.partId).toBe(p.id);
     }
   });
+
+  it('a part changed in the 2D bay while its 3D mount was empty is installed on return', async () => {
+    const { useHangarStatus, stampOf } = await import('../src/game/state/hangarStatus');
+    ctl.startHangar();
+    const cur = assembly.getState().doc.installed.camera?.partId ?? design().parts.camera;
+    if (!assembly.getState().doc.installed.camera) ctl.installPart(cur);
+    ctl.removeSlot('camera');
+    useHangarStatus.setState({ missing: ['camera'], stamp: stampOf(mission.getState().design) });
+    const next = otherTier('camera', design().parts.camera);
+    mission.getState().setPart('camera', next); // the 2D bay
+    expect(ctl.docOutOfSync()).toBe(true);
+    ctl.startHangar();
+    expect(assembly.getState().doc.installed.camera?.partId).toBe(next);
+    expect(installedIds()).toEqual(design().parts);
+  });
 });
+

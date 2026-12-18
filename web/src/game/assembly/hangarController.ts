@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import type { FormFactor, PartSlot } from '@stormproof/engine';
 import { useMission } from '../../store';
+import { useHangarStatus } from '../state/hangarStatus';
 import { defaultDesign, knockOnTrail, type TrailStep } from '../../engineAdapter';
 import { playPartLatch, playPartLift, playPartReject } from '../../sound';
 import { useAssembly, reconcileDraft, type ActionKind, type AssemblyDoc, type Held, type ViewPreset } from '../state/assemblyStore';
@@ -24,7 +25,8 @@ export interface Toast {
   detailKey?: string;
   detailParams?: Record<string, Param>;
   /** One-click recovery. */
-  action?: { kind: 'remove'; slot: PartSlot };
+  /** One-click recovery; `then` is the part the player was fitting, shown next with its Install button. */
+  action?: { kind: 'remove'; slot: PartSlot; then?: string };
   /** Engine consequence of the change (gauge deltas), shown under the message. */
   consequence?: TrailStep[];
 }
@@ -42,7 +44,7 @@ interface FeedState {
   /** aria-live text keys, same as the toast but also for quiet events. */
   cue: Cue;
   /** Rendered model node per slot (written by the scene once a model is on screen). */
-  rendered: Partial<Record<PartSlot, string>>;
+  rendered: Partial<Record<PartSlot | 'frame', string>>;
 }
 
 export const useHangarFeed = create<FeedState>(() => ({ toast: null, cue: { seq: 0, kind: 'install', slot: null, from: null }, rendered: {} }));
@@ -98,7 +100,11 @@ export function docOutOfSync(): boolean {
   const { doc, active, scenarioId } = asm();
   const d = mission().design;
   if (!active || scenarioId !== d.scenarioId || doc.formFactor !== d.formFactor) return true;
-  return SLOTS.some((s) => doc.installed[s] && doc.installed[s]!.partId !== d.parts[s]);
+  if (SLOTS.some((s) => doc.installed[s] && doc.installed[s]!.partId !== d.parts[s])) return true;
+  // the design changed while the hangar was closed (2D bay, mission code): an empty mount alone
+  // cannot show that, so compare with the design the hangar last saw
+  const { stamp } = useHangarStatus.getState();
+  return !!stamp && stamp.scenarioId === d.scenarioId && SLOTS.some((s) => !doc.installed[s] && stamp.parts[s] !== d.parts[s]);
 }
 
 /** Set the hangar up from the design (and a matching draft). Called when the hangar mounts. */
@@ -118,7 +124,7 @@ function rejectToast(r: Rejection, partId: string): void {
   if (r.code === 'socket_wrong') toast({ tone: 'warn', key: 'hangar.socket_wrong' });
   else if (r.code === 'socket_blocked') {
     const slot = SLOTS.find((s) => asm().doc.installed[s]?.partId === r.occupant) ?? null;
-    toast({ tone: 'warn', key: 'hangar.socket_blocked', action: slot ? { kind: 'remove', slot } : undefined, params: { part: { part: r.occupant } } });
+    toast({ tone: 'warn', key: 'hangar.socket_blocked', action: slot ? { kind: 'remove', slot, then: partId } : undefined, params: { part: { part: r.occupant } } });
   } else {
     // "<deployer> would hit <blocker> when it deploys", whichever of the two was moved
     void partId;
@@ -203,7 +209,8 @@ export function installPart(partId: string): boolean {
 
 // ---- installed-part actions --------------------------------------------------------------------
 
-export function removeSlot(slot: PartSlot): void {
+/** Empty a mount. `then`: the part to inspect next (the one the player wanted to fit), else the removed one. */
+export function removeSlot(slot: PartSlot, then?: string): void {
   const doc = asm().doc;
   const ins = doc.installed[slot];
   if (!ins) return;
@@ -211,7 +218,7 @@ export function removeSlot(slot: PartSlot): void {
   commit({ ...doc, installed: { ...doc.installed, [slot]: null } }, 'remove');
   playPartLift();
   cue('remove', slot);
-  setUi({ selected: null, inspectPart: ins.partId, activeSlot: slot, deployed: false });
+  setUi({ selected: null, inspectPart: then && then !== ins.partId ? then : ins.partId, activeSlot: slot, deployed: false });
   toast({ tone: 'info', key: 'hangar.removed', params: { part: { part: ins.partId }, slot: { slot } } });
 }
 

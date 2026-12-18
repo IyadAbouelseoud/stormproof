@@ -1,0 +1,1055 @@
+{
+  "when": "2026-12-18T19:02:55.507Z",
+  "machine": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "browser": "Chromium 159.0.8154.6",
+    "headless": false
+  },
+  "render": {
+    "medium": {
+      "calls": 111,
+      "triangles": 25816,
+      "geometries": 75,
+      "textures": 26,
+      "orbit": {
+        "frames": 308,
+        "avgMs": 11.44,
+        "p95Ms": 25,
+        "fps": 87.4
+      }
+    },
+    "high": {
+      "calls": 111,
+      "triangles": 25816,
+      "geometries": 75,
+      "textures": 26,
+      "orbit": {
+        "frames": 324,
+        "avgMs": 11.32,
+        "p95Ms": 25,
+        "fps": 88.4
+      }
+    }
+  },
+  "passed": 203,
+  "failed": 0,
+  "results": [
+    {
+      "name": "1440-en hangar replaces the bay (WebGL2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en start: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en starts built: 7 of 7 mounts filled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en tap picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en other mounts show as wrong while holding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en wrong mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en refusal leaves the design alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en occupied mount shows as occupied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en occupied mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en after Remove: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en Remove empties the camera mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en Launch gate sees the empty mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en inspector offers the wanted part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en empty matching mount shows as valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en tap-tap install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en tap-tap installs the camera",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en drag lifts the part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en drag install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en drag installs the radio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en keyboard picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en keyboard install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en keyboard installs the battery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en battery selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en ArrowRight rotates the selected part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en rotate changes the step only",
+      "ok": true,
+      "detail": "step 1"
+    },
+    {
+      "name": "1440-en flip changes the flip only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en undo (button) reverts the flip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en redo (button) re-applies it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en Ctrl+Z undoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en Ctrl+Shift+Z redoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en exploded view on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en shell hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en deploy test on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en stowed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en camera presets switch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en frame swap reaches the design and the scene",
+      "ok": true,
+      "detail": "{\"frame\":\"3U\",\"design\":\"3U\",\"rendered\":\"frame_3u\"}"
+    },
+    {
+      "name": "1440-en after frame swap: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en undo restores the frame",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en reset asks first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en after reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en reset empties every mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en build check lists 7+ issues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en Launch blocked while mounts are empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en undo reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en undo brings the parts back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar hangar replaces the bay (WebGL2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar start: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar starts built: 7 of 7 mounts filled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar tap picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar other mounts show as wrong while holding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar wrong mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar refusal leaves the design alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar occupied mount shows as occupied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar occupied mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar after Remove: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar Remove empties the camera mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar Launch gate sees the empty mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar inspector offers the wanted part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar empty matching mount shows as valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar tap-tap install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar tap-tap installs the camera",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar drag lifts the part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar drag install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar drag installs the radio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar keyboard picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar keyboard install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar keyboard installs the battery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar battery selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar ArrowRight rotates the selected part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar rotate changes the step only",
+      "ok": true,
+      "detail": "step 1"
+    },
+    {
+      "name": "1440-ar flip changes the flip only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar undo (button) reverts the flip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar redo (button) re-applies it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar Ctrl+Z undoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar Ctrl+Shift+Z redoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar exploded view on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar shell hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar deploy test on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar stowed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar camera presets switch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar frame swap reaches the design and the scene",
+      "ok": true,
+      "detail": "{\"frame\":\"3U\",\"design\":\"3U\",\"rendered\":\"frame_3u\"}"
+    },
+    {
+      "name": "1440-ar after frame swap: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar undo restores the frame",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar reset asks first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar after reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar reset empties every mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar build check lists 7+ issues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar Launch blocked while mounts are empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar undo reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar undo brings the parts back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en hangar replaces the bay (WebGL2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en start: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en starts built: 7 of 7 mounts filled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en rack strip scrolls under a swipe",
+      "ok": true,
+      "detail": "scrollLeft 52"
+    },
+    {
+      "name": "390-en a swipe lifts no part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en tap picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en other mounts show as wrong while holding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en wrong mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en refusal leaves the design alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en occupied mount shows as occupied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en occupied mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en after Remove: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en Remove empties the camera mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en Launch gate sees the empty mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en inspector offers the wanted part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en empty matching mount shows as valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en tap-tap install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en tap-tap installs the camera",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en drag lifts the part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en drag install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en drag installs the radio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en keyboard picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en keyboard install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en keyboard installs the battery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en battery selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en ArrowRight rotates the selected part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en rotate changes the step only",
+      "ok": true,
+      "detail": "step 1"
+    },
+    {
+      "name": "390-en flip changes the flip only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en undo (button) reverts the flip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en redo (button) re-applies it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en Ctrl+Z undoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en Ctrl+Shift+Z redoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en exploded view on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en shell hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en deploy test on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en stowed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en camera presets switch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en frame swap reaches the design and the scene",
+      "ok": true,
+      "detail": "{\"frame\":\"3U\",\"design\":\"3U\",\"rendered\":\"frame_3u\"}"
+    },
+    {
+      "name": "390-en after frame swap: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en undo restores the frame",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en reset asks first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en after reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en reset empties every mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en build check lists 7+ issues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en Launch blocked while mounts are empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en undo reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en undo brings the parts back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar hangar replaces the bay (WebGL2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar start: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar starts built: 7 of 7 mounts filled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar rack strip scrolls under a swipe",
+      "ok": true,
+      "detail": "scrollLeft 52"
+    },
+    {
+      "name": "390-ar a swipe lifts no part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar tap picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar other mounts show as wrong while holding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar wrong mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar refusal leaves the design alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar occupied mount shows as occupied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar occupied mount refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar after Remove: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar Remove empties the camera mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar Launch gate sees the empty mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar inspector offers the wanted part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar empty matching mount shows as valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar tap-tap install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar tap-tap installs the camera",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar drag lifts the part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar drag install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar drag installs the radio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar keyboard picks a part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar keyboard install: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar keyboard installs the battery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar battery selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar ArrowRight rotates the selected part",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar rotate changes the step only",
+      "ok": true,
+      "detail": "step 1"
+    },
+    {
+      "name": "390-ar flip changes the flip only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar undo (button) reverts the flip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar redo (button) re-applies it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar Ctrl+Z undoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar Ctrl+Shift+Z redoes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar exploded view on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar shell hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar deploy test on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar stowed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar camera presets switch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar frame swap reaches the design and the scene",
+      "ok": true,
+      "detail": "{\"frame\":\"3U\",\"design\":\"3U\",\"rendered\":\"frame_3u\"}"
+    },
+    {
+      "name": "390-ar after frame swap: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar undo restores the frame",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar reset asks first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar after reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar reset empties every mount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar build check lists 7+ issues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar Launch blocked while mounts are empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar undo reset: mirror agrees (installed = design = rendered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar undo brings the parts back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "#classic shows the 2D equipment bay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "#classic: switch to the 3D hangar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switch back to the 2D bay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "#classic zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no WebGL2: the 2D bay, no 3D chunk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no WebGL2 zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: deploy toggles at once",
+      "ok": true,
+      "detail": "63 ms"
+    },
+    {
+      "name": "reduced motion zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "medium: render cost readable (draw calls, triangles)",
+      "ok": true,
+      "detail": "{\"calls\":111,\"triangles\":25816,\"geometries\":75,\"textures\":26}"
+    },
+    {
+      "name": "medium quality holds 60 fps while orbiting (avg frame <= 16.7 ms + 5%)",
+      "ok": true,
+      "detail": "{\"frames\":308,\"avgMs\":11.44,\"p95Ms\":25,\"fps\":87.4}"
+    },
+    {
+      "name": "high: render cost readable (draw calls, triangles)",
+      "ok": true,
+      "detail": "{\"calls\":111,\"triangles\":25816,\"geometries\":75,\"textures\":26}"
+    }
+  ]
+}

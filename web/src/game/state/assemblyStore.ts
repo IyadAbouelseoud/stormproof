@@ -145,7 +145,7 @@ const UI0: HangarUi = {
   selected: null,
   inspectPart: null,
   held: null,
-  view: 'front',
+  view: 'orbit',
   viewSeq: 0,
   exploded: false,
   hideShell: false,

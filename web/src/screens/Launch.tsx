@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
+import { launchMissing, useHangarStatus } from '../game/state/hangarStatus';
 import { fmtDate, fmtNum, reducedMotion } from '../format';
 import { rocketName } from '../content';
 import { useMission } from '../store';
@@ -128,6 +129,9 @@ export function Launch(): React.JSX.Element {
   }, [checks.length, design.rocketId, design.launchDate]);
 
   const checklistReady = tickedCount >= checks.length;
+  // rule G1: every mount in the 3D hangar holds a part before launch
+  const hangarStatus = useHangarStatus();
+  const hangarMissing = launchMissing(hangarStatus.missing, hangarStatus.stamp, design);
 
   const finishLaunch = useCallback(() => {
     if (finished.current) return;
@@ -137,7 +141,7 @@ export function Launch(): React.JSX.Element {
   }, [launch, setScreen]);
 
   const startLaunch = () => {
-    if (!checklistReady) return;
+    if (!checklistReady || hangarMissing.length > 0) return;
     if (reducedMotion()) {
       finishLaunch();
       return;
@@ -355,11 +359,19 @@ export function Launch(): React.JSX.Element {
         {blocked.length > 0 && ceremony === 'idle' && (
           <p className="type-small launch-warn">{t('launch.blocked', { n: blocked.length })}</p>
         )}
+        {hangarMissing.length > 0 && ceremony === 'idle' && (
+          <p className="type-small launch-warn" role="status" data-testid="launch-hangar-blocked">
+            {t('hangar.launch_blocked', { slots: hangarMissing.map((k) => t(`slot.${k}`)).join(lang === 'ar' ? '، ' : ', ') })}{' '}
+            <button type="button" className="sp-btn sp-btn--quiet" onClick={() => setScreen('Build')}>
+              {t('hangar.back_to_hangar')}
+            </button>
+          </p>
+        )}
         {ceremony === 'idle' ? (
           <Button
             className="launch-btn"
             onClick={startLaunch}
-            disabled={!checklistReady}
+            disabled={!checklistReady || hangarMissing.length > 0}
           >
             <span className="type-display-l">{t('launch.go')}</span>
           </Button>
