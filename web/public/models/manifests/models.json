@@ -3,6 +3,1871 @@
   "models": [
     {
       "blenderVersion": "5.3.0",
+      "bytes": 82780,
+      "bytesUncompressed": 134500,
+      "clips": [],
+      "compress": "meshopt",
+      "family": "battery",
+      "file": "satellite/components/battery.glb",
+      "id": "component-battery",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "anodised_black",
+        "cell_sleeve",
+        "copper",
+        "mli_gold"
+      ],
+      "nodes": [
+        "battery-small",
+        "battery-small_bracket",
+        "battery-small_cells",
+        "battery-medium",
+        "battery-medium_bracket",
+        "battery-medium_cells",
+        "battery-large",
+        "battery-large_bracket",
+        "battery-large_cells"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/battery.py",
+      "sha256": "1175e2bb8e33222442ee0ee87939d63ead9b7f8b77b19c3317d6e686659c9da7",
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 1480,
+      "variants": {
+        "battery-large": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.0415,
+                0.0434,
+                0.0424
+              ],
+              "min": [
+                -0.0385,
+                0,
+                -0.0424
+              ],
+              "size": [
+                0.08,
+                0.0434,
+                0.0848
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": true,
+          "hinges": [],
+          "node": "battery-large",
+          "nodes": [
+            "battery-large",
+            "battery-large_bracket",
+            "battery-large_cells"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "battery-medium": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.0415,
+                0.0242,
+                0.0424
+              ],
+              "min": [
+                -0.0385,
+                0,
+                -0.0424
+              ],
+              "size": [
+                0.08,
+                0.0242,
+                0.0848
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": true,
+          "hinges": [],
+          "node": "battery-medium",
+          "nodes": [
+            "battery-medium",
+            "battery-medium_bracket",
+            "battery-medium_cells"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "battery-small": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.0415,
+                0.0242,
+                0.0232
+              ],
+              "min": [
+                -0.0385,
+                0,
+                -0.0232
+              ],
+              "size": [
+                0.08,
+                0.0242,
+                0.0464
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": true,
+          "hinges": [],
+          "node": "battery-small",
+          "nodes": [
+            "battery-small",
+            "battery-small_bracket",
+            "battery-small_cells"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "bytes": 42152,
+      "bytesUncompressed": 123976,
+      "clips": [],
+      "compress": "meshopt",
+      "family": "camera",
+      "file": "satellite/components/camera.glb",
+      "id": "component-camera",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "anodised_black",
+        "baffle_black",
+        "copper",
+        "lens_glass",
+        "satin_panel",
+        "white_paint"
+      ],
+      "nodes": [
+        "camera-budget",
+        "camera-budget_baffle",
+        "camera-budget_body",
+        "camera-budget_lens",
+        "camera-standard",
+        "camera-standard_baffle",
+        "camera-standard_body",
+        "camera-standard_lens",
+        "camera-sharp",
+        "camera-sharp_baffle",
+        "camera-sharp_body",
+        "camera-sharp_lens",
+        "camera-radar",
+        "camera-radar_antenna",
+        "camera-radar_body"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/camera.py",
+      "sha256": "43582ffacd4bf1dfd08ea38f99f8761e4854acdc6295c13a9f2ef33e332b5c68",
+      "textures": [],
+      "triangles": 2632,
+      "variants": {
+        "camera-budget": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.0315,
+                0.019,
+                0.0315
+              ],
+              "min": [
+                -0.0315,
+                -0.03,
+                -0.0315
+              ],
+              "size": [
+                0.063,
+                0.049,
+                0.063
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "camera-budget",
+          "nodes": [
+            "camera-budget",
+            "camera-budget_baffle",
+            "camera-budget_body",
+            "camera-budget_lens"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "camera-radar": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.047,
+                0.0098,
+                0.047
+              ],
+              "min": [
+                -0.047,
+                -0.07,
+                -0.047
+              ],
+              "size": [
+                0.094,
+                0.0798,
+                0.094
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "camera-radar",
+          "nodes": [
+            "camera-radar",
+            "camera-radar_antenna",
+            "camera-radar_body"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "camera-sharp": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.044,
+                0.081,
+                0.044
+              ],
+              "min": [
+                -0.044,
+                -0.06,
+                -0.044
+              ],
+              "size": [
+                0.088,
+                0.141,
+                0.088
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "camera-sharp",
+          "nodes": [
+            "camera-sharp",
+            "camera-sharp_baffle",
+            "camera-sharp_body",
+            "camera-sharp_lens"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "camera-standard": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.039,
+                0.039,
+                0.039
+              ],
+              "min": [
+                -0.039,
+                -0.045,
+                -0.039
+              ],
+              "size": [
+                0.078,
+                0.084,
+                0.078
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "camera-standard",
+          "nodes": [
+            "camera-standard",
+            "camera-standard_baffle",
+            "camera-standard_body",
+            "camera-standard_lens"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "bytes": 117344,
+      "bytesUncompressed": 147744,
+      "clips": [],
+      "compress": "meshopt",
+      "family": "computer",
+      "file": "satellite/components/computer.glb",
+      "id": "component-computer",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "anodised_black",
+        "brass",
+        "pcb"
+      ],
+      "nodes": [
+        "computer-basic",
+        "computer-basic_boards",
+        "computer-basic_standoffs",
+        "computer-standard",
+        "computer-standard_boards",
+        "computer-standard_standoffs",
+        "computer-large",
+        "computer-large_boards",
+        "computer-large_standoffs"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/computer.py",
+      "sha256": "06038073c69e9f77708b9976ee1294a11d06f232df9ca9b2ea22a66aad719ec2",
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-pcb-board.jpeg",
+          "material": "pcb",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 840,
+      "variants": {
+        "computer-basic": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.04,
+                0.01,
+                0.04
+              ],
+              "min": [
+                -0.04,
+                0,
+                -0.04
+              ],
+              "size": [
+                0.08,
+                0.01,
+                0.08
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": true,
+          "hinges": [],
+          "node": "computer-basic",
+          "nodes": [
+            "computer-basic",
+            "computer-basic_boards",
+            "computer-basic_standoffs"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "computer-large": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.04,
+                0.061,
+                0.04
+              ],
+              "min": [
+                -0.04,
+                0,
+                -0.04
+              ],
+              "size": [
+                0.08,
+                0.061,
+                0.08
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": true,
+          "hinges": [],
+          "node": "computer-large",
+          "nodes": [
+            "computer-large",
+            "computer-large_boards",
+            "computer-large_standoffs"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "computer-standard": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.04,
+                0.025,
+                0.04
+              ],
+              "min": [
+                -0.04,
+                0,
+                -0.04
+              ],
+              "size": [
+                0.08,
+                0.025,
+                0.08
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": true,
+          "hinges": [],
+          "node": "computer-standard",
+          "nodes": [
+            "computer-standard",
+            "computer-standard_boards",
+            "computer-standard_standoffs"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "bytes": 72052,
+      "bytesUncompressed": 93076,
+      "clips": [],
+      "compress": "meshopt",
+      "family": "fuel",
+      "file": "satellite/components/fuel.glb",
+      "id": "component-fuel",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "anodised_black",
+        "baffle_black",
+        "copper",
+        "mli_gold"
+      ],
+      "nodes": [
+        "fuel-small",
+        "fuel-small_nozzle",
+        "fuel-small_tank",
+        "fuel-large",
+        "fuel-large_nozzle",
+        "fuel-large_tank"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/fuel.py",
+      "sha256": "63d4693d7a39c9333fbf070aab0be7aabd322f2d7fa079a6cf370436994d31ed",
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-mli-gold.jpeg",
+          "material": "mli_gold",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 972,
+      "variants": {
+        "fuel-large": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.044,
+                0.02,
+                0.023
+              ],
+              "min": [
+                -0.044,
+                -0.077,
+                -0.023
+              ],
+              "size": [
+                0.088,
+                0.097,
+                0.046
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "fuel-large",
+          "nodes": [
+            "fuel-large",
+            "fuel-large_nozzle",
+            "fuel-large_tank"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "fuel-small": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.026,
+                0.016,
+                0.026
+              ],
+              "min": [
+                -0.026,
+                -0.057,
+                -0.026
+              ],
+              "size": [
+                0.052,
+                0.073,
+                0.052
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "fuel-small",
+          "nodes": [
+            "fuel-small",
+            "fuel-small_nozzle",
+            "fuel-small_tank"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "bytes": 83780,
+      "bytesUncompressed": 89120,
+      "clips": [
+        {
+          "durationS": 2.4583,
+          "name": "deploy_panels-small"
+        },
+        {
+          "durationS": 2.4583,
+          "name": "deploy_panels-medium"
+        },
+        {
+          "durationS": 2.4583,
+          "name": "deploy_panels-large"
+        }
+      ],
+      "compress": "meshopt",
+      "family": "panels",
+      "file": "satellite/components/panels.glb",
+      "id": "component-panels",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "solar_cells",
+        "wing_substrate"
+      ],
+      "nodes": [
+        "panels-small",
+        "panels-small_wing_1",
+        "panels-medium",
+        "panels-medium_wing_1",
+        "panels-medium_wing_2",
+        "panels-large",
+        "panels-large_wing_1",
+        "panels-large_wing_2",
+        "panels-large_wing_3"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/panels.py",
+      "sha256": "8e326a7c8c936458c0f0a246a6e36f11074c93b932aa836cb70caae6c6510482",
+      "textures": [
+        {
+          "file": "assets/incoming/gemini/tex-solar-cells.jpeg",
+          "material": "solar_cells",
+          "provenance": "ai-generated",
+          "sizePx": 512,
+          "source": "Gemini (owner-generated)"
+        }
+      ],
+      "triangles": 144,
+      "variants": {
+        "panels-large": {
+          "boundsM": {
+            "deployed": {
+              "max": [
+                0.0052,
+                0.2424,
+                0.0475
+              ],
+              "min": [
+                -0.0016,
+                0.0008,
+                -0.0475
+              ],
+              "size": [
+                0.0068,
+                0.2416,
+                0.095
+              ]
+            },
+            "stowed": {
+              "max": [
+                0.0016,
+                0.0112,
+                0.0475
+              ],
+              "min": [
+                -0.0816,
+                0.0008,
+                -0.0475
+              ],
+              "size": [
+                0.0832,
+                0.0104,
+                0.095
+              ]
+            }
+          },
+          "clearanceEnvelope": {
+            "kind": "swept-aabb",
+            "max": [
+              0.0851,
+              0.2425,
+              0.0475
+            ],
+            "min": [
+              -0.0816,
+              0.0001,
+              -0.0475
+            ],
+            "size": [
+              0.1667,
+              0.2424,
+              0.095
+            ]
+          },
+          "deployClip": "deploy_panels-large",
+          "deployDurationS": 2.4583,
+          "flip": false,
+          "hinges": [
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": 1.570796,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.0475
+                ],
+                [
+                  0,
+                  0,
+                  -0.0475
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0.0024,
+                  0.0475
+                ],
+                [
+                  0,
+                  0.0024,
+                  -0.0475
+                ]
+              ],
+              "node": "panels-large_wing_1",
+              "originM": [
+                0,
+                0.0024,
+                0
+              ]
+            },
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": -3.141593,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.0475
+                ],
+                [
+                  0,
+                  0,
+                  -0.0475
+                ]
+              ],
+              "edgeM": [
+                [
+                  -0.08,
+                  0.006,
+                  0.0475
+                ],
+                [
+                  -0.08,
+                  0.006,
+                  -0.0475
+                ]
+              ],
+              "node": "panels-large_wing_2",
+              "originM": [
+                -0.08,
+                0.006,
+                0
+              ]
+            },
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": 3.141593,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.0475
+                ],
+                [
+                  0,
+                  0,
+                  -0.0475
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0.0096,
+                  0.0475
+                ],
+                [
+                  0,
+                  0.0096,
+                  -0.0475
+                ]
+              ],
+              "node": "panels-large_wing_3",
+              "originM": [
+                0,
+                0.0096,
+                0
+              ]
+            }
+          ],
+          "mount": "each-socket",
+          "node": "panels-large",
+          "nodes": [
+            "panels-large",
+            "panels-large_wing_1",
+            "panels-large_wing_2",
+            "panels-large_wing_3"
+          ],
+          "orientationSteps": []
+        },
+        "panels-medium": {
+          "boundsM": {
+            "deployed": {
+              "max": [
+                0.0052,
+                0.1624,
+                0.0475
+              ],
+              "min": [
+                -0.0016,
+                0.0008,
+                -0.0475
+              ],
+              "size": [
+                0.0068,
+                0.1616,
+                0.095
+              ]
+            },
+            "stowed": {
+              "max": [
+                0.0016,
+                0.0076,
+                0.0475
+              ],
+              "min": [
+                -0.0816,
+                0.0008,
+                -0.0475
+              ],
+              "size": [
+                0.0832,
+                0.0068,
+                0.095
+              ]
+            }
+          },
+          "clearanceEnvelope": {
+            "kind": "swept-aabb",
+            "max": [
+              0.0832,
+              0.1624,
+              0.0475
+            ],
+            "min": [
+              -0.0816,
+              0.0001,
+              -0.0475
+            ],
+            "size": [
+              0.1648,
+              0.1623,
+              0.095
+            ]
+          },
+          "deployClip": "deploy_panels-medium",
+          "deployDurationS": 2.4583,
+          "flip": false,
+          "hinges": [
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": 1.570796,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.0475
+                ],
+                [
+                  0,
+                  0,
+                  -0.0475
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0.0024,
+                  0.0475
+                ],
+                [
+                  0,
+                  0.0024,
+                  -0.0475
+                ]
+              ],
+              "node": "panels-medium_wing_1",
+              "originM": [
+                0,
+                0.0024,
+                0
+              ]
+            },
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": -3.141593,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.0475
+                ],
+                [
+                  0,
+                  0,
+                  -0.0475
+                ]
+              ],
+              "edgeM": [
+                [
+                  -0.08,
+                  0.006,
+                  0.0475
+                ],
+                [
+                  -0.08,
+                  0.006,
+                  -0.0475
+                ]
+              ],
+              "node": "panels-medium_wing_2",
+              "originM": [
+                -0.08,
+                0.006,
+                0
+              ]
+            }
+          ],
+          "mount": "each-socket",
+          "node": "panels-medium",
+          "nodes": [
+            "panels-medium",
+            "panels-medium_wing_1",
+            "panels-medium_wing_2"
+          ],
+          "orientationSteps": []
+        },
+        "panels-small": {
+          "boundsM": {
+            "deployed": {
+              "max": [
+                0.0016,
+                0.0824,
+                0.0475
+              ],
+              "min": [
+                -0.0016,
+                0.0008,
+                -0.0475
+              ],
+              "size": [
+                0.0032,
+                0.0816,
+                0.095
+              ]
+            },
+            "stowed": {
+              "max": [
+                0.0016,
+                0.004,
+                0.0475
+              ],
+              "min": [
+                -0.08,
+                0.0008,
+                -0.0475
+              ],
+              "size": [
+                0.0816,
+                0.0032,
+                0.095
+              ]
+            }
+          },
+          "clearanceEnvelope": {
+            "kind": "swept-aabb",
+            "max": [
+              0.0023,
+              0.0824,
+              0.0475
+            ],
+            "min": [
+              -0.08,
+              0.0001,
+              -0.0475
+            ],
+            "size": [
+              0.0823,
+              0.0823,
+              0.095
+            ]
+          },
+          "deployClip": "deploy_panels-small",
+          "deployDurationS": 2.4583,
+          "flip": false,
+          "hinges": [
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": 1.570796,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.0475
+                ],
+                [
+                  0,
+                  0,
+                  -0.0475
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0.0024,
+                  0.0475
+                ],
+                [
+                  0,
+                  0.0024,
+                  -0.0475
+                ]
+              ],
+              "node": "panels-small_wing_1",
+              "originM": [
+                0,
+                0.0024,
+                0
+              ]
+            }
+          ],
+          "mount": "each-socket",
+          "node": "panels-small",
+          "nodes": [
+            "panels-small",
+            "panels-small_wing_1"
+          ],
+          "orientationSteps": []
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "bytes": 29712,
+      "bytesUncompressed": 76032,
+      "clips": [],
+      "compress": "meshopt",
+      "family": "pointing",
+      "file": "satellite/components/pointing.glb",
+      "id": "component-pointing",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "anodised_black",
+        "baffle_black",
+        "brass",
+        "lens_glass",
+        "satin_panel"
+      ],
+      "nodes": [
+        "pointing-basic",
+        "pointing-basic_head",
+        "pointing-basic_wheels",
+        "pointing-standard",
+        "pointing-standard_head",
+        "pointing-standard_wheels",
+        "pointing-precise",
+        "pointing-precise_baffle",
+        "pointing-precise_head",
+        "pointing-precise_wheels"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/pointing.py",
+      "sha256": "65c224127f895d3f2013b229c69854847df3ed0ebe6a44b30314f6f4b134e414",
+      "textures": [],
+      "triangles": 1652,
+      "variants": {
+        "pointing-basic": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.025,
+                0.0116,
+                0.025
+              ],
+              "min": [
+                -0.025,
+                -0.018,
+                -0.025
+              ],
+              "size": [
+                0.05,
+                0.0296,
+                0.05
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "pointing-basic",
+          "nodes": [
+            "pointing-basic",
+            "pointing-basic_head",
+            "pointing-basic_wheels"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "pointing-precise": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.0285,
+                0.071,
+                0.025
+              ],
+              "min": [
+                -0.025,
+                -0.053,
+                -0.025
+              ],
+              "size": [
+                0.0535,
+                0.124,
+                0.05
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "pointing-precise",
+          "nodes": [
+            "pointing-precise",
+            "pointing-precise_baffle",
+            "pointing-precise_head",
+            "pointing-precise_wheels"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "pointing-standard": {
+          "boundsM": {
+            "stowed": {
+              "max": [
+                0.0285,
+                0.0156,
+                0.025
+              ],
+              "min": [
+                -0.025,
+                -0.053,
+                -0.025
+              ],
+              "size": [
+                0.0535,
+                0.0686,
+                0.05
+              ]
+            }
+          },
+          "clearanceEnvelope": null,
+          "deployClip": null,
+          "flip": false,
+          "hinges": [],
+          "node": "pointing-standard",
+          "nodes": [
+            "pointing-standard",
+            "pointing-standard_head",
+            "pointing-standard_wheels"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "bytes": 32796,
+      "bytesUncompressed": 81356,
+      "clips": [
+        {
+          "durationS": 1.5,
+          "name": "deploy_radio-slow"
+        },
+        {
+          "durationS": 1.5,
+          "name": "deploy_radio-standard"
+        },
+        {
+          "durationS": 1.5,
+          "name": "deploy_radio-fast"
+        }
+      ],
+      "compress": "meshopt",
+      "family": "radio",
+      "file": "satellite/components/radio.glb",
+      "id": "component-radio",
+      "kind": "component-family",
+      "materials": [
+        "aluminium",
+        "anodised_black",
+        "brass",
+        "copper",
+        "satin_panel",
+        "white_paint"
+      ],
+      "nodes": [
+        "radio-slow",
+        "radio-slow_antenna",
+        "radio-slow_module",
+        "radio-standard",
+        "radio-standard_antenna",
+        "radio-standard_module",
+        "radio-fast",
+        "radio-fast_antenna",
+        "radio-fast_module"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/radio.py",
+      "sha256": "6f94e0a49a1aca1c51b1e95d60b961d604442460957b81aec8dee3579cafab45",
+      "textures": [],
+      "triangles": 1348,
+      "variants": {
+        "radio-fast": {
+          "boundsM": {
+            "deployed": {
+              "max": [
+                0.036,
+                0.075,
+                0.028
+              ],
+              "min": [
+                -0.03,
+                -0.0003,
+                -0.028
+              ],
+              "size": [
+                0.066,
+                0.0753,
+                0.056
+              ]
+            },
+            "stowed": {
+              "max": [
+                0.036,
+                0.0195,
+                0.028
+              ],
+              "min": [
+                -0.03,
+                -0.0003,
+                -0.028
+              ],
+              "size": [
+                0.066,
+                0.0198,
+                0.056
+              ]
+            }
+          },
+          "clearanceEnvelope": {
+            "kind": "swept-aabb",
+            "max": [
+              0.036,
+              0.0751,
+              0.028
+            ],
+            "min": [
+              -0.0304,
+              -0.0003,
+              -0.028
+            ],
+            "size": [
+              0.0664,
+              0.0754,
+              0.056
+            ]
+          },
+          "deployClip": "deploy_radio-fast",
+          "deployDurationS": 1.5,
+          "flip": false,
+          "hinges": [
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": -1.570796,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.015
+                ],
+                [
+                  0,
+                  0,
+                  -0.015
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0,
+                  0.015
+                ],
+                [
+                  0,
+                  0,
+                  -0.015
+                ]
+              ],
+              "node": "radio-fast_antenna",
+              "originM": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "node": "radio-fast",
+          "nodes": [
+            "radio-fast",
+            "radio-fast_antenna",
+            "radio-fast_module"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "radio-slow": {
+          "boundsM": {
+            "deployed": {
+              "max": [
+                0.026,
+                0.102,
+                0.0175
+              ],
+              "min": [
+                -0.0202,
+                0,
+                -0.0175
+              ],
+              "size": [
+                0.0462,
+                0.102,
+                0.035
+              ]
+            },
+            "stowed": {
+              "max": [
+                0.072,
+                0.0162,
+                0.0175
+              ],
+              "min": [
+                -0.02,
+                0,
+                -0.0175
+              ],
+              "size": [
+                0.092,
+                0.0162,
+                0.035
+              ]
+            }
+          },
+          "clearanceEnvelope": {
+            "kind": "swept-aabb",
+            "max": [
+              0.072,
+              0.102,
+              0.0175
+            ],
+            "min": [
+              -0.021,
+              0,
+              -0.0175
+            ],
+            "size": [
+              0.093,
+              0.102,
+              0.035
+            ]
+          },
+          "deployClip": "deploy_radio-slow",
+          "deployDurationS": 1.5,
+          "flip": false,
+          "hinges": [
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": -1.570796,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.006
+                ],
+                [
+                  0,
+                  0,
+                  -0.006
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0,
+                  0.006
+                ],
+                [
+                  0,
+                  0,
+                  -0.006
+                ]
+              ],
+              "node": "radio-slow_antenna",
+              "originM": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "node": "radio-slow",
+          "nodes": [
+            "radio-slow",
+            "radio-slow_antenna",
+            "radio-slow_module"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "radio-standard": {
+          "boundsM": {
+            "deployed": {
+              "max": [
+                0.031,
+                0.0991,
+                0.0255
+              ],
+              "min": [
+                -0.025,
+                0,
+                -0.0255
+              ],
+              "size": [
+                0.056,
+                0.0991,
+                0.051
+              ]
+            },
+            "stowed": {
+              "max": [
+                0.0621,
+                0.0175,
+                0.0255
+              ],
+              "min": [
+                -0.025,
+                0,
+                -0.0255
+              ],
+              "size": [
+                0.0871,
+                0.0175,
+                0.051
+              ]
+            }
+          },
+          "clearanceEnvelope": {
+            "kind": "swept-aabb",
+            "max": [
+              0.0621,
+              0.0991,
+              0.0255
+            ],
+            "min": [
+              -0.0254,
+              0,
+              -0.0255
+            ],
+            "size": [
+              0.0875,
+              0.0991,
+              0.051
+            ]
+          },
+          "deployClip": "deploy_radio-standard",
+          "deployDurationS": 1.5,
+          "flip": false,
+          "hinges": [
+            {
+              "axis": [
+                0,
+                0,
+                -1
+              ],
+              "axisLocal": [
+                0,
+                0,
+                -1
+              ],
+              "deployRad": -1.570796,
+              "edgeLocal": [
+                [
+                  0,
+                  0,
+                  0.006
+                ],
+                [
+                  0,
+                  0,
+                  -0.006
+                ]
+              ],
+              "edgeM": [
+                [
+                  0,
+                  0,
+                  0.006
+                ],
+                [
+                  0,
+                  0,
+                  -0.006
+                ]
+              ],
+              "node": "radio-standard_antenna",
+              "originM": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "node": "radio-standard",
+          "nodes": [
+            "radio-standard",
+            "radio-standard_antenna",
+            "radio-standard_module"
+          ],
+          "orientationSteps": [
+            0,
+            90,
+            180,
+            270
+          ]
+        }
+      },
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.05,
+          0.0567,
+          0.05
+        ],
+        "min": [
+          -0.05,
+          -0.0567,
+          -0.05
+        ],
+        "size": [
+          0.1,
+          0.1134,
+          0.1
+        ]
+      },
+      "bytes": 31060,
+      "bytesUncompressed": 97468,
+      "clips": [],
+      "compress": "meshopt",
+      "envelopeM": [
+        0.1,
+        0.1135,
+        0.1
+      ],
+      "file": "satellite/frames/frame-1u.glb",
+      "formFactor": "1U",
+      "id": "frame-1u",
+      "kind": "frame",
+      "materials": [
+        "aluminium_rail",
+        "anodised_black",
+        "satin_panel"
+      ],
+      "nodes": [
+        "frame_1u",
+        "structure",
+        "shell",
+        "socket_camera_1",
+        "socket_panels_1",
+        "socket_panels_2",
+        "socket_radio_1",
+        "socket_pointing_1",
+        "socket_fuel_1",
+        "socket_battery_1",
+        "socket_computer_1"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/frames.py",
+      "sha256": "4670c81f76c72181f1f37aa8743b34184c2cf72cdcc4045edc3fb773b0e56185",
+      "shellNode": "shell",
+      "triangles": 1720,
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.05,
+          0.1702,
+          0.05
+        ],
+        "min": [
+          -0.05,
+          -0.1702,
+          -0.05
+        ],
+        "size": [
+          0.1,
+          0.3404,
+          0.1
+        ]
+      },
+      "bytes": 39984,
+      "bytesUncompressed": 138556,
+      "clips": [],
+      "compress": "meshopt",
+      "envelopeM": [
+        0.1,
+        0.3405,
+        0.1
+      ],
+      "file": "satellite/frames/frame-3u.glb",
+      "formFactor": "3U",
+      "id": "frame-3u",
+      "kind": "frame",
+      "materials": [
+        "aluminium_rail",
+        "anodised_black",
+        "satin_panel"
+      ],
+      "nodes": [
+        "frame_3u",
+        "structure",
+        "shell",
+        "socket_camera_1",
+        "socket_panels_1",
+        "socket_panels_2",
+        "socket_radio_1",
+        "socket_pointing_1",
+        "socket_fuel_1",
+        "socket_battery_1",
+        "socket_computer_1"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/frames.py",
+      "sha256": "10b730375715c8b8b00a32ea8c984f109567e4af9e923c2f3f432908ed6b96d2",
+      "shellNode": "shell",
+      "triangles": 2424,
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.1132,
+          0.183,
+          0.05
+        ],
+        "min": [
+          -0.1132,
+          -0.183,
+          -0.05
+        ],
+        "size": [
+          0.2264,
+          0.366,
+          0.1
+        ]
+      },
+      "bytes": 45496,
+      "bytesUncompressed": 159196,
+      "clips": [],
+      "compress": "meshopt",
+      "envelopeM": [
+        0.2263,
+        0.366,
+        0.1
+      ],
+      "file": "satellite/frames/frame-6u.glb",
+      "formFactor": "6U",
+      "id": "frame-6u",
+      "kind": "frame",
+      "materials": [
+        "aluminium_rail",
+        "anodised_black",
+        "satin_panel"
+      ],
+      "nodes": [
+        "frame_6u",
+        "structure",
+        "shell",
+        "socket_camera_1",
+        "socket_panels_1",
+        "socket_panels_2",
+        "socket_radio_1",
+        "socket_pointing_1",
+        "socket_fuel_1",
+        "socket_battery_1",
+        "socket_computer_1"
+      ],
+      "provenance": "blender-script",
+      "script": "assets/blender/frames.py",
+      "sha256": "505f95a9f356a03347022a8d2607e4ee2de746207c3559fcc41e47d28c46e5fe",
+      "shellNode": "shell",
+      "triangles": 2776,
+      "version": 1
+    },
+    {
+      "blenderVersion": "5.3.0",
       "boundsM": {
         "deployed": {
           "max": [
