@@ -7,14 +7,14 @@ Read this file fully before any task. Update HANDOFF.md at every checkpoint.
 
 ## 1. Hard rules
 1. Honesty: every number is sourced (cite in content/sources.csv), computed, or labelled "game-balanced". Never invent data. Disclose failing checks; never hide or loosen golden tests.
-2. AI (SI) disclosure: AI-generated images carry a visible "SI-generated" tag. SI code and data are acknowledged in README.
-   - Untagged art is in web/public/img/art (the app overlays `.sp-si-tag`); tagged copies for slides/video are in content/pitch-art/*-si.webp.
+2. AI disclosure: AI images carry no visible tag (owner decision 2026-12-18). Record provenance in the asset manifests; never present AI art as real imagery or data; README keeps one line on AI use.
+   - Art lives in web/public/img/art; slide/video copies in content/pitch-art/. Existing `.sp-si-tag` overlays are removed in rebuild Phase 9 (A17).
    - The art is illustration only: never present it as real places, data or satellite imagery. Real imagery comes from the GIBS slot on the Report screen. See web/public/img/art/README.md.
 3. No people in images, no likeness of anyone under 18.
 4. Credit NASA data everywhere it is used. No NASA logos, flags or insignia. Never modify or place the Space Apps logo.
 5. NRLMSIS 2.x is non-commercial: ship only pre-computed tables, state it in README.
 6. Offline-first: no runtime external calls, no live APIs, self-hosted fonts. The demo must work with no Wi-Fi.
-7. Cut list (do not build): 3D globe (2D map instead), phone sync, accounts, AI chatbot, live API calls. Jeddah floods scenario only after tag v1.0-rc.
+7. Cut list (do not build): ~~3D globe~~ allowed since 2026-12-18 (game rebuild, owner approved), phone sync, accounts, AI chatbot, live API calls. Jeddah floods scenario only after tag v1.0-rc.
 8. Secrets only in `pipeline/.env` (git-ignored, denied to agents). Never print, log or commit the NASA key. If it ever leaks: stop, revoke at api.nasa.gov, do not rewrite history.
 9. Never edit shared contracts (section 4) unless the task says so. If a contract must change, stop and record it in ISSUES.md.
 
@@ -34,6 +34,7 @@ Iyad merges to main at least hourly; main auto-deploys to GitHub Pages (Netlify 
 - Web: Vite, React 19, TypeScript, Zustand, plain CSS from tokens, SVG/Canvas. No UI kit, no Tailwind. Own i18n (en/ar) with CSS logical properties; RTL support.
 - pnpm workspace, Node 22 LTS.
 - Pre-approved dependencies only: react, react-dom, zustand, vite, @vitejs/plugin-react, typescript, vitest, @playwright/test, pymsis, numpy, requests, pytest. Ask before adding any other (the final pass may add @axe-core/playwright).
+- Approved for the game rebuild (2026-12-18, pinned exact, see docs/rebuild/DEPENDENCIES.md): three, @react-three/fiber (v9), @react-three/drei, @types/three (dev), @gltf-transform/cli (root dev, meshopt). Dev tool outside the repo: Blender (BLENDER_BIN, or bpy==5.0.1 via `uv run --with`, never installed). Offline traps banned (A8): drei `<Environment preset>`, drei `<Text>` without a local font, CDN Draco paths, any `https://` asset URL.
 - Fonts (OFL, self-hosted woff2): Big Shoulders Display 800, IBM Plex Sans, IBM Plex Sans Arabic (also Arabic display, weight 700), IBM Plex Mono. Reem Kufi dropped 2026-11-14 (Iyad: hard to read).
 
 File layout:
@@ -42,9 +43,14 @@ AGENTS.md CLAUDE.md HANDOFF.md ISSUES.md README.md
 pipeline/            fetch + build scripts, .env.example, raw/ (ignored)
 engine/src engine/test (fixtures: golden.json, mock-result.json)
 web/src/{screens/{Brief,Build,Orbit,Launch,Flight,Report,Refly},ui,styles}
-web/public/{data,img/gibs,img/art,fonts}
+web/public/{data,img/gibs,img/art,fonts,models}  (models: GLBs + manifests/models.json, built by assets/blender)
+web/src/game/        game rebuild: three/ (GameCanvas, dispose), state/, spike/, later scenes
 content/             parts.json, rockets.json, scenarios/angola.json, i18n/, sources.csv, evidence/
 design/              brief + generated tokens
+assets/blender/      Blender-as-code scripts (*.py) + build.mjs runner; source/ for hand-authored .blend
+content/assembly/    assembly visuals and sockets (rebuild Phase 2)
+docs/rebuild/        game rebuild brief, validation, dependencies
+prompts/rebuild/     rebuild phase prompts
 qa/  .github/workflows/
 ```
 Data files (built by pipeline): sun_daily.json, sun_forecast.json, sun_plan2019.json, density_{sso,iss}_{truth,plan}.bin, density_meta.json, storms.json, GIBS JPEGs + credits.json.

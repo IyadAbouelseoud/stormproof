@@ -1,0 +1,19 @@
+/* Main-chunk styles for the 3D entry points (shown before or instead of the lazy 3D chunk). */
+.spike3d-fallback {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-16);
+  max-inline-size: 60ch;
+  margin-block: var(--space-32);
+  padding: var(--space-24);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-4);
+  background: var(--color-ground-raised);
+}
+.spike3d-fallback p {
+  margin: 0;
+}
+.spike3d-loading {
+  margin-block: var(--space-32);
+  color: var(--color-ink-muted);
+}

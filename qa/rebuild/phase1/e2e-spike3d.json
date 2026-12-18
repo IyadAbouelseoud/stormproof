@@ -1,0 +1,456 @@
+{
+  "date": "2026-12-18",
+  "machine": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "browser": "Chromium 159.0.8154.6",
+    "headless": false
+  },
+  "memory": {
+    "model": {
+      "start": {
+        "calls": 9,
+        "triangles": 1320,
+        "geometries": 9,
+        "textures": 2,
+        "programs": 1
+      },
+      "unmounted": {
+        "calls": 0,
+        "triangles": 0,
+        "geometries": 0,
+        "textures": 2,
+        "programs": 0
+      },
+      "end": {
+        "calls": 9,
+        "triangles": 1320,
+        "geometries": 9,
+        "textures": 2,
+        "programs": 1
+      },
+      "cycles": 20,
+      "everyCycle": [
+        "{\"on\":{\"g\":9,\"t\":2},\"off\":{\"g\":0,\"t\":2}}"
+      ]
+    },
+    "route": {
+      "distinctStatsOnMount": [
+        {
+          "calls": 9,
+          "triangles": 1320,
+          "geometries": 9,
+          "textures": 2,
+          "programs": 1
+        }
+      ],
+      "heapBytesBefore": 15252486,
+      "heapBytesAfter20": 16155234
+    }
+  },
+  "timing": {
+    "idleFramesPerSecond": 0,
+    "deploy": {
+      "framesSampled": 89,
+      "renderedDuringSample": 87,
+      "meanMs": 8.33,
+      "p95Ms": 8.4,
+      "maxMs": 8.5
+    },
+    "renderedAfterDeploy": 0
+  },
+  "problems": [],
+  "results": [
+    {
+      "name": "1440-en GLB from same-origin subpath",
+      "ok": true,
+      "detail": "http://localhost:4191/stormproof/models/spike/satellite-3u.glb"
+    },
+    {
+      "name": "1440-en canvas click selects the chassis",
+      "ok": true,
+      "detail": "chassis"
+    },
+    {
+      "name": "1440-en list mirrors the click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en list selects wing_right",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en mouse drag rotates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en wheel zooms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en wheel did not scroll the page",
+      "ok": true,
+      "detail": "71.5 -> 71.5"
+    },
+    {
+      "name": "1440-en right-drag pans",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en deploy clip plays to the deployed pose",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en focus moves to Restore when the view pauses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en restoreContext re-mounts the scene",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en Restore button recovers the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-en zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar GLB from same-origin subpath",
+      "ok": true,
+      "detail": "http://localhost:4191/stormproof/models/spike/satellite-3u.glb"
+    },
+    {
+      "name": "1440-ar canvas click selects the chassis",
+      "ok": true,
+      "detail": "chassis"
+    },
+    {
+      "name": "1440-ar list mirrors the click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar list selects wing_right",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar mouse drag rotates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar wheel zooms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar wheel did not scroll the page",
+      "ok": true,
+      "detail": "29 -> 29"
+    },
+    {
+      "name": "1440-ar right-drag pans",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar deploy clip plays to the deployed pose",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar focus moves to Restore when the view pauses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar restoreContext re-mounts the scene",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar Restore button recovers the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440-ar zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en GLB from same-origin subpath",
+      "ok": true,
+      "detail": "http://localhost:4191/stormproof/models/spike/satellite-3u.glb"
+    },
+    {
+      "name": "390-en canvas click selects the chassis",
+      "ok": true,
+      "detail": "chassis"
+    },
+    {
+      "name": "390-en list mirrors the click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en list selects wing_right",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en one-finger drag rotates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en pinch zooms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en two-finger drag pans",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en page did not scroll during touch",
+      "ok": true,
+      "detail": "472.5 -> 472.5"
+    },
+    {
+      "name": "390-en deploy clip plays to the deployed pose",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en focus moves to Restore when the view pauses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en restoreContext re-mounts the scene",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en Restore button recovers the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-en zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar GLB from same-origin subpath",
+      "ok": true,
+      "detail": "http://localhost:4191/stormproof/models/spike/satellite-3u.glb"
+    },
+    {
+      "name": "390-ar canvas click selects the chassis",
+      "ok": true,
+      "detail": "chassis"
+    },
+    {
+      "name": "390-ar list mirrors the click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar list selects wing_right",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar one-finger drag rotates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar pinch zooms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar two-finger drag pans",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar page did not scroll during touch",
+      "ok": true,
+      "detail": "454.5 -> 454.5"
+    },
+    {
+      "name": "390-ar deploy clip plays to the deployed pose",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar context loss shows the recoverable message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar focus moves to Restore when the view pauses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar restoreContext re-mounts the scene",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar Restore button recovers the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390-ar zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: deploy jumps to the final pose",
+      "ok": true,
+      "detail": "80 ms"
+    },
+    {
+      "name": "reduced motion: zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-WebGL shows error.webgl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-WebGL never requests the 3D chunk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-WebGL button opens the 2D flow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-WebGL zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "disable-gpu flags (informational)",
+      "ok": true,
+      "detail": "fallback shown"
+    },
+    {
+      "name": "click and list highlight the same node (wing_right)",
+      "ok": true,
+      "detail": "click [\"wing_right\"], list [\"wing_right\"], pressed [\"wing_right\"]"
+    },
+    {
+      "name": "click and list highlight the same node (chassis)",
+      "ok": true,
+      "detail": "click [\"chassis\"], list [\"chassis\"], pressed [\"chassis\"]"
+    },
+    {
+      "name": "quality high -> low -> high: same counts, selection still highlights",
+      "ok": true,
+      "detail": "{\"calls\":9,\"triangles\":1320,\"geometries\":9,\"textures\":2,\"programs\":1} -> {\"calls\":9,\"triangles\":1320,\"geometries\":9,\"textures\":2,\"programs\":1}, lit [\"wing_right\"]"
+    },
+    {
+      "name": "no frames rendered while idle (demand frameloop)",
+      "ok": true,
+      "detail": "0 frames in 1 s idle"
+    },
+    {
+      "name": "frameloop returns to demand after the clip",
+      "ok": true,
+      "detail": "0 frames in 1 s after"
+    },
+    {
+      "name": "model mount/unmount x20: geometries and textures return to the start",
+      "ok": true,
+      "detail": "start g9/t2, unmounted g0/t2, end g9/t2, distinct cycles 1"
+    },
+    {
+      "name": "route mount/unmount x20: same renderer counts on every mount",
+      "ok": true,
+      "detail": "[{\"calls\":9,\"triangles\":1320,\"geometries\":9,\"textures\":2,\"programs\":1}]"
+    },
+    {
+      "name": "route x20 JS heap (after gc) within +10%",
+      "ok": true,
+      "detail": "15252486 -> 16155234 bytes"
+    },
+    {
+      "name": "test build zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "test build zero external requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "production bundle has no __spDebug / __spProbe hooks",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

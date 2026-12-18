@@ -1,2 +1,5 @@
 *.bin binary
 *.jpg binary
+# 3D models are binary: never convert line endings or diff them as text
+*.glb binary
+*.blend binary

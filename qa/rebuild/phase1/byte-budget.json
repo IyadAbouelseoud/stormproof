@@ -1,0 +1,75 @@
+{
+  "baseRef": "origin/main",
+  "before": [
+    {
+      "file": "assets/index-1zncZt9v.js",
+      "name": "index.js",
+      "kind": "js",
+      "entry": true,
+      "raw": 768501,
+      "gzip": 198816
+    },
+    {
+      "file": "assets/index-Cz5VEyQp.css",
+      "name": "index.css",
+      "kind": "css",
+      "entry": true,
+      "raw": 105158,
+      "gzip": 17180
+    }
+  ],
+  "after": [
+    {
+      "file": "assets/index-CqORJ0vV.js",
+      "name": "index.js",
+      "kind": "js",
+      "entry": true,
+      "raw": 775874,
+      "gzip": 201832
+    },
+    {
+      "file": "assets/index-BMI-N272.css",
+      "name": "index.css",
+      "kind": "css",
+      "entry": true,
+      "raw": 105510,
+      "gzip": 17255
+    },
+    {
+      "file": "assets/SpikeRoute-BidCzqP7.js",
+      "name": "SpikeRoute.js",
+      "kind": "js",
+      "entry": false,
+      "raw": 1033708,
+      "gzip": 280520
+    },
+    {
+      "file": "assets/SpikeRoute-hlXM_RZW.css",
+      "name": "SpikeRoute.css",
+      "kind": "css",
+      "entry": false,
+      "raw": 2608,
+      "gzip": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "main JS growth (gzip)",
+      "value": 3016,
+      "limit": 15360,
+      "ok": true
+    },
+    {
+      "name": "lazy SpikeRoute.js (gzip)",
+      "value": 280520,
+      "limit": 358400,
+      "ok": true
+    },
+    {
+      "name": "new initial-load bytes (raw, lazy excluded)",
+      "value": 76926,
+      "limit": 921600,
+      "ok": true
+    }
+  ]
+}

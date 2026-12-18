@@ -1,0 +1,248 @@
+{
+  "note": "Owner's Gemini image drops for the game rebuild. Source library, not shipped as-is: phases copy, resize and compress what they use into web/public and record it in their own manifests.",
+  "provenance": "ai-generated",
+  "tool": "Google Gemini image generation (Nano Banana Pro / 2), run by the owner",
+  "prompts": "prompts/rebuild/assets/GEMINI_ASSET_PROMPTS.md (headings name the files as .png; these arrived as .jpeg with the same stems)",
+  "reviewed": "2026-12-18, Phase 1 session: all 26 viewed; no people, no agency logos, flags or insignia, no readable text",
+  "rules": [
+    "Illustration only: never present as real imagery, data, places or satellite photos (AGENTS.md rule 2, A17). Real imagery is NASA/GIBS and credited.",
+    "No visible AI tag (owner decision D0); provenance lives here and in each phase's asset manifest.",
+    "card-mission-angola and card-mission-jeddah are invented views, not photos of Cunene or Jeddah."
+  ],
+  "files": [
+    {
+      "file": "app-icon.jpeg",
+      "promptId": "app-icon.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 541000,
+      "sha256": "b356de524af1987ca7f4eb6f41639c328c55d41916d537094f3e2b1f45b2b685",
+      "phase": "optional"
+    },
+    {
+      "file": "bg-hangar-wall.jpeg",
+      "promptId": "bg-hangar-wall.png",
+      "width": 1344,
+      "height": 756,
+      "bytes": 492274,
+      "sha256": "f80d66c9014ca4444166c5c6cd88cdd15958bef936f200fc149c30d1a238c9e3",
+      "phase": "2A"
+    },
+    {
+      "file": "bg-launch-coast-dawn.jpeg",
+      "promptId": "bg-launch-coast-dawn.png",
+      "width": 1344,
+      "height": 756,
+      "bytes": 577863,
+      "sha256": "4930953c5e9898c95bfb1b54fc66d2e4bc1c180e32139f8a6485e3e6c2e3d135",
+      "phase": "5"
+    },
+    {
+      "file": "card-challenge-2027-budget.jpeg",
+      "promptId": "card-challenge-2027-budget.png",
+      "width": 1152,
+      "height": 864,
+      "bytes": 514140,
+      "sha256": "1a9767911a01a02ffa2fb9615eba5180b3408ff83d398f571256579ae3869d77",
+      "phase": "3"
+    },
+    {
+      "file": "card-challenge-feb-storm.jpeg",
+      "promptId": "card-challenge-feb-storm.png",
+      "width": 1152,
+      "height": 864,
+      "bytes": 476051,
+      "sha256": "2b502273f0bbc73b2740e8f71125f22265df08bd913e575e434e5bb6c9ba39e6",
+      "phase": "3"
+    },
+    {
+      "file": "card-challenge-solar-max.jpeg",
+      "promptId": "card-challenge-solar-max.png",
+      "width": 1152,
+      "height": 864,
+      "bytes": 595629,
+      "sha256": "a895fde7058d9978dd59a6d2b8275d03e7c70b33c5460662ac12d11bec468ea2",
+      "phase": "3"
+    },
+    {
+      "file": "card-mission-angola.jpeg",
+      "promptId": "card-mission-angola.png",
+      "width": 1152,
+      "height": 864,
+      "bytes": 834485,
+      "sha256": "b3c32ef5d70ebc86bb93be545e5984ad4447125a881561fb8d62b5a396fb8407",
+      "phase": "3"
+    },
+    {
+      "file": "card-mission-jeddah.jpeg",
+      "promptId": "card-mission-jeddah.png",
+      "width": 1152,
+      "height": 864,
+      "bytes": 821770,
+      "sha256": "84893732d574873738c4aaa13c863cd5b789b1088a54425ab51856dcb08a9ad4",
+      "phase": "3"
+    },
+    {
+      "file": "debrief-reentered.jpeg",
+      "promptId": "debrief-reentered.png",
+      "width": 1344,
+      "height": 756,
+      "bytes": 453413,
+      "sha256": "9e9b85b08f67132775f531768ef8134bf9399a9502de49d92af9e171f32090a5",
+      "phase": "8"
+    },
+    {
+      "file": "debrief-still-flying.jpeg",
+      "promptId": "debrief-still-flying.png",
+      "width": 1344,
+      "height": 756,
+      "bytes": 569983,
+      "sha256": "bbb0f74440239d9ffa70e5b14f8a3dae22e49a6686d0b46f68791655058728f6",
+      "phase": "8"
+    },
+    {
+      "file": "patch-2027.jpeg",
+      "promptId": "patch-2027.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 858597,
+      "sha256": "d95f25557c66460eb2affd14f17c69eb46f09cdcfbecddd1e823b35ee14ec498",
+      "phase": "8"
+    },
+    {
+      "file": "patch-angola.jpeg",
+      "promptId": "patch-angola.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 794753,
+      "sha256": "61983944624c9bc7730744403c4ab89159a0673f7da82670cd9c7a7681ac273f",
+      "phase": "8"
+    },
+    {
+      "file": "patch-jeddah.jpeg",
+      "promptId": "patch-jeddah.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 844925,
+      "sha256": "0f886ba5df498fff80292c971bc4c962767caa8230be2545b741d50807f652f5",
+      "phase": "8"
+    },
+    {
+      "file": "patch-solar-max.jpeg",
+      "promptId": "patch-solar-max.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 760814,
+      "sha256": "3d9fd24941ec1992d72d1c828166a1144c489edf4dd78f6a1a865600189a19e1",
+      "phase": "8"
+    },
+    {
+      "file": "patch-storm.jpeg",
+      "promptId": "patch-storm.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 777225,
+      "sha256": "6a62e2e2bf127d6050aef81bdc696695fb3e16461914edace11527e559a32e1e",
+      "phase": "8"
+    },
+    {
+      "file": "role-orbit.jpeg",
+      "promptId": "role-orbit.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 805660,
+      "sha256": "aa78ec63c93d50320eaf29b0be1396bbbfc99a7236cecb86a9ed38b71a873dc1",
+      "phase": "optional (7)"
+    },
+    {
+      "file": "role-power.jpeg",
+      "promptId": "role-power.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 832611,
+      "sha256": "54d7c4cc6a6092a9f3472c453437c4c70db5712dd99f58f4c26f1bbb90c7f235",
+      "phase": "optional (7)"
+    },
+    {
+      "file": "role-science.jpeg",
+      "promptId": "role-science.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 820593,
+      "sha256": "fe9b9ed43abcf5969808cde57c0c90b107a9e9eb117d94311642a279bf4acd63",
+      "phase": "optional (7)"
+    },
+    {
+      "file": "role-systems.jpeg",
+      "promptId": "role-systems.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 837677,
+      "sha256": "eeda829455ca817b3041627ee8587e80ce5a9a557d49f29a0c8fdab23f554490",
+      "phase": "optional (7)"
+    },
+    {
+      "file": "tex-anodized-aluminium.jpeg",
+      "promptId": "tex-anodized-aluminium.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 649591,
+      "sha256": "e841c80338df75b583bf28b7567b163eace3d591b606079fcbd1726d88a04237",
+      "phase": "2A"
+    },
+    {
+      "file": "tex-mli-gold.jpeg",
+      "promptId": "tex-mli-gold.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 683381,
+      "sha256": "bc14f0f4749333714a55df66d5b8a2464a819cc0d2af71d2e5cecb6f6a64ce90",
+      "phase": "2A"
+    },
+    {
+      "file": "tex-pcb-board.jpeg",
+      "promptId": "tex-pcb-board.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1144347,
+      "sha256": "3793e08e72eb376aabad444759d94f39cbb599c245c51cddb140b5e9d2945e49",
+      "phase": "2A"
+    },
+    {
+      "file": "tex-solar-cells.jpeg",
+      "promptId": "tex-solar-cells.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 793105,
+      "sha256": "30a25dddc8a61ec87ebecb733ce5d56fa34ddd98e951b7964d82de4dfa92ad49",
+      "phase": "2A"
+    },
+    {
+      "file": "tex-workbench-mat.jpeg",
+      "promptId": "tex-workbench-mat.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 572964,
+      "sha256": "01ed2ba52d81061619e41753028265738d27a2d1de4c5e757d311accb0b41b9e",
+      "phase": "2A"
+    },
+    {
+      "file": "ui-title-backdrop-portrait.jpeg",
+      "promptId": "ui-title-backdrop-portrait.png",
+      "width": 756,
+      "height": 1344,
+      "bytes": 517604,
+      "sha256": "262ed121b91565c85bea9b0225954353899560301c3a90a69e88429a4fcae541",
+      "phase": "3"
+    },
+    {
+      "file": "ui-title-backdrop.jpeg",
+      "promptId": "ui-title-backdrop.png",
+      "width": 1344,
+      "height": 756,
+      "bytes": 560267,
+      "sha256": "35db75ee56b50e842b5adaca5a092ceb9af6aa7bb234f5f1646a5f14147abaed",
+      "phase": "3"
+    }
+  ]
+}

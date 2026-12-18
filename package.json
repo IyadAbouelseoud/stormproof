@@ -3,9 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "packageManager": "pnpm@10.34.6",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "pnpm -r --if-present test",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "models": "node assets/blender/build.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1"
   }
 }
