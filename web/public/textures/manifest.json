@@ -1,0 +1,26 @@
+{
+  "generatedBy": "assets/textures/build.py",
+  "provenance": "procedural: numpy, fixed seeds, no photographs or AI pictures used",
+  "convention": "color and rough are linear multipliers, 0.5 = unchanged; normal is OpenGL tangent space; paintworn/color carries coverage in alpha",
+  "sets": {
+    "brushed": 1024,
+    "machined": 512,
+    "anodised": 1024,
+    "steel": 512,
+    "kapton": 1024,
+    "pcb": 1024,
+    "plastic": 512,
+    "vinyl": 512,
+    "epoxy": 1024,
+    "paint": 1024,
+    "paintworn": 512,
+    "laminate": 1024,
+    "rubber": 512,
+    "foam": 512,
+    "cork": 512,
+    "concrete": 512,
+    "sand": 512,
+    "carpet": 512,
+    "wood": 512
+  }
+}
