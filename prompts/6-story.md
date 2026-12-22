@@ -30,7 +30,7 @@ The other lanes make the spectacle. You make it one evening with one crew: how t
 **Words.** `docs/COPY.md` is the starting point. Read every line as something a tired, competent flight controller would say. Write the Arabic as Arabic, not as a translation. Use proper Arabic plurals. Keep the file current with lines from all lanes at the end of your work.
 
 ## How to work
-Write the evening first: a page of what is said and shown from title to second flight, for a loss and for a win, for Angola and for Jeddah. Read it aloud. Then build. The control room, the debrief and the words can go side by side. Useful skills: `gamedev:game-ui-ux`, `gamedev:audio-design`, `gamedev:dialogue-systems`, `gamedev:save-systems`, `not-ai:not-ai`, `guidance:wcag`. Run Blender without a window in this wave.
+Write the evening first: a page of what is said and shown from title to second flight, for a loss and for a win, for Angola and for Jeddah. Read it aloud. Then build. The control room, the debrief and the words can go side by side. Useful skills: `gamedev:game-ui-ux`, `gamedev:audio-design`, `gamedev:dialogue-systems`, `gamedev:save-systems`, `not-ai:not-ai`, `guidance:wcag`. Blender is scripts only (`docs/ARCHITECTURE.md`, "Working in Blender").
 
 Judge the scenes as `docs/ART.md` describes, with the `look-reviewer` agent.
 
@@ -39,7 +39,7 @@ Judge the scenes as `docs/ART.md` describes, with the `look-reviewer` agent.
 - Neither mission's evening could be mistaken for the other's.
 - After a lost flight, they can say what to change, and the button does it.
 - The black box makes the third flight feel different from the first.
-- Arabic place names are spelled one way everywhere. The scenarios and `docs/COPY.md` use كونه and فندا; `web/src/i18n/` and `content/text/art-alt.json` still say كونيني and فوندا. Ask Iyad which is right.
+- Arabic place names are spelled one way everywhere: كونيني and فوندا. The scenario texts in `content/` still have كونه and فندا; change them. (كونه is also an ordinary word, "his being", so it misreads.)
 - Every line exists in English and Arabic, fits at 390 px, and uncertain Arabic is listed for Iyad.
 - Four people can play a whole mission on one laptop, and on one phone, without asking whose turn it is. So can two.
 - Switching between Cadet and Engineer in the middle of any scene loses nothing and leaves no term untranslated.

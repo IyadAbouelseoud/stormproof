@@ -114,7 +114,19 @@ Every scene opens on its own at `#scene=<id>` with a fixture mission (`&mission=
 - Rooms are lit in Blender (Cycles), baked to light maps on the second UV set, and topped up with a few live lights for shadows and anything that moves. This is where most of the realism in the rooms comes from.
 - Review renders go to the lane's `qa/play/shots/` (ignored by git).
 - Compress with `@gltf-transform/cli`, meshopt geometry and WebP textures. Its `optimize` command flattens, joins, prunes and merges materials by default, which destroys named nodes, hinges, empty mounts and material names: pass `--flatten false --join false --instance false --prune false --palette false`.
-- Blender is `D:\blender.exe`. Pass it as `BLENDER_BIN`; never write the path into code. All lanes export headless through `node assets/blender/build.mjs`. The Blender MCP drives a single open window, so only one lane may use it at a time: Stage first, then Hangar.
+- Blender is `D:\blender.exe`. Pass it as `BLENDER_BIN`; never write the path into code. All lanes export through `node assets/blender/build.mjs`.
+
+### Working in Blender
+Every model, room, bake and review render is a Python script in `assets/blender/`, run with `--background`. The Blender MCP is not used: each call costs usage, and what it changes is not in a script.
+
+1. **Write** the whole part or room in one script, with its sizes and counts as named values at the top.
+2. **Check** with one run. The script prints a short report: names, true size, triangles, and anything missing or out of place. One command renders a contact sheet, a single picture with about six views (front, side, three-quarter, close-up, the game camera, inside or underneath). Look at that one picture.
+3. **Edit** the script. Collect every fault you see on the sheet and fix them together, then run again.
+4. **Show.** When it holds up, look at it in the game. Then it goes to the `look-reviewer`, and to the owner where the prompt asks for him.
+
+- Drafts are quick: low samples, small size, no bake, only the part you are changing. Bake and render at full quality once the shape is settled.
+- Print totals and faults, not scene dumps. Send long Blender logs to a file and read the end of it.
+- Stage writes the contact sheet command (`assets/blender/sheet.py`, one shared light rig) and every lane uses it. The rig in `qa/rebuild/phase2a/` is a starting point.
 
 ## Offline
 The shipped game makes no network request. Libraries that fetch by default need their local option: drei `Environment` presets and `Text` without a font, Draco decoder paths, detect-gpu, and star or cloud data in `@takram/*`. The play-through scripts count external requests and must find none.

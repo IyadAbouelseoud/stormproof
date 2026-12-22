@@ -33,7 +33,7 @@ You are needed twice: to look at the corner Stage builds, because every lane cop
 
 Branches: `v2-stage`, `v2-engine`, `v2-hangar`, `v2-launch`, `v2-orbit`, `v2-story`. `main` stays as it is, and so does the live site, until Finish.
 
-**Four lanes on one computer** is heavy, since each runs a browser and Blender. If the machine struggles, run Launch with Orbit, then Hangar with Story. Only one session at a time can use the Blender window through the MCP: Stage, then Hangar. The others run Blender without a window.
+**Four lanes on one computer** is heavy, since each runs a browser and Blender. If the machine struggles, run Launch with Orbit, then Hangar with Story. Blender runs from Python scripts without a window, so lanes never wait for each other and use fewer tool calls.
 
 ## Your pictures and sounds
 [`gemini/`](gemini/README.md) has a ready prompt for every reference picture, texture, decal, card, patch, voice line and piece of music that would help. None of them holds up a lane. What arrives gets used; what does not gets made another way. The hall and pad references help most, so do those before wave 2.

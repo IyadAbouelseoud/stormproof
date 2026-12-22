@@ -54,10 +54,10 @@ For Arabic add: `Modern Standard Arabic with a natural, relaxed delivery, like c
 | orbit-03 | Separation | Separation confirmed. | تأكّد الانفصال. |
 | orbit-04 | First contact | Signal. We have signal. | إشارة. لدينا إشارة. |
 | orbit-05 | Storm | Storm alert. This one is strong. | إنذار عاصفة. هذه قوية. |
-| orbit-06 | Downlink | Funda has us. Sending now. | محطة فندا تستقبلنا. نرسل الآن. |
+| orbit-06 | Downlink | Funda has us. Sending now. | محطة فوندا تستقبلنا. نرسل الآن. |
 | orbit-07 | Below the ghost | We're lower than the plan. | نحن أدنى من الخطة. |
 | orbit-08 | Late flight | The air is getting thick down here. | الهواء يزداد كثافة هنا. |
-| orbit-09 | Last contact | Last pass over Funda. | آخر مرور فوق فندا. |
+| orbit-09 | Last contact | Last pass over Funda. | آخر مرور فوق فوندا. |
 | orbit-10 | End | No signal. | لا إشارة. |
 
 Lines for a crew of four only. When a person holds a station its voice mostly goes quiet, and the loop talks to them instead:
@@ -74,7 +74,7 @@ Lines for one mission only:
 | id | When | English | العربية |
 |---|---|---|---|
 | science-20 | Angola, briefing | They need to see that river, season after season. | يحتاجون إلى رؤية ذلك النهر، موسمًا بعد موسم. |
-| orbit-20 | Angola, pass coming | Cunene coming up. | نقترب من كونه. |
+| orbit-20 | Angola, pass coming | Cunene coming up. | نقترب من كونيني. |
 | science-30 | Jeddah, briefing | One day matters here. We have to be up there for it. | يوم واحد هو المهم هنا. علينا أن نكون في المدار حينها. |
 | orbit-30 | Jeddah, pass coming | Jeddah coming up. | نقترب من جدة. |
 | science-31 | Jeddah, rain building | It's raining over Jeddah. | المطر يهطل على جدة. |

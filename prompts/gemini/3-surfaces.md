@@ -1,6 +1,6 @@
 # Surfaces, wear and decals
 
-These do go into the game, after an agent makes them tile, matches their colour and derives the bump and gloss maps in Blender or MaterialCraft. Everything is 1:1, at the largest size offered.
+These do go into the game, after an agent makes them tile, matches their colour and derives the bump and gloss maps with a script. Everything is 1:1, at the largest size offered.
 
 Already good and staying in use: `tex-anodized-aluminium`, `tex-anodized-black`, `tex-machined-aluminium`, `tex-pcb-board`, `tex-solar-cells-space`, `tex-workbench-mat`.
 

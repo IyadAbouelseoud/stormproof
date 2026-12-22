@@ -83,9 +83,9 @@ This section is the source copy for the rebuild. It is written for an actual gam
 |---|---|---|
 | `mission.select_title` | Choose your mission | اختر مهمتك |
 | `mission.select_hint` | Pick a job. Then build a satellite that can do it. | اختر المهمة، ثم صمّم قمرًا قادرًا على تنفيذها. |
-| `mission.angola.title` | Watch the Cunene | راقب منطقة كونه |
-| `mission.angola.card` | Keep a drought-watch satellite alive and get its images back to Funda. | أبقِ قمر مراقبة الجفاف في المدار، وأرسل صوره إلى محطة فندا. |
-| `mission.angola.brief` | Cunene needs regular images. Your satellite has to pass over the region, capture useful detail and send the data back to Funda. The real Sun may shorten the mission. | تحتاج منطقة كونه إلى صور متكررة. يجب أن يمر قمرك فوقها، ويلتقط تفاصيل مفيدة، ثم يرسل البيانات إلى محطة فندا. وقد تقلّ مدة المهمة بسبب نشاط الشمس الفعلي. |
+| `mission.angola.title` | Watch the Cunene | راقب منطقة كونيني |
+| `mission.angola.card` | Keep a drought-watch satellite alive and get its images back to Funda. | أبقِ قمر مراقبة الجفاف في المدار، وأرسل صوره إلى محطة فوندا. |
+| `mission.angola.brief` | Cunene needs regular images. Your satellite has to pass over the region, capture useful detail and send the data back to Funda. The real Sun may shorten the mission. | تحتاج منطقة كونيني إلى صور متكررة. يجب أن يمر قمرك فوقها، ويلتقط تفاصيل مفيدة، ثم يرسل البيانات إلى محطة فوندا. وقد تقلّ مدة المهمة بسبب نشاط الشمس الفعلي. |
 | `mission.jeddah.title` | Jeddah After Rain | جدة بعد المطر |
 | `mission.jeddah.card` | Replay the 24 November 2022 flood. See whether your satellite can get a useful look through the cloud. | أعد محاكاة فيضان 24 نوفمبر 2022. اختبر قدرة قمرك على التقاط صورة مفيدة رغم السحب. |
 | `mission.jeddah.brief` | Heavy rain flooded Jeddah on 24 November 2022. Your satellite can only observe the city when it passes overhead. Cloud can block an optical camera. The rain caused the flood; the Sun affects how long your satellite stays in orbit. | تسببت الأمطار الغزيرة بفيضان جدة في 24 نوفمبر 2022. لا يستطيع قمرك مراقبة المدينة إلا عند مروره فوقها، وقد تحجب السحب الكاميرا الضوئية. تسببت الأمطار بالفيضان، أما الشمس فتؤثر في مدة بقاء القمر في المدار. |
@@ -224,7 +224,7 @@ This section is the source copy for the rebuild. It is written for an actual gam
 | `ops.capture_blocked` | This camera cannot get a usable image in these conditions. | لا تستطيع هذه الكاميرا التقاط صورة صالحة في هذه الظروف. |
 | `ops.contact_approach` | Ground-station contact approaching | اقتراب الاتصال بالمحطة الأرضية |
 | `ops.transmit` | Transmit data | أرسل البيانات |
-| `ops.transmit_done` | {amount} MB sent to Funda. | تم إرسال {amount} MB إلى فندا. |
+| `ops.transmit_done` | {amount} MB sent to Funda. | تم إرسال {amount} MB إلى فوندا. |
 | `ops.no_contact` | No ground-station contact is available now. | لا يوجد اتصال متاح بالمحطة الأرضية الآن. |
 | `ops.buffer_full` | The data buffer is full. New data may be lost. | ذاكرة البيانات ممتلئة. قد تُفقد البيانات الجديدة. |
 | `ops.battery_estimate` | Estimated battery reserve | تقدير احتياطي البطارية |

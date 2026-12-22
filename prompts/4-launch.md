@@ -32,7 +32,7 @@ The flame and smoke deserve real work. Try a volumetric or layered shader plume 
 The ascent is an illustration. Show the design's own numbers and no invented speed, height or force.
 
 ## How to work
-Block the full sequence with rough shapes and sound first and get the rhythm right, then finish the liftoff shot completely, then the rest. Useful skills: `gamedev:camera-systems`, `gamedev:shader-programming`, `gamedev:game-visuals`, `gamedev:game-feel`, `gamedev:audio-design`, `gamedev:performance-optimization`. Run Blender without a window in this wave.
+Block the full sequence with rough shapes and sound first and get the rhythm right, then finish the liftoff shot completely, then the rest. Useful skills: `gamedev:camera-systems`, `gamedev:shader-programming`, `gamedev:game-visuals`, `gamedev:game-feel`, `gamedev:audio-design`, `gamedev:performance-optimization`. Blender is scripts only (`docs/ARCHITECTURE.md`, "Working in Blender").
 
 Judge it in motion as `docs/ART.md` describes, with the `look-reviewer` agent.
 

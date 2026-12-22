@@ -33,7 +33,7 @@ The whole idea of the game happens here: the plan drawn in a pale line, the real
 Everything that moves is driven by `skyAt()` and the engine result. Where an effect is exaggerated to be seen, Engineer mode says so.
 
 ## How to work
-Finish one continuous stretch first: a strip, a hold, a storm and its cost. Play it until it is good, then widen. The Earth, the planning table and the flight can be built side by side. The npm package `@takram/three-atmosphere` may save time on the atmosphere; its notes describe views from space only partly and it fetches data from the network unless given local files, so give it a short trial against your own shader and keep the better one. Useful skills: `gamedev:shader-programming`, `gamedev:game-visuals`, `gamedev:game-ui-ux`, `gamedev:camera-systems`, `gamedev:game-feel`. Run Blender without a window in this wave.
+Finish one continuous stretch first: a strip, a hold, a storm and its cost. Play it until it is good, then widen. The Earth, the planning table and the flight can be built side by side. The npm package `@takram/three-atmosphere` may save time on the atmosphere; its notes describe views from space only partly and it fetches data from the network unless given local files, so give it a short trial against your own shader and keep the better one. Useful skills: `gamedev:shader-programming`, `gamedev:game-visuals`, `gamedev:game-ui-ux`, `gamedev:camera-systems`, `gamedev:game-feel`. Blender is scripts only (`docs/ARCHITECTURE.md`, "Working in Blender").
 
 Judge it as `docs/ART.md` describes, with the `look-reviewer` agent.
 

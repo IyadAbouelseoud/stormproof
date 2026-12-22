@@ -73,5 +73,7 @@ Changed, by Claude under the owner's open brief, for the owner to correct:
 - **A18 scoring table** replaced by a fresh reviewer agent and two looks by the owner. The benchmark picture stays as the floor.
 - **Jeddah** is planned as its own game, with orders that lead up to the flood. The scored flood passes stay those of `eventReplay`; the new passes give way to them.
 - **Crew.** Handovers only between acts; in flight the device stays on the table. Ownership is per control and no longer per screen. The storm vote is per storm, with the tie rule unchanged. Two or three players may share the four stations. New mission codes leave names out.
+- **Blender is scripts only**, without a window and without the Blender MCP (owner, 22 December: save usage). Write, check one contact sheet, edit, show.
+- **Arabic place names:** كونيني and فوندا. The owner left the choice to the planner. The Story lane changes the old spellings in `content/`.
 - **Integration branch** is `v2`. `rebuild/game-experience` is out of use.
 - **Dependencies** no longer need a question when they meet the rule in `AGENTS.md`.

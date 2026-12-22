@@ -45,7 +45,8 @@ These protect the science, the owner or other people. Everything not listed here
 - pnpm workspace, Node 22 or later, Python 3.12 with uv, Blender at `D:\blender.exe` (`BLENDER_BIN`).
 - Adding a package is fine when it earns its place: a permissive licence (MIT, Apache-2.0, BSD, ISC, Zlib, CC0), an exact version, no network use at runtime, and a line in `docs/DEPENDENCIES.md`. Already picked for the look: `n8ao` and `postprocessing`.
 - Skills worth opening: `gamedev:router` finds the right game skill; `gamedev:threejs-scene-setup`, `gamedev:threejs-materials-lighting` and `gamedev:threejs-gltf-loading` for three.js; the `superpowers` skills for planning, debugging, reviewing and running parallel work. Where a skill asks for approval steps, this file and your prompt already give them.
-- Also on this machine as tools: Blender, MaterialCraft (materials), PhotoCraft (images), SoundCraft (audio). Use them if they help.
+- **Blender work is Python scripts, run without a window.** Do not use the Blender MCP. Write the script, run it, look at one contact sheet, edit the script, run it again: `docs/ARCHITECTURE.md`, "Working in Blender".
+- The owner's usage is limited. Prefer one script that does a whole job over many tool calls. The same goes for textures and sound: a script first, and MaterialCraft, PhotoCraft or SoundCraft only for something a script cannot do.
 
 ## Commands
 ```sh

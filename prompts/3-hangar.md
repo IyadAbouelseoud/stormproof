@@ -26,7 +26,7 @@ The rules and logic in `AssemblyValidator.ts` and `assemblyStore.ts` are sound a
 Before the first flight of a mission, predictions come from the 2019 forecast (`simulatePlan`), as `docs/GAME.md` describes.
 
 ## How to work
-The parts, the hall and the interaction can be built side by side. Finish one part family completely and look at it in the game before making the rest. The Blender MCP is yours in this wave. Useful skills: `gamedev:create-game-assets`, `gamedev:threejs-gltf-loading`, `gamedev:game-feel`, `gamedev:input-systems`, `gamedev:game-ui-ux`.
+The parts, the hall and the interaction can be built side by side. Finish one part family completely and look at it in the game before making the rest. Blender is scripts only (`docs/ARCHITECTURE.md`, "Working in Blender"); one script per part family. Useful skills: `gamedev:create-game-assets`, `gamedev:threejs-gltf-loading`, `gamedev:game-feel`, `gamedev:input-systems`, `gamedev:game-ui-ux`.
 
 Judge it as `docs/ART.md` describes, with the `look-reviewer` agent.
 

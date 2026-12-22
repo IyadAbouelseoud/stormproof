@@ -26,7 +26,7 @@ You own the Stage row in `docs/ARCHITECTURE.md`. Work on `v2-stage`, cut from `v
 The interface kit is a few parts done well: a panel, a gauge, a choice, a warning, a subtitle, a prompt. Each has a Cadet and an Engineer depth. They work in Arabic, with a keyboard and at 390 px wide.
 
 ## How to work
-Useful skills: `gamedev:game-loop`, `gamedev:game-visuals`, `gamedev:threejs-scene-setup`, `gamedev:threejs-materials-lighting`, `gamedev:game-feel`, `gamedev:camera-systems`, `gamedev:audio-design`. The Blender MCP is yours in this wave.
+Useful skills: `gamedev:game-loop`, `gamedev:game-visuals`, `gamedev:threejs-scene-setup`, `gamedev:threejs-materials-lighting`, `gamedev:game-feel`, `gamedev:camera-systems`, `gamedev:audio-design`. Blender is scripts only (`docs/ARCHITECTURE.md`, "Working in Blender"). Write the shared contact sheet command first, since you and every later lane check models with it.
 
 The corner and the frame can be built side by side. Judge the corner the way `docs/ART.md` describes, with the `look-reviewer` agent.
 
