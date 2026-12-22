@@ -1,0 +1,10 @@
+.sp-poll { display: grid; }
+.sp-poll li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 10px; border-block-end: 1px solid var(--line-soft); }
+.sp-poll__who { font-weight: 600; font-size: calc(15px * var(--text-scale)); line-height: 1.3; } .sp-poll__text { color: var(--bone-2); font-size: calc(14.5px * var(--text-scale)); line-height: 1.4; }
+.sp-poll__lamp { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: calc(14px * var(--text-scale)); white-space: nowrap; color: var(--bone-3); }
+[data-verdict='go'] .sp-poll__lamp { color: var(--good); } [data-verdict='risk'] .sp-poll__lamp { color: var(--amber); } [data-verdict='hold'] .sp-poll__lamp { color: #ff8a80; }
+.sp-calendar { font-size: calc(32px * var(--text-scale)); line-height: 1.15; letter-spacing: -.02em; }
+.sp-ascent { position: absolute; inset-inline-start: var(--edge); inset-block-start: 92px; display: grid; gap: 14px; max-inline-size: 300px; text-shadow: 0 1px 3px #000; }
+.sp-ascent__count { font: 500 calc(64px * var(--text-scale)) / 1 var(--mono); letter-spacing: -.04em; direction: ltr; text-align: start; }
+.sp-ascent__facts { display: grid; gap: 6px; font-size: calc(14px * var(--text-scale)); } .sp-ascent__facts > div { display: grid; grid-template-columns: 7em 1fr; gap: 10px; } .sp-ascent__facts dt { color: var(--bone-2); }
+@media (max-width: 760px) { .sp-ascent { inset-block-start: 74px; } .sp-ascent__facts > div:nth-child(n + 3) { display: none; } .sp-ascent__count { font-size: 44px; } .sp-poll li { grid-template-columns: auto minmax(0, 1fr); } .sp-poll__lamp, .sp-poll .sp-key { grid-column: 2; justify-self: start; } }

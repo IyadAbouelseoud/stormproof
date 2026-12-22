@@ -1,0 +1,4 @@
+.sp-promise { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sp-promise strong { font-weight: 500; font-size: calc(46px * var(--text-scale)); line-height: 1; letter-spacing: -.03em; color: var(--lapis); } .sp-promise span { font-size: calc(18px * var(--text-scale)); }
+.sp-date { display: grid; gap: 6px; }
+.sp-dock > .sp-actions--dock { flex: none; }
+@media (max-width: 760px) { .sp-promise strong { font-size: calc(30px * var(--text-scale)); } [data-testid='promise'] .sp-panel__head { padding-block-start: 10px; } }

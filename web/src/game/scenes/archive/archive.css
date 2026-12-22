@@ -1,0 +1,3 @@
+.sp-past { display: grid; gap: 12px; } .sp-past li { display: grid; gap: 3px; padding-block-start: 12px; border-block-start: 1px solid var(--line-soft); font-size: calc(15px * var(--text-scale)); line-height: 1.4; } .sp-past span { color: var(--bone-2); }
+.sp-code { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; } .sp-code label, .sp-code p { grid-column: 1 / -1; } .sp-code p { color: #ff8a80; font-size: 14px; overflow-wrap: anywhere; user-select: text; }
+.sp-code input { min-block-size: 48px; min-inline-size: 0; padding-inline: 12px; border: 1px solid #465062; border-radius: 2px; background: #090c11; font-family: var(--mono); user-select: text; -webkit-user-select: text; }

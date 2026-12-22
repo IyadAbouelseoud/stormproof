@@ -37,6 +37,8 @@ export interface Saved {
   built: boolean;
   design: MissionDesign;
   standingOrder: StormPolicy;
+  /** The design came with its own luck (a challenge, a demo, a shared code): keep its seed. */
+  fixedSeed: boolean;
   /** The committed flight: its design carries the decisions. */
   flying: { design: MissionDesign; phase: FlightPhase; day: number; votes: Record<string, Votes> } | null;
   past: PastFlight[];
@@ -103,7 +105,7 @@ export function readSave(raw: string | null): LoadResult {
       schema: 1, scene, design, flying, past,
       challengeId: typeof o.challengeId === 'string' && ALL_CHALLENGES.some((x) => x.id === o.challengeId) ? o.challengeId : null,
       accepted: o.accepted === true, built: o.built === true,
-      standingOrder: o.standingOrder === 'safe-mode' ? 'safe-mode' : 'ride-out',
+      standingOrder: o.standingOrder === 'safe-mode' ? 'safe-mode' : 'ride-out', fixedSeed: o.fixedSeed === true,
       crew: { on: c.on === true, names: goodNames(c.names), holder: c.holder === 'table' ? 'table' : ((c.holder as RoleId) ?? 'systems-lead') },
     },
   };
@@ -117,6 +119,7 @@ interface GameState {
   accepted: boolean;
   built: boolean;
   standingOrder: StormPolicy;
+  fixedSeed: boolean;
   phase: FlightPhase | null;
   votes: Record<string, Votes>;
   past: PastFlight[];
@@ -126,7 +129,7 @@ interface GameState {
   saveTrouble: 'broken' | 'blocked' | null;
 }
 export const useGame = create<GameState>(() => ({
-  challengeId: null, picked: false, accepted: false, built: false, standingOrder: 'ride-out', phase: null, votes: {}, past: [], resume: null, saveTrouble: null,
+  challengeId: null, picked: false, accepted: false, built: false, standingOrder: 'ride-out', fixedSeed: false, phase: null, votes: {}, past: [], resume: null, saveTrouble: null,
 }));
 
 let store: Store | undefined;
@@ -139,7 +142,7 @@ function snapshot(): Saved {
   const g = useGame.getState();
   const m = useMission.getState();
   return {
-    schema: 1, scene, challengeId: g.challengeId, accepted: g.accepted, built: g.built, design: m.design, standingOrder: g.standingOrder,
+    schema: 1, scene, challengeId: g.challengeId, accepted: g.accepted, built: g.built, design: m.design, standingOrder: g.standingOrder, fixedSeed: g.fixedSeed,
     flying: m.flight && g.phase ? { design: m.flight.design, phase: g.phase, day: useClock.getState().day, votes: g.votes } : null,
     past: g.past, crew: { on: m.teamMode, names: m.names, holder: useCrew.getState().holder },
   };
@@ -196,7 +199,7 @@ export function resumeMission(s: Saved | null = pendingSave): SceneId | null {
   useMission.setState({ teamMode: s.crew.on, names: s.crew.names, flight: null, baseline: null });
   useMission.getState().loadDesign(s.design);
   useCrew.setState({ holder: s.crew.holder, handover: null, vote: null });
-  useGame.setState({ challengeId: s.challengeId, picked: true, accepted: s.accepted, built: s.built, standingOrder: s.standingOrder, past: s.past, phase: s.flying?.phase ?? null, votes: s.flying?.votes ?? {}, resume: null });
+  useGame.setState({ challengeId: s.challengeId, picked: true, accepted: s.accepted, built: s.built, standingOrder: s.standingOrder, fixedSeed: s.fixedSeed, past: s.past, phase: s.flying?.phase ?? null, votes: s.flying?.votes ?? {}, resume: null });
   resetClock(0);
   if (s.flying) {
     fly(s.flying.design);
@@ -218,7 +221,7 @@ export function pickMission(scenarioId: string, challengeId: string | null = nul
   m.loadDesign({ ...design, mode: 'truth' });
   crew.reset();
   resetClock(0);
-  useGame.setState({ challengeId: c ? c.id : null, picked: true, accepted: false, built: false, phase: null, votes: {}, resume: null });
+  useGame.setState({ challengeId: c ? c.id : null, fixedSeed: Boolean(c), picked: true, accepted: false, built: false, phase: null, votes: {}, resume: null });
   save();
 }
 export async function acceptMission(): Promise<void> {
@@ -275,10 +278,17 @@ export const usePromise = (): Promise2019 => {
 };
 /** The real Sun may be shown for a mission once one flight of it is over. */
 export const hasFlown = (scenarioId: string, past: PastFlight[] = useGame.getState().past): boolean => past.some((p) => p.design.scenarioId === scenarioId);
+const flown = new WeakMap<MissionDesign, SimResult>();
+/** A past flight's result, worked out again from its design once per visit. */
+export function pastResult(p: PastFlight): SimResult {
+  let r = flown.get(p.design);
+  if (!r) { r = simulate({ ...p.design, mode: 'truth' }); flown.set(p.design, r); }
+  return r;
+}
 /** Months of real Sun this crew has lived through. */
 export function livedMonths(past: PastFlight[]): Set<string> {
   const out = new Set<string>();
-  for (const p of past) for (const d of simulate({ ...p.design, mode: 'truth' }).timeline) if (!d.forecast) out.add(d.date.slice(0, 7));
+  for (const p of past) for (const d of pastResult(p).timeline) if (!d.forecast) out.add(d.date.slice(0, 7));
   return out;
 }
 
@@ -294,7 +304,10 @@ function fly(design: MissionDesign): Flight {
 export function commitLaunch(): Flight {
   const { roles: _roles, stormPolicy: _p, ...design } = useMission.getState().design;
   const ops: OperationsPlan = { standingOrder: useGame.getState().standingOrder, storms: {}, strips: {} };
-  const f = fly({ ...(design as MissionDesign), ops });
+  // Each new launch has its own luck, drawn once here and carried in the design from now on.
+  const fresh = saving && !useGame.getState().fixedSeed;
+  const seed = fresh ? crypto.getRandomValues(new Uint32Array(1))[0]! : design.seed;
+  const f = fly({ ...(design as MissionDesign), seed, ops });
   resetClock(0);
   useGame.setState({ phase: 'commit', votes: {} });
   save();
@@ -370,13 +383,13 @@ export function suggestion(): Suggestion | null {
   return best && { kind: best.kind, design: best.design, gain: best.gain };
 }
 /** Back to the control room with this design on the table, ready to launch. */
-export async function flyAgain(design?: MissionDesign, to: SceneId = 'planning'): Promise<void> {
+export async function flyAgain(design?: MissionDesign, to: SceneId = 'planning', challengeId = useGame.getState().challengeId): Promise<void> {
   const m = useMission.getState();
   const { ops: _ops, ...plain } = design ?? m.flight?.design ?? m.design;
   m.keepBaseline();
   m.loadDesign(plain as MissionDesign);
   resetClock(0);
-  useGame.setState({ phase: null, votes: {}, accepted: true, built: true });
+  useGame.setState({ phase: null, votes: {}, accepted: true, built: true, picked: true, challengeId, fixedSeed: Boolean(challengeId) });
   save();
   await crew.handTo(to === 'hangar' ? 'power-spacecraft' : to === 'planning' ? 'orbit-comms' : 'systems-lead', { key: to === 'hangar' ? 'handover.build' : 'handover.plan', params: {}, en: '' });
   await director.go(to);
@@ -396,6 +409,7 @@ export function openCode(code: string): boolean {
   const { roles: _roles, ...rest } = d;
   pickMission(d.scenarioId);
   useMission.getState().loadDesign({ ...(rest as MissionDesign), mode: 'truth' });
+  useGame.setState({ fixedSeed: true });
   save();
   return true;
 }
