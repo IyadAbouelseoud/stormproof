@@ -1,21 +1,238 @@
-// The hero object, the same in every scene. Origin = body centre, long axis = y, camera end = -y, wings on +x and -x.
-// Stub by the lead; the look agent replaces it with the real model.
-import React from 'react';
-import type { SatelliteProps } from '../core/contracts';
-import { sharedMaterial } from '../look';
+// The hero object, the same in every scene. Origin = body centre, long axis = y, camera end = -y, wings on +x and -x,
+// access side +z, cells face -z when the wings are out. Models and mounts: public/models/manifests/sat.json.
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import {
+  AdditiveBlending, BoxGeometry, Color, Group, MathUtils, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3,
+  type IUniform, type Material, type MeshStandardMaterial,
+} from 'three';
+import type { PartSlot, SatelliteProps } from '../core/contracts';
+import { applySharedMaterials, releaseMaterial, sharedMaterial } from '../look';
+import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
+import { hingeAt } from './motion';
 
 export const BODY_M = { '1U': [0.1, 0.1135, 0.1], '3U': [0.1, 0.3405, 0.1], '6U': [0.2263, 0.366, 0.1] } as const;
 
-export function Satellite({ formFactor, deploy = 0 }: SatelliteProps): React.JSX.Element {
+export interface Mount { id: string; slot: PartSlot; position: [number, number, number]; quaternion: [number, number, number, number]; insert: [number, number, number]; part: string }
+interface Hinge { node: string; axis: [number, number, number]; stowed: number; deployed: number; from: number; to: number }
+export interface SatManifest {
+  mounts: Mount[];
+  hinges: Hinge[];
+  wheels: { nodes: string[] };
+  parts: Record<string, { file: string; slot: PartSlot; bounds?: { min: number[]; max: number[] } }>;
+}
+export const loadSatManifest = (): Promise<SatManifest> => loadJson<SatManifest>('models/manifests/sat.json');
+/** Everything the bench needs before the first frame. */
+export const preloadSatellite = (parts: SatelliteProps['parts']): Promise<void> =>
+  loadSatManifest().then((m) => Promise.all([
+    loadModel('models/sat/frame-3u.glb'),
+    ...Object.values(parts).map((id) => (id ? loadPart(m, id) : Promise.resolve(null))),
+  ])).then(() => undefined);
+
+/** Size of a tier whose own model is not built yet, against the middle one that is. A stand-in, on purpose. */
+const TIER: Record<string, number> = {
+  'camera-budget': 0.8, 'camera-sharp': 1.12, 'camera-radar': 1.12, 'panels-small': 0.8, 'panels-large': 1.12, 'battery-small': 0.78, 'battery-large': 1.12,
+  'radio-slow': 0.9, 'radio-fast': 1.06, 'computer-basic': 0.86, 'computer-large': 1.1, 'pointing-basic': 0.86, 'pointing-precise': 1.1, 'fuel-large': 1.15,
+};
+export interface PartModel { scene: Group; scale: number; standIn: boolean }
+export function loadPart(m: SatManifest, id: string): Promise<PartModel | null> {
+  const own = m.parts[id];
+  if (own) return loadModel(own.file).then((scene) => ({ scene, scale: 1, standIn: false }));
+  const slot = id.split('-')[0];
+  const like = Object.entries(m.parts).find(([, p]) => p.slot === slot);
+  return like ? loadModel(like[1].file).then((scene) => ({ scene, scale: TIER[id] ?? 1, standIn: true })) : Promise.resolve(null);
+}
+
+/** One part on its own, origin on its mounting face, +y out of the mount: for the tray and the hand. */
+export function PartObject({ id, onReady }: { id: string; onReady?: (o: Object3D) => void }): React.JSX.Element | null {
+  const m = useLoaded(loadSatManifest, 'sat');
+  const model = useLoaded(() => (m ? loadPart(m, id) : new Promise<PartModel | null>(() => undefined)), `${id}:${m ? 1 : 0}`);
+  const made = useMemo(() => {
+    if (!model) return null;
+    const o = model.scene.clone(true);
+    o.scale.setScalar(model.scale);
+    applySharedMaterials(o);
+    shadows(o, true);
+    return o;
+  }, [model]);
+  useEffect(() => { if (made) onReady?.(made); }, [made, onReady]);
+  return made && <primitive object={made} dispose={null} />;
+}
+
+// ---- the forecast's satellite ------------------------------------------------------------------
+const ghostUniforms = { uTime: { value: 0 } };
+function ghostMaterial(): ShaderMaterial {
+  return new ShaderMaterial({
+    transparent: true, depthWrite: false, blending: AdditiveBlending,
+    uniforms: { ...ghostUniforms, uColor: { value: new Color('#93A6FF') } },
+    vertexShader: `varying vec3 vN, vV; varying float vD;
+      void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vN = normalize( normalMatrix * normal ); vV = normalize( - p.xyz ); vD = - p.z; gl_Position = projectionMatrix * p; }`,
+    // Rim up close; further away the body fills in, so it never thins out to nothing.
+    fragmentShader: `uniform vec3 uColor; uniform float uTime; varying vec3 vN, vV; varying float vD;
+      void main() { float rim = pow( 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) ), 2.2 );
+        float far = smoothstep( 2.0, 60.0, vD );
+        gl_FragColor = vec4( uColor * ( mix( 0.10, 0.75, far ) + rim * 1.5 ) * ( 0.94 + 0.06 * sin( uTime * 1.7 ) ), 1.0 ); }`,
+  });
+}
+
+// ---- frames without a model yet ----------------------------------------------------------------
+function standInFrame(ff: '1U' | '6U'): Group {
+  const [x, y, z] = BODY_M[ff];
+  const g = new Group();
+  const box = (w: number, h: number, d: number, px: number, py: number, pz: number, m: string): void => {
+    const b = new Mesh(new BoxGeometry(w, h, d), sharedMaterial(m));
+    const uv = b.geometry.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(w, d), uv.getY(i) * Math.max(h, d));
+    b.position.set(px, py, pz);
+    g.add(b);
+  };
+  const r = 0.0085;
+  box(x - r * 2, y - 0.013, z - 0.004, 0, 0, 0, 'alu_brushed');
+  box(x - 0.004, y - 0.013, z - r * 2, 0, 0, 0, 'alu_brushed');
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(r, y, r, sx * (x / 2 - r / 2), 0, sz * (z / 2 - r / 2), 'anodised_black');
+  const cols = ff === '6U' ? 2 : 1;
+  const rows = ff === '6U' ? 3 : 1;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) box(0.078, 0.078, 0.002, (i - (cols - 1) / 2) * 0.1, (j - (rows - 1) / 2) * 0.112, -(z / 2 - 0.0012), 'solar_cell');
+  return g;
+}
+
+/** Rate-independent approach; three time constants reach 95 %. */
+const near = (a: number, b: number, rate: number, dt: number): number => a + (b - a) * (1 - Math.exp(-rate * dt));
+
+export interface SatelliteExtra {
+  /** Called when a different model set is in place, with every named node. */
+  onNodes?: (n: Map<string, Object3D>, m: SatManifest) => void;
+}
+
+export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes }: SatelliteProps & SatelliteExtra): React.JSX.Element {
+  const m = useLoaded(loadSatManifest, 'sat');
+  const wanted = Object.entries(parts).filter((e): e is [PartSlot, string] => Boolean(e[1])).sort();
+  const key = `${formFactor}|${wanted.map((e) => e[1]).join()}|${m ? 1 : 0}`;
+  const set = useLoaded(() => {
+    if (!m) return new Promise<null>(() => undefined);
+    return Promise.all([
+      formFactor === '3U' ? loadModel('models/sat/frame-3u.glb') : Promise.resolve(null),
+      Promise.all(wanted.map(([slot, id]) => loadPart(m, id).then((p) => ({ slot, id, p })))),
+    ]);
+  }, key);
+
+  const heatU = useRef<IUniform<number>>({ value: 0 }).current;
+  const hot = heat > 0.001;
+  const last = useRef<{ body: Group; own: Material[]; key: string } | null>(null);
+  const built = useMemo(() => {
+    if (!m || !set) return null;
+    const [frame, fitted] = set;
+    const body = new Group();
+    body.name = 'satellite_body';
+    const f = frame ? frame.clone(true) : standInFrame(formFactor as '1U' | '6U');
+    body.add(f);
+    const names = nodes(f);
+    const [bx, by] = BODY_M[formFactor];
+    for (const { slot, p } of fitted) {
+      if (!p) continue;
+      const o = p.scene.clone(true);
+      if (slot === 'panels') {
+        // The pair sits on the body, not on a mount; other frames get it moved out or cut down to their size.
+        if (formFactor === '1U') o.scale.set(1, 1 / 3, 1);
+        else if (formFactor === '6U') { for (const s of ['px', 'nx']) { const w = o.getObjectByName(`wing_${s}`); if (w) w.position.x += Math.sign(w.position.x) * (bx / 2 - 0.05); } }
+        o.scale.multiplyScalar(p.scale);
+        body.add(o);
+        continue;
+      }
+      o.scale.setScalar(p.scale);
+      const mount = names.get(`socket_${slot}_1`);
+      if (mount) { mount.add(o); continue; }
+      const d = m.mounts.find((q) => q.slot === slot);
+      if (!d) continue;
+      o.position.set(...d.position);
+      if (Math.abs(d.position[1]) > 0.12) o.position.y = Math.sign(d.position[1]) * (by / 2 - 0.0066);
+      else if (formFactor === '1U') o.position.y *= 0.3;
+      o.quaternion.set(...d.quaternion);
+      body.add(o);
+    }
+    let own: Material[] = [];
+    if (ghost) {
+      const g = ghostMaterial();
+      own = [g];
+      body.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).material = g; });
+      shadows(body, false, false);
+    } else {
+      own = applySharedMaterials(body, hot ? { heat: heatU } : {});
+      shadows(body, true);
+      // Lights are this satellite's own, so one can be off while another is on.
+      body.traverse((o) => {
+        const mesh = o as Mesh;
+        const mat = mesh.material as Material | undefined;
+        if (mesh.isMesh && mat && !Array.isArray(mat) && mat.name.startsWith('led_')) {
+          const lamp = sharedMaterial(mat.name, { ao: mesh.geometry.hasAttribute('color'), heat: heatU }) as MeshStandardMaterial;
+          lamp.userData.full = lamp.emissiveIntensity;
+          mesh.material = lamp;
+          mesh.castShadow = false;
+          own.push(lamp);
+        }
+      });
+    }
+    return { body, own, key, all: nodes(body) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m, set, ghost, hot]);
+  useEffect(() => {
+    if (!built) return undefined;
+    last.current = built;
+    if (m) onNodes?.(built.all, m);
+    return () => { for (const x of built.own) releaseMaterial(x); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [built]);
+
+  const lit = useRef(0);
+  const wheel = useRef(0);
+  const cover = useRef(open ? 1 : 0);
+  const base = useRef(new Map<string, { p: Vector3; q: Quaternion }>());
+  useEffect(() => { base.current.clear(); }, [built]);
+  useFrame((state, raw) => {
+    if (!built || !m) return;
+    const dt = Math.min(raw, 0.1);
+    heatU.value = heat;
+    if (ghost) ghostUniforms.uTime.value = state.clock.elapsedTime;
+    const rest = (n: Object3D): { p: Vector3; q: Quaternion } => {
+      let r = base.current.get(n.name);
+      if (!r) { r = { p: n.position.clone(), q: n.quaternion.clone() }; base.current.set(n.name, r); }
+      return r;
+    };
+    for (const h of m.hinges) {
+      const n = built.all.get(h.node);
+      if (!n) continue;
+      const late = h.node.includes('_nx_') || h.node.startsWith('antenna_2') ? 1 : 0;
+      const a = MathUtils.degToRad(h.stowed + (h.deployed - h.stowed) * hingeAt(deploy, h.from, h.to, late));
+      n.quaternion.copy(rest(n).q).multiply(turn.setFromAxisAngle(axis.set(...h.axis), a));
+    }
+    // LEDs: steady when on, a slow single blink in safe mode.
+    const t = state.clock.elapsedTime;
+    const want = power === 'on' ? 1 : power === 'safe' ? (t % 1.6 < 0.16 ? 1 : 0.06) : 0;
+    lit.current = near(lit.current, want, 26, dt);
+    for (const x of built.own) if (x.name.startsWith('led_')) {
+      const beat = x.name === 'led_blue' && power === 'on' ? 0.35 + 0.65 * Number(t % 2.2 < 0.12 || (t % 2.2 > 0.24 && t % 2.2 < 0.36)) : 1;
+      (x as MeshStandardMaterial).emissiveIntensity = (x.userData.full as number) * lit.current * beat;
+    }
+    wheel.current = near(wheel.current, power === 'on' ? 48 : power === 'safe' ? 8 : 0, power === 'off' ? 0.5 : 0.9, dt);
+    if (wheel.current > 0.01) for (const id of m.wheels.nodes) built.all.get(id)?.rotateY(wheel.current * dt);
+    const c = built.all.get('cover_z');
+    if (c) {
+      cover.current = near(cover.current, open ? 1 : 0, 6, dt);
+      const k = cover.current;
+      c.visible = k < 0.985;
+      c.position.copy(rest(c).p);
+      c.position.z += 0.16 * k * k + 0.02 * Math.min(1, k * 3);
+      c.position.y -= 0.1 * k * k;
+    }
+  });
+
   const [x, y, z] = BODY_M[formFactor];
+  if (built) return <group name="satellite"><primitive object={built.body} dispose={null} /></group>;
   return (
     <group name="satellite">
       <mesh material={sharedMaterial('alu_brushed')} castShadow><boxGeometry args={[x, y, z]} /></mesh>
-      {[1, -1].map((s) => (
-        <mesh key={s} position={[s * (x / 2 + 0.004 + deploy * y * 0.45), 0, 0]} material={sharedMaterial('solar_cell')} castShadow>
-          <boxGeometry args={[0.006 + deploy * y * 0.9, y * 0.9, 0.09]} />
-        </mesh>
-      ))}
     </group>
   );
 }
+const turn = new Quaternion();
+const axis = new Vector3();

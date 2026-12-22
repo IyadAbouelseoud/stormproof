@@ -1,0 +1,190 @@
+// Mounted once inside the canvas by core. Owns the live lights, the reflections, exposure and the post chain,
+// and draws the frame. Scenes never touch any of it: they name a mood, or take the lamp by hand (look.lamp).
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset } from 'postprocessing';
+import { N8AOPostPass } from 'n8ao';
+import {
+  BasicShadowMap, Color, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type PerspectiveCamera, type SpotLight,
+} from 'three';
+import type { LightMood } from '../core/contracts';
+import { useSettings, type Quality } from '../state/settingsStore';
+import { GradeEffect } from './grade';
+import { setMaterialQuality } from './materials';
+import { Reflections } from './reflections';
+import { fitSpot, fitSun, installShadows } from './shadows';
+import { MOODS, U, look } from './state';
+
+installShadows();
+
+const LEVEL: Record<Quality, { msaa: number; ao: 'Low' | 'Medium' | null; aoHalf: boolean; bloom: boolean; smaa: boolean; shadow: number; panels: number }> = {
+  low: { msaa: 0, ao: null, aoHalf: true, bloom: false, smaa: true, shadow: 512, panels: 0 },
+  medium: { msaa: 0, ao: 'Low', aoHalf: true, bloom: true, smaa: true, shadow: 1024, panels: 1 },
+  high: { msaa: 4, ao: 'Medium', aoHalf: true, bloom: true, smaa: false, shadow: 2048, panels: 2 },
+};
+/** Candela at full strength. The bake uses the same bulb and panels, so these match hall.json's groups. */
+const LAMP_CD = 3.4;
+const PANEL_CD = 5.0;
+const WARM = new Color('#FFC58F');
+const PANEL = new Color('#FFE8CF');
+
+const ease = (from: number, to: number, seconds: number, dt: number): number => from + (to - from) * (1 - Math.exp((-3 * dt) / seconds));
+
+export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const quality = useSettings((s) => s.quality);
+  const level = LEVEL[quality];
+
+  const lamp = useRef<SpotLight>(null);
+  const panelA = useRef<SpotLight>(null);
+  const panelB = useRef<SpotLight>(null);
+  const sun = useRef<DirectionalLight>(null);
+  const taken = useRef(0);
+  const first = useRef(true);
+  const refl = useRef<Reflections | null>(null);
+
+  useEffect(() => {
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = BasicShadowMap;
+    gl.toneMapping = NoToneMapping;
+    refl.current = new Reflections(gl);
+    taken.current = 0; // after a context loss the room is taken again
+    return () => { refl.current?.dispose(); refl.current = null; scene.environment = null; };
+  }, [gl, scene]);
+  useEffect(() => setMaterialQuality(quality), [quality]);
+
+  const post = useMemo(() => {
+    const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType, multisampling: level.msaa, stencilBuffer: false });
+    const render = new RenderPass(scene, camera);
+    composer.addPass(render);
+    let ao: N8AOPostPass | null = null;
+    if (level.ao) {
+      ao = new N8AOPostPass(scene, camera, 1, 1);
+      ao.setQualityMode(level.ao);
+      Object.assign(ao.configuration, { aoRadius: 0.16, distanceFalloff: 0.35, intensity: 2.2, halfRes: level.aoHalf, gammaCorrection: false });
+      composer.addPass(ao);
+    }
+    const bloom = level.bloom ? new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.6, luminanceSmoothing: 0.5, intensity: 0.4, radius: 0.72, levels: 6 }) : null;
+    const grade = new GradeEffect();
+    const finish = new EffectPass(camera, ...(bloom ? [bloom] : []), grade);
+    composer.addPass(finish);
+    let last: EffectPass | null = null;
+    if (level.smaa) { last = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.MEDIUM })); composer.addPass(last); }
+    return { composer, render, ao, bloom, grade, finish, last };
+  }, [gl, scene, camera, level]);
+  useEffect(() => () => post.composer.dispose(), [post]);
+  useEffect(() => { post.composer.setSize(size.width, size.height); }, [post, size, dpr]);
+
+  const tmp = useMemo(() => new Vector3(), []);
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.1);
+    const def = MOODS[mood];
+    const L = lamp.current;
+    const A = panelA.current;
+    const B = panelB.current;
+    const S = sun.current;
+    if (!L || !A || !B || !S) return;
+
+    // ---- where we are going ----
+    const g = look.now.groups;
+    const snap = first.current;
+    first.current = false;
+    const to = (from: number, goal: number, s: number): number => (snap ? goal : ease(from, goal, s, dt));
+    g.x = to(g.x, def.groups[0], 1.0);
+    g.y = look.lamp === null ? to(g.y, def.groups[1], 0.7) : look.lamp;
+    g.z = to(g.z, def.groups[2], 0.9);
+    // An eye closes down faster than it opens up.
+    const goal = def.exposure * look.exposure;
+    look.now.exposure = snap ? goal : Math.exp(ease(Math.log(look.now.exposure), Math.log(goal), goal < look.now.exposure ? 0.9 : 1.6, dt));
+    U.uGroups.value.copy(g);
+    U.uGlow.value.set(Math.max(g.x, 0.25), g.y, g.z);
+
+    // ---- live lights ----
+    const place = (l: SpotLight, at: readonly number[], aim: readonly number[]): void => {
+      l.position.set(at[0]!, at[1]!, at[2]!);
+      l.target.position.set(aim[0]!, aim[1]!, aim[2]!);
+      l.target.updateMatrixWorld();
+    };
+    place(L, look.bulb, look.aim);
+    const pa = look.panels[0]!;
+    const pb = look.panels[1] ?? pa;
+    place(A, pa, [-2, 0.9, 0]);
+    place(B, pb, [-2, 0.9, 0]);
+    const live = (l: SpotLight, cd: number): void => {
+      l.intensity = cd;
+      l.shadow.autoUpdate = cd > 0.002;
+    };
+    const site = !def.sun || mood === 'dawn';
+    live(L, site ? LAMP_CD * g.y : 0);
+    live(A, site ? PANEL_CD * g.z : 0);
+    live(B, site ? PANEL_CD * g.z : 0);
+    fitSpot(L, 0.028, level.shadow);
+    fitSpot(A, 0.22, Math.min(1024, level.shadow));
+    fitSpot(B, 0.22, Math.min(1024, level.shadow));
+
+    const cam = camera as PerspectiveCamera;
+    if (def.sun) {
+      // Follows the view so the shadow map is always spent on what is on screen.
+      const half = mood === 'space' ? 0.7 : 26;
+      cam.getWorldDirection(tmp);
+      const f = mood === 'space' ? new Vector3(0, 0, 0) : tmp.multiplyScalar(half * 0.7).add(cam.position).setY(0);
+      const from = look.sunFrom ?? def.sun.from;
+      S.position.set(...from).normalize().multiplyScalar(half * 5).add(f);
+      S.target.position.copy(f);
+      S.target.updateMatrixWorld();
+      S.color.set(def.sun.color);
+      S.intensity = def.sun.intensity;
+      fitSun(S, half, level.shadow);
+    }
+    S.visible = Boolean(def.sun);
+    S.castShadow = quality !== 'low' || mood === 'space';
+
+    // ---- reflections ----
+    const R = refl.current;
+    if (R) {
+      if (look.captureWanted !== taken.current && !R.busy && site) { taken.current = look.captureWanted; R.start(); }
+      if (R.busy && site) {
+        R.step(scene, (only) => {
+          const keep = [L.intensity, A.intensity, B.intensity, S.visible] as const;
+          L.intensity = LAMP_CD * only[1];
+          A.intensity = B.intensity = PANEL_CD * only[2];
+          L.shadow.needsUpdate = only[1] > 0;
+          return () => { L.intensity = keep[0]; A.intensity = keep[1]; B.intensity = keep[2]; S.visible = keep[3]; };
+        });
+        if (!R.busy) look.captured++;
+      }
+      const outside = Boolean(def.sky);
+      if (def.sky) {
+        scene.environment = R.paintSky(def.sky, new Vector3(...(look.sunFrom ?? def.sun?.from ?? [1, 0.2, 0])));
+        U.uGroups.value.x = 1;
+      } else if (R.room.night) scene.environment = R.room.night;
+      U.uEnvLamp.value = R.room.lamp ?? scene.environment;
+      U.uEnvWork.value = R.room.work ?? scene.environment;
+      U.uEnvWorkSoft.value = R.room.workSoft ?? scene.environment;
+      U.uProbe.value.w = outside || !R.room.work ? 0 : 1;
+    }
+
+    // ---- draw ----
+    post.grade.exposure = look.now.exposure;
+    if (post.bloom) {
+      post.bloom.intensity = def.bloom;
+      // The threshold is a brightness on film, so it moves with the exposure.
+      post.bloom.luminanceMaterial.threshold = 1.7 / look.now.exposure;
+      post.bloom.luminanceMaterial.smoothing = 0.8 / look.now.exposure;
+    }
+    post.composer.render(dt);
+  }, 1);
+
+  return (
+    <>
+      <spotLight ref={lamp} name="look_lamp" color={WARM} angle={0.92} penumbra={0.55} decay={2} castShadow />
+      <spotLight ref={panelA} name="look_panel_a" color={PANEL} angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 0} />
+      <spotLight ref={panelB} name="look_panel_b" color={PANEL} angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 1} />
+      <directionalLight ref={sun} name="look_sun" visible={false} castShadow />
+    </>
+  );
+}

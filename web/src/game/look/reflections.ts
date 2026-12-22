@@ -1,0 +1,109 @@
+// What shiny things see. In the hall: the room itself, taken from the bench once per light group, so any mix
+// of moon, lamp and panels is exact and a mood change needs no new picture. Outside: a painted sky.
+import {
+  BackSide, Color, CubeCamera, HalfFloatType, Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, Vector3,
+  WebGLCubeRenderTarget, type Object3D, type Texture, type WebGLRenderTarget, type WebGLRenderer,
+} from 'three';
+import { U, look, type MoodDef } from './state';
+
+export interface RoomProbe { night: Texture; lamp: Texture; work: Texture; workSoft: Texture }
+
+const SHOTS: { key: keyof RoomProbe; groups: [number, number, number]; glow: [number, number, number] }[] = [
+  { key: 'night', groups: [1, 0, 0], glow: [1, 0, 0] },
+  { key: 'lamp', groups: [0, 1, 0], glow: [0, 0, 0] }, // the bulb is a live light: it makes its own highlight
+  { key: 'work', groups: [0, 0, 1], glow: [0, 0, 1] },
+  { key: 'workSoft', groups: [0, 0, 1], glow: [0, 0, 0] },
+];
+
+/** Takes the room one shot per call, so no frame pays for all of it. */
+export class Reflections {
+  private pmrem: PMREMGenerator;
+  private cube: WebGLCubeRenderTarget;
+  private cam: CubeCamera;
+  private targets: Partial<Record<keyof RoomProbe | 'sky', WebGLRenderTarget | WebGLCubeRenderTarget>> = {};
+  private next = SHOTS.length;
+  private skyKey = '';
+  readonly room: Partial<RoomProbe> = {};
+  sky: Texture | null = null;
+
+  constructor(private gl: WebGLRenderer, size = 256) {
+    this.pmrem = new PMREMGenerator(gl);
+    this.cube = new WebGLCubeRenderTarget(size, { type: HalfFloatType, generateMipmaps: true });
+    this.cam = new CubeCamera(0.24, 60, this.cube);
+  }
+  start(): void { this.next = 0; }
+  get busy(): boolean { return this.next < SHOTS.length; }
+
+  /** One group of the room. `lit` sets the live lights for that group alone and returns how to put them back. */
+  step(scene: Scene, lit: (groups: [number, number, number]) => () => void): void {
+    const shot = SHOTS[this.next];
+    if (!shot) return;
+    const keep = {
+      groups: U.uGroups.value.clone(), glow: U.uGlow.value.clone(), probe: U.uProbe.value.w,
+      env: scene.environment, background: scene.background, target: this.gl.getRenderTarget(), clear: this.gl.autoClear,
+    };
+    const hidden: Object3D[] = [];
+    for (const o of look.hideFromCapture) if (o.visible) { o.visible = false; hidden.push(o as Object3D); }
+    U.uGroups.value.set(...shot.groups);
+    U.uGlow.value.set(...shot.glow);
+    U.uProbe.value.w = 0;
+    scene.environment = null;
+    this.gl.autoClear = true;
+    const back = lit(shot.groups);
+    this.cam.position.set(U.uProbe.value.x, U.uProbe.value.y, U.uProbe.value.z);
+    this.cam.updateMatrixWorld();
+    this.cam.update(this.gl, scene);
+    back();
+    for (const o of hidden) o.visible = true;
+    U.uGroups.value.copy(keep.groups);
+    U.uGlow.value.copy(keep.glow);
+    U.uProbe.value.w = keep.probe;
+    scene.environment = keep.env;
+    scene.background = keep.background;
+    const old = this.targets[shot.key];
+    const made = this.pmrem.fromCubemap(this.cube.texture);
+    old?.dispose();
+    this.targets[shot.key] = made;
+    this.room[shot.key] = made.texture;
+    this.gl.setRenderTarget(keep.target);
+    this.gl.autoClear = keep.clear;
+    this.next++;
+  }
+
+  /** A soft sky for the pad and for orbit: zenith, horizon, ground, and a glow round the Sun's bearing. */
+  paintSky(def: NonNullable<MoodDef['sky']>, from: Vector3): Texture {
+    const key = JSON.stringify(def) + from.toArray().map((n) => n.toFixed(1)).join();
+    if (this.sky && key === this.skyKey) return this.sky;
+    const scene = new Scene();
+    const mat = new ShaderMaterial({
+      side: BackSide, depthWrite: false,
+      uniforms: {
+        a: { value: new Color(def.zenith) }, b: { value: new Color(def.horizon) }, c: { value: new Color(def.ground) },
+        g: { value: new Color(def.glow ?? '#000000') }, s: { value: from.clone().normalize() }, k: { value: def.intensity },
+      },
+      vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+      fragmentShader: `uniform vec3 a, b, c, g, s; uniform float k; varying vec3 d;
+        void main() { vec3 n = normalize( d ); float h = n.y;
+          vec3 col = h > 0.0 ? mix( b, a, pow( clamp( h * 1.6, 0.0, 1.0 ), 0.55 ) ) : mix( b, c, smoothstep( 0.0, 0.25, -h ) );
+          col += g * 3.0 * pow( max( dot( normalize( vec3( n.x, n.y * 2.2, n.z ) ), normalize( vec3( s.x, s.y * 2.2, s.z ) ) ), 0.0 ), 14.0 );
+          gl_FragColor = vec4( col * k, 1.0 ); }`,
+    });
+    const ball = new Mesh(new SphereGeometry(5, 32, 16), mat);
+    scene.add(ball);
+    const made = this.pmrem.fromScene(scene, 0, 0.1, 20);
+    ball.geometry.dispose();
+    mat.dispose();
+    this.targets.sky?.dispose();
+    this.targets.sky = made;
+    this.sky = made.texture;
+    this.skyKey = key;
+    return this.sky;
+  }
+
+  dispose(): void {
+    for (const t of Object.values(this.targets)) t?.dispose();
+    this.cube.dispose();
+    this.pmrem.dispose();
+    U.uEnvLamp.value = U.uEnvWork.value = U.uEnvWorkSoft.value = null;
+  }
+}
