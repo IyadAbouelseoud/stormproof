@@ -4,6 +4,7 @@
     options: --out qa/play/shots/sheets/bench.png  --views front,side,three,top,close,under  --close x,y,z,dist
              --shots "x,y,z,dist,azimuth,elevation;..."  extra views: look-at point, distance, degrees (0 = from +z, 90 = from +x)
              --satellite 0..1  puts every glb after the first on its mount from manifests/sat.json, wings open by this much
+             --turn  stands the model on its head (the satellite on the bench: camera end up); shots are then in bench axes
              --hide node,node  --size 640  --samples 24  --lit (use the file's own emissive materials only, for rooms)  --only node_name
 
 A review render: material names are looked up in the shared library, so the sheet shows the shared materials.
@@ -44,6 +45,7 @@ def args():
     p.add_argument("--shots", default="")
     p.add_argument("--hide", default="")
     p.add_argument("--satellite", type=float)
+    p.add_argument("--turn", action="store_true")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
 
@@ -83,7 +85,7 @@ def studio(world) -> None:
     b1, b2, out = nt.nodes["Background"], nt.nodes.new("ShaderNodeBackground"), nt.nodes["World Output"]
     env.image = im
     nt.links.new(env.outputs[0], b2.inputs[0])
-    b2.inputs[1].default_value = 0.9
+    b2.inputs[1].default_value = 1.3
     nt.links.new(path.outputs["Is Camera Ray"], mix.inputs[0])
     nt.links.new(b2.outputs[0], mix.inputs[1])
     nt.links.new(b1.outputs[0], mix.inputs[2])
@@ -142,6 +144,12 @@ def main() -> None:
         roots.append(next(o for o in bpy.data.objects if o not in before and o.parent is None))
     if a.satellite is not None:
         assemble(roots, a.glb, a.satellite)
+    if a.turn:
+        top = bpy.data.objects.new("turn", None)
+        sc.collection.objects.link(top)
+        for r in roots:
+            r.parent = top
+        top.rotation_euler = (0, math.pi, 0)
     for n in filter(None, a.hide.split(",")):
         for o in [bpy.data.objects[n], *bpy.data.objects[n].children_recursive]:
             bpy.data.objects.remove(o)

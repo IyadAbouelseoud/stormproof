@@ -2228,8 +2228,8 @@
           0.1087
         ]
       },
-      "bytes": 1248592,
-      "bytesUncompressed": 3485324,
+      "bytes": 1237956,
+      "bytesUncompressed": 3484496,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/frame-3u.glb",
@@ -2252,8 +2252,8 @@
         "frame_fingers",
         "cover_fingers"
       ],
-      "sha256": "c248f5fe9b55af96989d87dfc011a0635080277629428f00c207f53a8a6c8de0",
-      "triangles": 108886
+      "sha256": "6e75d8c8ce68123abc8b5c7a95f9f1e3d9bd1763c06c11a2b445a96701ec3034",
+      "triangles": 108842
     },
     {
       "blenderVersion": "5.3.0",
@@ -2306,8 +2306,8 @@
           0.0989
         ]
       },
-      "bytes": 932792,
-      "bytesUncompressed": 2999900,
+      "bytes": 921188,
+      "bytesUncompressed": 2999892,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/panels-medium.glb",
@@ -2328,7 +2328,7 @@
         "wing_nx_outer_fingers",
         "holddown_nx"
       ],
-      "sha256": "fbb9045fa19ce395ccc13be3f77a5aa222ccfafd949a5bb867e7920dab4caa00",
+      "sha256": "d6a984059b6b9f4fa9411c283ea11cb0beb2aae6ce6e808d5b4dcfef80289eba",
       "triangles": 85076
     },
     {
@@ -2342,16 +2342,16 @@
         "min": [
           -0.033,
           -0.082,
-          -0.0272
+          -0.0273
         ],
         "size": [
           0.066,
           0.0794,
-          0.0496
+          0.0497
         ]
       },
-      "bytes": 230944,
-      "bytesUncompressed": 713788,
+      "bytes": 230596,
+      "bytesUncompressed": 712740,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/pointing-standard.glb",
@@ -2363,8 +2363,8 @@
         "wheel_x",
         "wheel_y"
       ],
-      "sha256": "f87b318cc869f12ae339f5a1b2c0fe0041ed473685424cce538ae0d543d8af0d",
-      "triangles": 23780
+      "sha256": "77298be8e54e48a703700ccf89c914e0dee058fafaa38a4bf00c90feefbed52e",
+      "triangles": 23740
     },
     {
       "blenderVersion": "5.3.0",

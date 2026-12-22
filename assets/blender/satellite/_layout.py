@@ -18,15 +18,15 @@ PLATE = 1.2         # their thickness
 ROD = 37.0          # threaded rods at (+-37, +-37)
 CELLS_Y = (-112.0, 0.0, 112.0)   # body cell modules on -z
 GAP_Y = (-56.0, 56.0)            # kapton strips between them; the nozzle looks out of the lower one
-COVER_Y = (-158.0, 149.0)        # the cover between the rails; the fixed strip with the LEDs is above it
+COVER_Y = (-160.0, 149.0)        # the cover between the rails; the fixed strip with the LEDs is above it
 WHEEL_Y = 94.0                   # the wheel window in the cover
 
 # Wings. Local axes of wing_px / wing_nx = their mounts: +y out of the body, -z up the body.
 HINGE_Z, HINGE_OUT = -41.5, 2.6         # hinge line of the inner panel: z in the body, distance out of the rail face
-FOLD_Z, FOLD_OUT = 47.4, 3.1            # hinge line between inner and outer
-PANEL_L, PANEL_T = 316.0, 1.3           # along the body, substrate thickness
+FOLD_Z, FOLD_OUT = 47.4, 3.2            # hinge line between inner and outer
+PANEL_L, PANEL_T = 316.0, 1.2           # along the body, substrate thickness
 INNER_Z, INNER_OUT = (-39.0, 45.6), 4.55  # substrate, centre of thickness, when stowed
-OUTER_Z, OUTER_OUT = (-32.8, 45.6), 1.65
+OUTER_Z, OUTER_OUT = (-32.8, 45.6), 1.85
 
 # id, slot, face, position, outward (+y of the mount), z of the mount, where the part comes in from, part made for wave 1
 _M = [
@@ -56,8 +56,8 @@ def _h(node, axis, deg, a, b):
 
 HINGES = [_h("wing_px_inner", [0, 0, -1], 90, 0, 0.6), _h("wing_px_outer", [0, 0, -1], 180, 0.45, 1),
           _h("wing_nx_inner", [0, 0, 1], 90, 0, 0.6), _h("wing_nx_outer", [0, 0, 1], 180, 0.45, 1),
-          _h("antenna_1", [0, 0, 1], 90, 0, 0.7), _h("antenna_1_tip", [0, 0, 1], 180, 0.1, 1),
-          _h("antenna_2", [0, 0, -1], 90, 0, 0.7), _h("antenna_2_tip", [0, 0, -1], 180, 0.1, 1)]
+          _h("antenna_1", [0, 0, -1], 160, 0, 0.7), _h("antenna_1_tip", [0, 0, 1], 180, 0.1, 1),
+          _h("antenna_2", [0, 0, 1], 160, 0, 0.7), _h("antenna_2_tip", [0, 0, -1], 180, 0.1, 1)]
 
 
 def m3(v):

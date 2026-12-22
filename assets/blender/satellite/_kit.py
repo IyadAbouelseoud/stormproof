@@ -133,6 +133,22 @@ def rbox(c, s, ch=0.4):
     return geo(V, N, F)
 
 
+def slab(c, s):
+    """Plain box, hard edges, 12 triangles."""
+    V, N, F = [], [], []
+    h = np.asarray(s) / 2
+    for a in range(3):
+        for sg in (-1, 1):
+            k = len(V)
+            for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                p, n = np.zeros(3), np.zeros(3)
+                p[a], p[(a + 1) % 3], p[(a + 2) % 3], n[a] = sg, i, j, sg
+                V.append(p * h + c)
+                N.append(n)
+            F += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+    return geo(V, N, F)
+
+
 # 2D loops --------------------------------------------------------------
 def rrect(w, h, r=2.0, c=(0, 0), n=5):
     r = min(r, w / 2 - 1e-3, h / 2 - 1e-3)
@@ -354,14 +370,14 @@ def lacing(C, at, R, turns=3, r=0.22):
     """Waxed cord tied round a bundle at fraction `at` of its path, with a small knot."""
     T, U, W = _frames(C)
     i = int(np.clip(at * (len(C) - 1), 1, len(C) - 2))
-    t = np.linspace(0, 2 * np.pi * turns, 13 * turns)
+    t = np.linspace(0, 2 * np.pi * turns, 9 * turns)
     P = C[i] + (np.cos(t)[:, None] * U[i] + np.sin(t)[:, None] * W[i]) * (R + r * 0.6) + T[i] * ((t / (2 * np.pi) - turns / 2) * r * 2.1)[:, None]
     k = C[i] + U[i] * (R + r * 1.8)
 
     def tail(s):
-        return tube(spline([k, k + U[i] * 0.8 + s * W[i] * 1.2, k + U[i] * 0.3 + s * W[i] * 2.4 + T[i] * 0.6], 0.8), r * 0.8, 4)
+        return tube(spline([k, k + U[i] * 0.8 + s * W[i] * 1.2, k + U[i] * 0.3 + s * W[i] * 2.4 + T[i] * 0.6], 1.3), r * 0.8, 3)
 
-    return join(tube(P, r, 5), put(rbox((0, 0, 0), (1.1, 0.9, 1.0), 0.3), frame(k, U[i])), tail(1), tail(-1))
+    return join(tube(P, r, 4), put(rbox((0, 0, 0), (1.1, 0.9, 1.0), 0.3), frame(k, U[i])), tail(1), tail(-1))
 
 
 # foil ------------------------------------------------------------------
@@ -378,26 +394,39 @@ def creases(w, h, seed, amp=1.0, n=None, anchors=()):
             a, ang = g.uniform((-w / 2, -h / 2), (w / 2, h / 2)), g.uniform(0, 2 * math.pi)
         L.append((a, np.array([math.cos(ang), math.sin(ang)]), g.uniform(0.25, 0.8) * max(w, h) * 0.6, g.uniform(1.2, 4.5), g.uniform(-0.45, 1) * amp))
     ph = g.uniform(0, 6.28, 6)
+    big = float(np.clip(min(w, h) / 26, 0.35, 1))
+    W = [(g.uniform(0, 2 * math.pi), big * lam * g.uniform(0.85, 1.2), sl * g.uniform(0.7, 1.2), g.uniform(0, 50, 2), g.uniform(0, 6.28, 4))
+         for lam, sl in ((34, 0.26), (23, 0.24), (15, 0.22), (9.5, 0.16), (6, 0.10))]
 
     def height(p):
-        H = 0.22 * amp * (np.sin(p[..., 0] / 5.3 + ph[0]) * np.sin(p[..., 1] / 6.7 + ph[1]) + 0.6 * np.sin(p[..., 0] / 2.9 + p[..., 1] / 3.7 + ph[2]))
+        x, y = p[..., 0], p[..., 1]
+        H = 0.10 * amp * np.sin(x / 5.3 + ph[0]) * np.sin(y / 6.7 + ph[1])
+        for ang, lam, sl, o, f in W:  # folded facets: warped triangle waves, flat faces meeting in sharp creases, strong in some places
+            wx = x + 0.22 * lam * np.sin(y / lam * 2.1 + f[0]) + o[0]
+            wy = y + 0.22 * lam * np.sin(x / lam * 1.7 + f[1]) + o[1]
+            t = (wx * math.cos(ang) + wy * math.sin(ang)) / lam
+            mask = 0.35 + 0.65 * np.clip(0.5 + 0.9 * np.sin(x / lam * 1.3 + f[2]) * np.cos(y / lam * 1.1 + f[3]), 0, 1)
+            H = H + amp * sl * lam * 0.5 * np.abs((t % 1) - 0.5) * mask
         for a, d, ln, wd, am in L:
             q = p - a
             s, t = q @ d, q @ np.array([-d[1], d[0]])
             fold = np.maximum(0, 1 - np.abs(t) / wd) + 0.35 * np.maximum(0, 1 - np.abs(t + wd * 0.7) / wd)
-            H = H + am * 0.42 * fold * np.clip(1 - np.abs(s / ln - 0.5) * 2, 0, 1) ** 0.6
+            H = H + am * 0.34 * fold * np.clip(1 - np.abs(s / ln - 0.5) * 2, 0, 1) ** 0.6
         return H
 
     return height
 
 
-def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, surface=None, period=False):
-    """Creased foil over a w x h patch, pinned at its edge. `surface(p) -> (pos, normal)` wraps it over a shape."""
-    nx, ny = max(3, round(w / cell)), max(3, round(h / cell))
-    X, Y = np.meshgrid(np.linspace(-w / 2, w / 2, nx + 1), np.linspace(-h / 2, h / 2, ny + 1), indexing="ij")
-    P = np.stack([X, Y], -1)
-    g = np.random.default_rng(seed + 99)
-    P[1:-1, 1:-1] += g.uniform(-0.3, 0.3, P[1:-1, 1:-1].shape) * cell
+def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, surface=None, period=False, cap=None):
+    """Creased foil over a w x h patch, pinned at its edge. `cap(p)` limits the height, for foil that lies under something. `surface(p) -> (pos, normal)` wraps it over a shape."""
+    if outline is None:
+        nx, ny = max(3, round(w / cell)), max(3, round(h / cell))
+        X, Y = np.meshgrid(np.linspace(-w / 2, w / 2, nx + 1), np.linspace(-h / 2, h / 2, ny + 1), indexing="ij")
+        P = np.stack([X, Y], -1)
+        g = np.random.default_rng(seed + 99)
+        P[1:-1, 1:-1] += g.uniform(-0.3, 0.3, P[1:-1, 1:-1].shape) * cell
+    else:  # cut to shape: a clean edge all round
+        P, F = fill([np.asarray(o, float) for o in outline], cell)
     anchors = [(sx * w / 2, sy * h / 2) for sx in (-1, 1) for sy in (-1, 1)] if anchors is None else anchors
     H0 = creases(w, h, seed, amp, anchors=anchors)
 
@@ -407,7 +436,8 @@ def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, 
         if period:  # blend the two ends so that the sleeve closes
             k = np.clip((p[..., 0] + w / 2) / 12, 0, 1)
             v = v * k + H0(p + np.array([w, 0])) * (1 - k)
-        return (v + 0.25 * amp) * np.clip(e / hold, 0, 1) + 0.12
+        v = (v + 0.25 * amp) * np.clip(e / hold, 0, 1) + 0.12
+        return v if cap is None else np.minimum(v, cap(p))
 
     def flat(p):
         return np.concatenate([p, np.zeros((*p.shape[:-1], 1))], -1), np.broadcast_to((0.0, 0, 1), (*p.shape[:-1], 3))
@@ -422,6 +452,8 @@ def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, 
     dx, dy = pos(P + (e, 0)) - pos(P - (e, 0)), pos(P + (0, e)) - pos(P - (0, e))
     N = np.cross(dx, dy)
     N /= np.linalg.norm(N, axis=-1)[..., None]
+    if outline is not None:
+        return geo(pos(P), N, F, P / 1000)
     k = ny + 1
     i, j = np.meshgrid(np.arange(nx), np.arange(ny), indexing="ij")
     a = (i * k + j).ravel()
@@ -429,13 +461,27 @@ def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, 
     f1 = np.where(odd[:, None], np.stack([a, a + k, a + k + 1], 1), np.stack([a, a + k, a + 1], 1))
     f2 = np.where(odd[:, None], np.stack([a, a + k + 1, a + 1], 1), np.stack([a + k, a + k + 1, a + 1], 1))
     F = np.concatenate([f1, f2])
-    if outline is not None:
-        F = F[inside(P.reshape(-1, 2)[F].mean(1), [np.asarray(o) for o in outline])]
     return geo(pos(P).reshape(-1, 3), N.reshape(-1, 3), F, P.reshape(-1, 2) / 1000)
 
 
 # fasteners -------------------------------------------------------------
 _cache: dict = {}
+
+
+def screw_holes(P, r=1.9, n=14):
+    """Countersunk holes for csk(): a real gap round the head, so every screw has its dark ring."""
+    return [(circle(r + 0.3, n, p), 0.42) for p in P]
+
+
+def on(T, u, v, w=0.0):
+    return (T @ np.array([u, v, w, 1.0]))[:3]
+
+
+def plug(d_end, d, w=6.0, h=4.2, ln=6.4):
+    """Connector shell with strain relief and key, at the end of a lead pointing along d."""
+    d = unit(d)
+    return put(join(rbox((0, 0, ln / 2), (w, h, ln), 0.5), rbox((0, 0, -1.2), (w * 0.7, h * 0.8, 2.6), 0.5), rbox((0, h / 2 + 0.1, ln * 0.55), (w * 0.35, 0.8, ln * 0.6), 0.2)),
+               frame(np.asarray(d_end) - d * 1.0, d, up=(0, 0, 1) if abs(d[2]) < 0.7 else (0, 1, 0)))
 
 
 def _hexhead(r, h, socket, n, ch):
@@ -460,7 +506,7 @@ def _hexhead(r, h, socket, n, ch):
     return _cache[key]
 
 
-def csk(p, d, r=1.9, sink=0.12, n=18):
+def csk(p, d, r=1.9, sink=0.22, n=16):
     """Flat-head hex screw sitting just below the surface at p, facing d, each turned to its own angle."""
     return put(_hexhead(r, 0.0, r * 0.5, n, 0.12), frame(np.asarray(p) - unit(d) * sink, d, turn=rng.uniform(0, 60)))
 
@@ -617,6 +663,12 @@ def finish(file, about, slot=None, ao=True, tris_max=None, **extra):
     b = bounds(Node.all)
     nodes = [n.name for n in Node.all]
     print(f"SAT {file}: {tris} tris, {draws} draws, size mm {[round(v * 1000, 1) for v in b['size']]}, {len(nodes)} nodes")
+    if os.environ.get("SAT_COUNT"):
+        for n in Node.all:
+            for m, gs in n.geo.items():
+                big = sorted((len(g[3]) for g in gs), reverse=True)
+                if sum(big) > 700:
+                    print(f"SAT   {n.name} {m}: {sum(big)} in {len(gs)} pieces, largest {big[:5]}")
     if tris_max and tris > tris_max:
         raise RuntimeError(f"{file}: {tris} triangles, limit {tris_max}")
     entry = {"file": f"models/sat/{file}.glb", **({"slot": slot} if slot else {}), "about": about, "triangles": tris, "drawCalls": draws,
