@@ -381,7 +381,8 @@ def _(r, v):
     sec = 1.5; n = n_(sec); t = np.linspace(0, 1, n)
     env = np.minimum(1, t / .04) * (.35 + .65 * np.sin(np.pi * t ** 1.3)) * np.minimum(1, (1 - t) / .08)
     x = .35 * shape(n, r, band(140, 900, 1, -3)) * env
-    at = 0.004
+    put(x, strike(r, .2, 1150, 10, .06, .35e-3, .8), 0, .45)       # the hinge breaking away
+    at = 0.05
     while at < sec - .1:                               # the coil spring ticking round, faster as it goes
         put(x, strike(r, .08, r.uniform(1300, 2100), 8, .03, .3e-3, .9), at, .16 * r.uniform(.5, 1))
         at += .085 - .045 * at / sec + r.uniform(-.008, .008)

@@ -876,8 +876,8 @@
    "seconds": 1.5,
    "channels": 1,
    "loop": false,
-   "lufs": -25.1,
-   "peakDb": -12.2,
+   "lufs": -25.2,
+   "peakDb": -12.5,
    "bytes": 18740,
    "made": "assets/audio/build.py: hinge and spring, the panel moving through air"
   }
