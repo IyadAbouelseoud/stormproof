@@ -1,6 +1,6 @@
 /**
  * How often does a storm find strips on board? (docs/GAME.md, "Rules in orbit"; numbers in docs/handoff/engine.md)
- * Twelve demo and challenge designs, four seeds each (the seed moves the launch slip and the resets), and three players:
+ * The demo and challenge designs of both missions, four seeds each (the seed moves the launch slip and the resets), and three players:
  *   sensible: holds every strip, safe mode only when strips are on board;
  *   careless: holds every strip, rides every storm out;
  *   cautious: sends every strip home at once.
@@ -18,10 +18,11 @@ declare const process: { env: Record<string, string | undefined>; stdout: { writ
 const data = realEngineData();
 const json = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../../content/demo/${p}`, import.meta.url), 'utf8')) as T;
 type Demo = { missions: { id: string; code: string }[] };
+type Quest = { id: string; start: string; solution: string };
 const codes: [string, string][] = [
   ...json<Demo>('jeddah-demo.json').missions.map((m): [string, string] => [m.id, m.code]),
   ...json<Demo>('angola-demo.json').missions.map((m): [string, string] => [m.id, m.code]),
-  ...json<{ challenges: { id: string; start: string; solution: string }[] }>('challenges.json').challenges.slice(0, 3)
+  ...Object.values(json<{ challenges: Quest[]; jeddah: Quest[] }>('challenges.json')).filter((x) => Array.isArray(x)).flat()
     .flatMap((c): [string, string][] => [[`${c.id} start`, c.start], [`${c.id} solution`, c.solution]]),
 ];
 const ops = (r: SimResult): OperationsResult => r.operations!;

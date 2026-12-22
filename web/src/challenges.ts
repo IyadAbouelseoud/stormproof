@@ -16,7 +16,12 @@ export interface Challenge {
   solution: string;
 }
 
-export const CHALLENGES = (challengesJson as unknown as { challenges: Challenge[] }).challenges;
+const FILE = challengesJson as unknown as { challenges: Challenge[]; jeddah: Challenge[] };
+/** The three Angola challenges (also what the classic screens list). */
+export const CHALLENGES = FILE.challenges;
+export const JEDDAH_CHALLENGES = FILE.jeddah;
+/** All of them, for the briefing board. */
+export const ALL_CHALLENGES: readonly Challenge[] = [...CHALLENGES, ...JEDDAH_CHALLENGES];
 
 /** Reentry date, or the predicted one when still flying (forecast end counts as later than any date). */
 const endDate = (r: SimResult): string =>

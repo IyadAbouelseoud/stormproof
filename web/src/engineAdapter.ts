@@ -24,7 +24,19 @@ import {
   type PartSlot,
   type GaugeId,
   type RequirementId,
+  type EngineData,
+  type ISODate,
+  type OperationsResult,
+  type OpsMoment,
+  type OrbitType,
+  momentsOf,
+  RESET_CHANCE,
 } from '@stormproof/engine';
+import type { SkyState } from './game/core/contracts';
+import type { Flight } from './store';
+import { sunNear } from './skyData';
+import { densityAt } from '../../engine/src/drag';
+import { dayNum } from '../../engine/src/dates';
 import { eclipseFraction, fundaPasses, gsdM, inclinationDeg, periodS, swathKm } from '../../engine/src/orbit';
 import { climbKmFromDeltaV } from '../../engine/src/decay';
 import {
@@ -34,6 +46,8 @@ import {
   OMEGA_EARTH_RAD_S,
   REENTRY_ALT_KM,
   STORM_ALERT_KP,
+  STRIP_SPACING_DAYS,
+  STRIPS_PER_ORDER,
   OMNI_END,
   BATTERY_DOD,
   HOURLY_BELOW_KM,
@@ -51,6 +65,8 @@ import jeddahJson from '../../content/scenarios/jeddah-flood.json';
 import jeddahCloudJson from '../../content/evidence/jeddah-cloud-2022-11.json';
 import jeddahDemoJson from '../../content/demo/jeddah-demo.json';
 
+export { nextMoment, withOperations, withStandingOrder, withStormDecision, withStripDecision } from '@stormproof/engine';
+export type { OperationsResult, OpsMoment };
 export type { MissionDesign, SimResult, Part, Rocket, Scenario, PartSlot, GaugeId, RequirementId };
 
 const MOCK = mockResultJson as unknown as SimResult;
@@ -112,6 +128,11 @@ export const CONSTANTS = {
   densityMaxAltKm: DENSITY_MAX_ALT_KM,
   /** Lowest safe state of charge, % (1 - depth of discharge; game-balanced). */
   batteryFloorPct: Math.round((1 - BATTERY_DOD) * 100),
+  /** v2, all game-balanced: chance that riding out a storm resets the computer, %. */
+  resetChancePct: Math.round(RESET_CHANCE * 100),
+  stripsPerOrder: STRIPS_PER_ORDER,
+  /** Least days between two strips of one order. */
+  stripSpacingDays: STRIP_SPACING_DAYS,
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -128,11 +149,14 @@ interface AdapterState {
 export const useEngineStatus = create<AdapterState>(() => ({ status: 'loading', error: null }));
 
 let engine: Engine | null = null;
+let engineData: EngineData | null = null;
 
 interface SunDaily {
   start: string;
   end: string;
   f107_adj: (number | null)[];
+  /** Highest 3-hourly Kp of each day (NASA OMNIWeb). */
+  kp_max: (number | null)[];
 }
 interface SunForecast {
   months: string[];
@@ -140,6 +164,8 @@ interface SunForecast {
 }
 let sunDaily: SunDaily | null = null;
 let sunForecast: SunForecast | null = null;
+/** The Sun as forecast in 2019 (measured months up to November 2019, then the panel's prediction). */
+let sunPlan: SunForecast | null = null;
 
 const dataUrl = (name: string): string => `${import.meta.env.BASE_URL}data/${name}`;
 
@@ -161,7 +187,7 @@ export function loadEngine(): Promise<void> {
   if (loadPromise) return loadPromise;
   loadPromise = (async () => {
     try {
-      const [meta, storms, a, b, c, d, daily, forecast] = await Promise.all([
+      const [meta, storms, a, b, c, d, daily, forecast, plan] = await Promise.all([
         fetchJson<DensityMeta>('density_meta.json'),
         fetchJson<{ storms: Storm[] }>('storms.json'),
         fetchBin('density_sso_truth.bin'),
@@ -170,15 +196,16 @@ export function loadEngine(): Promise<void> {
         fetchBin('density_iss_plan.bin'),
         fetchJson<SunDaily>('sun_daily.json'),
         fetchJson<SunForecast>('sun_forecast.json'),
+        fetchJson<SunForecast>('sun_plan2019.json'),
       ]);
-      engine = createEngine(
-        engineDataFrom({
-          meta,
-          storms,
-          bins: { sso_truth: a, sso_plan: b, iss_truth: c, iss_plan: d },
-          content: CONTENT,
-        }),
-      );
+      engineData = engineDataFrom({
+        meta,
+        storms,
+        bins: { sso_truth: a, sso_plan: b, iss_truth: c, iss_plan: d },
+        content: CONTENT,
+      });
+      engine = createEngine(engineData);
+      sunPlan = plan;
       sunDaily = daily;
       sunForecast = forecast;
       useEngineStatus.setState({ status: 'ready', error: null });
@@ -208,23 +235,27 @@ export function mockResult(): SimResult {
 }
 
 const cache = new Map<string, SimResult>();
+/** Results with operations carry thousands of passes and contacts, and every decision makes a new one: keep a few. */
+const opsCache = new Map<string, SimResult>();
 const keyOf = (d: MissionDesign): string => JSON.stringify(d);
 
 /** simulate(design); returns the mock result while the engine is not loaded. */
 export function simulate(design: MissionDesign): SimResult {
   if (!engine) return MOCK;
   const k = keyOf(design);
-  const hit = cache.get(k);
+  const [store, limit] = design.ops ? [opsCache, 12] : [cache, 200];
+  const hit = store.get(k);
   if (hit) return hit;
   const r = engine.simulate(design);
-  if (cache.size > 200) cache.clear();
-  cache.set(k, r);
+  if (store.size > limit) store.clear();
+  store.set(k, r);
   return r;
 }
 
-/** Same design flown on the reconstructed 2019 forecast Sun (for the dashed plan line). */
+/** Same design flown on the reconstructed 2019 forecast Sun (for the dashed plan line). Decisions in orbit cannot change it. */
 export function simulatePlan(design: MissionDesign): SimResult {
-  return simulate({ ...design, mode: 'plan' });
+  const { ops: _decisions, ...built } = design;
+  return simulate({ ...built, mode: 'plan' });
 }
 
 export function encodeMission(design: MissionDesign): string {
@@ -238,6 +269,70 @@ export function decodeMission(code: string): MissionDesign | null {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Operations in orbit (v2; every field: docs/handoff/engine.md)
+// ---------------------------------------------------------------------------
+
+/** What the player did and met in orbit, or null for a design flown without a plan. */
+export const operationsOf = (r: SimResult): OperationsResult | null => r.operations ?? null;
+
+/** Everything that needs the player, in time order: strips to hold or send, storms with something at stake, flood looks, 'end'. */
+export function opsMoments(r: SimResult, opts?: { everyStorm?: boolean }): OpsMoment[] {
+  return momentsOf(r, opts);
+}
+
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** Altitude on a (fractional) day of a flight, km, or null when the record has ended. */
+function altitudeOn(r: SimResult, day: number): number | null {
+  const last = r.timeline.length - 1;
+  if (day > last) return null;
+  const i = Math.max(0, Math.floor(day));
+  return lerp(r.timeline[i]!.altitudeKm, r.timeline[Math.min(i + 1, last)]!.altitudeKm, Math.max(0, day) - i);
+}
+
+/**
+ * The sky on a day of the flight (days since the real launch, fractional). The ghost flies the forecast from its own
+ * launch day, so day 100 compares day 100 of both, slip or no slip.
+ */
+export function skyAt(flight: Flight, day: number): SkyState {
+  const tl = flight.truth.timeline;
+  const i = Math.max(0, Math.min(tl.length - 1, Math.floor(day)));
+  const t = tl[i]!;
+  const k = sunDaily ? dayNum(t.date) - dayNum(sunDaily.start) : -1;
+  const month = sunForecast ? sunForecast.months.indexOf(t.date.slice(0, 7)) : -1;
+  const f107 = sunDaily?.f107_adj[k] ?? (t.forecast && month >= 0 ? sunForecast!.f107_adj[month]! : null);
+  const measuredKp = sunDaily?.kp_max[k] ?? null;
+  const sun = sunNear(t.date);
+  return {
+    date: t.date,
+    forecast: t.forecast,
+    f107,
+    // On a storm day, NASA's storm record; otherwise the day's highest Kp. Nobody forecasts Kp years ahead: null.
+    kp: t.stormKp ?? measuredKp,
+    densityRatio: t.densityKgM3 / tl[0]!.densityKgM3,
+    altitudeKm: altitudeOn(flight.truth, day) ?? tl[tl.length - 1]!.altitudeKm,
+    ghostAltitudeKm: altitudeOn(flight.plan, day),
+    sunImage: sun && { src: sun.src, date: sun.date, wavelength: sun.wavelength, credit: sun.credit, standIn: sun.standIn },
+  };
+}
+
+/** A finished flight of a mission's starting design, with operations, for a scene opened on its own. */
+export function fixtureFlight(scenarioId = 'angola'): Flight {
+  const design: MissionDesign = { ...defaultDesign(scenarioId), mode: 'truth', ops: { standingOrder: 'ride-out' } };
+  return { design, truth: simulate(design), plan: simulatePlan(design) };
+}
+
+/** The Sun as forecast in 2019, 2015-01 to 2026-12: all a player sees before the first flight. Null until loaded. */
+export function planSunMonths(): { month: string; f107: number }[] | null {
+  return sunPlan && sunPlan.months.map((month, i) => ({ month, f107: round1(sunPlan!.f107_adj[i]!) })).filter((m) => m.month >= '2015-01' && m.month <= '2026-12');
+}
+
+/** Orbit-averaged air density on the 2019 forecast Sun, kg/m3 (150 to 800 km). Null until loaded. */
+export function planDensityAt(type: OrbitType, altitudeKm: number, date: ISODate): number | null {
+  return engineData && densityAt(engineData.tables[type === 'SSO' ? 'sso_plan' : 'iss_plan'], dayNum(date), altitudeKm);
 }
 
 // ---------------------------------------------------------------------------

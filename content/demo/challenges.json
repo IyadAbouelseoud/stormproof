@@ -53,5 +53,25 @@
       "start": "SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1zdGFuZGFyZH5mdWVsLXNtYWxsfjZVflN-NTAwfnNwYWNleC1yaWRlc2hhcmV-MjAyMi0wMi0wMX50fjIwMjMwNDE1fn4",
       "solution": "SP1-YW5nb2xhfmNhbWVyYS1idWRnZXR-cGFuZWxzLXNtYWxsfmJhdHRlcnktc21hbGx-cmFkaW8tZmFzdH5jb21wdXRlci1iYXNpY35wb2ludGluZy1zdGFuZGFyZH5mdWVsLWxhcmdlfjZVflN-NDkwfnNwYWNleC1yaWRlc2hhcmV-MjAyMi0wMi0wMX50fjIwMjMwNDE1fn4"
     }
+  ],
+  "_note_jeddah": "v2: Jeddah challenges, kept apart from the three Angola ones above, which the classic screens list. Seed 13: the launch slips, so a September date misses the flood. Outcomes locked by web/test/engine-operations.test.ts.",
+  "jeddah": [
+    {
+      "id": "jeddah-in-time",
+      "rule": {
+        "kind": "allGoals",
+        "launchYear": 2022
+      },
+      "title": {
+        "en": "Be there in time",
+        "ar": "كن هناك في الموعد"
+      },
+      "text": {
+        "en": "Launch in 2022 and still see Jeddah within 2 days of the flood of 24 November. Leave room for a delay, and meet every goal.",
+        "ar": "أطلق في 2022 وشاهد جدة خلال يومين من سيول 24 نوفمبر. اترك وقتًا لتأخّر الإطلاق، وحقّق كل الأهداف."
+      },
+      "start": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NDkwfnNwYWNleC1yaWRlc2hhcmV-MjAyMi0wOS0wMX50fjEzfn4",
+      "solution": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NDkwfnNwYWNleC1yaWRlc2hhcmV-MjAyMi0wMy0wMX50fjEzfn4"
+    }
   ]
 }
