@@ -3,7 +3,7 @@
 The physics, data and tests behind the game. Moved here word for word from the old AGENTS.md (sections 4 and 5), apart from the hackathon's 2-hour fallback rule, which no longer applies. The code is in `engine/src`; sources are in `content/sources.csv`.
 
 ## What is frozen
-A mission without player operations (every `SP1-` code) must give byte-identical results: `engine/test/fixtures/angola-hashes.json`, the Angola and Jeddah demo missions, the challenges and the golden tests all stay as they are. Three NASA DAS comparisons are known to fail and are disclosed in the README. That is a limit to report, not a test to loosen.
+A mission without player operations (every `SP1-` code) must give byte-identical results: `engine/test/fixtures/angola-hashes.json` and `frozen-hashes.json`, the Angola and Jeddah demo missions, the challenges and the golden tests all stay as they are. Three NASA DAS comparisons are known to fail and are disclosed in the README. That is a limit to report, not a test to loosen.
 
 Known state, run on 22 December 2026: engine 164 passed, 3 expected failures, 7 skipped; web 82 passed; pipeline 26 passed.
 
@@ -12,7 +12,7 @@ Code: `engine/src/event.ts`. Calibration: `content/evidence/jeddah-balance.md`.
 - The flood is 24 November 2022. A useful look within 2 days counts as the sixth requirement; each requirement is then worth 80/6 points.
 - Cloud by day, read by eye from MODIS Terra: 23 partly, 24 cloudy, 25 clear, 26 no image, 27 clear. An optical camera needs clear or partly. Radar does not care.
 - Passes in the window come from a seeded phase and the mean revisit, separate from the launch-slip and storm draws.
-- Only Angola has stored result hashes today. The three Jeddah demos are held by outcome tests (`engine/test/demo.test.ts`), which is weaker. The Engine lane records Jeddah hashes before it changes anything.
+- Result hashes are stored for the Angola and Jeddah demos and the challenges (`engine/test/fixtures/angola-hashes.json`, `frozen-hashes.json`), recorded before operations were added.
 - The radar camera is a design study, offered in Jeddah only. No 6U radar imager has flown.
 
 ## Physics and data

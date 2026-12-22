@@ -83,13 +83,13 @@ The engine computes orbit, power and data as it does today. The player adds deci
 | Storm records that share a day, whole record | 1 pair |
 | Ground contacts over Funda | 2.2 to 2.4 a day (0 to 4 on any one day) |
 | Contact time | 11 to 13 minutes a day; the current gauge's fixed-day estimate says 14.5 to 15, so it reads 15 to 28% high |
-| Passes over the target | One every 1.5 to 4.3 days on average, longest gap 9 to 71 days. About half are on the southbound half of the orbit, which for the 10:30 orbit is the daylight half; the engine lane confirms daylight from the Sun's position |
+| Passes over the target | One every 1.9 to 8.1 days on average, longest gap 11 to 108 days (corrected 23 December: `engine/src/passes.ts`, checked against a 5-second walk of the orbit). About half are in daylight, judged from the Sun's position |
 
 So the orbit gives hundreds of passes and thousands of contacts. The player must never be asked to press through them. They get the few that matter:
 
 1. **Routine work is automatic.** Everyday imaging and downlink follow the existing engine rules.
-2. **Photo orders.** The customer sends 6 orders. For Angola they are spread evenly over the 1,095 days the mission requires. For Jeddah, five are spread from launch to the flood and the sixth is the flood itself. A satellite that dies early leaves orders nobody will ever fill.
-3. **An order is up to three strips**, one on each of the next three usable passes. Optical cameras need daylight; radar does not. The flood order is different: see "Two missions".
+2. **Photo orders.** For Angola the customer sends 6 orders, spread evenly over the 1,095 days the mission requires. For Jeddah there are 9: five spread from launch to the flood, the flood itself, then three over the two years after it, as the city recovers. A satellite that dies early leaves orders nobody will ever fill.
+3. **An order is up to three strips**, on usable passes at least 21 days apart, because the customer wants to see change. Optical cameras need daylight; radar does not. The flood order is different: see "Two missions".
 4. **After each strip, choose: send it home, or hold on for the next.** Sending closes the order with the strips you have. Holding keeps them on board, where a storm can wipe them.
 5. **Storms.** Ride it out: the camera keeps working, with the engine's 1 in 5 chance of a computer reset that wipes the memory. Safe mode: the camera is off that day and the memory is safe. The panel shows exactly what is on board and whether a pass falls that day.
 6. **A storm stops the clock only when something is at stake** (strips on board, or an open order's pass that day). Otherwise the standing order applies, the storm still plays out in the sky, and it goes in the log. The player can stop for any storm if they want to.
@@ -97,7 +97,7 @@ So the orbit gives hundreds of passes and thousands of contacts. The player must
 8. **Score does not change.** Strips earn stars and medals and fill the debrief. The five or six requirements and the score formula stay as they are.
 9. **Never a clock without a way out.** Any timed moment has a "take your time" setting that waits for the player, with the same result available.
 
-Decisions never change how long the satellite lives or the density of the air. Only design, date and the Sun do. The numbers 6 and 3 are game-balanced; the engine lane may tune them once it has measured how often a storm finds strips on board (aim: at least two such storms in a typical flight).
+Decisions never change how long the satellite lives or the density of the air. Only design, date and the Sun do. The numbers of orders and strips and the 21 days are game-balanced, chosen by measuring how often a storm finds something at stake (`engine/test/balance.test.ts`): 5.5 times in an average Angola flight, 2.6 in Jeddah. The three later Jeddah orders are there because the record holds only 3 storm alerts in all of 2021 and 2022.
 
 A filled order pays out with a real NASA picture of the target area, captioned with that picture's own date. It is never presented as the photo the player's satellite took.
 
@@ -113,7 +113,7 @@ Both missions get the full treatment: their own briefing, props, orders, voices,
 | Budget | 1.5 million USD | 1.9 million USD |
 | Camera choice | Three optical cameras | The same three, and a radar design study that sees through cloud but strains budget, volume and power |
 | Launch date | Which years of Sun do I fly through? | Early enough to survive a slip and be flying on the day, late enough not to have fallen |
-| Orders | Six across the seasons | Five "before" pictures of the city and its valleys, then the flood |
+| Orders | Six across the seasons | Five "before" pictures of the city and its valleys, the flood, then three after it |
 | Lost when | The satellite falls before the watch is done | It fell too early, launched too late, had no pass, or met cloud |
 | Real pictures | Cunene and Namibe through the seasons | Jeddah each day from 23 to 27 November 2022, and NASA's rain estimates through the flood day |
 | Teaches | The Sun sets the length of a mission | The Sun decides whether you are there. Cloud decides whether you see |
