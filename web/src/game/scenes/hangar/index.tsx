@@ -1,5 +1,4 @@
 // Build scene: the corner. Stub by the lead; the look agent owns this folder in wave 1, the Hangar lane in wave 2.
-import React from 'react';
 import { SITE, type SceneModule } from '../../core/contracts';
 import { TitleWorld } from '../title/World';
 
