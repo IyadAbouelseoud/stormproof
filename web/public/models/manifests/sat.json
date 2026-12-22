@@ -24,16 +24,10 @@
    0.17025
   ],
   "holdYM": [
-   [
-    -0.092,
-    -0.076
-   ],
-   [
-    0.076,
-    0.092
-   ]
+   0.13,
+   0.17
   ],
-  "holdNote": "clamp the four rails here, on their +z and -z faces only: the wings fold over the x faces"
+  "holdNote": "either end, |y| in this range: the fixture grips the rails on their +z and -z faces only: the wings fold over the x faces"
  },
  "mounts": [
   {
@@ -382,33 +376,39 @@
   "camera-standard": {
    "file": "models/sat/camera-standard.glb",
    "slot": "camera",
-   "about": "blockout",
-   "triangles": 308,
-   "drawCalls": 6,
+   "about": "optical module: lens with depth, focus ring, kapton, electronics housing",
+   "triangles": 65078,
+   "drawCalls": 13,
    "bounds": {
     "min": [
-     -0.041,
-     -0.079,
-     -0.041
+     -0.0419,
+     -0.0885,
+     -0.0419
     ],
     "max": [
-     0.041,
-     0.012,
-     0.041
+     0.0419,
+     0.013,
+     0.0419
     ],
     "size": [
-     0.082,
-     0.091,
-     0.082
+     0.0838,
+     0.1015,
+     0.0838
     ]
    },
    "nodeTriangles": {
-    "camera_standard": 132,
-    "screw_1": 44,
-    "screw_2": 44,
-    "screw_3": 44,
-    "screw_4": 44
-   }
+    "camera_standard": 63374,
+    "screw_1": 426,
+    "screw_2": 426,
+    "screw_3": 426,
+    "screw_4": 426
+   },
+   "screws": [
+    "screw_1",
+    "screw_2",
+    "screw_3",
+    "screw_4"
+   ]
   },
   "computer-standard": {
    "file": "models/sat/computer-standard.glb",
@@ -439,32 +439,32 @@
   },
   "frame-3u": {
    "file": "models/sat/frame-3u.glb",
-   "about": "blockout",
-   "triangles": 2664,
-   "drawCalls": 7,
+   "about": "3U body: rails, plates, body cells, cover, rods, harness, mounts",
+   "triangles": 113902,
+   "drawCalls": 22,
    "bounds": {
     "min": [
      -0.05,
      -0.1703,
-     -0.05
+     -0.0546
     ],
     "max": [
      0.05,
-     0.1703,
-     0.05
+     0.1716,
+     0.0538
     ],
     "size": [
-     0.1,
-     0.3405,
-     0.1
+     0.1001,
+     0.3419,
+     0.1084
     ]
    },
    "nodeTriangles": {
-    "frame_3u": 1080,
-    "cover_z": 44,
-    "harness": 1452,
-    "led_power": 44,
-    "led_radio": 44,
+    "frame_3u": 68994,
+    "led_power": 140,
+    "led_radio": 140,
+    "cover_z": 19654,
+    "harness": 24278,
     "socket_battery_1": 0,
     "socket_camera_1": 0,
     "socket_computer_1": 0,
@@ -472,8 +472,12 @@
     "socket_panels_1": 0,
     "socket_panels_2": 0,
     "socket_pointing_1": 0,
-    "socket_radio_1": 0
-   }
+    "socket_radio_1": 0,
+    "frame_fingers": 696
+   },
+   "hideFar": [
+    "frame_fingers"
+   ]
   },
   "fuel-small": {
    "file": "models/sat/fuel-small.glb",

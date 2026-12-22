@@ -9,28 +9,6 @@ from _wings import wing_nodes  # noqa: E402
 
 out = []
 
-begin()
-root = Node("frame_3u")
-for sx in (-1, 1):
-    for sz in (-1, 1):
-        root.add("anodised_black", rbox((sx * 45.75, 0, sz * 45.75), (RAIL, 2 * H, RAIL), 0.8))
-    root.add("alu_brushed", rbox((sx * 48.2, 0, 0), (PLATE, 316, 82.6)))
-root.add("alu_brushed", rbox((0, 0, -48.2), (82.6, 316, PLATE)))
-for y in CELLS_Y:
-    root.add("solar_cell", rbox((0, y, -49), (78, 78, 0.5), 0.1))
-for y in (-END + 1, END - 1):
-    root.add("alu_brushed", plate(rrect(82, 82, 2), [rrect(78, 78, 2)], -1, 1), T=frame((0, y, 0), (0, 1, 0)))
-c = Node("cover_z", root, move(0, 0, 0))
-c.add("alu_brushed", rbox((0, sum(COVER_Y) / 2, 48.2), (82.4, COVER_Y[1] - COVER_Y[0], PLATE)))
-h = Node("harness", root)
-h.add("wire_white", tube(spline([(-39.5, -60, 40), (-39.5, 0, 42), (-39.5, 120, 40)]), 2))
-for n, m, x in (("led_power", "led_green", -26), ("led_radio", "led_blue", -20)):
-    Node(n, root, move(x, 156, SKIN)).add(m, rbox((0, 0, 0), (2, 2, 1)))
-for i, T in MOUNTS.items():
-    Node(i, root, T)
-out.append(finish("frame-3u", "blockout", ao=False))
-
-
 def part(file, slot, boxes, nodes=()):
     begin()
     r = Node(file.replace("-", "_"))
@@ -41,8 +19,6 @@ def part(file, slot, boxes, nodes=()):
     out.append(finish(file, "blockout", slot, ao=False))
 
 
-part("camera-standard", "camera", [("alu_machined", (0, -1, 0), (82, 2, 82)), ("anodised_black", (0, -40, 0), (70, 78, 70)), ("anodised_black", (0, 6, 0), (58, 12, 58))],
-     [(f"screw_{i + 1}", "steel_screw", (x, 1, z), (4, 2, 4)) for i, (x, z) in enumerate([(-36, -36), (36, -36), (36, 36), (-36, 36)])])
 part("battery-medium", "battery", [("kapton_gold", (0, 24, 0), (68, 48, 68))])
 part("computer-standard", "computer", [("pcb_green", (0, 8 + 14 * i, -4), (90, 1.6, 80)) for i in range(2)])
 part("fuel-small", "fuel", [("alu_machined", (0, -24, 0), (70, 32, 30)), ("alu_machined", (0, 3, 0), (10, 8, 10))])

@@ -14,6 +14,7 @@
     "mli_silver":         { "color": "#C9CBD0", "metal": 0.9, "rough": 0.24, "set": "kapton", "tile": 0.12, "use": "silver blanket" },
     "solar_cell":         { "color": "#0D1226", "metal": 0.2, "rough": 0.28, "clearcoat": 1, "clearcoatRough": 0.04, "use": "cells under coverglass" },
     "solar_grid":         { "color": "#B8BCC4", "metal": 1, "rough": 0.35, "use": "cell fingers and interconnects" },
+    "solar_finger":       { "color": "#46568C", "metal": 0.7, "rough": 0.36, "use": "the fine grid lines on a cell; own nodes *_fingers, hide them beyond about 1.2 m" },
     "pcb_green":          { "color": "#12402B", "metal": 0, "rough": 0.42, "clearcoat": 0.5, "clearcoatRough": 0.25, "set": "pcb", "tile": 0.09, "use": "boards" },
     "pcb_black":          { "color": "#101316", "metal": 0, "rough": 0.44, "clearcoat": 0.4, "clearcoatRough": 0.3, "set": "pcb", "tile": 0.09, "use": "panel substrates, radio board" },
     "chip_black":         { "color": "#121314", "metal": 0, "rough": 0.55, "use": "chip packages, connector shells" },

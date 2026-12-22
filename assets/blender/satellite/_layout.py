@@ -79,8 +79,8 @@ def manifest_head():
         },
         "bodyM": [0.1, 0.3405, 0.1],
         "rails": {"sectionM": RAIL / 1000, "centreM": (50 - RAIL / 2) / 1000, "outerM": 0.05, "yM": [-H / 1000, H / 1000],
-                  "holdYM": [[-0.092, -0.076], [0.076, 0.092]],
-                  "holdNote": "clamp the four rails here, on their +z and -z faces only: the wings fold over the x faces"},
+                  "holdYM": [0.130, 0.170],
+                  "holdNote": "either end, |y| in this range: the fixture grips the rails on their +z and -z faces only: the wings fold over the x faces"},
         "mounts": [{"id": i, "slot": s, "accepts": [s], "face": f, "position": m3(p), "quaternion": quat_of(MOUNTS[i]), "insert": list(ins), "part": part}
                    for i, s, f, p, _, _, ins, part in _M],
         "hinges": HINGES,
