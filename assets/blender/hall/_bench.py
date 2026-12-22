@@ -153,9 +153,9 @@ def fixture(g):
                     g.box((x, 0.105, 0.0580), (0.0083, 0.038, 0.0110), 0.0008)                  # fork prongs
                     g.box((x, 0.105, 0.0512), (0.0083, 0.036, 0.0022), 0.0004, mat="plastic_white")
                     g.box((sx * 0.0425, 0.105, 0.0690), (0.0145, 0.038, 0.0130), 0.0010)
-                    g.cyl((x, 0.018, 0.0458), (x, 0.0815, 0.0458), 0.0030, 10, mat="steel_screw")
-                    g.cyl((x, 0.0805, 0.0458), (x, 0.0846, 0.0458), 0.0040, 12, 0.0006, mat="plastic_white")
-                    g.box((x, 0.0165, 0.0480), (0.0083, 0.007, 0.012), 0.0008)
+                    g.cyl((x, 0.018, 0.0482), (x, 0.0815, 0.0482), 0.0022, 10, mat="steel_screw")   # clear of |z| < 0.045: the tape antennas open here
+                    g.cyl((x, 0.0805, 0.0482), (x, 0.0846, 0.0482), 0.0026, 12, 0.0005, mat="plastic_white")
+                    g.box((x, 0.0165, 0.0500), (0.0083, 0.007, 0.010), 0.0008)
                     for y in (0.095, 0.115):
                         g.bolt((sx * 0.0425, y, 0.0755), (0, 0, 1), 0.0024, 0.002, 10)
                 g.box((0, 0.093, 0.0725), (0.070, 0.012, 0.010), 0.0012)                        # cross-bar
@@ -234,7 +234,7 @@ def lamp(g):
                         a = np.radians(np.linspace(90, -78, 10))
                         bulb = [(0.0275 * math.cos(t), 0.152 - 0.0275 * math.sin(t)) for t in a][::-1]
                         g.lathe([(0.013, 0.110), (0.015, 0.120)] + bulb[1:], 24, 60, mat="light_lamp")
-                    g.empty("lamp_bulb", p3 + beam * 0.10)
+                    g.empty("lamp_bulb", p3 + beam * 0.10, "lamp_head")
                     g.empty("lamp_aim", aim)
                     g.beam(p3 - d2 * 0.004, p3 + beam * 0.02, rect(0.016, 0.012), up=side, bevel=0.002, mat=E)
 
@@ -279,10 +279,10 @@ def tray(g):
             g.cyl((-0.095 + 0.024 * k, top - 0.0155, 0.079), (-0.094 + 0.024 * k, top - 0.0155, 0.098), 0.0045, 6, 0.0005, mat="brass")
 
 
-def grip(r, L, n=18):
-    p = ngon(r, n)
-    p[::2] *= 0.94
-    return p
+def grip(r, n=48, flutes=6):
+    a = np.arange(n) * 2 * math.pi / n
+    k = r * (1 - 0.10 * np.clip(np.cos(a * flutes), 0, 1) ** 2)
+    return np.stack([np.cos(a) * k, np.sin(a) * k], 1)
 
 
 def tools(g):
@@ -290,7 +290,7 @@ def tools(g):
         # torque driver, lying on the mat
         with g.at(T(-0.36, 0.0165, 0.285), R("y", 14), R("z", -1.2)):
             with g.at(frame((0, 0, 0), (1, 0, 0))):
-                g.extrude(grip(0.0165, 0.1, 20), 0.095, 0, 0.003, mat="anodised_black")
+                g.extrude(grip(0.0165), 0.095, 0, 0.003, smooth=True, mat="anodised_black")
             g.cyl((0.095, 0, 0), (0.118, 0, 0), 0.0150, 24, 0.0015, mat="alu_machined")
             for k in range(3):
                 g.cyl((0.099 + 0.006 * k, 0, 0), (0.1005 + 0.006 * k, 0, 0), 0.0153, 24, mat="chip_black")
@@ -308,8 +308,8 @@ def tools(g):
         for sd in (-1, 1):
             n = 12
             t = np.linspace(0, 1, n)
-            x = 0.055 + 0.125 * t
-            z = 0.352 + sd * (0.0005 + 0.0055 * np.sin(np.clip(t * 1.05, 0, 1) * math.pi) ** 0.8)
+            x = -0.075 + 0.125 * t
+            z = 0.215 + sd * (0.0005 + 0.0055 * np.sin(np.clip(t * 1.05, 0, 1) * math.pi) ** 0.8)
             wd = np.interp(t, [0, 0.55, 0.85, 1], [0.0045, 0.0045, 0.002, 0.0004])
             y = 0.0055
             p = np.stack([np.stack([x, y - wd, z], 1), np.stack([x, y + wd, z], 1)], 1)
@@ -335,7 +335,7 @@ def tools(g):
             g.sheet(np.stack([c + (0.0002, 0.001, 0), c + (0.0002, 0.0185, 0)], 1), mat="kapton_gold")
         # connector savers in a row, two of them out of line
         for k in range(5):
-            x, z = -0.30 + 0.034 * k, 0.215 + (0.012 if k == 3 else 0)
+            x, z = -0.42 + 0.036 * k, 0.175 + (0.012 if k == 3 else 0)
             with g.at(T(x, 0, z), R("y", 7 * k)):
                 g.box((0, 0.0045, 0), (0.026, 0.009, 0.012), 0.001, mat="plastic_white" if k % 2 else "chip_black")
                 g.box((0, 0.011, 0), (0.020, 0.005, 0.0070), 0.0008, mat="gold_contact")
@@ -429,7 +429,7 @@ def microscope(g):
 
 def harness(g):
     """Cable tree on its peg board, leaning at the back."""
-    with g.at(T(BX - 0.34, BY + 0.004, -0.315), R("x", -62), R("y", 0), d=260):   # local x right, z down the board, y out of it
+    with g.at(T(BX - 0.40, BY + 0.112, -0.318), R("x", 64), d=260):   # local x right, z down the board, y out of it
         g.box((0, 0.006, 0), (0.42, 0.012, 0.24), 0.002, mat="wood_dark")
         for x in np.linspace(-0.18, 0.18, 10):
             for z in np.linspace(-0.09, 0.09, 5):
@@ -454,7 +454,7 @@ def harness(g):
                 a = np.linspace(0, 2 * math.pi, 9)[:-1]
                 g.tube(np.stack([0 * a + x + dx, 0.021 + 0.0056 * np.cos(a), z + 0.0056 * np.sin(a)], 1), 0.0006, 4, mat="lacing_cord", closed=True)
         for sx in (-1, 1):                                       # the stand it leans on
-            g.beam((sx * 0.15, 0.0, -0.10), (sx * 0.15, -0.07, 0.085), rect(0.012, 0.004), mat="steel_dark")
+            g.beam((sx * 0.15, 0.0, -0.06), (sx * 0.15, -0.052, 0.094), rect(0.012, 0.004), mat="steel_dark")
 
 
 # ---- the clean tent --------------------------------------------------------------------------------
@@ -497,7 +497,7 @@ def tent(g):
                     g.bolt(c + u * 0.028, (0, -1, 0), 0.0065, 0.005)
         # ceiling: white panels on the frame, light panels hung through it
         for a, b in ((x0 + P, cx - 0.873), (cx - 0.827, cx + 0.827), (cx + 0.873, x1 - P)):
-            g.box(((a + b) / 2, yt + 0.0, 0), (b - a - 0.004, 0.008, z1 - z0 - 2 * P - 0.004), mat="plastic_white")
+            g.box(((a + b) / 2, yt + 0.0, 0), (b - a - 0.004, 0.008, z1 - z0 - 2 * P - 0.004), mat="lamp_enamel")
         for i, (x, y, z) in enumerate(PANELS):
             w, d = PANEL
             for s in (-1, 1):
@@ -607,8 +607,8 @@ def curtain(g, name, a, b, c, seed):
             ext = np.abs((G[gath, j][:, [0, 2]] - mid) @ d).max() + 0.004
             wid = np.abs((G[gath, j][:, [0, 2]] - mid) @ nrm).max() + 0.004
             xz = mid + np.outer(np.cos(a) * ext, d) + np.outer(np.sin(a) * wid, nrm)
-            for dy in (-0.012, 0.0, 0.012):
-                g.tube(np.stack([xz[:, 0], 0 * a + ys[j] + dy, xz[:, 1]], 1), 0.007, 6, mat="plastic_white", closed=True)
+            for dy in (-0.006, 0.006):
+                g.tube(np.stack([xz[:, 0], 0 * a + ys[j] + dy, xz[:, 1]], 1), 0.0045, 5, mat="lacing_cord", closed=True)
 
 
 def build_bench():

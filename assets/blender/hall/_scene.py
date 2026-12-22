@@ -15,14 +15,14 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 MANIFEST = os.path.join(ROOT, "web", "public", "models", "manifests", "hall.json")
 ATLAS = {"room": 2048, "bench": 2048, "props": 1024}
 
-K3000 = (1.0, 0.62, 0.32)          # linear, seen by a camera balanced a little warm of daylight
-K4000 = (1.0, 0.82, 0.62)
+K3000 = (1.0, 0.66, 0.36)          # linear, seen by a camera balanced a little warm of daylight
+K4000 = (1.0, 0.87, 0.71)
 MOON = (0.42, 0.62, 1.0)
 LAMP_CD = 2.2                      # white-wall value = cd / d^2 / pi
 PENDANT_CD = 30.0
 PANEL_RADIANCE = 20.0
-WINDOW_RADIANCE = 0.20
-MOON_E = 0.16                      # irradiance on a face turned to the moon, inside the glass
+WINDOW_RADIANCE = 0.45
+MOON_E = 0.30                      # irradiance on a face turned to the moon, inside the glass
 MOON_DIR = unit((0.80, -0.36, -0.62))
 
 

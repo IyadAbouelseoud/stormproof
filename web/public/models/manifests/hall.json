@@ -77,7 +77,7 @@
   },
   "bench": {
    "atlas": "bench",
-   "triangles": 72304,
+   "triangles": 71568,
    "drawCalls": 59,
    "meshes": [
     "bench__alu_brushed",
@@ -173,14 +173,14 @@
  "atlases": {
   "room": {
    "size": 2048,
-   "scale": 0.9939,
+   "scale": 0.9952,
    "charts": 3737,
-   "fill": 0.675
+   "fill": 0.677
   },
   "bench": {
    "size": 2048,
    "scale": 1.5011,
-   "charts": 1633,
+   "charts": 1630,
    "fill": 0.554
   },
   "props": {
@@ -289,8 +289,8 @@
    "candela": 2.2,
    "colorLinear": [
     1.0,
-    0.62,
-    0.32
+    0.66,
+    0.36
    ],
    "radius": 0.0275,
    "coneHalfAngleDeg": 59,
@@ -316,8 +316,8 @@
     "radiance": 20.0,
     "colorLinear": [
      1.0,
-     0.82,
-     0.62
+     0.87,
+     0.71
     ]
    },
    {
@@ -339,8 +339,8 @@
     "radiance": 20.0,
     "colorLinear": [
      1.0,
-     0.82,
-     0.62
+     0.87,
+     0.71
     ]
    }
   ],
@@ -355,8 +355,8 @@
     "candela": 30.0,
     "colorLinear": [
      1.0,
-     0.82,
-     0.62
+     0.87,
+     0.71
     ],
     "coneHalfAngleDeg": 71
    },
@@ -370,8 +370,8 @@
     "candela": 30.0,
     "colorLinear": [
      1.0,
-     0.82,
-     0.62
+     0.87,
+     0.71
     ],
     "coneHalfAngleDeg": 71
    },
@@ -385,14 +385,14 @@
     "candela": 30.0,
     "colorLinear": [
      1.0,
-     0.82,
-     0.62
+     0.87,
+     0.71
     ],
     "coneHalfAngleDeg": 71
    }
   ],
   "night": {
-   "windowRadiance": 0.2,
+   "windowRadiance": 0.45,
    "colorLinear": [
     0.42,
     0.62,
@@ -403,8 +403,182 @@
     -0.3351,
     -0.5772
    ],
-   "moonIrradiance": 0.16
+   "moonIrradiance": 0.3
   }
  },
- "light": {}
+ "light": {
+  "bench": {
+   "size": 2048,
+   "meshes": [
+    "bench__alu_brushed",
+    "bench__alu_extrusion",
+    "bench__alu_machined",
+    "bench__anodised_black",
+    "bench__bench_top",
+    "bench__brass",
+    "bench__cardboard",
+    "bench__chip_black",
+    "bench__esd_mat",
+    "bench__foam_black",
+    "bench__glass_lens",
+    "bench__gold_contact",
+    "bench__kapton_gold",
+    "bench__lacing_cord",
+    "bench__lamp_enamel",
+    "bench__led_amber",
+    "bench__led_green",
+    "bench__light_panel",
+    "bench__plastic_blue",
+    "bench__plastic_white",
+    "bench__rubber_black",
+    "bench__screen",
+    "bench__steel_dark",
+    "bench__steel_paint_grey",
+    "bench__steel_screw",
+    "bench__wire_white",
+    "bench__wood_dark",
+    "button_power__plastic_white",
+    "fixture_clamp_l__alu_machined",
+    "fixture_clamp_l__brass",
+    "fixture_clamp_l__plastic_white",
+    "fixture_clamp_l__steel_screw",
+    "fixture_clamp_r__alu_machined",
+    "fixture_clamp_r__brass",
+    "fixture_clamp_r__plastic_white",
+    "fixture_clamp_r__steel_screw",
+    "lamp_arm_1__brass",
+    "lamp_arm_1__lamp_enamel",
+    "lamp_arm_1__rubber_black",
+    "lamp_arm_1__steel_screw",
+    "lamp_arm_2__brass",
+    "lamp_arm_2__lamp_enamel",
+    "lamp_arm_2__rubber_black",
+    "lamp_arm_2__steel_screw",
+    "lamp_base__brass",
+    "lamp_base__chip_black",
+    "lamp_base__lamp_enamel",
+    "lamp_base__rubber_black",
+    "lamp_head__brass",
+    "lamp_head__chip_black",
+    "lamp_head__lamp_enamel",
+    "lamp_head__light_lamp",
+    "tent_curtain_e__vinyl_clear",
+    "tent_curtain_n__vinyl_clear",
+    "tent_curtain_s__vinyl_clear",
+    "tent_curtain_w__vinyl_clear",
+    "turntable__alu_brushed",
+    "turntable__chip_black",
+    "turntable__steel_dark"
+   ],
+   "range": {
+    "night": 0.03141,
+    "lamp": 2.22505,
+    "work": 2.03701
+   },
+   "files": {
+    "night": "models/hall/light/bench_night.webp",
+    "lamp": "models/hall/light/bench_lamp.webp",
+    "work": "models/hall/light/bench_work.webp"
+   }
+  },
+  "room": {
+   "size": 2048,
+   "meshes": [
+    "room__alu_brushed",
+    "room__alu_extrusion",
+    "room__brass",
+    "room__chip_black",
+    "room__concrete",
+    "room__cork",
+    "room__floor_epoxy",
+    "room__glass_clear",
+    "room__glass_frosted",
+    "room__glass_lens",
+    "room__lamp_enamel",
+    "room__led_amber",
+    "room__led_blue",
+    "room__led_green",
+    "room__light_panel",
+    "room__line_grey",
+    "room__line_yellow",
+    "room__plastic_white",
+    "room__rubber_black",
+    "room__steel_dark",
+    "room__steel_paint_crane",
+    "room__steel_paint_grey",
+    "room__steel_paint_navy",
+    "room__steel_screw",
+    "room__wall_panel",
+    "room__wood_dark",
+    "control_dark__carpet_navy",
+    "control_dark__steel_dark",
+    "control_glass__glass_clear",
+    "wall_screen__screen",
+    "door__alu_machined",
+    "door__steel_dark",
+    "door__steel_paint_grey",
+    "door__steel_screw",
+    "door_slat_00__alu_extrusion",
+    "door_slat_00__door_panel",
+    "door_slat_00__rubber_black",
+    "door_slat_01__door_panel",
+    "door_slat_02__door_panel",
+    "door_slat_03__door_panel",
+    "door_slat_04__door_panel",
+    "door_slat_05__door_panel",
+    "door_slat_06__door_panel",
+    "door_slat_07__door_panel",
+    "door_slat_08__door_panel",
+    "door_slat_09__door_panel",
+    "door_slat_10__door_panel",
+    "door_slat_11__door_panel"
+   ],
+   "range": {
+    "night": 0.12573,
+    "lamp": 0.00956,
+    "work": 0.7469
+   },
+   "files": {
+    "night": "models/hall/light/room_night.webp",
+    "lamp": "models/hall/light/room_lamp.webp",
+    "work": "models/hall/light/room_work.webp"
+   }
+  },
+  "props": {
+   "size": 1024,
+   "meshes": [
+    "props__alu_extrusion",
+    "props__bench_top",
+    "props__brass",
+    "props__canvas",
+    "props__cardboard",
+    "props__ceramic_mug",
+    "props__chip_black",
+    "props__glass_lens",
+    "props__lacing_cord",
+    "props__lamp_enamel",
+    "props__led_amber",
+    "props__paper",
+    "props__plastic_blue",
+    "props__plastic_white",
+    "props__rubber_black",
+    "props__steel_dark",
+    "props__steel_paint_grey",
+    "props__steel_paint_navy",
+    "props__steel_screw",
+    "props__wire_white",
+    "props__wood_dark"
+   ],
+   "range": {
+    "night": 0.02934,
+    "lamp": 0.00604,
+    "work": 0.31881
+   },
+   "files": {
+    "night": "models/hall/light/props_night.webp",
+    "lamp": "models/hall/light/props_lamp.webp",
+    "work": "models/hall/light/props_work.webp"
+   }
+  }
+ }
 }

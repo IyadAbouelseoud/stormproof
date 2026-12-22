@@ -1,8 +1,5 @@
 {
-  "blenderVersion": [
-    "5.3.0",
-    "5.0.1"
-  ],
+  "blenderVersion": "5.3.0",
   "models": [
     {
       "blenderVersion": "5.3.0",
@@ -1945,7 +1942,7 @@
       "version": 2
     },
     {
-      "blenderVersion": "5.0.1",
+      "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
           0.545,
@@ -1963,8 +1960,8 @@
           4.09
         ]
       },
-      "bytes": 1150092,
-      "bytesUncompressed": 3254516,
+      "bytes": 1149652,
+      "bytesUncompressed": 3254660,
       "clips": [],
       "compress": "meshopt",
       "file": "hall/bench.glb",
@@ -1993,11 +1990,11 @@
         "turntable"
       ],
       "script": "hall/hall.py",
-      "sha256": "9f736527329b162d452d2166b740bf23c665f97ead2b11b782580f8fe227a5ec",
+      "sha256": "e022ed4fd72d16aefb7b92cb6baad59eaf0e03d4fd16d2c027a77927d3f8a77f",
       "triangles": 71568
     },
     {
-      "blenderVersion": "5.0.1",
+      "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
           12,
@@ -2037,11 +2034,11 @@
         "door_slat_11"
       ],
       "script": "hall/hall.py",
-      "sha256": "109b64a5b429f0d4fbf7b6d437f66c8df6bbae39ed72d04a5f1b3045fdaf9a68",
+      "sha256": "2e02ec5147bca8192b75b980f6500b5963474404de085e7eb0f06da47ccfc591",
       "triangles": 13704
     },
     {
-      "blenderVersion": "5.0.1",
+      "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
           11.5211,
@@ -2067,11 +2064,11 @@
       "id": "hall-props",
       "nodes": [],
       "script": "hall/hall.py",
-      "sha256": "47ea7b5c72555c9f6a807aafe1309594615e3dbc229bf4c60507d5c91f894d7f",
+      "sha256": "bfb8e4c6b5cd297c3c98769c5e8968d34fb8f2621d0b433d4bd3686517fac3d1",
       "triangles": 132344
     },
     {
-      "blenderVersion": "5.0.1",
+      "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
           12.38,
@@ -2089,8 +2086,8 @@
           17.375
         ]
       },
-      "bytes": 1323032,
-      "bytesUncompressed": 3899340,
+      "bytes": 1323044,
+      "bytesUncompressed": 3899360,
       "clips": [],
       "compress": "meshopt",
       "file": "hall/room.glb",
@@ -2109,7 +2106,7 @@
         "wall_screen"
       ],
       "script": "hall/hall.py",
-      "sha256": "297d9f64cca0d6ea06ce9005bf998ef664c9c9db7b1531c4249c622cb3e41077",
+      "sha256": "17025d51f97287d17922d382aa4d611da5605afd98a96fe536dcafb13867cd1a",
       "triangles": 69918
     },
     {

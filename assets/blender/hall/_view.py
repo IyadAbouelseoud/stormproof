@@ -1,6 +1,7 @@
 """Review renders of the lit hall in Cycles, from the game's cameras, straight from the scripts (no GLB, no bake).
 
     "$BLENDER_BIN" -b --factory-startup -P assets/blender/hall/_view.py -- title,build --mood lamp --samples 48 --width 960
+--baked shows the exported GLBs with the light maps on them (night 1, lamp, work by mood), as the game would before live lights.
 Moods: lamp (night + lamp), work (night + lamp + work), night, clay (even light, to read shapes). Output: qa/play/shots/hall/<mood>_<view>.png"""
 from __future__ import annotations
 
@@ -98,6 +99,68 @@ def no_shadow(objs):
             o.visible_shadow = False
 
 
+def baked(geos, weights):
+    """The GLBs as shipped, every surface glowing with albedo x light map: proves UV1, names, ranges and orientation."""
+    import json
+
+    from _scene import MANIFEST
+
+    man = json.load(open(MANIFEST, encoding="utf8"))
+    objs = []
+    for g in geos:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "web/public/models/hall", g.file + ".glb"))
+        info = man["light"].get(g.atlas)
+        for o in set(bpy.data.objects) - before:
+            if o.type != "MESH":
+                continue
+            objs.append(o)
+            base = o.data.materials[0].name.split(".")[0].lstrip("_")
+            if not o.data.materials[0].name.startswith("_") and "@" not in o.data.materials[0].name:
+                o.data.materials[0].name = "_" + o.data.materials[0].name      # the GLB's bare one; the library's takes the name
+            name = f"{base}@{g.atlas}"
+            m = bpy.data.materials.get(name)
+            if not m:
+                m = mat(base).copy()
+                m.name = name
+                nt = m.node_tree
+                b = nt.nodes["Principled BSDF"]
+                if info and base not in ("light_lamp", "light_panel", "glass_frosted", "glass_clear", "screen") and not base.startswith("led"):
+                    uv = nt.nodes.new("ShaderNodeUVMap")
+                    uv.uv_map = o.data.uv_layers[1].name
+                    acc = None
+                    for w, k in zip(weights, ("night", "lamp", "work")):
+                        if not w or k not in info["range"]:
+                            continue
+                        t = nt.nodes.new("ShaderNodeTexImage")
+                        t.image = bpy.data.images.load(os.path.join(ROOT, "web/public/models/hall/light", f"{g.atlas}_{k}.webp"), check_existing=True)
+                        t.image.colorspace_settings.name = "Non-Color"
+                        nt.links.new(uv.outputs[0], t.inputs[0])
+                        x = nt.nodes.new("ShaderNodeVectorMath")
+                        x.operation = "MULTIPLY"
+                        nt.links.new(t.outputs[0], x.inputs[0])
+                        nt.links.new(t.outputs[0], x.inputs[1])
+                        y = nt.nodes.new("ShaderNodeVectorMath")
+                        y.operation = "MULTIPLY_ADD"
+                        nt.links.new(x.outputs[0], y.inputs[0])
+                        y.inputs[1].default_value = (info["range"][k] * w,) * 3
+                        if acc:
+                            nt.links.new(acc.outputs[0], y.inputs[2])
+                        acc = y
+                    c = nt.nodes.new("ShaderNodeVectorMath")
+                    c.operation = "MULTIPLY"
+                    src = b.inputs["Base Color"]
+                    if src.links:
+                        nt.links.new(src.links[0].from_socket, c.inputs[0])
+                    else:
+                        c.inputs[0].default_value = src.default_value[:3]
+                    nt.links.new(acc.outputs[0], c.inputs[1])
+                    nt.links.new(c.outputs[0], b.inputs["Emission Color"])
+                    b.inputs["Emission Strength"].default_value = 1
+            o.data.materials[0] = m
+    return objs
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("views")
@@ -107,15 +170,20 @@ def main():
     p.add_argument("--ev", type=float)
     p.add_argument("--only", help="files to include, comma separated")
     p.add_argument("--cols", type=int, default=2)
+    p.add_argument("--baked", action="store_true")
     a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
     common.reset_scene()
     sc = bpy.context.scene
     geos, _ = all_geos()
-    objs = [o for g in geos if not a.only or g.file in a.only.split(",") for o in to_objects(g, mat)]
-    proxy()
+    if a.baked:
+        objs = baked(geos, {"lamp": (1, 1, 0), "work": (1, 1, 1), "night": (1, 0, 0), "clay": (0, 0, 1)}[a.mood])
+    else:
+        objs = [o for g in geos if not a.only or g.file in a.only.split(",") for o in to_objects(g, mat)]
+        proxy()
     no_shadow(objs)
     groups = {"lamp": ("night", "lamp"), "work": ("night", "lamp", "work"), "night": ("night",), "clay": ()}[a.mood]
-    lights_for(groups)
+    if not a.baked:
+        lights_for(groups)
 
     def emit(name, col, s):
         m = bpy.data.materials.get(name)
@@ -124,14 +192,23 @@ def main():
             b.inputs["Emission Color"].default_value = (*col, 1)
             b.inputs["Emission Strength"].default_value = s
 
+    for m in bpy.data.materials if a.baked else ():
+        k = m.name.split("@")[0]
+        if "@" in m.name and k in ("glass_frosted", "light_lamp", "light_panel"):
+            emit(m.name, {"glass_frosted": MOON, "light_lamp": K3000, "light_panel": K4000}[k], {"glass_frosted": WINDOW_RADIANCE, "light_lamp": 60, "light_panel": PANEL_RADIANCE if "work" in groups else 0}[k])
     emit("glass_frosted", MOON, WINDOW_RADIANCE)
     emit("light_lamp", K3000, 60 if "lamp" in groups else 0)
     emit("light_panel", K4000, PANEL_RADIANCE if "work" in groups else 0)
-    y = bpy.data.materials.get("line_yellow"), bpy.data.materials.get("line_grey")
-    for m in filter(None, y):                       # worn paint: coverage sits in the texture's alpha
+    for m in [m for m in bpy.data.materials if m.name.startswith("line_")]:                       # worn paint: coverage sits in the texture's alpha
         t = next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image.name.startswith("color")), None)
         if t:
             m.node_tree.links.new(t.outputs["Alpha"], m.node_tree.nodes["Principled BSDF"].inputs["Alpha"])
+    for m in bpy.data.materials:                    # textures by UV0, as the game does
+        for n in m.node_tree.nodes if m.node_tree else ():
+            if n.type == "TEX_COORD":
+                m.node_tree.links.new(n.outputs["UV"], next(k for k in m.node_tree.nodes if k.type == "MAPPING").inputs[0])
+            elif n.type == "TEX_IMAGE":
+                n.projection = "FLAT"
     w = bpy.data.worlds.new("w")
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.8, 0.88, 1, 1)

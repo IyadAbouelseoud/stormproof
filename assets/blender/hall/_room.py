@@ -185,7 +185,7 @@ def steel(g):
                         g.beam((*p, n), (*q, n), l_section(0.11, 0.07, 0.01), up=(0, 0, 1))
                         for s, y, sg in ((*p, 1), (*q, -1)):
                             up = 1 if y < 2 else -1
-                            tri = np.array([(0, -0.18 * up), (0.36 * sg, 0.16 * up), (0, 0.42 * up)])
+                            tri = np.array([(0, -0.12 * up), (0.24 * sg, 0.12 * up), (0, 0.30 * up)])
                             with g.at(T(s, y, n - 0.012)):
                                 g.extrude(tri if _ccw(tri) else tri[::-1], 0.012)
                             for t in (0.08, 0.2):
