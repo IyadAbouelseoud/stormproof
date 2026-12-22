@@ -6,7 +6,7 @@ export function hingeSwing(k: number): number {
   if (k >= 1) return 1;
   const start = k * k * (3 - 2 * k); // the spring has to get the panel moving first
   const t = Math.pow(k, 0.85);
-  const ring = 1 - Math.exp(-5.2 * t) * (Math.cos(10.5 * t) + 0.42 * Math.sin(10.5 * t));
+  const ring = 1 - Math.exp(-6 * t) * (Math.cos(8 * t) + 0.75 * Math.sin(8 * t));
   const mix = Math.min(1, k * 2.4);
   const v = start * (1 - mix) + ring * mix;
   const settle = k > 0.82 ? (k - 0.82) / 0.18 : 0;

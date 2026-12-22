@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on('console', (m) => { if (/DBG/.test(m.text())) console.log(m.text().slice(0, 1500)); });
+p.on('pageerror', (e) => console.log('pageerror', String(e.stack).slice(0, 600)));
+await p.goto('http://localhost:3000/#scene=hangar&quality=high');
+await p.waitForFunction(async () => window.__three && (await import('/src/game/look/state.ts')).look.captured > 0, null, { timeout: 60000 });
+await p.waitForTimeout(3000);
+console.log(JSON.stringify(await p.evaluate(new Function(`return (async()=>{${process.argv[2]}})()`)), null, 1));
+await b.close();

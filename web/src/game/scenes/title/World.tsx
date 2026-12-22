@@ -1,14 +1,58 @@
-// Title: the live hall, one lamp. Stub by the lead; the look agent owns this file, the frame agent owns the rest of the folder.
-import React from 'react';
-import { SITE } from '../../core/contracts';
-import { Hall } from '../../places/Hall';
-import { Satellite } from '../../satellite/Satellite';
+// Title: the hall at night, and the lamp over the bench coming on. The hall itself is mounted by core/SiteStage.
+import React, { useEffect, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { audio } from '../../audio';
+import { reducedMotion } from '../../core/settings';
+import { useGame } from '../../core/mission';
+import { MOODS, look } from '../../look';
+import { hallReady } from '../../places/Hall';
+import { BenchSet, table } from '../hangar/Bench';
+import { dressBench } from '../hangar/store';
+
+/** Seconds of darkness once the room is there, before the switch. */
+const DARK = 1.3;
+/** The lamp comes on once per visit; later the title is simply lit. */
+let lit = false;
+
+/** A cold filament draws hard, overshoots a little and settles. 0..1 over about a second. */
+export function filament(t: number): number {
+  if (t <= 0) return 0;
+  const warm = 1 - Math.exp(-((t / 0.16) ** 1.6));
+  return warm * (1 + 0.09 * Math.exp(-t / 0.22) * Math.sin(Math.min(1, t / 0.3) * Math.PI));
+}
 
 export function TitleWorld(): React.JSX.Element {
-  return (
-    <>
-      <Hall />
-      <group position={[...SITE.fixture.center]}><Satellite formFactor="3U" parts={{}} /></group>
-    </>
-  );
+  const built = useGame((s) => s.built);
+  useEffect(() => dressBench(built), [built]);
+  const t = useRef(0);
+  const clicked = useRef(false);
+  const hum = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!lit && !reducedMotion()) {
+      look.lamp = 0;
+      look.exposure = MOODS.dark.exposure / MOODS.lamp.exposure; // the eye is used to the dark
+    } else lit = true;
+    const h = hum;
+    return () => { look.lamp = null; look.exposure = 1; h.current?.(); h.current = null; };
+  }, []);
+  useFrame((_, dt) => {
+    if (!table.push && table.goal === null && !reducedMotion()) table.angle += dt * 0.012; // the bearing creeps
+    if (lit) {
+      hum.current ??= audio.loop('lamp.hum', { at: look.bulb, gain: 0.25, fade: 2 });
+      return;
+    }
+    if (!hallReady.bench || look.captured === 0) return;
+    t.current += Math.min(dt, 0.05);
+    const on = t.current - DARK;
+    if (on < 0) return;
+    if (!clicked.current) {
+      clicked.current = true;
+      audio.play('lamp.switch', { at: look.bulb });
+      audio.play('lamp.warm', { at: look.bulb, gain: 0.7 });
+      look.exposure = 1;
+    }
+    look.lamp = filament(on - 0.05);
+    if (on > 2) { lit = true; look.lamp = null; }
+  });
+  return <BenchSet live={false} />;
 }

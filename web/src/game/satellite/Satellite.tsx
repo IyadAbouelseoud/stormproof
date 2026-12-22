@@ -11,7 +11,7 @@ import { applySharedMaterials, releaseMaterial, sharedMaterial } from '../look';
 import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
 import { hingeAt } from './motion';
 
-export const BODY_M = { '1U': [0.1, 0.1135, 0.1], '3U': [0.1, 0.3405, 0.1], '6U': [0.2263, 0.366, 0.1] } as const;
+export const BODY_M = { '1U': [0.1, 0.1135, 0.1], '3U': [0.1, 0.3405, 0.1], '6U': [0.2263, 0.3405, 0.1] } as const;
 
 export interface Mount { id: string; slot: PartSlot; position: [number, number, number]; quaternion: [number, number, number, number]; insert: [number, number, number]; part: string }
 interface Hinge { node: string; axis: [number, number, number]; stowed: number; deployed: number; from: number; to: number }
@@ -76,7 +76,35 @@ function ghostMaterial(): ShaderMaterial {
 }
 
 // ---- frames without a model yet ----------------------------------------------------------------
-function standInFrame(ff: '1U' | '6U'): Group {
+/** What rides in the second half of a 6U; everything else is in the first. */
+const FAR_HALF: ReadonlySet<string> = new Set(['radio', 'pointing', 'fuel']);
+/** A 6U as it is often built for real: two 3U frames side by side on a spine. */
+function doubleFrame(frame: Object3D): Group {
+  const g = new Group();
+  const [x, y, z] = BODY_M['6U'];
+  const off = x / 2 - 0.05;
+  for (const side of [1, -1]) {
+    const f = frame.clone(true);
+    f.position.x = side * off;
+    const drop: Object3D[] = [];
+    f.traverse((o) => { const slot = /^socket_([a-z]+)_\d$/.exec(o.name)?.[1]; if (slot && FAR_HALF.has(slot) === (side === 1)) drop.push(o); });
+    for (const o of drop) o.removeFromParent();
+    g.add(f);
+  }
+  const w = x - 0.2;
+  const add = (sx: number, sy: number, sz: number, py: number, pz: number, m: string): void => {
+    const b = new Mesh(new BoxGeometry(sx, sy, sz), sharedMaterial(m));
+    b.position.set(0, py, pz);
+    g.add(b);
+  };
+  add(w + 0.001, y - 0.016, z - 0.016, 0, 0, 'anodised_black');
+  for (const s of [-1, 1]) {
+    for (const k of [-1, 0, 1]) add(w + 0.004, 0.016, 0.0022, k * 0.118, s * (z / 2 - 0.0056), 'alu_machined');
+    add(w + 0.004, 0.003, 0.07, s * (y / 2 - 0.0082), 0, 'alu_machined');
+  }
+  return g;
+}
+function standInFrame(ff: '1U'): Group {
   const [x, y, z] = BODY_M[ff];
   const g = new Group();
   const box = (w: number, h: number, d: number, px: number, py: number, pz: number, m: string): void => {
@@ -90,9 +118,7 @@ function standInFrame(ff: '1U' | '6U'): Group {
   box(x - r * 2, y - 0.013, z - 0.004, 0, 0, 0, 'alu_brushed');
   box(x - 0.004, y - 0.013, z - r * 2, 0, 0, 0, 'alu_brushed');
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(r, y, r, sx * (x / 2 - r / 2), 0, sz * (z / 2 - r / 2), 'anodised_black');
-  const cols = ff === '6U' ? 2 : 1;
-  const rows = ff === '6U' ? 3 : 1;
-  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) box(0.078, 0.078, 0.002, (i - (cols - 1) / 2) * 0.1, (j - (rows - 1) / 2) * 0.112, -(z / 2 - 0.0012), 'solar_cell');
+  box(0.078, 0.078, 0.002, 0, 0, -(z / 2 - 0.0012), 'solar_cell');
   return g;
 }
 
@@ -102,39 +128,44 @@ const near = (a: number, b: number, rate: number, dt: number): number => a + (b 
 export interface SatelliteExtra {
   /** Called when a different model set is in place, with every named node. */
   onNodes?: (n: Map<string, Object3D>, m: SatManifest) => void;
+  /** Moves the hinges every frame without a render; wins over `deploy`. */
+  drive?: { current: number };
 }
 
-export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes }: SatelliteProps & SatelliteExtra): React.JSX.Element {
+export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes, drive }: SatelliteProps & SatelliteExtra): React.JSX.Element {
   const m = useLoaded(loadSatManifest, 'sat');
   const wanted = Object.entries(parts).filter((e): e is [PartSlot, string] => Boolean(e[1])).sort();
   const key = `${formFactor}|${wanted.map((e) => e[1]).join()}|${m ? 1 : 0}`;
-  const set = useLoaded(() => {
+  const fresh = useLoaded(() => {
     if (!m) return new Promise<null>(() => undefined);
     return Promise.all([
-      formFactor === '3U' ? loadModel('models/sat/frame-3u.glb') : Promise.resolve(null),
+      formFactor !== '1U' ? loadModel('models/sat/frame-3u.glb') : Promise.resolve(null),
       Promise.all(wanted.map(([slot, id]) => loadPart(m, id).then((p) => ({ slot, id, p })))),
-    ]);
+    ]).then(([frame, fitted]) => ({ frame, fitted, ff: formFactor }));
   }, key);
+  // Changing a part keeps the old satellite on the bench until the new one is ready.
+  const held = useRef(fresh);
+  if (fresh) held.current = fresh;
+  const set = held.current;
 
   const heatU = useRef<IUniform<number>>({ value: 0 }).current;
   const hot = heat > 0.001;
-  const last = useRef<{ body: Group; own: Material[]; key: string } | null>(null);
   const built = useMemo(() => {
     if (!m || !set) return null;
-    const [frame, fitted] = set;
+    const { frame, fitted, ff } = set;
     const body = new Group();
     body.name = 'satellite_body';
-    const f = frame ? frame.clone(true) : standInFrame(formFactor as '1U' | '6U');
+    const f = !frame ? standInFrame('1U') : ff === '6U' ? doubleFrame(frame) : frame.clone(true);
     body.add(f);
     const names = nodes(f);
-    const [bx, by] = BODY_M[formFactor];
+    const [bx, by] = BODY_M[ff];
     for (const { slot, p } of fitted) {
       if (!p) continue;
       const o = p.scene.clone(true);
       if (slot === 'panels') {
         // The pair sits on the body, not on a mount; other frames get it moved out or cut down to their size.
-        if (formFactor === '1U') o.scale.set(1, 1 / 3, 1);
-        else if (formFactor === '6U') { for (const s of ['px', 'nx']) { const w = o.getObjectByName(`wing_${s}`); if (w) w.position.x += Math.sign(w.position.x) * (bx / 2 - 0.05); } }
+        if (ff === '1U') o.scale.set(1, 1 / 3, 1);
+        else if (ff === '6U') { for (const s of ['px', 'nx']) { const w = o.getObjectByName(`wing_${s}`); if (w) w.position.x += Math.sign(w.position.x) * (bx / 2 - 0.05); } }
         o.scale.multiplyScalar(p.scale);
         body.add(o);
         continue;
@@ -144,11 +175,14 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       if (mount) { mount.add(o); continue; }
       const d = m.mounts.find((q) => q.slot === slot);
       if (!d) continue;
-      o.position.set(...d.position);
-      if (Math.abs(d.position[1]) > 0.12) o.position.y = Math.sign(d.position[1]) * (by / 2 - 0.0066);
-      else if (formFactor === '1U') o.position.y *= 0.3;
-      o.quaternion.set(...d.quaternion);
-      body.add(o);
+      const own = new Group();
+      own.name = d.id;
+      own.position.set(...d.position);
+      if (Math.abs(d.position[1]) > 0.12) own.position.y = Math.sign(d.position[1]) * (by / 2 - 0.0066);
+      else own.position.y *= 0.3;
+      own.quaternion.set(...d.quaternion);
+      own.add(o);
+      body.add(own);
     }
     let own: Material[] = [];
     if (ghost) {
@@ -172,12 +206,11 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
         }
       });
     }
-    return { body, own, key, all: nodes(body) };
+    return { body, own, all: nodes(body) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, set, ghost, hot]);
   useEffect(() => {
     if (!built) return undefined;
-    last.current = built;
     if (m) onNodes?.(built.all, m);
     return () => { for (const x of built.own) releaseMaterial(x); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -202,7 +235,7 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       const n = built.all.get(h.node);
       if (!n) continue;
       const late = h.node.includes('_nx_') || h.node.startsWith('antenna_2') ? 1 : 0;
-      const a = MathUtils.degToRad(h.stowed + (h.deployed - h.stowed) * hingeAt(deploy, h.from, h.to, late));
+      const a = MathUtils.degToRad(h.stowed + (h.deployed - h.stowed) * hingeAt(drive ? drive.current : deploy, h.from, h.to, late));
       n.quaternion.copy(rest(n).q).multiply(turn.setFromAxisAngle(axis.set(...h.axis), a));
     }
     // LEDs: steady when on, a slow single blink in safe mode.

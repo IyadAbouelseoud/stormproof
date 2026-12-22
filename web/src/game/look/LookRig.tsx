@@ -32,6 +32,7 @@ const ease = (from: number, to: number, seconds: number, dt: number): number => 
 
 export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const gl = useThree((s) => s.gl);
+  const get = useThree((s) => s.get);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -76,6 +77,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     if (level.smaa) { last = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.MEDIUM })); composer.addPass(last); }
     return { composer, render, ao, bloom, grade, finish, last };
   }, [gl, scene, camera, level]);
+  // For the capture scripts, in development only.
+  useEffect(() => { if (import.meta.env.DEV) Object.assign(window, { __three: { gl, get } }); }, [gl, get]);
   useEffect(() => () => post.composer.dispose(), [post]);
   useEffect(() => { post.composer.setSize(size.width, size.height); }, [post, size, dpr]);
 

@@ -1,0 +1,4 @@
+.sp-hangar__keys { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 6px; }
+.sp-hangar__keys .sp-key--primary { flex: 1 1 auto; }
+@media (min-width: 761px) { .sp-hangar .sp-foot { inset-inline-end: min(440px, 38vw); } }
+@media (max-width: 760px) { .sp-hangar .sp-foot { inset-block: 64px auto; } }
