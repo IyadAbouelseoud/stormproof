@@ -303,7 +303,52 @@
       "bytes": 560267,
       "sha256": "35db75ee56b50e842b5adaca5a092ceb9af6aa7bb234f5f1646a5f14147abaed",
       "phase": "3"
+    },
+    {
+      "file": "ref-hall-01-hero.jpeg",
+      "promptId": "ref-hall-01-hero",
+      "width": 2688,
+      "height": 1512,
+      "bytes": 2396026,
+      "sha256": "30f7f2c26547c2ce0a8d7c7b0185ca67d759d14c1e7e127951b6e06f85d608be",
+      "phase": "v2-wave1",
+      "source": "ai-generated",
+      "use": "Reference for the hall (assets/blender/hall). Never shipped."
+    },
+    {
+      "file": "sheet-sat-3u.jpeg",
+      "promptId": "sheet-sat-3u",
+      "width": 2688,
+      "height": 1512,
+      "bytes": 2259098,
+      "sha256": "41eb77e9def0125af0ca2e8f5c84432d772ebe696ada606ba8002ccbff8b9ed7",
+      "phase": "v2-wave1",
+      "source": "ai-generated",
+      "use": "Reference for the satellite (assets/blender/satellite). Never shipped."
+    },
+    {
+      "file": "ref-pad-01-hero.jpeg",
+      "promptId": "ref-pad-01-hero",
+      "width": 2688,
+      "height": 1512,
+      "bytes": 2744392,
+      "sha256": "b9e8882260c26fafd82f373f17e381c558044b721acb13cefcf3ab202989326b",
+      "phase": "v2-wave1",
+      "source": "ai-generated",
+      "use": "Reference for the pad (wave 2). Never shipped."
+    },
+    {
+      "file": "ref-control-01-hero.jpeg",
+      "promptId": "ref-control-01-hero",
+      "width": 2688,
+      "height": 1512,
+      "bytes": 2661134,
+      "sha256": "c45c372cf2d93492540ef259210abcebda4174b4269acefdb714680bed8e0ada",
+      "phase": "v2-wave1",
+      "source": "ai-generated",
+      "use": "Reference for the control room (wave 2). Never shipped. Monitors carry small unreadable maker marks: do not model them."
     }
   ],
-  "reviewedRound2": "2026-12-18, Phase 2A session: the 6 round-2 textures viewed; no people, no logos, flags or insignia, no readable text"
+  "reviewedRound2": "2026-12-18, Phase 2A session: the 6 round-2 textures viewed; no people, no logos, flags or insignia, no readable text",
+  "reviewedV2": "2026-12-22: the 4 v2 references viewed; no people, no flags or insignia, no readable text."
 }
