@@ -168,15 +168,26 @@ for u, v in q:
 for m, g in module(seed=9).items():
     cover.add(m, g, T=T0 @ move(0, -112, 1.0))
 # kapton blanket held by screws, with the cell leads going into it; a small patch and a strip of tape
-cover.add("kapton_gold", foil(45, 60, 31, 1.15, 1.35), T=T0 @ move(-13.5, -36))
+SOCK = ((-27, -46, 6), (-10, -49, 5))
+cover.add("kapton_gold", foil(35, 60, 31, 1.15, 1.35, cap=lambda p: np.min([0.5 + np.maximum(0, np.maximum(np.abs(p[..., 0] - x - 18.5) - 6.4, np.abs(p[..., 1] - y - 36) - 4.2)) for x, y, _ in SOCK], 0)), T=T0 @ move(-18.5, -36))
 cover.add("kapton_gold", foil(24, 20, 33, 0.9, 1.1), T=T0 @ move(-22, 15))
-cover.add("kapton_gold", foil(9, 26, 35, 0.12, 1.6), T=frame((9, -30, SKIN + 0.5), (0, 0, 1), turn=84))
+cover.add("kapton_gold", foil(9, 17, 35, 0.12, 1.6), T=frame((3.5, -31, SKIN + 0.4), (0, 0, 1), turn=86))
 for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-    cover.add("alu_machined", cap_screw(on(T0, -13.5 + sx * 19, -36 + sy * 26.6, 0.3), (0, 0, 1), 1.6, 1.1))
-for x0, y1_, n in ((-24, -44, 6), (-4, -47, 5)):
-    cover.add("anodised_black", plate(rrect(12, 7.6, 1), [rrect(9.4, 5, 0.6)], 0.2, 3.4, 0.3), rbox((0, 0, 1.0), (9.6, 5.2, 1.6), 0.2), T=T0 @ move(x0, y1_))
-    g, C, R = bundle([(x0 - 1, -70, SKIN + 0.5), (x0 + 1.5, -65, SKIN + 2.6), (x0 + 1, -57, SKIN + 3.0), (x0, y1_ - 3.4, SKIN + 3.6), (x0, y1_ + 0.4, SKIN + 1.8)], n, 0.42, step=2.0, seg=5, spread=0.9)
-    cover.add("wire_white", g, lacing(C, 0.45, R), lacing(C, 0.62, R))
+    cover.add("alu_machined", cap_screw(on(T0, -18.5 + sx * 14.2, -36 + sy * 26.6, 0.3), (0, 0, 1), 1.6, 1.1))
+
+
+def saddle(node, T, x, y):
+    """A strain-relief clamp over the end of a wire run."""
+    node.add("alu_machined", rbox((x, y, 1.75), (5.6, 3.3, 3.5), 0.7), rbox((x, y, 0.4), (9.6, 3.3, 0.8), 0.2), T=T)
+    for s_ in (-1, 1):
+        node.add("alu_machined", csk(on(T, x + s_ * 3.8, y, 0.8), T[:3, 2], 0.75, sink=-0.04, n=10))
+
+
+for x0, y1_, n in SOCK:
+    cover.add("anodised_black", plate(rrect(12, 7.6, 1), [rrect(9.4, 5, 0.6)], 0.2, 4.8, 0.3), rbox((0, 0, 1.6), (9.6, 5.2, 2.8), 0.2), T=T0 @ move(x0, y1_))
+    g, C, R = bundle([(x0 - 1, -70.5, SKIN + 2.4), (x0 - 0.4, -66, SKIN + 2.8), (x0 + 0.8, -58, SKIN + 3.2), (x0, y1_ - 4.6, SKIN + 5.4), (x0, y1_ - 0.4, SKIN + 5.0), (x0, y1_ + 0.6, SKIN + 2.6)], n, 0.42, step=1.8, seg=5, spread=0.25)
+    cover.add("wire_white", g, lacing(C, 0.32, R), lacing(C, 0.55, R))
+    saddle(cover, T0 @ move(0, 0, 1.0), x0 - 1, -70.0)
 # etched tag: bars and squares, no words
 cover.add("alu_machined", plate(rrect(27, 12, 1), [circle(0.6, 8, (a * 12.2, 0)) for a in (-1, 1)], 0, 0.5, 0.15), T=T0 @ move(14, 15))
 g = np.random.default_rng(8)
@@ -208,13 +219,20 @@ run([(X, -50, Z - 1), (X + 2, -66, Z - 4), (-30, -76, 33), (-21, -77.5, 26)], 5,
 run([(X, -46, Z), (X + 3, -52, Z), (-31, -58, 38), (-29, -60, 30)], 4, [0.4], plugged=True)
 run([(X, 4, Z), (X + 3, 10, Z + 0.6), (-31, 9, 41.5), (-27, 6, 38)], 5, [0.45], plugged=True)
 run([(X, 26, Z), (X + 4, 34, Z + 1.0), (-29, 38, 42.8), (-24, 39.4, 40)], 5, [0.45], plugged=True)
-run([(X, 100, Z), (X + 2, 109, Z + 0.4), (-33.5, 116, 41.6), (-29.5, 119.4, 38.4)], 4, [0.45], plugged=True)
+run([(X, 100, Z), (X + 2, 109, Z + 0.4), (-35, 117.6, 41.0), (-30.5, 119.8, 38.4)], 4, [0.45], plugged=True)
 zb, zi = -SKIN - 2.6, -SKIN - 0.45  # over the foil; under the plates
-run([(-37, 65, zi), (-32, 64, zb + 0.6), (-23, 62, zb), (-9, 55, zb), (4, 55.5, zb - 0.3), (17, 57, zb), (31, 60, zb + 0.6), (37, 61, zi)], 8, [0.42, 0.5, 0.62], spread=1.5, r=0.42)
-run([(-27, 41, zi), (-25.5, 46.5, zb + 0.6), (-19, 50, zb), (-9, 53, zb - 0.6), (6, 56.5, zb - 0.6)], 4, [], spread=0.4, r=0.42)
-run([(24, 41, zi), (23, 46, zb + 0.6), (19, 51, zb), (12, 55.5, zb - 0.6), (4, 56, zb - 0.8)], 4, [], spread=0.4, r=0.42)
+run([(-36, 59.3, zb), (-31, 59.8, zb), (-22, 59.5, zb), (-9, 55, zb), (4, 55.5, zb - 0.3), (17, 57.4, zb), (30, 59.6, zb), (36, 59.3, zb)], 8, [0.42, 0.5, 0.62], spread=0.3, r=0.42)
+for x in (-35.6, 35.6):  # clamps on the end brackets
+    root.add("alu_machined", rbox((x, 59.3, -SKIN - 2.7), (5.4, 3.7, 4.4), 0.7))
+zs = -SKIN - 2.8  # inside the saddles on the module plates
+run([(-27, 41.6, zs), (-25.5, 46.5, zb), (-19, 50, zb), (-9, 53, zb - 0.6), (6, 56.5, zb - 0.6)], 4, [], spread=0.4, r=0.42)
+run([(26, 41.6, zs), (24, 46, zb), (19, 51, zb), (12, 55.5, zb - 0.6), (4, 56, zb - 0.8)], 4, [], spread=0.4, r=0.42)
 for sx, n in ((-1, 5), (1, 6)):
-    run([(sx * 30, -42, zi), (sx * 28, -47, zb + 0.4), (sx * 24.5, -52, zb), (sx * 23, -58, zb), (sx * 25.5, -65, zb + 0.4), (sx * 27, -70, zi)], n, [0.38, 0.6], spread=0.7, r=0.42)
+    run([(sx * 30, -41.6, zs), (sx * 28, -47, zb), (sx * 24.5, -52, zb), (sx * 23, -58, zb), (sx * 25.5, -65, zb), (sx * 27, -70.4, zs)], n, [0.38, 0.6], spread=0.7, r=0.42)
+
+Bk = frame((0, 0, -SKIN - 1.0), (0, 0, -1))
+for x, y in ((27, 42), (-26, 42), (-30, -42), (30, -42), (-27, -70), (27, -70)):
+    saddle(root, Bk, x, y)
 
 for i, T in MOUNTS.items():
     Node(i, root, T)
@@ -223,4 +241,4 @@ for i, T in MOUNTS.items():
 Node("frame_fingers", root).geo["solar_finger"] = root.geo.pop("solar_finger")
 Node("cover_fingers", cover).geo["solar_finger"] = cover.geo.pop("solar_finger")
 
-hand_over(finish("frame-3u", "3U body: rails, plates, body cells, cover, rods, harness, mounts", tris_max=135000, hideFar=["frame_fingers", "cover_fingers"]))
+hand_over(finish("frame-3u", "3U body: rails, plates, body cells, cover, rods, harness, mounts", tris_max=135000, merge={"solar_grid": "alu_machined"}, hideFar=["frame_fingers", "cover_fingers"]))

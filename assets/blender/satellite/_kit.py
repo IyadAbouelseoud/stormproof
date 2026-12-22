@@ -646,8 +646,12 @@ def begin():
     rng = np.random.default_rng(3)
 
 
-def finish(file, about, slot=None, ao=True, tris_max=None, **extra):
+def finish(file, about, slot=None, ao=True, tris_max=None, merge=None, **extra):
     """Builds the Blender objects, bakes, exports sat/<file>.glb and writes this model's part of sat.json."""
+    for n in Node.all:  # fewer draw calls: near-equal materials become one
+        for a, b in (merge or {}).items():
+            if a in n.geo:
+                n.geo.setdefault(b, []).extend(n.geo.pop(a))
     for n in Node.all:
         _object(n)
     bpy.context.view_layer.update()

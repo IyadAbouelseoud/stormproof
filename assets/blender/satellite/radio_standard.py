@@ -76,5 +76,5 @@ for k, s in ((1, 1), (2, -1)):  # antenna_1 lies towards -x, antenna_2 towards +
           rbox((-s * 70.2, 0.25, 0), (2.4, 0.9, 6.2), 0.25))
     b = Node(f"antenna_{k}_tip", a, move(-s * 71.4, 0.95, 0))
     b.add("tape_antenna", tape(s * 0.4, s * 64.0, y=0.45))
-    b.add("alu_machined", lathe([(0, -3.1), (0.55, -3.1), (0.55, 3.1), (0, 3.1)], 10, 0.1), rbox((s * 1.8, 0.45, 0), (2.6, 0.8, 6.0), 0.2))
-hand_over(finish("radio-standard", "shielded can on a board, patch antenna, two folded tape antennas", "radio", tris_max=30000))
+    b.add("tape_antenna", lathe([(0, -3.1), (0.55, -3.1), (0.55, 3.1), (0, 3.1)], 10, 0.1), rbox((s * 1.8, 0.45, 0), (2.6, 0.8, 6.0), 0.2))
+hand_over(finish("radio-standard", "shielded can on a board, patch antenna, two folded tape antennas", "radio", tris_max=30000, merge={"alu_brushed": "alu_machined"}))

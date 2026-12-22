@@ -31,11 +31,11 @@ def wheel(name, pos, axis, R=17.4):
     L = frame((0, 0, 0), (0, 1, 0), (0, 0, 1))
     n.add("brass", lathe([(R - 4.2, 1.6), (R - 4.2, 0.4), (R - 0.4, 0), (R, 0.6), (R, 7.2), (R - 0.5, 7.8), (R - 3.6, 7.8), (R - 4.2, 7.0), (R - 4.2, 4.6)], 60, 0.25), T=L)
     n.add("alu_machined", plate(circle(R - 3.9, 60), [circle(2.7, 20, (8.9 * math.cos(a), 8.9 * math.sin(a))) for a in np.arange(6) * math.pi / 3], 2.6, 4.8, 0.35), T=L)
-    n.add("anodised_black", lathe([(5.6, 2.2), (5.6, 6.2), (4.6, 7.0), (2.4, 7.0), (2.4, 6.4), (0, 6.4)], 40, 0.3), T=L)
+    n.add("anodised_black" if name == "wheel_z" else "alu_machined", lathe([(5.6, 2.2), (5.6, 6.2), (4.6, 7.0), (2.4, 7.0), (2.4, 6.4), (0, 6.4)], 40, 0.3), T=L)
     for k in range(3):
         a = k * 2 * math.pi / 3
         n.add("alu_machined", csk((3.7 * math.cos(a), 3.7 * math.sin(a), 7.0), (0, 0, 1), 0.7, sink=0, n=10), T=L)
-    n.add("anodised_black", rbox((R - 2.1, 0, 7.82), (2.2, 1.1, 0.1), 0.02), T=L)  # the mark that lets the eye see it turn
+    n.add("anodised_black" if name == "wheel_z" else "alu_machined", rbox((R - 2.1, 0, 7.82), (2.2, 1.1, 0.1), 0.02), T=L)  # the mark that lets the eye see it turn
     return n
 
 
@@ -61,4 +61,4 @@ p.add("anodised_black", rbox((-24, -66, -22.6), (10, 5, 3.4), 0.4))  # connector
 g, C, R = bundle([(-24, -65, -24), (-27, -58, -24.6), (-30, -40, -24.0), (-29.8, -24, -24.0), (-29.2, -17, -25.4)], 4, 0.42, step=2.6, seg=5)
 p.add("alu_brushed", rbox((8, -61, -21.6), (18, 7, 1.2), 0.2))
 p.add("wire_white", g, lacing(C, 0.4, R), lacing(C, 0.75, R))
-hand_over(finish("pointing-standard", "three reaction wheels in a machined frame", "pointing", tris_max=45000))
+hand_over(finish("pointing-standard", "three reaction wheels in a machined frame", "pointing", tris_max=45000, merge={"alu_brushed": "alu_machined"}))

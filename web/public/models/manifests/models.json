@@ -1,5 +1,8 @@
 {
-  "blenderVersion": "5.3.0",
+  "blenderVersion": [
+    "5.3.0",
+    "5.0.1"
+  ],
   "models": [
     {
       "blenderVersion": "5.3.0",
@@ -1942,7 +1945,7 @@
       "version": 2
     },
     {
-      "blenderVersion": "5.3.0",
+      "blenderVersion": "5.0.1",
       "boundsM": {
         "max": [
           0.545,
@@ -1960,8 +1963,8 @@
           4.09
         ]
       },
-      "bytes": 1159264,
-      "bytesUncompressed": 3265896,
+      "bytes": 1150092,
+      "bytesUncompressed": 3254516,
       "clips": [],
       "compress": "meshopt",
       "file": "hall/bench.glb",
@@ -1990,11 +1993,11 @@
         "turntable"
       ],
       "script": "hall/hall.py",
-      "sha256": "0c028c2786f09b3a94e7566d4259ab0d1f6a8b43fb547ec798f307a9d2e2fa79",
-      "triangles": 72304
+      "sha256": "9f736527329b162d452d2166b740bf23c665f97ead2b11b782580f8fe227a5ec",
+      "triangles": 71568
     },
     {
-      "blenderVersion": "5.3.0",
+      "blenderVersion": "5.0.1",
       "boundsM": {
         "max": [
           12,
@@ -2012,7 +2015,7 @@
           6.084
         ]
       },
-      "bytes": 232684,
+      "bytes": 232196,
       "bytesUncompressed": 832624,
       "clips": [],
       "compress": "meshopt",
@@ -2034,11 +2037,11 @@
         "door_slat_11"
       ],
       "script": "hall/hall.py",
-      "sha256": "2ad381bd8460e93570d27046f50b8406f35dfb960b13bbfdaafc93c9d205f3f8",
+      "sha256": "109b64a5b429f0d4fbf7b6d437f66c8df6bbae39ed72d04a5f1b3045fdaf9a68",
       "triangles": 13704
     },
     {
-      "blenderVersion": "5.3.0",
+      "blenderVersion": "5.0.1",
       "boundsM": {
         "max": [
           11.5211,
@@ -2064,11 +2067,11 @@
       "id": "hall-props",
       "nodes": [],
       "script": "hall/hall.py",
-      "sha256": "bfb8e4c6b5cd297c3c98769c5e8968d34fb8f2621d0b433d4bd3686517fac3d1",
+      "sha256": "47ea7b5c72555c9f6a807aafe1309594615e3dbc229bf4c60507d5c91f894d7f",
       "triangles": 132344
     },
     {
-      "blenderVersion": "5.3.0",
+      "blenderVersion": "5.0.1",
       "boundsM": {
         "max": [
           12.38,
@@ -2086,8 +2089,8 @@
           17.375
         ]
       },
-      "bytes": 1323756,
-      "bytesUncompressed": 3899360,
+      "bytes": 1323032,
+      "bytesUncompressed": 3899340,
       "clips": [],
       "compress": "meshopt",
       "file": "hall/room.glb",
@@ -2106,7 +2109,7 @@
         "wall_screen"
       ],
       "script": "hall/hall.py",
-      "sha256": "8bd26c066b9311cb6f3e88770bb823732225439d50f3008eefbb685f9ce8a95a",
+      "sha256": "297d9f64cca0d6ea06ce9005bf998ef664c9c9db7b1531c4249c622cb3e41077",
       "triangles": 69918
     },
     {
@@ -2160,8 +2163,8 @@
           0.0838
         ]
       },
-      "bytes": 478916,
-      "bytesUncompressed": 1478316,
+      "bytes": 462324,
+      "bytesUncompressed": 1444564,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/camera-standard.glb",
@@ -2174,8 +2177,8 @@
         "screw_3",
         "screw_4"
       ],
-      "sha256": "8a3401b4b2782862bb928767e25164d5574302231b2b3912755fd713bc27e2d9",
-      "triangles": 51028
+      "sha256": "89e8e0d61176f96c31d0ff6a1f69ad49922ded69dbbd9ef8ad245a3b18916b61",
+      "triangles": 49736
     },
     {
       "blenderVersion": "5.3.0",
@@ -2215,21 +2218,21 @@
         "max": [
           0.05,
           0.1716,
-          0.0551
+          0.0556
         ],
         "min": [
           -0.05,
           -0.1703,
-          -0.0536
+          -0.0537
         ],
         "size": [
           0.1001,
           0.3418,
-          0.1087
+          0.1093
         ]
       },
-      "bytes": 1237956,
-      "bytesUncompressed": 3484496,
+      "bytes": 1259972,
+      "bytesUncompressed": 3560528,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/frame-3u.glb",
@@ -2252,8 +2255,8 @@
         "frame_fingers",
         "cover_fingers"
       ],
-      "sha256": "6e75d8c8ce68123abc8b5c7a95f9f1e3d9bd1763c06c11a2b445a96701ec3034",
-      "triangles": 108842
+      "sha256": "4cf6bb96e2e0c147f1e5a017c0532cd8f0f5a9249861dd4c1a9c3a4c99a402bd",
+      "triangles": 110302
     },
     {
       "blenderVersion": "5.3.0",
@@ -2306,8 +2309,8 @@
           0.0989
         ]
       },
-      "bytes": 921188,
-      "bytesUncompressed": 2999892,
+      "bytes": 990160,
+      "bytesUncompressed": 2990268,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/panels-medium.glb",
@@ -2328,7 +2331,7 @@
         "wing_nx_outer_fingers",
         "holddown_nx"
       ],
-      "sha256": "d6a984059b6b9f4fa9411c283ea11cb0beb2aae6ce6e808d5b4dcfef80289eba",
+      "sha256": "6cbb206e1f9242bcf15ee49a6926f431a1a4fd250da5cef2a62d79eee9917895",
       "triangles": 85076
     },
     {
@@ -2350,8 +2353,8 @@
           0.0497
         ]
       },
-      "bytes": 230596,
-      "bytesUncompressed": 712740,
+      "bytes": 239072,
+      "bytesUncompressed": 718808,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/pointing-standard.glb",
@@ -2363,7 +2366,7 @@
         "wheel_x",
         "wheel_y"
       ],
-      "sha256": "77298be8e54e48a703700ccf89c914e0dee058fafaa38a4bf00c90feefbed52e",
+      "sha256": "b6ae405a48c50b47c85822684a194445b6487d3d47a7518afaf7b048e9af76f8",
       "triangles": 23740
     },
     {
@@ -2385,8 +2388,8 @@
           0.082
         ]
       },
-      "bytes": 118312,
-      "bytesUncompressed": 295164,
+      "bytes": 116704,
+      "bytesUncompressed": 296276,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/radio-standard.glb",
@@ -2399,7 +2402,7 @@
         "antenna_2",
         "antenna_2_tip"
       ],
-      "sha256": "c2fcf80ea7b56cb285689e05b1627314f50816fed9964c9c782420d6d302fbf2",
+      "sha256": "c9a96b0acf8a9482f8b469af0672e5f34e7c3bca887921157e7f037cc0d45f3e",
       "triangles": 9346
     },
     {

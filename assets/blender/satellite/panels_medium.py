@@ -106,11 +106,11 @@ for side, sx in (("px", -1), ("nx", 1)):
     w.add("alu_machined", plate(rrect(3.5, 22, 0.8), z0=0, z1=1.0, ch=0.2), rbox((0, 0, 3.6), (2.9, 9, 5.6), 0.4), T=T @ move(u, 0, 0))
     for s in (-1, 1):
         w.add("alu_machined", put(csk((u, s * 8.2, 1.0), (0, 0, 1), 1.1, n=12), T))
-        w.add("pcb_black", rbox((u, s * 2.5, 6.7), (2.4, 3.6, 0.8), 0.15), T=T)
+        w.add("alu_machined", rbox((u, s * 2.5, 6.7), (2.4, 3.6, 0.8), 0.15), T=T)
     h = Node(f"holddown_{side}", w)
     top = INNER_OUT + PANEL_T / 2
     for s in (-1, 1):
         h.add("lacing_cord", tube(spline([on(T, u + 0.4, s * 2.5, 7.25), on(T, u - 1.6, s * 2.4, 7.0), on(T, u - 4.4, s * 2.0, top + 0.6), on(T, u - 6.4, s * 0.9, top + 0.5)], 0.8), 0.2, 5))
     h.add("lacing_cord", put(lathe([(1.5, 0), (1.5, 0.35), (0.8, 0.55), (0.8, 1.1), (0, 1.2)], 14, 0.1), T @ move(u - 6.4, 0, top)))
 
-hand_over(finish("panels-medium", "two double wings with spring hinges, cells both halves, wiring and hold-down", "panels", tris_max=90000, hideFar=hide, hideWhenOpen=["holddown_px", "holddown_nx"]))
+hand_over(finish("panels-medium", "two double wings with spring hinges, cells both halves, wiring and hold-down", "panels", tris_max=90000, merge={"solar_grid": "alu_machined", "wire_white": "kapton_gold"}, hideFar=hide, hideWhenOpen=["holddown_px", "holddown_nx"]))

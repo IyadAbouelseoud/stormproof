@@ -377,7 +377,7 @@
    "file": "models/sat/camera-standard.glb",
    "slot": "camera",
    "about": "optical module: lens with depth, focus ring, kapton, electronics housing",
-   "triangles": 51028,
+   "triangles": 49736,
    "drawCalls": 10,
    "bounds": {
     "min": [
@@ -397,7 +397,7 @@
     ]
    },
    "nodeTriangles": {
-    "camera_standard": 49324,
+    "camera_standard": 48032,
     "screw_1": 426,
     "screw_2": 426,
     "screw_3": 426,
@@ -440,31 +440,31 @@
   "frame-3u": {
    "file": "models/sat/frame-3u.glb",
    "about": "3U body: rails, plates, body cells, cover, rods, harness, mounts",
-   "triangles": 108842,
-   "drawCalls": 20,
+   "triangles": 110302,
+   "drawCalls": 18,
    "bounds": {
     "min": [
      -0.05,
      -0.1703,
-     -0.0536
+     -0.0537
     ],
     "max": [
      0.05,
      0.1716,
-     0.0551
+     0.0556
     ],
     "size": [
      0.1001,
      0.3418,
-     0.1087
+     0.1093
     ]
    },
    "nodeTriangles": {
-    "frame_3u": 62808,
+    "frame_3u": 64432,
     "led_power": 140,
     "led_radio": 140,
-    "cover_z": 25718,
-    "harness": 19108,
+    "cover_z": 25604,
+    "harness": 19058,
     "socket_battery_1": 0,
     "socket_camera_1": 0,
     "socket_computer_1": 0,
@@ -513,7 +513,7 @@
    "slot": "panels",
    "about": "two double wings with spring hinges, cells both halves, wiring and hold-down",
    "triangles": 85076,
-   "drawCalls": 34,
+   "drawCalls": 24,
    "bounds": {
     "min": [
      -0.0574,
@@ -562,7 +562,7 @@
    "slot": "pointing",
    "about": "three reaction wheels in a machined frame",
    "triangles": 23740,
-   "drawCalls": 13,
+   "drawCalls": 10,
    "bounds": {
     "min": [
      -0.033,
@@ -592,7 +592,7 @@
    "slot": "radio",
    "about": "shielded can on a board, patch antenna, two folded tape antennas",
    "triangles": 9346,
-   "drawCalls": 14,
+   "drawCalls": 11,
    "bounds": {
     "min": [
      -0.041,

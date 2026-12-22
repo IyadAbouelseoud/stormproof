@@ -26,7 +26,8 @@ for i, (x, z) in enumerate([(-36.4, -36.4), (36.4, -36.4), (36.4, 36.4), (-36.4,
     s.add("steel_screw", cap_screw((0, 0, 0), (0, 1, 0), 2.7, 2.9, n=28), put(lathe([(0, -7), (1.2, -7), (1.5, -6.4), (1.5, 0.5)], 12, 0.2), UP))
 
 # --- kapton collar round the barrel, pulled by the tabs
-add("kapton_gold", foil(70, 70, 41, 1.1, 1.0, hold=1.6, outline=[round_poly(cut_square(69, 69, 13), 3), circle(29, 60)]), T=ay(2.25))
+add("kapton_gold", foil(70, 70, 41, 1.1, 1.0, hold=1.6, outline=[round_poly(cut_square(69, 69, 13), 3), circle(32.4, 72)],
+                       cap=lambda p: 0.25 + np.maximum(0, np.hypot(p[..., 0], p[..., 1]) - 33.4) * 0.7), T=ay(2.25))
 for a, (px, pz, t) in enumerate(((0, -33.4, 4), (32.8, 2, 93), (-3, 33.2, -3))):  # strips of tape hold its edge
     add("kapton_gold", foil(17, 7, 50 + a, 0.12, 1.6), T=frame((px, 2.75, pz), (0, 1, 0), (0, 0, 1), turn=t))
 
@@ -103,7 +104,7 @@ def wrap(p):
 
 
 ank = [(-per / 2 + (i + 0.5) * per / 4 + o, s * 12) for i in range(4) for o in (-27, 27) for s in (-1, 1)]
-add("kapton_gold", put(foil(per, 23, 47, 1.0, 1.35, hold=1.4, anchors=ank, surface=wrap, period=True), move(0, -55, 0)))
+add("kapton_gold", put(foil(per, 23, 47, 1.0, 1.35, hold=1.4, anchors=ank, surface=wrap, period=True, cap=lambda p: 1.75), move(0, -55, 0)))
 for x0, seed in ((-70, 61), (14, 62)):  # tape over the edge of the sleeve
     add("kapton_gold", put(foil(20, 8, seed, 0.1, 1.6, surface=lambda p, x0=x0: wrap(p + (x0, 0))), move(0, -66.4, 0)))
 
