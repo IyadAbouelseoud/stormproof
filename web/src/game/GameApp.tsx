@@ -1,0 +1,100 @@
+// The game: one canvas, one shell, one scene at a time. Loaded by main.tsx unless the address asks for #classic.
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import '../styles/fonts.css';
+import './hud/hud.css';
+import { loadEngine, useEngineStatus } from '../engineAdapter';
+import { useMission } from '../store';
+import { startAudio, audio } from './audio';
+import { useDirector, director, onScene, setBackRule, startHistory } from './core/director';
+import { startInput, focusables } from './core/input';
+import { enteredScene, fixtureMission, startMission } from './core/mission';
+import { parseRoute, type DeepLink } from './core/route';
+import { startSettings, useGameSettings } from './core/settings';
+import { useText } from './core/text';
+import { detectWebGL2 } from './core/webgl';
+import { openOverlay, Shell } from './hud/shell';
+import type { SceneId } from './core/contracts';
+
+const Stage = lazy(() => import('./core/Stage').then((m) => ({ default: m.Stage })));
+const Kit = lazy(() => import('./hud/KitPage').then((m) => ({ default: m.KitPage })));
+
+const toClassic = (): void => { window.location.hash = '#classic'; };
+/** Before the launch every step can be undone with the back button. After it, back opens the menu. */
+const LOCKED: readonly SceneId[] = ['launch', 'orbit'];
+
+let booted: Promise<boolean> | null = null;
+function boot(link: DeepLink | null): Promise<boolean> {
+  booted ??= (async () => {
+    startInput();
+    startAudio();
+    startHistory();
+    setBackRule((from, to) => !LOCKED.includes(from) && !LOCKED.includes(to) && !(from === 'debrief' && to !== 'archive'), () => openOverlay('pause'));
+    onScene((id) => {
+      enteredScene(id);
+      const music = useDirector.getState().mods[id]?.music;
+      if (music) audio.music(music);
+      document.documentElement.dataset.arrived = id;
+    });
+    await Promise.all([loadEngine(), document.fonts?.load("800 80px 'Big Shoulders Display'").catch(() => undefined)]);
+    // Never show stand-in numbers as if they were real.
+    if (useEngineStatus.getState().status !== 'ready') return false;
+    useMission.getState().refresh();
+    startMission({ fixture: Boolean(link) });
+    if (link) fixtureMission(link.scene, link.mission, { challenge: link.challenge, crew: link.crew, day: link.day, flown: link.flown });
+    void director.replace(link?.scene ?? 'title', 'cut');
+    return true;
+  })();
+  return booted;
+}
+
+export default function GameApp(): React.JSX.Element {
+  const { t } = useText();
+  const [route] = useState(() => parseRoute(window.location.hash));
+  const [webgl] = useState(() => detectWebGL2());
+  const [data, setData] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const { scene, travelling, veil, mods } = useDirector();
+  const presentation = useGameSettings((s) => s.presentation);
+  const link = route.kind === 'game' ? route.link : null;
+  const playing = webgl && route.kind === 'game';
+
+  useEffect(() => {
+    if (link) startSettings({ ...(link.lang && { language: link.lang }), ...(link.mode && { presentation: link.mode }), ...(link.motion && { motion: link.motion }), quality: link.quality, setupDone: true });
+    else startSettings();
+    document.documentElement.dataset.theme = 'night';
+    if (playing) void boot(link).then((ok) => setData(ok ? 'ready' : 'failed'));
+  }, [link, playing]);
+
+  // Keyboard and screen readers land on the new scene's heading or first control.
+  useEffect(() => {
+    if (!scene || travelling) return;
+    const layer = document.querySelector<HTMLElement>('.sp-layer');
+    if (!layer || layer.contains(document.activeElement) || document.querySelector('[aria-modal=true]')) return;
+    (layer.querySelector<HTMLElement>('[data-autofocus]') ?? layer.querySelector<HTMLElement>('h1, h2') ?? focusables(layer)[0])?.focus({ preventScroll: true });
+  }, [scene, travelling]);
+
+  if (route.kind === 'kit') return <main className="sp-game"><Suspense fallback={null}><Kit /></Suspense></main>;
+  if (!webgl) {
+    return (
+      <main className="sp-game sp-plain" data-testid="no-webgl">
+        <h1>STORMPROOF</h1>
+        <p>{t('error.webgl')}</p>
+        <p><a href="#classic">{t('error.classic')}</a></p>
+      </main>
+    );
+  }
+  const Hud = scene && !travelling ? mods[scene]?.Hud : undefined;
+  return (
+    <main className="sp-game" data-scene={scene ?? 'boot'} data-depth={presentation}>
+      <Suspense fallback={null}><Stage onLeave={toClassic} /></Suspense>
+      <div className="sp-veil" data-on={veil > 0} />
+      {data === 'failed' ? (
+        <div className="sp-plain" role="alert"><p>{t('error.data')}</p><button type="button" className="sp-key" onClick={() => window.location.reload()}>{t('common.retry')}</button></div>
+      ) : (
+        <>
+          {Hud && <Suspense fallback={null}><Hud key={scene} /></Suspense>}
+          <Shell />
+        </>
+      )}
+    </main>
+  );
+}

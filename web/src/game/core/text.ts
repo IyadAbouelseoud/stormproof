@@ -1,0 +1,87 @@
+// Text of the game. Each lane keeps its own pair of files, i18n/game/<lane>.{en,ar}.json; this merges them.
+// A `cadet.<key>` entry replaces `<key>` in Cadet. A key missing in Arabic shows English; a key missing
+// everywhere shows itself and is reported once in development. The old screens keep their own dictionary.
+import { useMemo } from 'react';
+import { translateMsg, type Language } from '../../i18n';
+import { messageTemplate } from '../../content';
+import { fmtDate, fmtMonth, fmtNum, fmtUsd } from '../../format';
+import type { ISODate, Msg, Presentation } from './contracts';
+import { useGameSettings } from './settings';
+
+type Dict = Record<string, string>;
+export type Params = Record<string, string | number>;
+const FILES = import.meta.glob<Dict>('../../i18n/game/*.json', { eager: true, import: 'default' });
+
+export const DICT: Record<Language, Dict> = { en: {}, ar: {} };
+/** key -> file, to catch two lanes using one key. */
+export const KEY_OWNER: Record<string, string> = {};
+export const DUPLICATE_KEYS: string[] = [];
+for (const [path, dict] of Object.entries(FILES)) {
+  const m = /([\w-]+)\.(en|ar)\.json$/.exec(path);
+  if (!m) continue;
+  for (const [k, v] of Object.entries(dict)) {
+    if (m[2] === 'en') {
+      if (KEY_OWNER[k] && KEY_OWNER[k] !== m[1]) DUPLICATE_KEYS.push(k);
+      KEY_OWNER[k] = m[1]!;
+    }
+    DICT[m[2] as Language][k] = v;
+  }
+}
+
+const reported = new Set<string>();
+const fill = (s: string, p?: Params): string => (p ? s.replace(/\{(\w+)\}/g, (all, k: string) => (p[k] === undefined ? all : String(p[k]))) : s);
+
+export function lookup(lang: Language, mode: Presentation, key: string, params?: Params): string {
+  const one = (k: string): string | undefined => DICT[lang][k] ?? DICT.en[k];
+  const s = (mode === 'cadet' ? one(`cadet.${key}`) : undefined) ?? one(key);
+  if (s === undefined) {
+    if (import.meta.env?.DEV && !reported.has(key)) {
+      reported.add(key);
+      console.warn(`[text] missing key: ${key}`);
+    }
+    return key;
+  }
+  return fill(s, params);
+}
+export const hasKey = (key: string): boolean => DICT.en[key] !== undefined;
+
+export interface Text {
+  t: (key: string, params?: Params) => string;
+  /** The Engineer wording whatever the depth: for opening a Cadet term. */
+  exact: (key: string, params?: Params) => string;
+  msg: (m: Msg) => string;
+  num: (v: number, maxFrac?: number) => string;
+  date: (iso: ISODate) => string;
+  month: (ym: string) => string;
+  usd: (v: number) => string;
+  lang: Language;
+  dir: 'ltr' | 'rtl';
+  cadet: boolean;
+}
+
+export function makeText(lang: Language, mode: Presentation): Text {
+  return {
+    t: (k, p) => lookup(lang, mode, k, p),
+    exact: (k, p) => lookup(lang, 'engineer', k, p),
+    msg: (m) => {
+      if (hasKey(m.key)) return lookup(lang, mode, m.key, m.params);
+      const tpl = lang === 'ar' ? messageTemplate(m.key, 'ar') : undefined;
+      const viaOld = translateMsg(lang, m);
+      return viaOld === m.en && tpl && ![...tpl.matchAll(/\{(\w+)\}/g)].some((x) => m.params[x[1]!] === undefined) ? fill(tpl, m.params) : viaOld;
+    },
+    num: (v, f = 0) => fmtNum(lang, v, f),
+    date: (d) => fmtDate(lang, d),
+    month: (d) => fmtMonth(lang, d),
+    usd: (v) => fmtUsd(lang, v),
+    lang,
+    dir: lang === 'ar' ? 'rtl' : 'ltr',
+    cadet: mode === 'cadet',
+  };
+}
+export function useText(): Text {
+  const lang = useGameSettings((s) => s.language);
+  const mode = useGameSettings((s) => s.presentation);
+  return useMemo(() => makeText(lang, mode), [lang, mode]);
+}
+/** Outside React (radio lines, announcements). */
+export const text = (): Text => makeText(useGameSettings.getState().language, useGameSettings.getState().presentation);

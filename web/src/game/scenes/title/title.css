@@ -1,0 +1,14 @@
+.sp-title::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(5 7 10 / .74), transparent 52%); }
+[dir='rtl'] .sp-title::before { background: linear-gradient(270deg, rgb(5 7 10 / .74), transparent 52%); }
+.sp-title__block { position: absolute; inset-inline-start: clamp(20px, 6vw, 96px); inset-block-end: clamp(28px, 11vh, 120px); display: grid; gap: 18px; justify-items: start; max-inline-size: 460px; }
+.sp-title h1 { font: 800 clamp(76px, 12.5vw, 178px) / .8 'Big Shoulders Display', sans-serif; letter-spacing: -.01em; text-align: start; }
+html[lang='ar'] .sp-title h1 { justify-self: start; }
+.sp-title__line { font-size: calc(21px * var(--text-scale)); line-height: 1.4; max-inline-size: 26ch; text-wrap: balance; }
+.sp-title__keys { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 8px; }
+.sp-title__keys .sp-key--primary { min-inline-size: 170px; }
+@media (max-width: 760px) {
+  .sp-title::before, [dir='rtl'] .sp-title::before { background: linear-gradient(transparent 40%, rgb(5 7 10 / .88) 82%); }
+  .sp-title__block { inset-inline: 20px; inset-block-end: max(24px, env(safe-area-inset-bottom)); gap: 12px; }
+  .sp-title h1 { font-size: min(27vw, 118px); }
+  .sp-title__keys { inline-size: 100%; } .sp-title__keys .sp-key { flex: 1 1 130px; }
+}

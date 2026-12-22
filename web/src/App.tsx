@@ -260,7 +260,7 @@ export default function App(): React.JSX.Element {
 
       <footer className="app-footer">
         <nav className="footer-links type-label" aria-label={t('shell.views')}>
-          <a href="#" aria-current={view === 'mission' ? 'page' : undefined}>
+          <a href="#classic" aria-current={view === 'mission' ? 'page' : undefined}>
             {t('shell.switch_to_mission')}
           </a>
           <a href="#gallery" aria-current={view === 'gallery' ? 'page' : undefined}>

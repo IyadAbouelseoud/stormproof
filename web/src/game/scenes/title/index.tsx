@@ -1,0 +1,39 @@
+// Title: the live hall with one lamp on. The words sit beside the picture; the bench is the subject.
+import React from 'react';
+import { useMission } from '../../../store';
+import type { SceneModule } from '../../core/contracts';
+import { director } from '../../core/director';
+import { resumeMission, useGame } from '../../core/mission';
+import { useText } from '../../core/text';
+import { Button, HudLayer, askSetup, openOverlay } from '../../hud';
+import { TitleWorld } from './World';
+import './title.css';
+
+function Hud(): React.JSX.Element {
+  const { t } = useText();
+  const resume = useGame((s) => s.resume);
+  const teamMode = useMission((s) => s.teamMode);
+  const start = (): void => askSetup(() => { void director.go('briefing'); });
+  return (
+    <HudLayer className="sp-title">
+      <div className="sp-title__block">
+        <h1 tabIndex={-1} lang="en" dir="ltr">STORM<br />PROOF</h1>
+        <p className="sp-title__line">{t('title.line')}</p>
+        <div className="sp-title__keys">
+          {resume && <Button look="primary" data-autofocus icon="arrow" onClick={() => { const to = resumeMission(); if (to) void director.go(to); }} testId="continue">{t('title.continue')}</Button>}
+          <Button look={resume ? 'key' : 'primary'} data-autofocus={!resume || undefined} onClick={start} testId="start">{t(resume ? 'title.new' : 'title.start')}</Button>
+          <Button look="quiet" onClick={() => openOverlay('settings')} testId="title-settings">{t('menu.settings')}</Button>
+        </div>
+        {resume && <p className="sp-small">{t('title.resume_at', { mission: t(`mission.${resume.scenarioId}.title`), act: t(`act.${resume.scene}`) })}{teamMode ? ` · ${t('setup.crew')}` : ''}</p>}
+      </div>
+    </HudLayer>
+  );
+}
+
+const scene: SceneModule = {
+  id: 'title', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['briefing', 'hangar'],
+  World: TitleWorld, Hud,
+  preload: () => Promise.resolve(),
+  arrival: { position: [1.9, 1.62, 3.3], target: [-2.75, 1.42, -0.55], fov: 36, keep: 1.1, look: { yaw: 0.2, pitch: 0.08 } },
+};
+export default scene;

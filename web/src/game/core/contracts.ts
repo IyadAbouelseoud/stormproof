@@ -3,11 +3,11 @@
 import type { ComponentType } from 'react';
 import type { Vector3Tuple } from 'three';
 import type {
-  FormFactor, ISODate, Msg, OperationsResult, OpsMoment, PartSlot, RoleId, StormPolicy,
+  FormFactor, ISODate, Msg, OperationsPlan, OperationsResult, OpsMoment, PartSlot, RoleId, StormPolicy, StripAction,
 } from '@stormproof/engine';
 import type { Flight, Votes } from '../../store';
 
-export type { FormFactor, ISODate, Msg, OperationsResult, OpsMoment, PartSlot, RoleId, StormPolicy, Flight, Votes };
+export type { FormFactor, ISODate, Msg, OperationsPlan, OperationsResult, OpsMoment, PartSlot, RoleId, StormPolicy, StripAction, Flight, Votes };
 
 // ---- the site ---------------------------------------------------------------------------------
 // One continuous place in metres, glTF axes (y up). Origin: centre of the hall floor.
@@ -41,7 +41,12 @@ export interface CameraPose {
   fov: number;
   /** Half-width in metres around the target that must stay visible on a phone. */
   keep?: number;
+  /** How far the player may look around by dragging, radians each way. Default 0.35 / 0.18; 0 = locked. */
+  look?: { yaw: number; pitch: number };
 }
+
+/** Rooms of the site. core/SiteStage mounts them once and keeps them across travel; a scene's World never mounts them itself. */
+export type SitePlace = 'hall' | 'control' | 'pad';
 
 export interface SceneModule {
   id: SceneId;
@@ -56,6 +61,12 @@ export interface SceneModule {
   preload(): Promise<void>;
   /** Where the director's move ends. */
   arrival: CameraPose;
+  /** Rooms this scene can see. Default ['hall'] for site scenes. */
+  places?: readonly SitePlace[];
+  /** Music the scene arrives with. Omit to keep what is playing. */
+  music?: MusicState;
+  /** Scenes to load quietly while the player is busy here. */
+  next?: readonly SceneId[];
 }
 
 export type Travel = 'move' | 'cut' | 'fade';
@@ -66,7 +77,8 @@ export interface Director {
 
 export type Ease = 'inOut' | 'out' | 'in' | 'linear';
 export interface CameraRig {
-  to(pose: CameraPose, opts?: { seconds?: number; ease?: Ease }): Promise<void>;
+  /** `via` = points the path passes through, e.g. a doorway. Resolves on arrival, or when a newer move takes over. */
+  to(pose: CameraPose, opts?: { seconds?: number; ease?: Ease; via?: Vector3Tuple[] }): Promise<void>;
   /** Trauma 0..1, squared and decayed. An offset on top of the pose; obeys the comfort switch. */
   shake(trauma: number): void;
 }

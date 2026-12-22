@@ -1,0 +1,43 @@
+// The canvas for the whole session: look, site, the current scene's 3D and, while travelling, the one we are leaving.
+import React, { Suspense, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Vector3 } from 'three';
+import { LookRig } from '../look';
+import { audio } from '../audio';
+import { CameraRig } from './camera';
+import { tickClock } from './clock';
+import { Contained } from './Contained';
+import { useDirector } from './director';
+import { GameCanvas } from './GameCanvas';
+import { SiteStage } from './SiteStage';
+import { useText } from './text';
+
+function Heartbeat(): null {
+  const forward = useMemo(() => new Vector3(), []);
+  const camera = useThree((s) => s.camera);
+  useFrame((_, dt) => {
+    tickClock(dt);
+    camera.getWorldDirection(forward);
+    audio.setListener(camera.position.toArray(), forward.toArray());
+  });
+  return null;
+}
+
+export function Stage({ onLeave }: { onLeave: () => void }): React.JSX.Element {
+  const { t } = useText();
+  const { scene, leaving, mods, mood } = useDirector();
+  const ids = [...new Set([leaving, scene])].filter((x) => x !== null);
+  return (
+    <GameCanvas live label={t('stage.canvas')} className="sp-stage" role="group" onFallback={onLeave} lostText={{ body: t('error.lost'), restore: t('error.restore'), leave: t('error.classic') }}>
+      <color attach="background" args={['#05070a']} />
+      <Heartbeat />
+      <LookRig mood={mood} />
+      <SiteStage />
+      {ids.map((id) => {
+        const World = mods[id]?.World;
+        return World ? <Contained key={id} name={id}><Suspense fallback={null}><World /></Suspense></Contained> : null;
+      })}
+      <CameraRig />
+    </GameCanvas>
+  );
+}
