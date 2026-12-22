@@ -33,3 +33,6 @@ qa/rebuild/phase0/shots/
 qa/rebuild/phase0/video/
 qa/rebuild/phase1/shots/
 qa/rebuild/phase2b/shots/
+
+# captures and review renders from the v2 lanes
+qa/play/shots/

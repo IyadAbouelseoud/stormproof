@@ -1,4 +1,6 @@
-# Game rebuild dependencies
+# Dependencies
+
+The rule for adding one is in `AGENTS.md`, "Tools". Add a row here with the version, licence and reason. Next in line for the look: `n8ao` (CC0) and `postprocessing` (Zlib), added by Stage once tried.
 
 Added in rebuild Phase 1 (18 Dec 2026). All versions are pinned exactly in `package.json` (no `^`, no `@latest`). Licences were read from each installed package's `package.json` and checked with `pnpm licenses list --prod`.
 
@@ -23,7 +25,7 @@ Transitive production licences (whole web prod tree, `pnpm licenses list --prod`
 | Blender | 5.3.0 on the owner's machine (`BLENDER_BIN`) | GPL-2.0-or-later (the tool; exported GLBs are our own output) | Runs `assets/blender/*.py` headless through `node assets/blender/build.mjs` |
 | `bpy` | 5.0.1 via `uv run --no-project --python 3.11 --with bpy==5.0.1` | GPL-2.0-or-later | Fallback when `BLENDER_BIN` is unset. Never added to `pyproject.toml` |
 
-## Offline traps (A8): banned imports
+## Offline traps: banned imports
 
 - drei `<Environment preset>` (downloads HDRIs from a CDN)
 - drei `<Text>` / troika without a local `font` file (downloads a default font)

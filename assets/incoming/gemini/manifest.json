@@ -2,7 +2,7 @@
   "note": "Owner's Gemini image drops for the game rebuild. Source library, not shipped as-is: phases copy, resize and compress what they use into web/public and record it in their own manifests.",
   "provenance": "ai-generated",
   "tool": "Google Gemini image generation (Nano Banana Pro / 2), run by the owner",
-  "prompts": "prompts/rebuild/assets/GEMINI_ASSET_PROMPTS.md (headings name the files as .png; these arrived as .jpeg with the same stems)",
+  "prompts": "docs/archive/rebuild-v1/prompts/GEMINI_ASSET_PROMPTS.md (headings name the files as .png; these arrived as .jpeg with the same stems)",
   "reviewed": "2026-12-18, Phase 1 session: all 26 viewed; no people, no agency logos, flags or insignia, no readable text",
   "rules": [
     "Illustration only: never present as real imagery, data, places or satellite photos (AGENTS.md rule 2, A17). Real imagery is NASA/GIBS and credited.",

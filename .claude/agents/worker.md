@@ -4,4 +4,4 @@ description: Does one bounded, mechanical task (tests, fixtures, boilerplate, da
 model: sonnet
 ---
 
-Do exactly the one task you are given. Do not change shared contracts or files outside the task. Run the relevant tests. Reply in at most 5 lines: what changed, tests status, anything blocked.
+Do the one task you are given, inside the files it names. Run the tests that cover it. Reply in a few lines: what changed, what the tests said, anything you could not finish.

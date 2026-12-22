@@ -60,3 +60,17 @@ Additive only; Angola results byte-identical (engine/test/angola-regression.test
 - Storm vote: the player now decides once (the first Kp >= 7 storm, full-screen card); later storms no longer pause playback and appear in the log grouped by month. Engine and policy semantics unchanged (the vote always stood for the whole flight).
 - demo-walk.mjs runs in Engineer mode by default (the judges' demo). In Cadet mode the same numbers show; only two labels differ ("Lifetime" reads "Stays up for").
 - No engine, golden, content-number, sources.csv-row or demo-code change. New content file: content/text/couplings.json (which parts/settings move each requirement; no numbers).
+
+## 2026-12-22 The rebuild is replanned
+The owner asked for fewer phases, fewer restrictions, parallel work and all 3D made again. The thirteen-phase plan is archived in `docs/archive/rebuild-v1/`; the new one is `prompts/README.md`. No game code, engine code or data changed.
+
+Decisions from the old plan that still hold: no visible AI tag; everyday imaging and downlink stay automatic, with the player's operations on top (old D1, option B); score formula unchanged (D7); NASA for the Earth (D4); the classic screens go at release, after the owner has played (D5); old missions stay byte-identical.
+
+Changed, by Claude under the owner's open brief, for the owner to correct:
+- **D6, storms.** Was: stop at every qualifying storm. Now: stop only when the storm threatens something, because a flight has 14 to 21 alerts (measured).
+- **The 15% contact-time stop (A4b).** Measured: today's fixed-day gauge reads 15 to 28% above propagated contacts. The gauge stays, play uses the propagated windows, and Engineer mode says they differ.
+- **Truth hidden before the first flight.** Planning shows the 2019 forecast only; the real Sun appears after flying.
+- **A18 scoring table** replaced by a fresh reviewer agent and two looks by the owner. The benchmark picture stays as the floor.
+- **Jeddah** is planned as its own game, with orders that lead up to the flood. The scored flood passes stay those of `eventReplay`; the new passes give way to them.
+- **Integration branch** is `v2`. `rebuild/game-experience` is out of use.
+- **Dependencies** no longer need a question when they meet the rule in `AGENTS.md`.

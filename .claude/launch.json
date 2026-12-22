@@ -29,6 +29,62 @@
         "--strictPort"
       ],
       "port": 4193
+    },
+    {
+      "name": "web-hangar",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stormproof/web",
+        "exec",
+        "vite",
+        "--port",
+        "3011",
+        "--strictPort"
+      ],
+      "port": 3011
+    },
+    {
+      "name": "web-launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stormproof/web",
+        "exec",
+        "vite",
+        "--port",
+        "3012",
+        "--strictPort"
+      ],
+      "port": 3012
+    },
+    {
+      "name": "web-orbit",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stormproof/web",
+        "exec",
+        "vite",
+        "--port",
+        "3013",
+        "--strictPort"
+      ],
+      "port": 3013
+    },
+    {
+      "name": "web-story",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stormproof/web",
+        "exec",
+        "vite",
+        "--port",
+        "3014",
+        "--strictPort"
+      ],
+      "port": 3014
     }
   ]
 }
