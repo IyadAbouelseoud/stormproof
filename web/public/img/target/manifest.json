@@ -1,0 +1,713 @@
+{
+ "projection": "Latitude and longitude box [south, west, north, east], north up. HLS frames are drawn to true shape on the ground.",
+ "also": "The flood days (MODIS, 23 to 27 November 2022) and six more rain frames are in ../gibs/ with their own credits.json",
+ "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+ "retrieved": "2026-12-23",
+ "files": [
+  {
+   "file": "angola/river-2016-06-04.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2016-06-04",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 191712,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2016-06-04"
+  },
+  {
+   "file": "angola/river-2016-08-23.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2016-08-23",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 130060,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2016-08-23"
+  },
+  {
+   "file": "angola/river-2017-10-07.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2017-10-07",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 122010,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2017-10-07"
+  },
+  {
+   "file": "angola/river-2018-03-11.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2018-03-11",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 216500,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2018-03-11"
+  },
+  {
+   "file": "angola/river-2018-04-25.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2018-04-25",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 260866,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2018-04-25"
+  },
+  {
+   "file": "angola/river-2018-11-16.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2018-11-16",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 150896,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2018-11-16"
+  },
+  {
+   "file": "angola/river-2024-01-29.webp",
+   "scenario": "angola",
+   "place": "river",
+   "date": "2024-01-29",
+   "kind": "optical",
+   "bbox": [
+    -16.95,
+    14.79,
+    -16.55,
+    15.19
+   ],
+   "about": "the Cunene and Caculuvar rivers meeting near Xangongo, about 180 km south-east of the target point",
+   "size": [
+    1149,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 209986,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.95%2C14.79%2C-16.55%2C15.19&WIDTH=1149&HEIGHT=1200&TIME=2024-01-29"
+  },
+  {
+   "file": "angola/target-2016-08-16.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2016-08-16",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 112330,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2016-08-16"
+  },
+  {
+   "file": "angola/target-2017-05-23.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2017-05-23",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 170222,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2017-05-23"
+  },
+  {
+   "file": "angola/target-2017-07-17.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2017-07-17",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 160802,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2017-07-17"
+  },
+  {
+   "file": "angola/target-2018-04-23.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2018-04-23",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 160420,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2018-04-23"
+  },
+  {
+   "file": "angola/target-2018-10-05.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2018-10-05",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 104022,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2018-10-05"
+  },
+  {
+   "file": "angola/target-2019-12-09.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2019-12-09",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 128674,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2019-12-09"
+  },
+  {
+   "file": "angola/target-2022-03-18.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2022-03-18",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 145804,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2022-03-18"
+  },
+  {
+   "file": "angola/target-2024-01-27.webp",
+   "scenario": "angola",
+   "place": "target",
+   "date": "2024-01-27",
+   "kind": "optical",
+   "bbox": [
+    -16.2,
+    13.3,
+    -15.8,
+    13.7
+   ],
+   "about": "the mission's target point, 16.0 S 13.5 E, in the middle",
+   "size": [
+    1154,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 150768,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-16.2%2C13.3%2C-15.8%2C13.7&WIDTH=1154&HEIGHT=1200&TIME=2024-01-27"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-00z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T00:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 3542,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T00%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-02z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T02:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 7952,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T02%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-04z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T04:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 12796,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T04%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-06z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T06:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 12722,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T06%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-08z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T08:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 14298,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T08%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-10z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T10:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 10926,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T10%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-11z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T11:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 8950,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T11%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/rain-20221124-14z.webp",
+   "scenario": "jeddah-flood",
+   "place": "region",
+   "date": "2022-11-24T14:00Z",
+   "kind": "rain",
+   "bbox": [
+    20.0,
+    37.7,
+    23.0,
+    40.7
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "resolution_m": 10000,
+   "layer": "IMERG_Precipitation_Rate_30min",
+   "credit": "NASA EOSDIS GIBS / Worldview; NASA GPM IMERG (30 min)",
+   "bytes": 6490,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=20.0%2C37.7%2C23.0%2C40.7&WIDTH=512&HEIGHT=512&TIME=2022-11-24T14%3A00%3A00Z"
+  },
+  {
+   "file": "jeddah-flood/target-2018-06-16.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2018-06-16",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 108224,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2018-06-16"
+  },
+  {
+   "file": "jeddah-flood/target-2018-10-14.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2018-10-14",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 92028,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2018-10-14"
+  },
+  {
+   "file": "jeddah-flood/target-2020-01-07.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2020-01-07",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 151772,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2020-01-07"
+  },
+  {
+   "file": "jeddah-flood/target-2020-08-24.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2020-08-24",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 99008,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2020-08-24"
+  },
+  {
+   "file": "jeddah-flood/target-2022-04-11.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2022-04-11",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 93212,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2022-04-11"
+  },
+  {
+   "file": "jeddah-flood/target-2022-12-17.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2022-12-17",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 139032,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2022-12-17"
+  },
+  {
+   "file": "jeddah-flood/target-2023-11-17.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2023-11-17",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 147684,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2023-11-17"
+  },
+  {
+   "file": "jeddah-flood/target-2024-02-25.webp",
+   "scenario": "jeddah-flood",
+   "place": "target",
+   "date": "2024-02-25",
+   "kind": "optical",
+   "bbox": [
+    21.35,
+    39.05,
+    21.75,
+    39.35
+   ],
+   "about": "Jeddah and the Red Sea, the mission's target point included",
+   "size": [
+    837,
+    1200
+   ],
+   "resolution_m": 30,
+   "layer": "HLS_S30_Nadir_BRDF_Adjusted_Reflectance",
+   "credit": "NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2",
+   "bytes": 131610,
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=HLS_S30_Nadir_BRDF_Adjusted_Reflectance&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=21.35%2C39.05%2C21.75%2C39.35&WIDTH=837&HEIGHT=1200&TIME=2024-02-25"
+  }
+ ]
+}

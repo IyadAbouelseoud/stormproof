@@ -115,3 +115,12 @@ ops-orders-after,3,orders,game-balanced,engine/test/balance.test.ts,"Jeddah only
 ops-flood-stars,3,stars,game-balanced,,"A useful flood look that comes home gives 3 stars on the day, 2 the next day, 1 the day after"
 ops-sun-elevation,10,deg,game-balanced,,"Least height of the Sun over the target for an optical strip. Sun position: low-precision solar coordinates, Astronomical Almanac"
 jeddah-in-time,2022-11-24,date,game-balanced,content/demo/challenges.json,"Jeddah challenge: launch in 2022 and meet every goal. Seed 13 slips the launch by 4 months"
+sky-sun-171,264,pictures,sourced,"NASA/SDO AIA 171 via Helioviewer API v2 takeScreenshot, one a month 2015-2026 and each Kp 7+ day with the two days before; web/public/img/sun/manifest.json",Extreme ultraviolet light in the instrument's usual gold false colour; the date shown is the date of the picture
+sky-sun-hmi,89,pictures,sourced,"NASA/SDO HMI continuum via Helioviewer API v2; web/public/img/sun/manifest.json",Visible light: sunspots. Four a year and each Kp 7+ day
+sky-earth-day,12,monthly maps,sourced,"NASA Earth Observatory, Blue Marble Next Generation with topography and bathymetry, 2004",A typical year: not the year being flown
+sky-earth-night,2016,year,sourced,"NASA Earth Observatory, Black Marble 2016",City lights
+sky-clouds,2019-09-23,date,sourced,"NASA GIBS, Suomi NPP VIIRS corrected reflectance",Cloud worked out from one real day; illustrative on any other day; polar caps filled in
+sky-stars,Deep Star Maps 2020,map,sourced,"NASA/GSFC Scientific Visualization Studio; Hipparcos-2, Tycho-2, Gaia DR2 (ESA/Gaia/DPAC)",Star magnitudes in stars.bin are read off the map and approximate (within about 1)
+sky-target-angola,15,dated pictures,sourced,"NASA GIBS, HLS S30 30 m (NASA/USGS Harmonized Landsat Sentinel-2), 2016-2024; web/public/img/target/manifest.json",Eight of the target point and seven of the Cunene 180 km south-east of it; seasons from different years
+sky-target-jeddah,8,dated pictures,sourced,"NASA GIBS, HLS S30 30 m, 2018-2024; web/public/img/target/manifest.json",Seasons from different years
+sky-rain-jeddah,14,half-hour frames,sourced,"NASA GPM IMERG 30 min via GIBS, 24-25 Nov 2022",An estimate at about 10 km from space: not a rain gauge

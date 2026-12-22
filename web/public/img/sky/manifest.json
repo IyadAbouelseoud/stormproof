@@ -1,0 +1,53 @@
+{
+ "projection": "Plate carree in celestial coordinates (ICRF/J2000). Centre is 0 h right ascension, which grows to the left; top row is the north celestial pole. As seen from inside the sphere.",
+ "source": "Deep Star Maps 2020, https://science.nasa.gov/svs/deep-star-maps-2020/",
+ "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC",
+ "retrieved": "2026-12-23",
+ "files": [
+  {
+   "file": "small/milkyway.webp",
+   "size": [
+    2048,
+    1024
+   ],
+   "bytes": 253358,
+   "date": "2020",
+   "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC",
+   "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr",
+   "made": "linear light, exposed and gamma-encoded to sRGB, gain 1.5"
+  },
+  {
+   "file": "small/stars.webp",
+   "size": [
+    2048,
+    1024
+   ],
+   "bytes": 288004,
+   "date": "2020",
+   "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC",
+   "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_4k.exr",
+   "made": "linear light, exposed and gamma-encoded to sRGB, gain 1.5"
+  },
+  {
+   "file": "stars.bin",
+   "count": 6000,
+   "bytes": 48000,
+   "date": "2020",
+   "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC",
+   "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/hiptyc_2020_4k.exr",
+   "made": "the brightest points of the map: ra uint16 (360/65536 deg), dec uint16 (180/65535 deg, minus 90), visual magnitude, approximate, uint8 (1/25), r g b uint8; little-endian, brightest first"
+  },
+  {
+   "file": "stars.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 1755350,
+   "date": "2020",
+   "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC",
+   "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_4k.exr",
+   "made": "linear light, exposed and gamma-encoded to sRGB, gain 1.5"
+  }
+ ]
+}
