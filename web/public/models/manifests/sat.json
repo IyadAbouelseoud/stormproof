@@ -1,0 +1,632 @@
+{
+ "_note": "Written by assets/blender/satellite (node assets/blender/build.mjs satellite). Do not edit by hand.",
+ "schema": 1,
+ "conventions": {
+  "space": "metres, +y up, origin = body centre, camera end -y, access side +z, cells on -z, wings +x and -x",
+  "mount": "place a part's root at the mount (position, quaternion x y z w); the part's +y points out of the mount",
+  "insert": "direction the part comes in from, in the body frame",
+  "panels": "panels-medium.glb has its origin at the body centre: add it to the satellite root, not to a mount. wing_px and wing_nx inside it already sit on socket_panels_1 and _2",
+  "hinge": "node.quaternion = setFromAxisAngle(axis, degrees) ; 0 = stowed = as exported; from..to = share of the 0..1 deploy time in which it moves (ease inside it)",
+  "uv0": "metres, 1 unit = 1 m; divide by the material's tile",
+  "ao": "COLOR_0, linear grey 0.3..1: occlusion within 14 mm. Multiply it into the base colour or use it on ambient light"
+ },
+ "bodyM": [
+  0.1,
+  0.3405,
+  0.1
+ ],
+ "rails": {
+  "sectionM": 0.0085,
+  "centreM": 0.04575,
+  "outerM": 0.05,
+  "yM": [
+   -0.17025,
+   0.17025
+  ],
+  "holdYM": [
+   [
+    -0.092,
+    -0.076
+   ],
+   [
+    0.076,
+    0.092
+   ]
+  ],
+  "holdNote": "clamp the four rails here, on their +z and -z faces only: the wings fold over the x faces"
+ },
+ "mounts": [
+  {
+   "id": "socket_battery_1",
+   "slot": "battery",
+   "accepts": [
+    "battery"
+   ],
+   "face": "internal",
+   "position": [
+    0.0,
+    -0.032,
+    0.0
+   ],
+   "quaternion": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "insert": [
+    0,
+    0,
+    1
+   ],
+   "part": "battery-medium"
+  },
+  {
+   "id": "socket_camera_1",
+   "slot": "camera",
+   "accepts": [
+    "camera"
+   ],
+   "face": "-y",
+   "position": [
+    0.0,
+    -0.1637,
+    0.0
+   ],
+   "quaternion": [
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "insert": [
+    0,
+    -1,
+    0
+   ],
+   "part": "camera-standard"
+  },
+  {
+   "id": "socket_computer_1",
+   "slot": "computer",
+   "accepts": [
+    "computer"
+   ],
+   "face": "internal",
+   "position": [
+    0.0,
+    0.028,
+    0.0
+   ],
+   "quaternion": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "insert": [
+    0,
+    0,
+    1
+   ],
+   "part": "computer-standard"
+  },
+  {
+   "id": "socket_fuel_1",
+   "slot": "fuel",
+   "accepts": [
+    "fuel"
+   ],
+   "face": "-z",
+   "position": [
+    0.0,
+    -0.056,
+    -0.0476
+   ],
+   "quaternion": [
+    -0.707107,
+    0.0,
+    0.0,
+    0.707107
+   ],
+   "insert": [
+    0,
+    0,
+    1
+   ],
+   "part": "fuel-small"
+  },
+  {
+   "id": "socket_panels_1",
+   "slot": "panels",
+   "accepts": [
+    "panels"
+   ],
+   "face": "+x",
+   "position": [
+    0.05,
+    0.0,
+    -0.0415
+   ],
+   "quaternion": [
+    0.5,
+    0.5,
+    -0.5,
+    0.5
+   ],
+   "insert": [
+    1,
+    0,
+    0
+   ],
+   "part": "panels-medium"
+  },
+  {
+   "id": "socket_panels_2",
+   "slot": "panels",
+   "accepts": [
+    "panels"
+   ],
+   "face": "-x",
+   "position": [
+    -0.05,
+    0.0,
+    -0.0415
+   ],
+   "quaternion": [
+    0.5,
+    -0.5,
+    0.5,
+    0.5
+   ],
+   "insert": [
+    -1,
+    0,
+    0
+   ],
+   "part": "panels-medium"
+  },
+  {
+   "id": "socket_pointing_1",
+   "slot": "pointing",
+   "accepts": [
+    "pointing"
+   ],
+   "face": "+z",
+   "position": [
+    0.0,
+    0.094,
+    0.0476
+   ],
+   "quaternion": [
+    0.707107,
+    0.0,
+    0.0,
+    0.707107
+   ],
+   "insert": [
+    0,
+    0,
+    1
+   ],
+   "part": "pointing-standard"
+  },
+  {
+   "id": "socket_radio_1",
+   "slot": "radio",
+   "accepts": [
+    "radio"
+   ],
+   "face": "+y",
+   "position": [
+    0.0,
+    0.1637,
+    0.0
+   ],
+   "quaternion": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "insert": [
+    0,
+    1,
+    0
+   ],
+   "part": "radio-standard"
+  }
+ ],
+ "hinges": [
+  {
+   "node": "wing_px_inner",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "stowed": 0,
+   "deployed": 90,
+   "from": 0,
+   "to": 0.6
+  },
+  {
+   "node": "wing_px_outer",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.45,
+   "to": 1
+  },
+  {
+   "node": "wing_nx_inner",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "stowed": 0,
+   "deployed": 90,
+   "from": 0,
+   "to": 0.6
+  },
+  {
+   "node": "wing_nx_outer",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.45,
+   "to": 1
+  },
+  {
+   "node": "antenna_1",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "stowed": 0,
+   "deployed": 90,
+   "from": 0,
+   "to": 0.7
+  },
+  {
+   "node": "antenna_1_tip",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.1,
+   "to": 1
+  },
+  {
+   "node": "antenna_2",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "stowed": 0,
+   "deployed": 90,
+   "from": 0,
+   "to": 0.7
+  },
+  {
+   "node": "antenna_2_tip",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.1,
+   "to": 1
+  }
+ ],
+ "wheels": {
+  "nodes": [
+   "wheel_x",
+   "wheel_y",
+   "wheel_z"
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ]
+ },
+ "leds": {
+  "led_power": "led_green",
+  "led_radio": "led_blue"
+ },
+ "parts": {
+  "battery-medium": {
+   "file": "models/sat/battery-medium.glb",
+   "slot": "battery",
+   "about": "blockout",
+   "triangles": 44,
+   "drawCalls": 1,
+   "bounds": {
+    "min": [
+     -0.034,
+     0.0,
+     -0.034
+    ],
+    "max": [
+     0.034,
+     0.048,
+     0.034
+    ],
+    "size": [
+     0.068,
+     0.048,
+     0.068
+    ]
+   },
+   "nodeTriangles": {
+    "battery_medium": 44
+   }
+  },
+  "camera-standard": {
+   "file": "models/sat/camera-standard.glb",
+   "slot": "camera",
+   "about": "blockout",
+   "triangles": 308,
+   "drawCalls": 6,
+   "bounds": {
+    "min": [
+     -0.041,
+     -0.079,
+     -0.041
+    ],
+    "max": [
+     0.041,
+     0.012,
+     0.041
+    ],
+    "size": [
+     0.082,
+     0.091,
+     0.082
+    ]
+   },
+   "nodeTriangles": {
+    "camera_standard": 132,
+    "screw_1": 44,
+    "screw_2": 44,
+    "screw_3": 44,
+    "screw_4": 44
+   }
+  },
+  "computer-standard": {
+   "file": "models/sat/computer-standard.glb",
+   "slot": "computer",
+   "about": "blockout",
+   "triangles": 88,
+   "drawCalls": 1,
+   "bounds": {
+    "min": [
+     -0.045,
+     0.0072,
+     -0.044
+    ],
+    "max": [
+     0.045,
+     0.0228,
+     0.036
+    ],
+    "size": [
+     0.09,
+     0.0156,
+     0.08
+    ]
+   },
+   "nodeTriangles": {
+    "computer_standard": 88
+   }
+  },
+  "frame-3u": {
+   "file": "models/sat/frame-3u.glb",
+   "about": "blockout",
+   "triangles": 2664,
+   "drawCalls": 7,
+   "bounds": {
+    "min": [
+     -0.05,
+     -0.1703,
+     -0.05
+    ],
+    "max": [
+     0.05,
+     0.1703,
+     0.05
+    ],
+    "size": [
+     0.1,
+     0.3405,
+     0.1
+    ]
+   },
+   "nodeTriangles": {
+    "frame_3u": 1080,
+    "cover_z": 44,
+    "harness": 1452,
+    "led_power": 44,
+    "led_radio": 44,
+    "socket_battery_1": 0,
+    "socket_camera_1": 0,
+    "socket_computer_1": 0,
+    "socket_fuel_1": 0,
+    "socket_panels_1": 0,
+    "socket_panels_2": 0,
+    "socket_pointing_1": 0,
+    "socket_radio_1": 0
+   }
+  },
+  "fuel-small": {
+   "file": "models/sat/fuel-small.glb",
+   "slot": "fuel",
+   "about": "blockout",
+   "triangles": 88,
+   "drawCalls": 1,
+   "bounds": {
+    "min": [
+     -0.035,
+     -0.04,
+     -0.015
+    ],
+    "max": [
+     0.035,
+     0.007,
+     0.015
+    ],
+    "size": [
+     0.07,
+     0.047,
+     0.03
+    ]
+   },
+   "nodeTriangles": {
+    "fuel_small": 88
+   }
+  },
+  "panels-medium": {
+   "file": "models/sat/panels-medium.glb",
+   "slot": "panels",
+   "about": "blockout",
+   "triangles": 176,
+   "drawCalls": 4,
+   "bounds": {
+    "min": [
+     -0.0552,
+     -0.158,
+     -0.039
+    ],
+    "max": [
+     0.0552,
+     0.158,
+     0.0456
+    ],
+    "size": [
+     0.1104,
+     0.316,
+     0.0846
+    ]
+   },
+   "nodeTriangles": {
+    "panels_medium": 0,
+    "wing_px": 0,
+    "wing_px_inner": 44,
+    "wing_px_outer": 44,
+    "wing_nx": 0,
+    "wing_nx_inner": 44,
+    "wing_nx_outer": 44
+   }
+  },
+  "pointing-standard": {
+   "file": "models/sat/pointing-standard.glb",
+   "slot": "pointing",
+   "about": "blockout",
+   "triangles": 176,
+   "drawCalls": 4,
+   "bounds": {
+    "min": [
+     -0.032,
+     -0.08,
+     -0.022
+    ],
+    "max": [
+     0.032,
+     -0.003,
+     0.022
+    ],
+    "size": [
+     0.064,
+     0.077,
+     0.044
+    ]
+   },
+   "nodeTriangles": {
+    "pointing_standard": 44,
+    "wheel_z": 44,
+    "wheel_x": 44,
+    "wheel_y": 44
+   }
+  },
+  "radio-standard": {
+   "file": "models/sat/radio-standard.glb",
+   "slot": "radio",
+   "about": "blockout",
+   "triangles": 264,
+   "drawCalls": 6,
+   "bounds": {
+    "min": [
+     -0.041,
+     -0.027,
+     -0.041
+    ],
+    "max": [
+     0.041,
+     0.0049,
+     0.041
+    ],
+    "size": [
+     0.082,
+     0.0319,
+     0.082
+    ]
+   },
+   "nodeTriangles": {
+    "radio_standard": 88,
+    "antenna_1": 44,
+    "antenna_1_tip": 44,
+    "antenna_2": 44,
+    "antenna_2_tip": 44
+   }
+  },
+  "sat-3u-far": {
+   "file": "models/sat/sat-3u-far.glb",
+   "about": "blockout",
+   "triangles": 220,
+   "drawCalls": 5,
+   "bounds": {
+    "min": [
+     -0.0552,
+     -0.1703,
+     -0.05
+    ],
+    "max": [
+     0.0552,
+     0.1703,
+     0.05
+    ],
+    "size": [
+     0.1104,
+     0.3405,
+     0.1
+    ]
+   },
+   "nodeTriangles": {
+    "sat_3u_far": 44,
+    "wing_px": 0,
+    "wing_px_inner": 44,
+    "wing_px_outer": 44,
+    "wing_nx": 0,
+    "wing_nx_inner": 44,
+    "wing_nx_outer": 44
+   }
+  }
+ }
+}

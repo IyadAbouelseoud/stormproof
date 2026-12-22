@@ -1944,6 +1944,329 @@
     {
       "blenderVersion": "5.3.0",
       "boundsM": {
+        "max": [
+          0.034,
+          0.048,
+          0.034
+        ],
+        "min": [
+          -0.034,
+          0,
+          -0.034
+        ],
+        "size": [
+          0.068,
+          0.048,
+          0.068
+        ]
+      },
+      "bytes": 3108,
+      "bytesUncompressed": 2640,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/battery-medium.glb",
+      "id": "sat-battery-medium",
+      "lane": "satellite",
+      "nodes": [
+        "battery_medium"
+      ],
+      "sha256": "025e6012b359ddc038f28ff7e242df3f577379791f6a30e2cd66f1f88a1d3a3a",
+      "triangles": 44
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.041,
+          0.012,
+          0.041
+        ],
+        "min": [
+          -0.041,
+          -0.079,
+          -0.041
+        ],
+        "size": [
+          0.082,
+          0.091,
+          0.082
+        ]
+      },
+      "bytes": 8112,
+      "bytesUncompressed": 14000,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/camera-standard.glb",
+      "id": "sat-camera-standard",
+      "lane": "satellite",
+      "nodes": [
+        "camera_standard",
+        "screw_1",
+        "screw_2",
+        "screw_3",
+        "screw_4"
+      ],
+      "sha256": "3258e981be6f5ddaa8ce591ee5d330a6dd8ff3e61b67b6806ce747d9a96694b3",
+      "triangles": 308
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.045,
+          0.0228,
+          0.036
+        ],
+        "min": [
+          -0.045,
+          0.0072,
+          -0.044
+        ],
+        "size": [
+          0.09,
+          0.0156,
+          0.08
+        ]
+      },
+      "bytes": 3588,
+      "bytesUncompressed": 4036,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/computer-standard.glb",
+      "id": "sat-computer-standard",
+      "lane": "satellite",
+      "nodes": [
+        "computer_standard"
+      ],
+      "sha256": "cc28095ff642d7df6b13879bcbe343b43e788825ac8686258a1f5bf095600951",
+      "triangles": 88
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.05,
+          0.1703,
+          0.05
+        ],
+        "min": [
+          -0.05,
+          -0.1703,
+          -0.05
+        ],
+        "size": [
+          0.1,
+          0.3405,
+          0.1
+        ]
+      },
+      "bytes": 35440,
+      "bytesUncompressed": 79960,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/frame-3u.glb",
+      "id": "sat-frame-3u",
+      "lane": "satellite",
+      "nodes": [
+        "frame_3u",
+        "cover_z",
+        "harness",
+        "led_power",
+        "led_radio",
+        "socket_battery_1",
+        "socket_camera_1",
+        "socket_computer_1",
+        "socket_fuel_1",
+        "socket_panels_1",
+        "socket_panels_2",
+        "socket_pointing_1",
+        "socket_radio_1"
+      ],
+      "sha256": "a8fc993c4a058d9ce8700c64ed8b3443cebbb2ed9008512aa7addab58324bbc3",
+      "triangles": 2664
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.035,
+          0.007,
+          0.015
+        ],
+        "min": [
+          -0.035,
+          -0.04,
+          -0.015
+        ],
+        "size": [
+          0.07,
+          0.047,
+          0.03
+        ]
+      },
+      "bytes": 3372,
+      "bytesUncompressed": 3856,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/fuel-small.glb",
+      "id": "sat-fuel-small",
+      "lane": "satellite",
+      "nodes": [
+        "fuel_small"
+      ],
+      "sha256": "f553b66c5bbcf70f8609feb5b8a253e1f115976cc13f213d462f72395fde5e29",
+      "triangles": 88
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.0552,
+          0.158,
+          0.0456
+        ],
+        "min": [
+          -0.0552,
+          -0.158,
+          -0.039
+        ],
+        "size": [
+          0.1104,
+          0.316,
+          0.0846
+        ]
+      },
+      "bytes": 6868,
+      "bytesUncompressed": 8916,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/panels-medium.glb",
+      "id": "sat-panels-medium",
+      "lane": "satellite",
+      "nodes": [
+        "panels_medium",
+        "wing_px",
+        "wing_px_inner",
+        "wing_px_outer",
+        "wing_nx",
+        "wing_nx_inner",
+        "wing_nx_outer"
+      ],
+      "sha256": "d9449700b8667b4cb3ddab8bec0e072c67d6483010775fe635a2dc0f603f3d14",
+      "triangles": 176
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.032,
+          -0.003,
+          0.022
+        ],
+        "min": [
+          -0.032,
+          -0.08,
+          -0.022
+        ],
+        "size": [
+          0.064,
+          0.077,
+          0.044
+        ]
+      },
+      "bytes": 6204,
+      "bytesUncompressed": 8452,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/pointing-standard.glb",
+      "id": "sat-pointing-standard",
+      "lane": "satellite",
+      "nodes": [
+        "pointing_standard",
+        "wheel_z",
+        "wheel_x",
+        "wheel_y"
+      ],
+      "sha256": "53f218cd68292d1f32dbb555c2b3312b416ef1f5a67bfc388c368b6361cd7767",
+      "triangles": 176
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.041,
+          0.0049,
+          0.041
+        ],
+        "min": [
+          -0.041,
+          -0.027,
+          -0.041
+        ],
+        "size": [
+          0.082,
+          0.0319,
+          0.082
+        ]
+      },
+      "bytes": 9164,
+      "bytesUncompressed": 12468,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/radio-standard.glb",
+      "id": "sat-radio-standard",
+      "lane": "satellite",
+      "nodes": [
+        "radio_standard",
+        "antenna_1",
+        "antenna_1_tip",
+        "antenna_2",
+        "antenna_2_tip"
+      ],
+      "sha256": "fe4329819ec3133388d1b3e87b4d8e95800f6b5ddf1f0b65ef3f6ba176b2c4b3",
+      "triangles": 264
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.0552,
+          0.1703,
+          0.05
+        ],
+        "min": [
+          -0.0552,
+          -0.1703,
+          -0.05
+        ],
+        "size": [
+          0.1104,
+          0.3405,
+          0.1
+        ]
+      },
+      "bytes": 8232,
+      "bytesUncompressed": 10876,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "sat/sat-3u-far.glb",
+      "id": "sat-sat-3u-far",
+      "lane": "satellite",
+      "nodes": [
+        "sat_3u_far",
+        "wing_px",
+        "wing_px_inner",
+        "wing_px_outer",
+        "wing_nx",
+        "wing_nx_inner",
+        "wing_nx_outer"
+      ],
+      "sha256": "03ab31e65fd410de2d03d526b849548d0b016369e5d5681bc93b72bf8f4c0a20",
+      "triangles": 220
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
         "deployed": {
           "max": [
             0.1427,
