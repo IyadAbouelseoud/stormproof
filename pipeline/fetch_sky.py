@@ -187,6 +187,8 @@ def sun() -> None:
                 if bad:
                     faults.append(f"{wl} {taken}: {bad}")
                     continue
+                if taken[:10] != day:
+                    faults.append(f"{wl} {day}: no picture that day, used {taken[:10]}")
                 if taken[:10] not in done:
                     done.add(taken[:10])
                     rel = f"{wl}/{taken[:10]}.webp"

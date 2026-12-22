@@ -1,0 +1,2824 @@
+{
+ "source": "Helioviewer.org API v2, takeScreenshot",
+ "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams, via Helioviewer.org",
+ "terms": "https://sdo.gsfc.nasa.gov/data/rules.php",
+ "view": "Solar north up, east limb on the left, Sun centred. 171: 2457.6 arcsec across (disc about 78% of the width), SDO/AIA 171 angstrom in its customary gold false colour. hmi: 2048 arcsec across (disc about 94%), SDO/HMI continuum, grey.",
+ "date": "'taken' is the time of the picture itself, UTC",
+ "retrieved": "2026-12-23",
+ "replaced": [
+  "171 2026-03-15: no picture that day, used 2026-03-13",
+  "171 2026-03-19: no picture that day, used 2026-03-20",
+  "171 2026-03-21: no picture that day, used 2026-03-20",
+  "hmi 2018-02-15: no picture that day, used 2018-02-14"
+ ],
+ "files": [
+  {
+   "file": "171/2015-01-05.webp",
+   "taken": "2015-01-05T11:59:47Z",
+   "for": "before-storm",
+   "asked": "2015-01-05",
+   "bytes": 41754,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-01-05T11%3A59%3A47Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-01-06.webp",
+   "taken": "2015-01-06T12:00:11Z",
+   "for": "before-storm",
+   "asked": "2015-01-06",
+   "bytes": 41784,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-01-06T12%3A00%3A11Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-01-07.webp",
+   "taken": "2015-01-07T12:00:11Z",
+   "for": "storm",
+   "asked": "2015-01-07",
+   "bytes": 42690,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-01-07T12%3A00%3A11Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-01-15.webp",
+   "taken": "2015-01-15T11:59:59Z",
+   "for": "month",
+   "asked": "2015-01-15",
+   "bytes": 45240,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-01-15T11%3A59%3A59Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-02-15.webp",
+   "taken": "2015-02-15T12:00:11Z",
+   "for": "month",
+   "asked": "2015-02-15",
+   "bytes": 42280,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-02-15T12%3A00%3A11Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-03-15.webp",
+   "taken": "2015-03-15T12:00:11Z",
+   "for": "month",
+   "asked": "2015-03-15",
+   "bytes": 40054,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-03-15T12%3A00%3A11Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-03-16.webp",
+   "taken": "2015-03-16T11:59:59Z",
+   "for": "before-storm",
+   "asked": "2015-03-16",
+   "bytes": 39912,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-03-16T11%3A59%3A59Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-03-17.webp",
+   "taken": "2015-03-17T11:59:47Z",
+   "for": "storm",
+   "asked": "2015-03-17",
+   "bytes": 39320,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-03-17T11%3A59%3A47Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-04-15.webp",
+   "taken": "2015-04-15T11:59:59Z",
+   "for": "month",
+   "asked": "2015-04-15",
+   "bytes": 43148,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-04-15T11%3A59%3A59Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-05-15.webp",
+   "taken": "2015-05-15T12:00:11Z",
+   "for": "month",
+   "asked": "2015-05-15",
+   "bytes": 45318,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-05-15T12%3A00%3A11Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-06-15.webp",
+   "taken": "2015-06-15T11:59:59Z",
+   "for": "month",
+   "asked": "2015-06-15",
+   "bytes": 42914,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-06-15T11%3A59%3A59Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-06-20.webp",
+   "taken": "2015-06-20T11:59:47Z",
+   "for": "before-storm",
+   "asked": "2015-06-20",
+   "bytes": 40842,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-06-20T11%3A59%3A47Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-06-21.webp",
+   "taken": "2015-06-21T11:59:59Z",
+   "for": "before-storm",
+   "asked": "2015-06-21",
+   "bytes": 40914,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-06-21T11%3A59%3A59Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-06-22.webp",
+   "taken": "2015-06-22T11:59:47Z",
+   "for": "storm",
+   "asked": "2015-06-22",
+   "bytes": 40578,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-06-22T11%3A59%3A47Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-07-15.webp",
+   "taken": "2015-07-15T11:59:58Z",
+   "for": "month",
+   "asked": "2015-07-15",
+   "bytes": 41246,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-07-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-08-13.webp",
+   "taken": "2015-08-13T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2015-08-13",
+   "bytes": 36958,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-08-13T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-08-14.webp",
+   "taken": "2015-08-14T11:59:46Z",
+   "for": "before-storm",
+   "asked": "2015-08-14",
+   "bytes": 36662,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-08-14T11%3A59%3A46Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-08-15.webp",
+   "taken": "2015-08-15T11:59:46Z",
+   "for": "storm",
+   "asked": "2015-08-15",
+   "bytes": 36834,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-08-15T11%3A59%3A46Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-09.webp",
+   "taken": "2015-09-09T11:59:58Z",
+   "for": "before-storm",
+   "asked": "2015-09-09",
+   "bytes": 36366,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-09T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-10.webp",
+   "taken": "2015-09-10T11:59:46Z",
+   "for": "before-storm",
+   "asked": "2015-09-10",
+   "bytes": 36306,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-10T11%3A59%3A46Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-11.webp",
+   "taken": "2015-09-11T12:00:10Z",
+   "for": "storm",
+   "asked": "2015-09-11",
+   "bytes": 36510,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-11T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-15.webp",
+   "taken": "2015-09-15T12:00:10Z",
+   "for": "month",
+   "asked": "2015-09-15",
+   "bytes": 36760,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-15T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-18.webp",
+   "taken": "2015-09-18T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2015-09-18",
+   "bytes": 37128,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-18T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-19.webp",
+   "taken": "2015-09-19T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2015-09-19",
+   "bytes": 37512,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-19T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-09-20.webp",
+   "taken": "2015-09-20T12:00:10Z",
+   "for": "storm",
+   "asked": "2015-09-20",
+   "bytes": 38586,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-20T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-10-05.webp",
+   "taken": "2015-10-05T11:59:46Z",
+   "for": "before-storm",
+   "asked": "2015-10-05",
+   "bytes": 36242,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-10-05T11%3A59%3A46Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-10-06.webp",
+   "taken": "2015-10-06T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2015-10-06",
+   "bytes": 35818,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-10-06T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-10-07.webp",
+   "taken": "2015-10-07T12:00:10Z",
+   "for": "storm",
+   "asked": "2015-10-07",
+   "bytes": 34710,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-10-07T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-10-15.webp",
+   "taken": "2015-10-15T11:59:58Z",
+   "for": "month",
+   "asked": "2015-10-15",
+   "bytes": 39168,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-10-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-11-15.webp",
+   "taken": "2015-11-15T12:00:10Z",
+   "for": "month",
+   "asked": "2015-11-15",
+   "bytes": 40574,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-11-15T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2015-12-15.webp",
+   "taken": "2015-12-15T12:00:10Z",
+   "for": "month",
+   "asked": "2015-12-15",
+   "bytes": 40528,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-12-15T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-01-15.webp",
+   "taken": "2016-01-15T11:59:46Z",
+   "for": "month",
+   "asked": "2016-01-15",
+   "bytes": 38768,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-01-15T11%3A59%3A46Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-02-15.webp",
+   "taken": "2016-02-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-02-15",
+   "bytes": 39014,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-02-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-03-05.webp",
+   "taken": "2016-03-05T11:59:58Z",
+   "for": "before-storm",
+   "asked": "2016-03-05",
+   "bytes": 38120,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-03-05T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-03-06.webp",
+   "taken": "2016-03-06T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2016-03-06",
+   "bytes": 37628,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-03-06T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-03-07.webp",
+   "taken": "2016-03-07T11:59:58Z",
+   "for": "storm",
+   "asked": "2016-03-07",
+   "bytes": 36590,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-03-07T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-03-15.webp",
+   "taken": "2016-03-15T12:00:10Z",
+   "for": "month",
+   "asked": "2016-03-15",
+   "bytes": 37334,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-03-15T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-04-15.webp",
+   "taken": "2016-04-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-04-15",
+   "bytes": 36058,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-04-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-05-06.webp",
+   "taken": "2016-05-06T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2016-05-06",
+   "bytes": 36694,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-05-06T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-05-07.webp",
+   "taken": "2016-05-07T12:00:10Z",
+   "for": "before-storm",
+   "asked": "2016-05-07",
+   "bytes": 36004,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-05-07T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-05-08.webp",
+   "taken": "2016-05-08T12:00:10Z",
+   "for": "storm",
+   "asked": "2016-05-08",
+   "bytes": 35696,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-05-08T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-05-15.webp",
+   "taken": "2016-05-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-05-15",
+   "bytes": 36852,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-05-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-06-15.webp",
+   "taken": "2016-06-15T11:59:46Z",
+   "for": "month",
+   "asked": "2016-06-15",
+   "bytes": 35440,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-06-15T11%3A59%3A46Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-07-15.webp",
+   "taken": "2016-07-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-07-15",
+   "bytes": 36524,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-07-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-08-15.webp",
+   "taken": "2016-08-15T12:00:10Z",
+   "for": "month",
+   "asked": "2016-08-15",
+   "bytes": 35108,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-08-15T12%3A00%3A10Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-09-15.webp",
+   "taken": "2016-09-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-09-15",
+   "bytes": 33604,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-09-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-10-15.webp",
+   "taken": "2016-10-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-10-15",
+   "bytes": 33448,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-10-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-10-23.webp",
+   "taken": "2016-10-23T11:59:58Z",
+   "for": "before-storm",
+   "asked": "2016-10-23",
+   "bytes": 31380,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-10-23T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-10-24.webp",
+   "taken": "2016-10-24T11:59:58Z",
+   "for": "before-storm",
+   "asked": "2016-10-24",
+   "bytes": 30594,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-10-24T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-10-25.webp",
+   "taken": "2016-10-25T11:59:58Z",
+   "for": "storm",
+   "asked": "2016-10-25",
+   "bytes": 30946,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-10-25T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-11-15.webp",
+   "taken": "2016-11-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-11-15",
+   "bytes": 31706,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-11-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2016-12-15.webp",
+   "taken": "2016-12-15T11:59:58Z",
+   "for": "month",
+   "asked": "2016-12-15",
+   "bytes": 29352,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-12-15T11%3A59%3A58Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-01-15.webp",
+   "taken": "2017-01-15T11:59:57Z",
+   "for": "month",
+   "asked": "2017-01-15",
+   "bytes": 30312,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-01-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-02-15.webp",
+   "taken": "2017-02-15T11:59:57Z",
+   "for": "month",
+   "asked": "2017-02-15",
+   "bytes": 29978,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-02-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-03-15.webp",
+   "taken": "2017-03-15T11:59:57Z",
+   "for": "month",
+   "asked": "2017-03-15",
+   "bytes": 28184,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-03-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-04-15.webp",
+   "taken": "2017-04-15T11:59:57Z",
+   "for": "month",
+   "asked": "2017-04-15",
+   "bytes": 29764,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-04-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-05-15.webp",
+   "taken": "2017-05-15T12:00:09Z",
+   "for": "month",
+   "asked": "2017-05-15",
+   "bytes": 28692,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-05-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-05-26.webp",
+   "taken": "2017-05-26T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2017-05-26",
+   "bytes": 30132,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-05-26T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-05-27.webp",
+   "taken": "2017-05-27T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2017-05-27",
+   "bytes": 29890,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-05-27T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-05-28.webp",
+   "taken": "2017-05-28T11:59:57Z",
+   "for": "storm",
+   "asked": "2017-05-28",
+   "bytes": 29750,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-05-28T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-06-15.webp",
+   "taken": "2017-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2017-06-15",
+   "bytes": 31740,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-07-15.webp",
+   "taken": "2017-07-15T11:59:57Z",
+   "for": "month",
+   "asked": "2017-07-15",
+   "bytes": 31352,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-07-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-08-15.webp",
+   "taken": "2017-08-15T11:59:45Z",
+   "for": "month",
+   "asked": "2017-08-15",
+   "bytes": 29612,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-08-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-06.webp",
+   "taken": "2017-09-06T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2017-09-06",
+   "bytes": 35470,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-06T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-07.webp",
+   "taken": "2017-09-07T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2017-09-07",
+   "bytes": 34676,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-07T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-08.webp",
+   "taken": "2017-09-08T11:59:45Z",
+   "for": "storm",
+   "asked": "2017-09-08",
+   "bytes": 33640,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-08T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-15.webp",
+   "taken": "2017-09-15T12:00:09Z",
+   "for": "month",
+   "asked": "2017-09-15",
+   "bytes": 28128,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-26.webp",
+   "taken": "2017-09-26T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2017-09-26",
+   "bytes": 33754,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-26T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-27.webp",
+   "taken": "2017-09-27T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2017-09-27",
+   "bytes": 32782,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-27T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-09-28.webp",
+   "taken": "2017-09-28T11:59:45Z",
+   "for": "storm",
+   "asked": "2017-09-28",
+   "bytes": 32816,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-28T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-10-15.webp",
+   "taken": "2017-10-15T11:59:45Z",
+   "for": "month",
+   "asked": "2017-10-15",
+   "bytes": 27694,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-10-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-11-15.webp",
+   "taken": "2017-11-15T11:59:45Z",
+   "for": "month",
+   "asked": "2017-11-15",
+   "bytes": 29284,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-11-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2017-12-15.webp",
+   "taken": "2017-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2017-12-15",
+   "bytes": 27554,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-01-15.webp",
+   "taken": "2018-01-15T11:59:45Z",
+   "for": "month",
+   "asked": "2018-01-15",
+   "bytes": 29168,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-01-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-02-15.webp",
+   "taken": "2018-02-15T11:59:45Z",
+   "for": "month",
+   "asked": "2018-02-15",
+   "bytes": 28040,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-02-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-03-15.webp",
+   "taken": "2018-03-15T11:59:45Z",
+   "for": "month",
+   "asked": "2018-03-15",
+   "bytes": 25906,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-03-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-04-15.webp",
+   "taken": "2018-04-15T11:59:45Z",
+   "for": "month",
+   "asked": "2018-04-15",
+   "bytes": 25856,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-04-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-05-15.webp",
+   "taken": "2018-05-15T11:59:57Z",
+   "for": "month",
+   "asked": "2018-05-15",
+   "bytes": 26492,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-05-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-06-15.webp",
+   "taken": "2018-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2018-06-15",
+   "bytes": 26996,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-07-15.webp",
+   "taken": "2018-07-15T11:59:45Z",
+   "for": "month",
+   "asked": "2018-07-15",
+   "bytes": 28182,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-07-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-08-15.webp",
+   "taken": "2018-08-15T11:59:57Z",
+   "for": "month",
+   "asked": "2018-08-15",
+   "bytes": 27360,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-08-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-08-24.webp",
+   "taken": "2018-08-24T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2018-08-24",
+   "bytes": 25666,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-08-24T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-08-25.webp",
+   "taken": "2018-08-25T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2018-08-25",
+   "bytes": 26962,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-08-25T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-08-26.webp",
+   "taken": "2018-08-26T11:59:45Z",
+   "for": "storm",
+   "asked": "2018-08-26",
+   "bytes": 25618,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-08-26T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-09-15.webp",
+   "taken": "2018-09-15T11:59:45Z",
+   "for": "month",
+   "asked": "2018-09-15",
+   "bytes": 25950,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-09-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-10-15.webp",
+   "taken": "2018-10-15T12:00:09Z",
+   "for": "month",
+   "asked": "2018-10-15",
+   "bytes": 25368,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-10-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-11-15.webp",
+   "taken": "2018-11-15T11:59:57Z",
+   "for": "month",
+   "asked": "2018-11-15",
+   "bytes": 24444,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-11-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2018-12-15.webp",
+   "taken": "2018-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2018-12-15",
+   "bytes": 24122,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-01-15.webp",
+   "taken": "2019-01-15T11:59:45Z",
+   "for": "month",
+   "asked": "2019-01-15",
+   "bytes": 23906,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-01-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-02-15.webp",
+   "taken": "2019-02-15T11:59:57Z",
+   "for": "month",
+   "asked": "2019-02-15",
+   "bytes": 25376,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-02-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-03-15.webp",
+   "taken": "2019-03-15T11:59:45Z",
+   "for": "month",
+   "asked": "2019-03-15",
+   "bytes": 25448,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-03-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-04-15.webp",
+   "taken": "2019-04-15T10:57:09Z",
+   "for": "month",
+   "asked": "2019-04-15",
+   "bytes": 27128,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-04-15T10%3A57%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-05-12.webp",
+   "taken": "2019-05-12T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2019-05-12",
+   "bytes": 27418,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-05-12T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-05-13.webp",
+   "taken": "2019-05-13T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2019-05-13",
+   "bytes": 27440,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-05-13T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-05-14.webp",
+   "taken": "2019-05-14T12:00:09Z",
+   "for": "storm",
+   "asked": "2019-05-14",
+   "bytes": 27426,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-05-14T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-05-15.webp",
+   "taken": "2019-05-15T11:59:57Z",
+   "for": "month",
+   "asked": "2019-05-15",
+   "bytes": 26858,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-05-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-06-15.webp",
+   "taken": "2019-06-15T11:59:45Z",
+   "for": "month",
+   "asked": "2019-06-15",
+   "bytes": 23888,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-06-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-07-15.webp",
+   "taken": "2019-07-15T12:00:09Z",
+   "for": "month",
+   "asked": "2019-07-15",
+   "bytes": 24066,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-07-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-08-15.webp",
+   "taken": "2019-08-15T11:59:45Z",
+   "for": "month",
+   "asked": "2019-08-15",
+   "bytes": 24124,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-08-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-09-15.webp",
+   "taken": "2019-09-15T11:59:45Z",
+   "for": "month",
+   "asked": "2019-09-15",
+   "bytes": 23874,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-09-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-10-15.webp",
+   "taken": "2019-10-15T12:00:09Z",
+   "for": "month",
+   "asked": "2019-10-15",
+   "bytes": 23680,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-10-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-11-15.webp",
+   "taken": "2019-11-15T11:59:57Z",
+   "for": "month",
+   "asked": "2019-11-15",
+   "bytes": 24486,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-11-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2019-12-15.webp",
+   "taken": "2019-12-15T11:59:57Z",
+   "for": "month",
+   "asked": "2019-12-15",
+   "bytes": 24006,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-12-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-01-15.webp",
+   "taken": "2020-01-15T11:59:45Z",
+   "for": "month",
+   "asked": "2020-01-15",
+   "bytes": 24158,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-01-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-02-15.webp",
+   "taken": "2020-02-15T11:59:57Z",
+   "for": "month",
+   "asked": "2020-02-15",
+   "bytes": 23162,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-02-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-03-15.webp",
+   "taken": "2020-03-15T11:59:57Z",
+   "for": "month",
+   "asked": "2020-03-15",
+   "bytes": 23474,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-03-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-04-15.webp",
+   "taken": "2020-04-15T12:00:09Z",
+   "for": "month",
+   "asked": "2020-04-15",
+   "bytes": 23452,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-04-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-05-15.webp",
+   "taken": "2020-05-15T11:59:45Z",
+   "for": "month",
+   "asked": "2020-05-15",
+   "bytes": 24332,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-05-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-06-15.webp",
+   "taken": "2020-06-15T11:59:45Z",
+   "for": "month",
+   "asked": "2020-06-15",
+   "bytes": 25422,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-06-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-07-15.webp",
+   "taken": "2020-07-15T12:00:09Z",
+   "for": "month",
+   "asked": "2020-07-15",
+   "bytes": 24334,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-07-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-08-15.webp",
+   "taken": "2020-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2020-08-15",
+   "bytes": 25976,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-09-15.webp",
+   "taken": "2020-09-15T11:59:45Z",
+   "for": "month",
+   "asked": "2020-09-15",
+   "bytes": 23720,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-09-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-10-15.webp",
+   "taken": "2020-10-15T11:59:45Z",
+   "for": "month",
+   "asked": "2020-10-15",
+   "bytes": 24358,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-10-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-11-15.webp",
+   "taken": "2020-11-15T11:59:45Z",
+   "for": "month",
+   "asked": "2020-11-15",
+   "bytes": 28036,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-11-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2020-12-15.webp",
+   "taken": "2020-12-15T11:59:57Z",
+   "for": "month",
+   "asked": "2020-12-15",
+   "bytes": 26752,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-12-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-01-15.webp",
+   "taken": "2021-01-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-01-15",
+   "bytes": 25796,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-01-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-02-15.webp",
+   "taken": "2021-02-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-02-15",
+   "bytes": 25750,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-02-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-03-15.webp",
+   "taken": "2021-03-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-03-15",
+   "bytes": 27652,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-03-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-04-15.webp",
+   "taken": "2021-04-15T11:59:45Z",
+   "for": "month",
+   "asked": "2021-04-15",
+   "bytes": 28312,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-04-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-05-10.webp",
+   "taken": "2021-05-10T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2021-05-10",
+   "bytes": 27782,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-05-10T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-05-11.webp",
+   "taken": "2021-05-11T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2021-05-11",
+   "bytes": 27728,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-05-11T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-05-12.webp",
+   "taken": "2021-05-12T11:59:45Z",
+   "for": "storm",
+   "asked": "2021-05-12",
+   "bytes": 28236,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-05-12T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-05-15.webp",
+   "taken": "2021-05-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-05-15",
+   "bytes": 27224,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-05-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-06-15.webp",
+   "taken": "2021-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-06-15",
+   "bytes": 29322,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-07-15.webp",
+   "taken": "2021-07-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-07-15",
+   "bytes": 27432,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-07-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-08-15.webp",
+   "taken": "2021-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-08-15",
+   "bytes": 28704,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-09-15.webp",
+   "taken": "2021-09-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-09-15",
+   "bytes": 29026,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-09-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-10-15.webp",
+   "taken": "2021-10-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-10-15",
+   "bytes": 29392,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-10-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-11-02.webp",
+   "taken": "2021-11-02T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2021-11-02",
+   "bytes": 32418,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-11-02T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-11-03.webp",
+   "taken": "2021-11-03T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2021-11-03",
+   "bytes": 32268,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-11-03T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-11-04.webp",
+   "taken": "2021-11-04T12:00:09Z",
+   "for": "storm",
+   "asked": "2021-11-04",
+   "bytes": 32956,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-11-04T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-11-15.webp",
+   "taken": "2021-11-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-11-15",
+   "bytes": 29214,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-11-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2021-12-15.webp",
+   "taken": "2021-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2021-12-15",
+   "bytes": 30968,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-01-15.webp",
+   "taken": "2022-01-15T11:57:45Z",
+   "for": "month",
+   "asked": "2022-01-15",
+   "bytes": 36776,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-01-15T11%3A57%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-02-15.webp",
+   "taken": "2022-02-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-02-15",
+   "bytes": 36230,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-02-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-03-15.webp",
+   "taken": "2022-03-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-03-15",
+   "bytes": 35672,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-03-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-04-08.webp",
+   "taken": "2022-04-08T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2022-04-08",
+   "bytes": 37846,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-04-08T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-04-09.webp",
+   "taken": "2022-04-09T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2022-04-09",
+   "bytes": 37964,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-04-09T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-04-10.webp",
+   "taken": "2022-04-10T12:00:09Z",
+   "for": "storm",
+   "asked": "2022-04-10",
+   "bytes": 37568,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-04-10T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-04-15.webp",
+   "taken": "2022-04-15T11:59:57Z",
+   "for": "month",
+   "asked": "2022-04-15",
+   "bytes": 35996,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-04-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-05-15.webp",
+   "taken": "2022-05-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-05-15",
+   "bytes": 37192,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-05-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-06-15.webp",
+   "taken": "2022-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-06-15",
+   "bytes": 38780,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-07-15.webp",
+   "taken": "2022-07-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-07-15",
+   "bytes": 40716,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-07-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-08-15.webp",
+   "taken": "2022-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-08-15",
+   "bytes": 40132,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-09-15.webp",
+   "taken": "2022-09-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-09-15",
+   "bytes": 37696,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-09-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-10-15.webp",
+   "taken": "2022-10-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-10-15",
+   "bytes": 37512,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-10-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-11-15.webp",
+   "taken": "2022-11-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-11-15",
+   "bytes": 37882,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-11-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2022-12-15.webp",
+   "taken": "2022-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2022-12-15",
+   "bytes": 41460,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-01-15.webp",
+   "taken": "2023-01-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-01-15",
+   "bytes": 45158,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-01-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-02-15.webp",
+   "taken": "2023-02-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-02-15",
+   "bytes": 42434,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-02-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-02-25.webp",
+   "taken": "2023-02-25T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2023-02-25",
+   "bytes": 40564,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-02-25T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-02-26.webp",
+   "taken": "2023-02-26T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-02-26",
+   "bytes": 40068,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-02-26T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-02-27.webp",
+   "taken": "2023-02-27T12:00:09Z",
+   "for": "storm",
+   "asked": "2023-02-27",
+   "bytes": 39558,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-02-27T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-03-15.webp",
+   "taken": "2023-03-15T11:59:45Z",
+   "for": "month",
+   "asked": "2023-03-15",
+   "bytes": 41212,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-03-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-03-22.webp",
+   "taken": "2023-03-22T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-03-22",
+   "bytes": 40614,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-03-22T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-03-23.webp",
+   "taken": "2023-03-23T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-03-23",
+   "bytes": 40514,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-03-23T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-03-24.webp",
+   "taken": "2023-03-24T11:59:57Z",
+   "for": "storm",
+   "asked": "2023-03-24",
+   "bytes": 39768,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-03-24T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-04-15.webp",
+   "taken": "2023-04-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-04-15",
+   "bytes": 42880,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-04-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-04-21.webp",
+   "taken": "2023-04-21T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-04-21",
+   "bytes": 40552,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-04-21T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-04-22.webp",
+   "taken": "2023-04-22T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-04-22",
+   "bytes": 41314,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-04-22T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-04-23.webp",
+   "taken": "2023-04-23T11:59:45Z",
+   "for": "storm",
+   "asked": "2023-04-23",
+   "bytes": 40538,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-04-23T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-05-15.webp",
+   "taken": "2023-05-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-05-15",
+   "bytes": 41386,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-05-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-06-15.webp",
+   "taken": "2023-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-06-15",
+   "bytes": 42422,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-07-15.webp",
+   "taken": "2023-07-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-07-15",
+   "bytes": 43116,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-07-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-08-15.webp",
+   "taken": "2023-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-08-15",
+   "bytes": 44900,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-09-15.webp",
+   "taken": "2023-09-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-09-15",
+   "bytes": 42774,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-09-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-10-15.webp",
+   "taken": "2023-10-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-10-15",
+   "bytes": 43494,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-10-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-11-03.webp",
+   "taken": "2023-11-03T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-11-03",
+   "bytes": 44068,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-03T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-11-04.webp",
+   "taken": "2023-11-04T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-11-04",
+   "bytes": 42966,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-04T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-11-05.webp",
+   "taken": "2023-11-05T11:59:57Z",
+   "for": "storm",
+   "asked": "2023-11-05",
+   "bytes": 42958,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-05T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-11-15.webp",
+   "taken": "2023-11-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-11-15",
+   "bytes": 39918,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-11-29.webp",
+   "taken": "2023-11-29T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-11-29",
+   "bytes": 44118,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-29T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-11-30.webp",
+   "taken": "2023-11-30T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2023-11-30",
+   "bytes": 43740,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-30T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-12-01.webp",
+   "taken": "2023-12-01T12:00:09Z",
+   "for": "storm",
+   "asked": "2023-12-01",
+   "bytes": 43688,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-12-01T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2023-12-15.webp",
+   "taken": "2023-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2023-12-15",
+   "bytes": 40894,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-01-15.webp",
+   "taken": "2024-01-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-01-15",
+   "bytes": 43762,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-01-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-02-15.webp",
+   "taken": "2024-02-15T11:59:45Z",
+   "for": "month",
+   "asked": "2024-02-15",
+   "bytes": 42050,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-02-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-03-15.webp",
+   "taken": "2024-03-15T11:59:57Z",
+   "for": "month",
+   "asked": "2024-03-15",
+   "bytes": 40950,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-03-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-03-22.webp",
+   "taken": "2024-03-22T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-03-22",
+   "bytes": 44130,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-03-22T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-03-23.webp",
+   "taken": "2024-03-23T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-03-23",
+   "bytes": 44274,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-03-23T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-03-24.webp",
+   "taken": "2024-03-24T12:00:09Z",
+   "for": "storm",
+   "asked": "2024-03-24",
+   "bytes": 42614,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-03-24T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-04-15.webp",
+   "taken": "2024-04-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-04-15",
+   "bytes": 43588,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-04-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-04-17.webp",
+   "taken": "2024-04-17T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-04-17",
+   "bytes": 43690,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-04-17T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-04-18.webp",
+   "taken": "2024-04-18T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-04-18",
+   "bytes": 43788,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-04-18T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-04-19.webp",
+   "taken": "2024-04-19T12:00:09Z",
+   "for": "storm",
+   "asked": "2024-04-19",
+   "bytes": 44316,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-04-19T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-05-09.webp",
+   "taken": "2024-05-09T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-05-09",
+   "bytes": 44694,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-05-09T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-05-10.webp",
+   "taken": "2024-05-10T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-05-10",
+   "bytes": 45592,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-05-10T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-05-11.webp",
+   "taken": "2024-05-11T11:59:57Z",
+   "for": "storm",
+   "asked": "2024-05-11",
+   "bytes": 45818,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-05-11T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-05-15.webp",
+   "taken": "2024-05-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-05-15",
+   "bytes": 46666,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-05-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-06-15.webp",
+   "taken": "2024-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-06-15",
+   "bytes": 45384,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-06-26.webp",
+   "taken": "2024-06-26T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-06-26",
+   "bytes": 44780,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-06-26T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-06-27.webp",
+   "taken": "2024-06-27T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-06-27",
+   "bytes": 44332,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-06-27T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-06-28.webp",
+   "taken": "2024-06-28T12:00:09Z",
+   "for": "storm",
+   "asked": "2024-06-28",
+   "bytes": 44742,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-06-28T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-07-15.webp",
+   "taken": "2024-07-15T11:59:57Z",
+   "for": "month",
+   "asked": "2024-07-15",
+   "bytes": 46094,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-07-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-08-10.webp",
+   "taken": "2024-08-10T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-08-10",
+   "bytes": 48122,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-08-10T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-08-11.webp",
+   "taken": "2024-08-11T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-08-11",
+   "bytes": 48886,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-08-11T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-08-12.webp",
+   "taken": "2024-08-12T12:00:09Z",
+   "for": "storm",
+   "asked": "2024-08-12",
+   "bytes": 48844,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-08-12T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-08-15.webp",
+   "taken": "2024-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-08-15",
+   "bytes": 47434,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-09-10.webp",
+   "taken": "2024-09-10T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2024-09-10",
+   "bytes": 46624,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-10T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-09-11.webp",
+   "taken": "2024-09-11T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-09-11",
+   "bytes": 46184,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-11T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-09-12.webp",
+   "taken": "2024-09-12T12:00:09Z",
+   "for": "storm",
+   "asked": "2024-09-12",
+   "bytes": 46392,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-12T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-09-15.webp",
+   "taken": "2024-09-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-09-15",
+   "bytes": 44514,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-09-16.webp",
+   "taken": "2024-09-16T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-09-16",
+   "bytes": 44616,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-16T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-09-17.webp",
+   "taken": "2024-09-17T11:59:57Z",
+   "for": "storm",
+   "asked": "2024-09-17",
+   "bytes": 44418,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-17T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-06.webp",
+   "taken": "2024-10-06T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2024-10-06",
+   "bytes": 46878,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-06T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-07.webp",
+   "taken": "2024-10-07T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-10-07",
+   "bytes": 46332,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-07T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-08.webp",
+   "taken": "2024-10-08T11:59:57Z",
+   "for": "storm",
+   "asked": "2024-10-08",
+   "bytes": 45640,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-08T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-09.webp",
+   "taken": "2024-10-09T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2024-10-09",
+   "bytes": 45282,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-09T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-10.webp",
+   "taken": "2024-10-10T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2024-10-10",
+   "bytes": 44844,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-10T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-11.webp",
+   "taken": "2024-10-11T11:59:57Z",
+   "for": "storm",
+   "asked": "2024-10-11",
+   "bytes": 43734,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-11T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-10-15.webp",
+   "taken": "2024-10-15T11:59:57Z",
+   "for": "month",
+   "asked": "2024-10-15",
+   "bytes": 43556,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-11-15.webp",
+   "taken": "2024-11-15T12:00:09Z",
+   "for": "month",
+   "asked": "2024-11-15",
+   "bytes": 42056,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-11-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-12-15.webp",
+   "taken": "2024-12-15T11:59:57Z",
+   "for": "month",
+   "asked": "2024-12-15",
+   "bytes": 41444,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-12-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-12-30.webp",
+   "taken": "2024-12-30T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-12-30",
+   "bytes": 45736,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-12-30T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2024-12-31.webp",
+   "taken": "2024-12-31T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2024-12-31",
+   "bytes": 45264,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-12-31T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-01-01.webp",
+   "taken": "2025-01-01T12:00:09Z",
+   "for": "storm",
+   "asked": "2025-01-01",
+   "bytes": 45980,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-01-01T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-01-15.webp",
+   "taken": "2025-01-15T11:59:45Z",
+   "for": "month",
+   "asked": "2025-01-15",
+   "bytes": 43428,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-01-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-02-15.webp",
+   "taken": "2025-02-15T12:00:09Z",
+   "for": "month",
+   "asked": "2025-02-15",
+   "bytes": 43462,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-02-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-03-15.webp",
+   "taken": "2025-03-15T11:59:45Z",
+   "for": "month",
+   "asked": "2025-03-15",
+   "bytes": 46292,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-03-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-04-14.webp",
+   "taken": "2025-04-14T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2025-04-14",
+   "bytes": 43206,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-04-14T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-04-15.webp",
+   "taken": "2025-04-15T11:59:57Z",
+   "for": "month",
+   "asked": "2025-04-15",
+   "bytes": 42776,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-04-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-04-16.webp",
+   "taken": "2025-04-16T11:59:57Z",
+   "for": "storm",
+   "asked": "2025-04-16",
+   "bytes": 42190,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-04-16T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-05-15.webp",
+   "taken": "2025-05-15T11:59:57Z",
+   "for": "month",
+   "asked": "2025-05-15",
+   "bytes": 39378,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-05-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-05-30.webp",
+   "taken": "2025-05-30T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2025-05-30",
+   "bytes": 39158,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-05-30T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-05-31.webp",
+   "taken": "2025-05-31T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2025-05-31",
+   "bytes": 40432,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-05-31T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-06-01.webp",
+   "taken": "2025-06-01T11:59:57Z",
+   "for": "storm",
+   "asked": "2025-06-01",
+   "bytes": 40224,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-06-01T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-06-15.webp",
+   "taken": "2025-06-15T12:00:09Z",
+   "for": "month",
+   "asked": "2025-06-15",
+   "bytes": 39188,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-06-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-07-15.webp",
+   "taken": "2025-07-15T12:00:09Z",
+   "for": "month",
+   "asked": "2025-07-15",
+   "bytes": 39868,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-07-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-08-15.webp",
+   "taken": "2025-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2025-08-15",
+   "bytes": 41662,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-09-15.webp",
+   "taken": "2025-09-15T11:59:45Z",
+   "for": "month",
+   "asked": "2025-09-15",
+   "bytes": 39676,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-09-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-09-28.webp",
+   "taken": "2025-09-28T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2025-09-28",
+   "bytes": 43690,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-09-28T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-09-29.webp",
+   "taken": "2025-09-29T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2025-09-29",
+   "bytes": 43712,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-09-29T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-09-30.webp",
+   "taken": "2025-09-30T11:59:45Z",
+   "for": "storm",
+   "asked": "2025-09-30",
+   "bytes": 42954,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-09-30T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-10-15.webp",
+   "taken": "2025-10-15T11:59:57Z",
+   "for": "month",
+   "asked": "2025-10-15",
+   "bytes": 39924,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-10-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-11-10.webp",
+   "taken": "2025-11-10T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2025-11-10",
+   "bytes": 40312,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-10T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-11-11.webp",
+   "taken": "2025-11-11T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2025-11-11",
+   "bytes": 40342,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-11T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-11-12.webp",
+   "taken": "2025-11-12T11:59:45Z",
+   "for": "storm",
+   "asked": "2025-11-12",
+   "bytes": 38752,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-12T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-11-13.webp",
+   "taken": "2025-11-13T12:00:09Z",
+   "for": "storm",
+   "asked": "2025-11-13",
+   "bytes": 37982,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-13T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-11-15.webp",
+   "taken": "2025-11-15T12:00:09Z",
+   "for": "month",
+   "asked": "2025-11-15",
+   "bytes": 39524,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2025-12-15.webp",
+   "taken": "2025-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2025-12-15",
+   "bytes": 37142,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-01-15.webp",
+   "taken": "2026-01-15T11:59:45Z",
+   "for": "month",
+   "asked": "2026-01-15",
+   "bytes": 37312,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-01-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-01-18.webp",
+   "taken": "2026-01-18T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2026-01-18",
+   "bytes": 39790,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-01-18T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-01-19.webp",
+   "taken": "2026-01-19T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2026-01-19",
+   "bytes": 40354,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-01-19T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-01-20.webp",
+   "taken": "2026-01-20T12:00:09Z",
+   "for": "storm",
+   "asked": "2026-01-20",
+   "bytes": 39528,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-01-20T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-02-15.webp",
+   "taken": "2026-02-15T11:59:57Z",
+   "for": "month",
+   "asked": "2026-02-15",
+   "bytes": 37738,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-02-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-03-13.webp",
+   "taken": "2026-03-13T23:59:33Z",
+   "for": "month",
+   "asked": "2026-03-15",
+   "bytes": 38740,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-03-13T23%3A59%3A33Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-03-20.webp",
+   "taken": "2026-03-20T00:00:45Z",
+   "for": "before-storm",
+   "asked": "2026-03-19",
+   "bytes": 37086,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-03-20T00%3A00%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-04-15.webp",
+   "taken": "2026-04-15T11:59:57Z",
+   "for": "month",
+   "asked": "2026-04-15",
+   "bytes": 35696,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-04-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-05-15.webp",
+   "taken": "2026-05-15T11:59:45Z",
+   "for": "month",
+   "asked": "2026-05-15",
+   "bytes": 35516,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-05-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-06-15.webp",
+   "taken": "2026-06-15T11:59:45Z",
+   "for": "month",
+   "asked": "2026-06-15",
+   "bytes": 39094,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-06-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-07-02.webp",
+   "taken": "2026-07-02T11:59:57Z",
+   "for": "before-storm",
+   "asked": "2026-07-02",
+   "bytes": 39220,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-07-02T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-07-03.webp",
+   "taken": "2026-07-03T11:59:45Z",
+   "for": "before-storm",
+   "asked": "2026-07-03",
+   "bytes": 38066,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-07-03T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-07-04.webp",
+   "taken": "2026-07-04T11:59:45Z",
+   "for": "storm",
+   "asked": "2026-07-04",
+   "bytes": 37984,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-07-04T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-07-15.webp",
+   "taken": "2026-07-15T11:59:57Z",
+   "for": "month",
+   "asked": "2026-07-15",
+   "bytes": 37406,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-07-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-08-15.webp",
+   "taken": "2026-08-15T12:00:09Z",
+   "for": "month",
+   "asked": "2026-08-15",
+   "bytes": 38408,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-08-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-09-15.webp",
+   "taken": "2026-09-15T11:59:57Z",
+   "for": "month",
+   "asked": "2026-09-15",
+   "bytes": 37198,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-09-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-10-08.webp",
+   "taken": "2026-10-08T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2026-10-08",
+   "bytes": 36328,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-10-08T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-10-09.webp",
+   "taken": "2026-10-09T12:00:09Z",
+   "for": "before-storm",
+   "asked": "2026-10-09",
+   "bytes": 36468,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-10-09T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-10-10.webp",
+   "taken": "2026-10-10T11:59:57Z",
+   "for": "storm",
+   "asked": "2026-10-10",
+   "bytes": 36322,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-10-10T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-10-15.webp",
+   "taken": "2026-10-15T11:59:45Z",
+   "for": "month",
+   "asked": "2026-10-15",
+   "bytes": 37692,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-10-15T11%3A59%3A45Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-11-15.webp",
+   "taken": "2026-11-15T11:59:57Z",
+   "for": "month",
+   "asked": "2026-11-15",
+   "bytes": 37896,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-11-15T11%3A59%3A57Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "171/2026-12-15.webp",
+   "taken": "2026-12-15T12:00:09Z",
+   "for": "month",
+   "asked": "2026-12-15",
+   "bytes": 34132,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-12-15T12%3A00%3A09Z&imageScale=2.4&layers=%5B10%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-01-07.webp",
+   "taken": "2015-01-07T11:59:39Z",
+   "for": "storm",
+   "asked": "2015-01-07",
+   "bytes": 15674,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-01-07T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-02-15.webp",
+   "taken": "2015-02-15T11:59:41Z",
+   "for": "quarter",
+   "asked": "2015-02-15",
+   "bytes": 15656,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-02-15T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-03-17.webp",
+   "taken": "2015-03-17T11:59:45Z",
+   "for": "storm",
+   "asked": "2015-03-17",
+   "bytes": 15190,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-03-17T11%3A59%3A45Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-05-15.webp",
+   "taken": "2015-05-15T14:29:08Z",
+   "for": "quarter",
+   "asked": "2015-05-15",
+   "bytes": 15764,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-05-15T14%3A29%3A08Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-06-22.webp",
+   "taken": "2015-06-22T11:59:56Z",
+   "for": "storm",
+   "asked": "2015-06-22",
+   "bytes": 15304,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-06-22T11%3A59%3A56Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-08-15.webp",
+   "taken": "2015-08-15T11:59:53Z",
+   "for": "storm",
+   "asked": "2015-08-15",
+   "bytes": 15810,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-08-15T11%3A59%3A53Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-09-11.webp",
+   "taken": "2015-09-11T11:59:50Z",
+   "for": "storm",
+   "asked": "2015-09-11",
+   "bytes": 15748,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-11T11%3A59%3A50Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-09-20.webp",
+   "taken": "2015-09-20T11:59:49Z",
+   "for": "storm",
+   "asked": "2015-09-20",
+   "bytes": 15318,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-09-20T11%3A59%3A49Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-10-07.webp",
+   "taken": "2015-10-07T11:59:46Z",
+   "for": "storm",
+   "asked": "2015-10-07",
+   "bytes": 15926,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-10-07T11%3A59%3A46Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2015-11-15.webp",
+   "taken": "2015-11-15T11:59:41Z",
+   "for": "quarter",
+   "asked": "2015-11-15",
+   "bytes": 16074,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2015-11-15T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-02-15.webp",
+   "taken": "2016-02-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2016-02-15",
+   "bytes": 15400,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-02-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-03-07.webp",
+   "taken": "2016-03-07T11:59:43Z",
+   "for": "storm",
+   "asked": "2016-03-07",
+   "bytes": 15290,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-03-07T11%3A59%3A43Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-05-08.webp",
+   "taken": "2016-05-08T11:59:51Z",
+   "for": "storm",
+   "asked": "2016-05-08",
+   "bytes": 15440,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-05-08T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-05-15.webp",
+   "taken": "2016-05-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2016-05-15",
+   "bytes": 15856,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-05-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-08-15.webp",
+   "taken": "2016-08-15T11:59:53Z",
+   "for": "quarter",
+   "asked": "2016-08-15",
+   "bytes": 15254,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-08-15T11%3A59%3A53Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-10-25.webp",
+   "taken": "2016-10-25T11:59:44Z",
+   "for": "storm",
+   "asked": "2016-10-25",
+   "bytes": 16082,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-10-25T11%3A59%3A44Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2016-11-15.webp",
+   "taken": "2016-11-15T11:59:41Z",
+   "for": "quarter",
+   "asked": "2016-11-15",
+   "bytes": 15876,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2016-11-15T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-02-15.webp",
+   "taken": "2017-02-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2017-02-15",
+   "bytes": 16046,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-02-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-05-15.webp",
+   "taken": "2017-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2017-05-15",
+   "bytes": 15510,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-05-28.webp",
+   "taken": "2017-05-28T11:59:52Z",
+   "for": "storm",
+   "asked": "2017-05-28",
+   "bytes": 15458,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-05-28T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-08-15.webp",
+   "taken": "2017-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2017-08-15",
+   "bytes": 15704,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-09-08.webp",
+   "taken": "2017-09-08T11:59:49Z",
+   "for": "storm",
+   "asked": "2017-09-08",
+   "bytes": 16442,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-08T11%3A59%3A49Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-09-28.webp",
+   "taken": "2017-09-28T11:59:47Z",
+   "for": "storm",
+   "asked": "2017-09-28",
+   "bytes": 15810,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-09-28T11%3A59%3A47Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2017-11-15.webp",
+   "taken": "2017-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2017-11-15",
+   "bytes": 16318,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2017-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2018-02-14.webp",
+   "taken": "2018-02-14T23:59:39Z",
+   "for": "quarter",
+   "asked": "2018-02-15",
+   "bytes": 15582,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-02-14T23%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2018-05-15.webp",
+   "taken": "2018-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2018-05-15",
+   "bytes": 15692,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2018-08-15.webp",
+   "taken": "2018-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2018-08-15",
+   "bytes": 16002,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2018-08-26.webp",
+   "taken": "2018-08-26T11:59:51Z",
+   "for": "storm",
+   "asked": "2018-08-26",
+   "bytes": 15818,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-08-26T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2018-11-15.webp",
+   "taken": "2018-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2018-11-15",
+   "bytes": 15680,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2018-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2019-02-15.webp",
+   "taken": "2019-02-15T11:59:39Z",
+   "for": "quarter",
+   "asked": "2019-02-15",
+   "bytes": 15464,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-02-15T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2019-05-14.webp",
+   "taken": "2019-05-14T11:59:51Z",
+   "for": "storm",
+   "asked": "2019-05-14",
+   "bytes": 14674,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-05-14T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2019-05-15.webp",
+   "taken": "2019-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2019-05-15",
+   "bytes": 14108,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2019-08-15.webp",
+   "taken": "2019-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2019-08-15",
+   "bytes": 15696,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2019-11-15.webp",
+   "taken": "2019-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2019-11-15",
+   "bytes": 15416,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2019-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2020-02-15.webp",
+   "taken": "2020-02-15T11:59:39Z",
+   "for": "quarter",
+   "asked": "2020-02-15",
+   "bytes": 15488,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-02-15T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2020-05-15.webp",
+   "taken": "2020-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2020-05-15",
+   "bytes": 15458,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2020-08-15.webp",
+   "taken": "2020-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2020-08-15",
+   "bytes": 15788,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2020-11-15.webp",
+   "taken": "2020-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2020-11-15",
+   "bytes": 15896,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2020-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2021-02-15.webp",
+   "taken": "2021-02-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2021-02-15",
+   "bytes": 15830,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-02-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2021-05-12.webp",
+   "taken": "2021-05-12T11:59:51Z",
+   "for": "storm",
+   "asked": "2021-05-12",
+   "bytes": 15928,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-05-12T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2021-05-15.webp",
+   "taken": "2021-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2021-05-15",
+   "bytes": 15626,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2021-08-15.webp",
+   "taken": "2021-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2021-08-15",
+   "bytes": 15096,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2021-11-04.webp",
+   "taken": "2021-11-04T11:59:41Z",
+   "for": "storm",
+   "asked": "2021-11-04",
+   "bytes": 15854,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-11-04T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2021-11-15.webp",
+   "taken": "2021-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2021-11-15",
+   "bytes": 15954,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2021-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2022-02-15.webp",
+   "taken": "2022-02-15T12:03:24Z",
+   "for": "quarter",
+   "asked": "2022-02-15",
+   "bytes": 16164,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-02-15T12%3A03%3A24Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2022-04-10.webp",
+   "taken": "2022-04-10T12:00:31Z",
+   "for": "storm",
+   "asked": "2022-04-10",
+   "bytes": 16122,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-04-10T12%3A00%3A31Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2022-05-15.webp",
+   "taken": "2022-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2022-05-15",
+   "bytes": 15688,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2022-08-15.webp",
+   "taken": "2022-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2022-08-15",
+   "bytes": 16030,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2022-11-15.webp",
+   "taken": "2022-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2022-11-15",
+   "bytes": 14806,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2022-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-02-15.webp",
+   "taken": "2023-02-15T11:59:39Z",
+   "for": "quarter",
+   "asked": "2023-02-15",
+   "bytes": 15946,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-02-15T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-02-27.webp",
+   "taken": "2023-02-27T11:59:41Z",
+   "for": "storm",
+   "asked": "2023-02-27",
+   "bytes": 15936,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-02-27T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-03-24.webp",
+   "taken": "2023-03-24T11:59:44Z",
+   "for": "storm",
+   "asked": "2023-03-24",
+   "bytes": 16306,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-03-24T11%3A59%3A44Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-04-23.webp",
+   "taken": "2023-04-23T11:59:48Z",
+   "for": "storm",
+   "asked": "2023-04-23",
+   "bytes": 16200,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-04-23T11%3A59%3A48Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-05-15.webp",
+   "taken": "2023-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2023-05-15",
+   "bytes": 15622,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-08-15.webp",
+   "taken": "2023-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2023-08-15",
+   "bytes": 16794,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-11-05.webp",
+   "taken": "2023-11-05T11:59:41Z",
+   "for": "storm",
+   "asked": "2023-11-05",
+   "bytes": 15758,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-05T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-11-15.webp",
+   "taken": "2023-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2023-11-15",
+   "bytes": 16234,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2023-12-01.webp",
+   "taken": "2023-12-01T11:59:39Z",
+   "for": "storm",
+   "asked": "2023-12-01",
+   "bytes": 17122,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2023-12-01T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-02-15.webp",
+   "taken": "2024-02-15T11:59:39Z",
+   "for": "quarter",
+   "asked": "2024-02-15",
+   "bytes": 16678,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-02-15T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-03-24.webp",
+   "taken": "2024-03-24T11:59:44Z",
+   "for": "storm",
+   "asked": "2024-03-24",
+   "bytes": 17078,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-03-24T11%3A59%3A44Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-04-19.webp",
+   "taken": "2024-04-19T11:59:48Z",
+   "for": "storm",
+   "asked": "2024-04-19",
+   "bytes": 16378,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-04-19T11%3A59%3A48Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-05-11.webp",
+   "taken": "2024-05-11T11:59:51Z",
+   "for": "storm",
+   "asked": "2024-05-11",
+   "bytes": 16514,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-05-11T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-05-15.webp",
+   "taken": "2024-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2024-05-15",
+   "bytes": 16228,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-06-28.webp",
+   "taken": "2024-06-28T11:59:54Z",
+   "for": "storm",
+   "asked": "2024-06-28",
+   "bytes": 16024,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-06-28T11%3A59%3A54Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-08-12.webp",
+   "taken": "2024-08-12T11:59:52Z",
+   "for": "storm",
+   "asked": "2024-08-12",
+   "bytes": 16986,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-08-12T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-08-15.webp",
+   "taken": "2024-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2024-08-15",
+   "bytes": 16762,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-09-12.webp",
+   "taken": "2024-09-12T11:59:49Z",
+   "for": "storm",
+   "asked": "2024-09-12",
+   "bytes": 16050,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-12T11%3A59%3A49Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-09-17.webp",
+   "taken": "2024-09-17T11:59:48Z",
+   "for": "storm",
+   "asked": "2024-09-17",
+   "bytes": 16600,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-09-17T11%3A59%3A48Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-10-08.webp",
+   "taken": "2024-10-08T11:59:45Z",
+   "for": "storm",
+   "asked": "2024-10-08",
+   "bytes": 16390,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-08T11%3A59%3A45Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-10-11.webp",
+   "taken": "2024-10-11T11:59:45Z",
+   "for": "storm",
+   "asked": "2024-10-11",
+   "bytes": 16784,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-10-11T11%3A59%3A45Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2024-11-15.webp",
+   "taken": "2024-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2024-11-15",
+   "bytes": 16452,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2024-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-01-01.webp",
+   "taken": "2025-01-01T12:00:22Z",
+   "for": "storm",
+   "asked": "2025-01-01",
+   "bytes": 17306,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-01-01T12%3A00%3A22Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-02-15.webp",
+   "taken": "2025-02-15T11:59:39Z",
+   "for": "quarter",
+   "asked": "2025-02-15",
+   "bytes": 17130,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-02-15T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-04-16.webp",
+   "taken": "2025-04-16T11:59:47Z",
+   "for": "storm",
+   "asked": "2025-04-16",
+   "bytes": 15990,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-04-16T11%3A59%3A47Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-05-15.webp",
+   "taken": "2025-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2025-05-15",
+   "bytes": 16106,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-06-01.webp",
+   "taken": "2025-06-01T11:59:53Z",
+   "for": "storm",
+   "asked": "2025-06-01",
+   "bytes": 16646,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-06-01T11%3A59%3A53Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-08-15.webp",
+   "taken": "2025-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2025-08-15",
+   "bytes": 16232,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-09-30.webp",
+   "taken": "2025-09-30T11:59:46Z",
+   "for": "storm",
+   "asked": "2025-09-30",
+   "bytes": 16166,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-09-30T11%3A59%3A46Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-11-12.webp",
+   "taken": "2025-11-12T11:59:41Z",
+   "for": "storm",
+   "asked": "2025-11-12",
+   "bytes": 16014,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-12T11%3A59%3A41Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-11-13.webp",
+   "taken": "2025-11-13T11:59:40Z",
+   "for": "storm",
+   "asked": "2025-11-13",
+   "bytes": 16244,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-13T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2025-11-15.webp",
+   "taken": "2025-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2025-11-15",
+   "bytes": 15918,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2025-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-01-20.webp",
+   "taken": "2026-01-20T11:59:38Z",
+   "for": "storm",
+   "asked": "2026-01-20",
+   "bytes": 16320,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-01-20T11%3A59%3A38Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-02-15.webp",
+   "taken": "2026-02-15T11:59:39Z",
+   "for": "quarter",
+   "asked": "2026-02-15",
+   "bytes": 15556,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-02-15T11%3A59%3A39Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-03-21.webp",
+   "taken": "2026-03-21T11:59:44Z",
+   "for": "storm",
+   "asked": "2026-03-21",
+   "bytes": 16710,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-03-21T11%3A59%3A44Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-05-15.webp",
+   "taken": "2026-05-15T11:59:51Z",
+   "for": "quarter",
+   "asked": "2026-05-15",
+   "bytes": 16000,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-05-15T11%3A59%3A51Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-07-04.webp",
+   "taken": "2026-07-04T11:59:54Z",
+   "for": "storm",
+   "asked": "2026-07-04",
+   "bytes": 16678,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-07-04T11%3A59%3A54Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-08-15.webp",
+   "taken": "2026-08-15T11:59:52Z",
+   "for": "quarter",
+   "asked": "2026-08-15",
+   "bytes": 15966,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-08-15T11%3A59%3A52Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-10-10.webp",
+   "taken": "2026-10-10T11:59:45Z",
+   "for": "storm",
+   "asked": "2026-10-10",
+   "bytes": 16692,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-10-10T11%3A59%3A45Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  },
+  {
+   "file": "hmi/2026-11-15.webp",
+   "taken": "2026-11-15T11:59:40Z",
+   "for": "quarter",
+   "asked": "2026-11-15",
+   "bytes": 15870,
+   "url": "https://api.helioviewer.org/v2/takeScreenshot/?date=2026-11-15T11%3A59%3A40Z&imageScale=2.0&layers=%5B18%2C1%2C100%5D&events=&eventLabels=false&scale=false&x0=0&y0=0&width=1024&height=1024&display=true&watermark=false"
+  }
+ ]
+}

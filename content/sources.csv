@@ -124,3 +124,4 @@ sky-stars,Deep Star Maps 2020,map,sourced,"NASA/GSFC Scientific Visualization St
 sky-target-angola,15,dated pictures,sourced,"NASA GIBS, HLS S30 30 m (NASA/USGS Harmonized Landsat Sentinel-2), 2016-2024; web/public/img/target/manifest.json",Eight of the target point and seven of the Cunene 180 km south-east of it; seasons from different years
 sky-target-jeddah,8,dated pictures,sourced,"NASA GIBS, HLS S30 30 m, 2018-2024; web/public/img/target/manifest.json",Seasons from different years
 sky-rain-jeddah,14,half-hour frames,sourced,"NASA GPM IMERG 30 min via GIBS, 24-25 Nov 2022",An estimate at about 10 km from space: not a rain gauge
+sky-sun-171-count,262,pictures,sourced,web/public/img/sun/manifest.json,Corrects the 264 in row sky-sun-171: two of the days asked for in March 2026 share a picture with a neighbouring day

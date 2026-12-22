@@ -1,7 +1,9 @@
-Status: working
+Status: done
 # Sky and sound, wave 1
 
 Owner of `pipeline/fetch_sky.py`, `web/public/img/{sun,earth,sky,target}/`, `web/src/skyData.ts`, `web/public/audio/`, `assets/audio/build.py` and `cues/stage.ts`.
+
+27 MB of pictures: 262 Suns in AIA 171 and 89 in HMI continuum (10.5 MB), 12 months of Earth with night, clouds and water at two sizes (10.4 MB), stars (2.3 MB), 23 target pictures and 8 more hours of rain (3.4 MB). 5 MB of sound: 78 effects and beds, 2 pieces of music. Every picture was looked at on a contact sheet: right way up, no watermark, no emblem.
 
 ## Using the pictures
 Everything goes through `web/src/skyData.ts`; paths are relative to the site root.
@@ -21,6 +23,8 @@ Everything goes through `web/src/skyData.ts`; paths are relative to the site roo
 - Sun: solar north up, east limb on the left. The 171 disc fills about 78% of the frame, the HMI disc about 94%.
 - Targets: `bbox` is south, west, north, east.
 
+**Gaps in the Sun.** Every frame passed the automatic check for black, partial and off-centre pictures. SDO has no picture for some days in mid March 2026, so the storm of 21 March 2026 uses the one from 20 March, and that month's picture is from the 13th. One HMI picture (February 2018) moved by a minute over midnight. The recorded date is always the picture's own.
+
 **Colour.** 171 is extreme ultraviolet in its usual gold false colour; the caption should name the wavelength. The night map has NASA's dim blue land under the lights: subtract it (`max(0, r - b)` keeps the lamps) or it will glow. The Jeddah sea is near black because the product removes the air's light. Rain frames are colours on black: draw them with a coastline or additively. Black means no rain estimated.
 
 **Clouds** come from one real day (23 September 2019), so on any other day they are illustration. Near the poles they include sea ice, and the two caps the satellite did not see are filled from the rows beside them.
@@ -31,6 +35,10 @@ Everything goes through `web/src/skyData.ts`; paths are relative to the site roo
 - **Deep Star Maps 2020** (science.nasa.gov/svs/deep-star-maps-2020): NASA/GSFC SVS, with Gaia DR2 from ESA/Gaia/DPAC.
 - **GIBS and Earth Observatory**: NASA imagery, credited per picture in the index and the manifests.
 - No height map: NASA's old address for it is gone, and the day maps already carry shaded relief. `earthRelief` stays null. The GIBS coastline and land layers are OpenStreetMap's, so the water mask is MODIS instead.
+
+## For others
+- Frame: `sky/Stars.tsx` scale as above; `core/dressing.ts` drops `place`, so it mixes the target, river and flood frames; `hud/shell.tsx` lists only the first picture's credit per mission, which leaves out the rain (IMERG) and MODIS credits; `audio/music.ts` needs the two tracks.
+- Lead: Pillow and OpenEXR are used by the script through `uv --with` and are not in `pyproject.toml`. Without Pillow, `test_sky.py` skips itself.
 
 ## Sound
 `uv run --no-project --with numpy python assets/audio/build.py [cue prefix ...]` rebuilds it (about 50 s for all). Levels and lengths are in `web/public/audio/manifest.json`. Nothing is recorded or downloaded.
