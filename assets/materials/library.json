@@ -43,6 +43,7 @@
     "ceramic_mug":        { "color": "#D9D2C3", "metal": 0, "rough": 0.24, "clearcoat": 0.7, "clearcoatRough": 0.1, "use": "the mug" },
     "paper":              { "color": "#D8D0BE", "metal": 0, "rough": 0.90, "doubleSided": true, "use": "cards, prints; no words" },
     "cork":               { "color": "#8A6A47", "metal": 0, "rough": 0.95, "set": "cork", "tile": 0.5, "use": "briefing board" },
+    "canvas":             { "color": "#8B8778", "metal": 0, "rough": 0.94, "doubleSided": true, "set": "carpet", "tile": 0.35, "use": "covers over crated hardware, rags" },
     "cardboard":          { "color": "#8F7350", "metal": 0, "rough": 0.92, "use": "boxes" },
     "concrete":           { "color": "#8A867D", "metal": 0, "rough": 0.88, "set": "concrete", "tile": 4.0, "use": "pad, plinths" },
     "rocket_white":       { "color": "#DEDCD4", "metal": 0, "rough": 0.42, "clearcoat": 0.3, "clearcoatRough": 0.3, "set": "paint", "tile": 2.0, "use": "hulls" },

@@ -1,0 +1,410 @@
+{
+ "_note": "Written by assets/blender/hall (node assets/blender/build.mjs hall, then _bake.py). Do not edit by hand.",
+ "schema": 1,
+ "conventions": {
+  "space": "metres, y up, world-placed: put every file at the origin",
+  "uv0": "metres, 1 unit = 1 m; divide by the material's tile. wall_screen has 0..1 (u right, v down, as glTF)",
+  "uv1": "light-map atlas (TEXCOORD_1). Pixel = sqrt(value / range); the three groups add up in linear light. No mipmaps, flipY false",
+  "value": "radiance of a white wall under that light (irradiance / PI); in three.js lightMapIntensity = PI on the decoded value",
+  "groups": {
+   "night": "windows, moon and small LEDs, direct + indirect",
+   "lamp": "bench lamp, INDIRECT ONLY",
+   "work": "tent panels and three pendants, direct + indirect"
+  }
+ },
+ "files": {
+  "room": {
+   "atlas": "room",
+   "triangles": 69918,
+   "drawCalls": 30,
+   "meshes": [
+    "room__alu_brushed",
+    "room__alu_extrusion",
+    "room__brass",
+    "room__chip_black",
+    "room__concrete",
+    "room__cork",
+    "room__floor_epoxy",
+    "room__glass_clear",
+    "room__glass_frosted",
+    "room__glass_lens",
+    "room__lamp_enamel",
+    "room__led_amber",
+    "room__led_blue",
+    "room__led_green",
+    "room__light_panel",
+    "room__line_grey",
+    "room__line_yellow",
+    "room__plastic_white",
+    "room__rubber_black",
+    "room__steel_dark",
+    "room__steel_paint_crane",
+    "room__steel_paint_grey",
+    "room__steel_paint_navy",
+    "room__steel_screw",
+    "room__wall_panel",
+    "room__wood_dark",
+    "control_dark__carpet_navy",
+    "control_dark__steel_dark",
+    "control_glass__glass_clear",
+    "wall_screen__screen"
+   ]
+  },
+  "door": {
+   "atlas": "room",
+   "triangles": 13704,
+   "drawCalls": 18,
+   "meshes": [
+    "door__alu_machined",
+    "door__steel_dark",
+    "door__steel_paint_grey",
+    "door__steel_screw",
+    "door_slat_00__alu_extrusion",
+    "door_slat_00__door_panel",
+    "door_slat_00__rubber_black",
+    "door_slat_01__door_panel",
+    "door_slat_02__door_panel",
+    "door_slat_03__door_panel",
+    "door_slat_04__door_panel",
+    "door_slat_05__door_panel",
+    "door_slat_06__door_panel",
+    "door_slat_07__door_panel",
+    "door_slat_08__door_panel",
+    "door_slat_09__door_panel",
+    "door_slat_10__door_panel",
+    "door_slat_11__door_panel"
+   ]
+  },
+  "bench": {
+   "atlas": "bench",
+   "triangles": 72304,
+   "drawCalls": 59,
+   "meshes": [
+    "bench__alu_brushed",
+    "bench__alu_extrusion",
+    "bench__alu_machined",
+    "bench__anodised_black",
+    "bench__bench_top",
+    "bench__brass",
+    "bench__cardboard",
+    "bench__chip_black",
+    "bench__esd_mat",
+    "bench__foam_black",
+    "bench__glass_lens",
+    "bench__gold_contact",
+    "bench__kapton_gold",
+    "bench__lacing_cord",
+    "bench__lamp_enamel",
+    "bench__led_amber",
+    "bench__led_green",
+    "bench__light_panel",
+    "bench__plastic_blue",
+    "bench__plastic_white",
+    "bench__rubber_black",
+    "bench__screen",
+    "bench__steel_dark",
+    "bench__steel_paint_grey",
+    "bench__steel_screw",
+    "bench__wire_white",
+    "bench__wood_dark",
+    "button_power__plastic_white",
+    "fixture_clamp_l__alu_machined",
+    "fixture_clamp_l__brass",
+    "fixture_clamp_l__plastic_white",
+    "fixture_clamp_l__steel_screw",
+    "fixture_clamp_r__alu_machined",
+    "fixture_clamp_r__brass",
+    "fixture_clamp_r__plastic_white",
+    "fixture_clamp_r__steel_screw",
+    "lamp_arm_1__brass",
+    "lamp_arm_1__lamp_enamel",
+    "lamp_arm_1__rubber_black",
+    "lamp_arm_1__steel_screw",
+    "lamp_arm_2__brass",
+    "lamp_arm_2__lamp_enamel",
+    "lamp_arm_2__rubber_black",
+    "lamp_arm_2__steel_screw",
+    "lamp_base__brass",
+    "lamp_base__chip_black",
+    "lamp_base__lamp_enamel",
+    "lamp_base__rubber_black",
+    "lamp_head__brass",
+    "lamp_head__chip_black",
+    "lamp_head__lamp_enamel",
+    "lamp_head__light_lamp",
+    "tent_curtain_e__vinyl_clear",
+    "tent_curtain_n__vinyl_clear",
+    "tent_curtain_s__vinyl_clear",
+    "tent_curtain_w__vinyl_clear",
+    "turntable__alu_brushed",
+    "turntable__chip_black",
+    "turntable__steel_dark"
+   ]
+  },
+  "props": {
+   "atlas": "props",
+   "triangles": 132344,
+   "drawCalls": 21,
+   "meshes": [
+    "props__alu_extrusion",
+    "props__bench_top",
+    "props__brass",
+    "props__canvas",
+    "props__cardboard",
+    "props__ceramic_mug",
+    "props__chip_black",
+    "props__glass_lens",
+    "props__lacing_cord",
+    "props__lamp_enamel",
+    "props__led_amber",
+    "props__paper",
+    "props__plastic_blue",
+    "props__plastic_white",
+    "props__rubber_black",
+    "props__steel_dark",
+    "props__steel_paint_grey",
+    "props__steel_paint_navy",
+    "props__steel_screw",
+    "props__wire_white",
+    "props__wood_dark"
+   ]
+  }
+ },
+ "atlases": {
+  "room": {
+   "size": 2048,
+   "scale": 0.9939,
+   "charts": 3737,
+   "fill": 0.675
+  },
+  "bench": {
+   "size": 2048,
+   "scale": 1.5011,
+   "charts": 1633,
+   "fill": 0.554
+  },
+  "props": {
+   "size": 1024,
+   "scale": 1.0057,
+   "charts": 7265,
+   "fill": 0.29
+  }
+ },
+ "door": {
+  "track": [
+   [
+    11.93,
+    0.0
+   ],
+   [
+    11.93,
+    6.17
+   ],
+   [
+    11.9255,
+    6.2555
+   ],
+   [
+    11.912,
+    6.332
+   ],
+   [
+    11.8895,
+    6.3995
+   ],
+   [
+    11.858,
+    6.458
+   ],
+   [
+    11.8175,
+    6.5075
+   ],
+   [
+    11.768,
+    6.548
+   ],
+   [
+    11.7095,
+    6.5795
+   ],
+   [
+    11.642,
+    6.602
+   ],
+   [
+    11.5655,
+    6.6155
+   ],
+   [
+    11.48,
+    6.62
+   ],
+   [
+    5.35,
+    6.62
+   ]
+  ],
+  "slats": 12,
+  "slatHeight": 0.5,
+  "note": "slat i has its origin on the inner face at its top edge; closed it sits at arc length slatHeight*(i+1) along the track ([x, y]). Open by adding up to 6.05 m, and turn each slat about z to the track's tangent."
+ },
+ "fixture": {
+  "turntableTopY": 0.945,
+  "clampSlide": {
+   "fixture_clamp_l": [
+    0,
+    0,
+    -1
+   ],
+   "fixture_clamp_r": [
+    0,
+    0,
+    1
+   ]
+  },
+  "clampTravel": 0.02
+ },
+ "button": {
+  "node": "button_power",
+  "travel": [
+   0,
+   -0.004,
+   0
+  ]
+ },
+ "lights": {
+  "unit": "light-map value = radiance of a white wall = irradiance / PI. Point and spot: candela, irradiance = cd / d^2. Panel: radiance.",
+  "lamp": {
+   "position": [
+    -2.3809,
+    1.6238,
+    0.1837
+   ],
+   "aim": [
+    -1.99,
+    1.12,
+    0.01
+   ],
+   "candela": 2.2,
+   "colorLinear": [
+    1.0,
+    0.62,
+    0.32
+   ],
+   "radius": 0.0275,
+   "coneHalfAngleDeg": 59,
+   "note": "the shade's rim is 0.05 m below the bulb with radius 0.087"
+  },
+  "panels": [
+   {
+    "node": "panel_1",
+    "position": [
+     -2.0,
+     2.66,
+     -0.62
+    ],
+    "size": [
+     1.2,
+     0.3
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ],
+    "radiance": 20.0,
+    "colorLinear": [
+     1.0,
+     0.82,
+     0.62
+    ]
+   },
+   {
+    "node": "panel_2",
+    "position": [
+     -2.0,
+     2.66,
+     0.62
+    ],
+    "size": [
+     1.2,
+     0.3
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ],
+    "radiance": 20.0,
+    "colorLinear": [
+     1.0,
+     0.82,
+     0.62
+    ]
+   }
+  ],
+  "pendants": [
+   {
+    "node": "pendant_1",
+    "position": [
+     -4.8,
+     8.395,
+     3.6
+    ],
+    "candela": 30.0,
+    "colorLinear": [
+     1.0,
+     0.82,
+     0.62
+    ],
+    "coneHalfAngleDeg": 71
+   },
+   {
+    "node": "pendant_2",
+    "position": [
+     0.0,
+     8.395,
+     -3.6
+    ],
+    "candela": 30.0,
+    "colorLinear": [
+     1.0,
+     0.82,
+     0.62
+    ],
+    "coneHalfAngleDeg": 71
+   },
+   {
+    "node": "pendant_3",
+    "position": [
+     4.8,
+     8.395,
+     3.6
+    ],
+    "candela": 30.0,
+    "colorLinear": [
+     1.0,
+     0.82,
+     0.62
+    ],
+    "coneHalfAngleDeg": 71
+   }
+  ],
+  "night": {
+   "windowRadiance": 0.2,
+   "colorLinear": [
+    0.42,
+    0.62,
+    1.0
+   ],
+   "moonDirection": [
+    0.7447,
+    -0.3351,
+    -0.5772
+   ],
+   "moonIrradiance": 0.16
+  }
+ },
+ "light": {}
+}
