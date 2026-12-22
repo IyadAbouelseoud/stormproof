@@ -20,6 +20,8 @@ interface Entry {
 const LIB: Record<string, Entry> = { ...(library.materials as unknown as Record<string, Entry>) };
 // In the hall's light a silicon cell at its measured albedo is a black tile; the blue people know is the thin-film
 // reflection, which needs a metal's tinted highlight.
+// The curtain is there to catch glints, not to hang as fog in front of the hall.
+LIB.vinyl_clear = { ...LIB.vinyl_clear!, color: '#9AA4A8', opacity: 0.05 };
 LIB.solar_cell = { ...LIB.solar_cell!, color: '#17275E', metal: 0.55, rough: 0.3 };
 export const MATERIAL_NAMES: readonly string[] = Object.keys(LIB);
 
@@ -82,6 +84,7 @@ export interface Variant {
 
 const PARS = /* glsl */ `
 uniform vec3 uGroups, uGlow, uRoomMin, uRoomMax;
+uniform float uPeak, uRoomWork;
 uniform vec4 uProbe;
 #ifdef USE_ENVMAP
   uniform samplerCube uEnvLamp, uEnvWork, uEnvWorkSoft;
@@ -147,7 +150,7 @@ const NORMAL = swapIn(ShaderChunk.normal_fragment_maps, /vec3 mapN = texture2D\(
 const ENV = swapIn(swapIn(ShaderChunk.envmap_physical_pars_fragment, 'vec4 envMapColor = textureLod( envMap, envMapRotation * worldNormal, ENVMAP_MAX_LOD );', `vec4 envMapColor = vec4( uGroups.x * textureLod( envMap, worldNormal, ENVMAP_MAX_LOD ).rgb
         + ( uGroups.y * textureLod( uEnvLamp, worldNormal, ENVMAP_MAX_LOD ).rgb + uGroups.z * textureLod( uEnvWorkSoft, worldNormal, ENVMAP_MAX_LOD ).rgb ) * uProbe.w, 1.0 );`), 'vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );', `
       #ifdef LK_BOX
-        vec3 lkP = ( inverse( viewMatrix ) * vec4( - vViewPosition, 1.0 ) ).xyz;
+        vec3 lkP = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
         vec3 lkT = max( ( uRoomMax - lkP ) / reflectVec, ( uRoomMin - lkP ) / reflectVec );
         reflectVec = normalize( lkP + reflectVec * min( min( lkT.x, lkT.y ), lkT.z ) - uProbe.xyz );
       #endif
@@ -189,6 +192,9 @@ const LIGHTS = (): string => {
 const MAPS = swapIn(swapIn(swapIn(ShaderChunk.lights_fragment_maps, /#ifdef USE_LIGHTMAP[\s\S]*?#endif/, `#ifdef USE_LIGHTMAP
     vec3 lkN = texture2D( lightMap, vLightMapUv ).rgb, lkL = texture2D( uLightLamp, vLightMapUv ).rgb, lkW = texture2D( uLightWork, vLightMapUv ).rgb;
     vec3 lkBaked = PI * ( uGroups.x * uLightRange.x * lkN * lkN + uGroups.y * uLightRange.y * lkL * lkL + lkWork * uGroups.z * uLightRange.z * lkW * lkW );
+    #ifdef LK_BOX
+      lkBaked -= PI * ( 1.0 - uRoomWork ) * uGroups.z * uLightRange.z * lkW * lkW;
+    #endif
     irradiance += lkBaked;
   #endif`), 'iblIrradiance += getIBLIrradiance( geometryNormal );', `iblIrradiance += getIBLIrradiance( geometryNormal );
       #ifdef USE_LIGHTMAP
@@ -252,6 +258,8 @@ function patch(shader: WebGLProgramParametersWithUniforms, v: Variant): void {
     outgoingLight = ( ( totalDiffuse + totalEmissiveRadiance ) * lkBody + totalSpecular ) / max( lkOut, 1e-3 );
     diffuseColor.a = lkOut;
   #endif
+  // A pin-sharp glint smaller than a pixel would flicker as a white dot: hold it just above paper white.
+  { float lkTop = max( uPeak, lkLum( totalEmissiveRadiance ) ), lkNow = lkLum( outgoingLight ); outgoingLight *= min( 1.0, lkTop / max( lkNow, 1e-5 ) ); }
   #include <opaque_fragment>`);
   shader.fragmentShader = f;
 }

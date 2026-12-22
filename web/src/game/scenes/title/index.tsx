@@ -1,10 +1,10 @@
 // Title: the live hall with one lamp on. The words sit beside the picture; the bench is the subject.
 import React from 'react';
 import { useMission } from '../../../store';
-import type { SceneModule } from '../../core/contracts';
+import type { CameraPose, SceneModule } from '../../core/contracts';
 import { director } from '../../core/director';
 import { resumeMission, useGame } from '../../core/mission';
-import { useText } from '../../core/text';
+import { text, useText } from '../../core/text';
 import { Button, HudLayer, askSetup, openOverlay } from '../../hud';
 import { preloadHall } from '../../places/Hall';
 import { TitleWorld } from './World';
@@ -35,6 +35,13 @@ const scene: SceneModule = {
   id: 'title', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['briefing', 'hangar'],
   World: TitleWorld, Hud,
   preload: preloadHall,
-  arrival: { position: [-1.7, 1.33, 1.62], target: [-2.42, 1.25, -0.05], fov: 35, keep: 0.5, look: { yaw: 0.16, pitch: 0.06 } },
+  // The words stand at the reading side, so the satellite stands at the other; on a phone it stands above them.
+  get arrival(): CameraPose {
+    const look = { yaw: 0.16, pitch: 0.06 };
+    if (window.innerWidth < window.innerHeight) return { position: [-1.62, 1.36, 1.62], target: [-2.06, 0.98, 0], fov: 40, keep: 0.2, look };
+    return text().dir === 'rtl'
+      ? { position: [-2.3, 1.33, 1.62], target: [-1.55, 1.25, -0.05], fov: 35, keep: 0.5, look }
+      : { position: [-1.7, 1.33, 1.62], target: [-2.42, 1.25, -0.05], fov: 35, keep: 0.5, look };
+  },
 };
 export default scene;

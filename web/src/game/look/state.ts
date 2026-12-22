@@ -18,12 +18,18 @@ export const U = {
   uEnvWorkSoft: { value: null as Texture | CubeTexture | null },
   /** Where the room was captured, and whether rooms may use it at all (w). */
   uProbe: { value: new Vector4(-2, 1.42, 0, 1) },
+  /** Brightest a surface may shine back, in scene light. */
+  uPeak: { value: 1e4 },
+  /** How much of the work light the room outside the tent gets: the pendants can be turned down. */
+  uRoomWork: { value: 1 },
   uRoomMin: { value: new Vector3(-12, 0, -8) },
   uRoomMax: { value: new Vector3(12, 10, 8) },
 };
 
 export interface MoodDef {
   groups: [number, number, number];
+  /** The room's share of the work light, 0..1. Default 1. */
+  room?: number;
   /** Linear exposure before the film curve. */
   exposure: number;
   /** White balance: the eye (and the camera) half forgets that a warm room is warm. Default neutral. */
@@ -38,7 +44,7 @@ export interface MoodDef {
 export const MOODS: Record<LightMood, MoodDef> = {
   dark: { groups: [1, 0, 0], exposure: 11, bloom: 0.25 },
   lamp: { groups: [2.2, 1, 0], exposure: 2.5, bloom: 0.45, balance: [0.95, 1, 1.12] },
-  work: { groups: [1.6, 1.25, 0.6], exposure: 2.1, bloom: 0.34, balance: [0.94, 1, 1.18] },
+  work: { groups: [1.5, 1.35, 0.7], room: 0.45, exposure: 2.1, bloom: 0.34, balance: [0.94, 1, 1.18] },
   control: { groups: [1, 0.6, 0], exposure: 2.4, bloom: 0.35 },
   dawn: {
     groups: [1, 0.3, 0], exposure: 1.25, bloom: 0.35,

@@ -295,8 +295,12 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
       sat.current.rotation.set(z.tilt * 0.9, table.angle, z.tilt * 0.7);
       sat.current.updateMatrixWorld();
     }
-    for (const [id, dir] of [['fixture_clamp_l', -1], ['fixture_clamp_r', 1]] as const) {
-      const c = hallNodes.get(id);
+    for (const [id, dir] of [['l', -1], ['r', 1]] as const) {
+      // Two pairs lie on the turntable: the one that fits this body holds it.
+      const wide = hallNodes.get(`fixture_clamp_${id}_6u`);
+      const slim = hallNodes.get(`fixture_clamp_${id}`);
+      if (wide) { wide.visible = ff === '6U'; if (slim) slim.visible = ff !== '6U'; }
+      const c = wide && ff === '6U' ? wide : slim;
       if (c) { c.userData.x ??= c.position.x; c.position.x = (c.userData.x as number) + dir * Math.min(0.0012, Math.abs(z.y) * 0.5); }
     }
     button.current = Math.max(0, button.current - dt * 5);

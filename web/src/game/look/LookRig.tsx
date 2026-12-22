@@ -43,6 +43,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const taken = useRef(0);
   const first = useRef(true);
   const shown = useRef(0);
+  const room = useRef(1);
   const refl = useRef<Reflections | null>(null);
 
   useEffect(() => {
@@ -148,6 +149,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     S.castShadow = quality !== 'low' || mood === 'space';
 
     // ---- reflections ----
+    U.uPeak.value = 1e4;
+    U.uRoomWork.value = 1;
     const R = refl.current;
     if (R) {
       if (look.captureWanted !== taken.current && !R.busy && site) { taken.current = look.captureWanted; R.start(); }
@@ -174,6 +177,9 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     }
 
     // ---- draw ----
+    U.uPeak.value = 3.2 / look.now.exposure;
+    room.current = to(room.current, def.room ?? 1, 0.9);
+    U.uRoomWork.value = room.current;
     // Black until the room has been seen once: nothing may stand there without its reflections.
     shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + dt / 0.5) : 0;
     post.grade.exposure = look.now.exposure * shown.current * shown.current;

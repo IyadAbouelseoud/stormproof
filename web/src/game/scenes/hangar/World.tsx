@@ -9,7 +9,7 @@ import { BenchSet, table } from './Bench';
 import { dressBench, useCorner } from './store';
 
 /** Satellite and tray in one picture. */
-export const BUILD: CameraPose = { position: [-1.16, 1.74, 0.99], target: [-1.88, 1.14, 0.04], fov: 32, keep: 0.34 };
+export const BUILD: CameraPose = { position: [-1.14, 1.76, 1.02], target: [-1.88, 1.18, 0.03], fov: 34, keep: 0.34 };
 /** Closer, a little from above, while the part goes in. */
 const SEAT: CameraPose = { position: [-1.42, 1.78, 0.82], target: [-1.97, 1.26, 0], fov: 30, keep: 0.24 };
 /** Back and lower: the wings need the width. */
