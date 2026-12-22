@@ -1,6 +1,6 @@
 /**
  * STORMPROOF shared contracts (AGENTS.md section 4).
- * FROZEN after T0.1: any change needs Iyad's approval and an ISSUES.md entry.
+ * Existing fields are frozen; new ones are additive and optional (AGENTS.md, line 2).
  *
  * Engine API (implemented in index.ts):
  *   simulate(design: MissionDesign): SimResult
@@ -71,6 +71,25 @@ export interface MissionDesign {
   roles?: RoleAssignments;
   /** Team mode storm response; default 'ride-out'. */
   stormPolicy?: StormPolicy;
+  /** v2 (additive): player operations in orbit. Absent = the frozen pre-v2 behaviour, byte for byte. */
+  ops?: OperationsPlan;
+}
+
+// ---------------------------------------------------------------------------
+// Operations in orbit (v2, additive). Rules: docs/GAME.md, "Rules in orbit".
+// ---------------------------------------------------------------------------
+
+/** After a strip is taken: keep it on board for the next one, or send what we have and close the order. */
+export type StripAction = 'hold' | 'send';
+
+/** What the player decided. Every id comes from OperationsResult. Unknown ids are refused politely, never thrown. */
+export interface OperationsPlan {
+  /** Applies to every storm without its own decision. */
+  standingOrder: StormPolicy;
+  /** Storm id -> decision for that storm. */
+  storms?: Record<string, StormPolicy>;
+  /** Strip id -> decision after that strip. Undecided strips are held; the last strip of an order sends by itself. */
+  strips?: Record<string, StripAction>;
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +251,119 @@ export interface SimResult {
   eventReplay?: EventReplay;
   /** G2 (additive): one day of ground track, [latDeg, lonDeg], at most 720 points (illustrative start longitude). */
   groundTrack?: [number, number][];
+  /** v2 (additive): present only when design.ops is present. */
+  operations?: OperationsResult;
+}
+
+/** A usable pass over the target, propagated from launch. Days count from launch (launch day = 0). */
+export interface TargetPass {
+  id: string;
+  day: number;
+  date: ISODate;
+  /** Minutes after 00:00 UTC of that day. */
+  minute: number;
+  daylight: boolean;
+  /** 'orbit' = propagated here; 'event' = one of eventReplay's looks (the flood window). */
+  source: 'orbit' | 'event';
+  usable: boolean;
+  why: Msg;
+}
+
+/** A radio contact over Funda. */
+export interface GroundContact {
+  id: string;
+  day: number;
+  date: ISODate;
+  minute: number;
+  durationMin: number;
+}
+
+/**
+ * home = downlinked; on-board = held or waiting for contact when the flight ended; lost = wiped by a reset
+ * or gone with the satellite; missed = the pass came and no picture was taken (safe mode, cloud, no power);
+ * not-reached = the satellite was gone before the pass, or the order closed first.
+ */
+export type StripStatus = 'home' | 'on-board' | 'lost' | 'missed' | 'not-reached';
+
+export interface Strip {
+  id: string;
+  orderId: string;
+  /** 1-based inside the order. */
+  n: number;
+  passId: string | null;
+  day: number | null;
+  date: ISODate | null;
+  /** What happened after the strip was taken: the player's choice, or the default. */
+  action: StripAction;
+  decided: boolean;
+  status: StripStatus;
+  homeDay: number | null;
+  /** Storm that wiped it, if any. */
+  lostToStormId: string | null;
+  why: Msg;
+}
+
+export interface PhotoOrder {
+  id: string;
+  /** 1-based. */
+  n: number;
+  kind: 'routine' | 'flood';
+  opensDay: number;
+  opensDate: ISODate;
+  closedDay: number | null;
+  strips: Strip[];
+  stripsHome: number;
+  /** never = the satellite was gone before the order could be worked. */
+  status: 'filled' | 'part-filled' | 'empty' | 'never';
+  /** 0..3, one per strip home (flood: see docs/handoff/engine.md). game-balanced. */
+  stars: number;
+}
+
+export interface StormMoment {
+  id: string;
+  day: number;
+  date: ISODate;
+  kp: number;
+  /** Strips on board that day, before the storm. */
+  stripsAtRisk: string[];
+  /** A pass of an open order falls on this day; its picture is lost in safe mode. */
+  passAtStake: string | null;
+  /** True when the clock should stop for the player (something at stake). */
+  stops: boolean;
+  policy: StormPolicy;
+  decided: boolean;
+  /** Computer reset (only when riding out). */
+  reset: boolean;
+  /** What the same storm would have done under the other choice is never shown before the decision. */
+  stripsLost: string[];
+  dataLostMB: number;
+}
+
+/** One line per decision in the plan: did it do anything? */
+export interface OpsCommand {
+  target: string;
+  command: StripAction | StormPolicy;
+  status: 'accepted' | 'missed' | 'refused';
+  reason: Msg;
+}
+
+export interface OperationsResult {
+  passes: TargetPass[];
+  contacts: GroundContact[];
+  orders: PhotoOrder[];
+  storms: StormMoment[];
+  commands: OpsCommand[];
+  totals: { stripsHome: number; stripsLost: number; stars: number; maxStars: number; ordersFilled: number };
+  /** The comms gauge uses a fixed-day estimate; play uses the propagated windows. Engineer mode says so. */
+  contactCheck: { gaugeMinPerDay: number; propagatedMinPerDay: number };
+}
+
+/** Something that needs the player. The flight clock runs to the next one, in day order. */
+export interface OpsMoment {
+  kind: 'strip' | 'storm' | 'flood-look' | 'end';
+  /** Strip, storm or pass id; 'end' for the end of the flight. */
+  id: string;
+  day: number;
 }
 
 /** One pass over the event target inside the look window (prompt E2). */

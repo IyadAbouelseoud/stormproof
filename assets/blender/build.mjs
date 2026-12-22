@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Blender-as-code build runner (rebuild Phase 1, amendment A7). The ONLY way GLBs are exported.
 //
-//   node assets/blender/build.mjs            # every model script
-//   node assets/blender/build.mjs spike_satellite.py
+//   node assets/blender/build.mjs            # every v2 model (hall/, satellite/, launch/, control-room/)
+//   node assets/blender/build.mjs hall       # one folder; or one script: hall/bench.py, or an old one: camera.py
 //   pnpm models                              # same as the first line
 //   node assets/blender/build.mjs --out <dir> # dry run into another folder (e.g. to test the bpy fallback)
 //
@@ -24,14 +24,17 @@ const argv = process.argv.slice(2);
 const outFlag = argv.indexOf('--out');
 const modelsOut = outFlag >= 0 ? path.resolve(argv[outFlag + 1]) : path.join(root, 'web/public/models');
 const manifestPath = path.join(modelsOut, 'manifests/models.json');
-const NOT_MODELS = new Set(['common.py', 'family.py']);
+const LANE_FOLDERS = ['hall', 'satellite', 'launch', 'control-room']; // v2 models, one folder per lane
+const NOT_MODELS = new Set(['common.py', 'family.py', 'materials.py', 'sheet.py']);
 const gltfTransform = path.join(root, 'node_modules/@gltf-transform/cli/bin/cli.js');
 
 const wanted = argv.filter((a, i) => !(outFlag >= 0 && (i === outFlag || i === outFlag + 1)));
-const scripts = fs
-  .readdirSync(here)
-  .filter((f) => f.endsWith('.py') && !NOT_MODELS.has(f) && !f.startsWith('_'))
-  .filter((f) => wanted.length === 0 || wanted.includes(f))
+// With no names: every v2 model. Name a script (hall/bench.py), a folder (hall) or an old root script (camera.py).
+// Files starting with _ are helpers or bakes, never models.
+const isModel = (f) => f.endsWith('.py') && !NOT_MODELS.has(f) && !f.startsWith('_');
+const inFolder = (d) => (fs.existsSync(path.join(here, d)) ? fs.readdirSync(path.join(here, d)).filter(isModel).map((f) => `${d}/${f}`) : []);
+const v2 = LANE_FOLDERS.flatMap(inFolder);
+const scripts = (wanted.length === 0 ? v2 : [...v2, ...fs.readdirSync(here).filter(isModel)].filter((f) => wanted.includes(f) || wanted.includes(f.split('/')[0])))
   .sort();
 if (scripts.length === 0) {
   console.error(`No model scripts matched ${wanted.join(' ') || '(all)'} in ${path.relative(root, here)}`);
@@ -74,7 +77,7 @@ const stage = path.join(tmp, 'stage');
 const entries = [];
 let failed = false;
 for (const script of scripts) {
-  const entryFile = path.join(tmp, `${script}.json`);
+  const entryFile = path.join(tmp, `${script.replace('/', '__')}.json`);
   console.log(`\n== ${script}`);
   const res = spawnSync(runner.cmd, runner.args(path.join(here, script)), {
     cwd: root,
@@ -159,7 +162,7 @@ fs.writeFileSync(manifestPath, `${JSON.stringify(sortKeys(manifest), null, 2)}\n
 console.log(`\nWrote ${path.relative(root, manifestPath)} (${manifest.models.length} model(s), Blender ${manifest.blenderVersion})`);
 
 // keep content/assembly/*.json in sync with the GLBs (only for the real output folder)
-if (outFlag < 0) {
+if (outFlag < 0 && scripts.some((f) => !f.includes('/'))) {
   const gen = spawnSync(process.execPath, [path.join(here, 'export_metadata.mjs')], { cwd: root, stdio: 'inherit' });
   if (gen.status !== 0) process.exit(gen.status ?? 1);
 }
