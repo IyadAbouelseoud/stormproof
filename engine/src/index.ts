@@ -17,6 +17,8 @@ export type { DensityMeta } from './drag';
 export type { Storm } from './events';
 export { engineDataFrom, type EngineData, type RawEngineData, type TableName } from './flight';
 export { decodeMission, encodeMission };
+export { momentsOf, nextMoment, withOperations, withStandingOrder, withStormDecision, withStripDecision } from './operations';
+export { RESET_CHANCE } from './events';
 
 export interface Engine {
   simulate(design: MissionDesign): SimResult;

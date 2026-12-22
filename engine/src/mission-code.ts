@@ -1,11 +1,13 @@
 /**
  * Mission codes: a compact, URL-safe, content-independent encoding of a MissionDesign.
  * Format: "SP1-" + base64url(UTF-8 of the fields joined by '~'). Pure; no content lookup.
+ * "SP2-" (v2) is a design with player operations: no player names, then the plan, then a checksum.
  */
 import { DENSITY_MAX_ALT_KM, DENSITY_MIN_ALT_KM } from './constants';
-import type { FormFactor, MissionDesign, OrbitType, PartSlot, RoleAssignments, RoleId, SimMode, StormPolicy } from './contracts';
+import type { FormFactor, MissionDesign, OperationsPlan, OrbitType, PartSlot, RoleAssignments, RoleId, SimMode, StormPolicy, StripAction } from './contracts';
 
 const VERSION = 'SP1';
+const VERSION_OPS = 'SP2';
 const SLOTS: PartSlot[] = ['camera', 'panels', 'battery', 'radio', 'computer', 'pointing', 'fuel'];
 const ROLES: RoleId[] = ['systems-lead', 'science', 'power-spacecraft', 'orbit-comms'];
 const FF: FormFactor[] = ['1U', '3U', '6U'];
@@ -78,9 +80,56 @@ const validLaunchDate = (d: string): boolean => {
   return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d;
 };
 
+const ACTION: Record<StripAction, string> = { hold: 'h', send: 's' };
+/** DONKI storm ids and strip ids in short form; anything else travels as text after a dot. */
+const longText = (s: string): string => {
+  if (!s.startsWith('.')) throw new Error('mission code: bad plan');
+  return dec(s.slice(1));
+};
+const shortStorm = (id: string): string => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):00-GST-(\d{3})$/.exec(id);
+  return m ? m.slice(1).join('') : '.' + enc(id);
+};
+const longStorm = (s: string): string => {
+  const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d{3})$/.exec(s);
+  return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00-GST-${m[6]}` : longText(s);
+};
+const shortStrip = (id: string): string => (/^o[1-9]-s[1-9]$/.test(id) ? id[1]! + id[4]! : '.' + enc(id));
+const longStrip = (s: string): string => (/^[1-9][1-9]$/.test(s) ? `o${s[0]}-s${s[1]}` : longText(s));
+
+/** Entries as "<id>:<letter>" joined by commas; enc() leaves neither character in an id. */
+const packPlan = <V extends string>(m: Record<string, V> | undefined, short: (id: string) => string, letters: Record<V, string>): string =>
+  m ? '=' + Object.entries(m).filter(([, v]) => Object.hasOwn(letters, v as string)).map(([k, v]) => `${short(k)}:${letters[v as V]}`).join(',') : '';
+function openPlan<V extends string>(s: string, long: (s: string) => string, letters: Record<V, string>): Record<string, V> | undefined {
+  if (s === '') return undefined;
+  if (!s.startsWith('=')) throw new Error('mission code: bad plan');
+  const back = inv(letters);
+  const out: [string, V][] = [];
+  for (const e of s.length > 1 ? s.slice(1).split(',') : []) {
+    const [id, v, ...more] = e.split(':');
+    if (id === undefined || v === undefined || more.length || !Object.hasOwn(back, v)) throw new Error('mission code: bad plan');
+    out.push([long(id), back[v]!]);
+  }
+  return Object.fromEntries(out) as Record<string, V>;
+}
+const checksum = (s: string): string => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(36);
+};
+
+/** SP1 for a design without player operations (unchanged, names included); SP2 with them, names left out. */
 export function encodeMission(d: MissionDesign): string {
+  const { ops } = d;
+  if (!ops) return `${VERSION}-${b64urlEncode(fieldsOf(d).join(SEP))}`;
+  const { roles: _names, ...rest } = d;
+  const body = [...fieldsOf(rest), POLICY[ops.standingOrder] ?? POLICY['ride-out'], packPlan(ops.storms, shortStorm, POLICY), packPlan(ops.strips, shortStrip, ACTION)].join(SEP);
+  return `${VERSION_OPS}-${b64urlEncode(body + SEP + checksum(body))}`;
+}
+
+function fieldsOf(d: MissionDesign): string[] {
   const roles = d.roles ? ROLES.map((r) => (d.roles![r] === undefined ? '' : '=' + enc(d.roles![r]!))).join(',') : '';
-  const fields = [
+  return [
     enc(d.scenarioId),
     ...SLOTS.map((s) => enc(d.parts[s])),
     d.formFactor,
@@ -93,15 +142,27 @@ export function encodeMission(d: MissionDesign): string {
     d.stormPolicy ? POLICY[d.stormPolicy] : '',
     d.roles ? 'R' + roles : '',
   ];
-  return `${VERSION}-${b64urlEncode(fields.join(SEP))}`;
 }
 
 export function decodeMission(code: string): MissionDesign {
   const c = code.trim();
   const dash = c.indexOf('-');
-  if (dash < 0 || c.slice(0, dash) !== VERSION) throw new Error('mission code: unknown version');
-  const body = c.slice(dash + 1);
-  const f = b64urlDecode(body).split(SEP);
+  const version = c.slice(0, Math.max(0, dash));
+  if (version !== VERSION && version !== VERSION_OPS) throw new Error('mission code: unknown version');
+  const f = b64urlDecode(c.slice(dash + 1)).split(SEP);
+  if (version === VERSION) return designOf(f);
+  const sum = f.pop();
+  if (f.length !== 20 || sum !== checksum(f.join(SEP))) throw new Error('mission code: damaged');
+  const [standing, storms, strips] = f.splice(17) as [string, string, string];
+  const standingOrder = inv(POLICY)[standing];
+  if (!standingOrder || f[16] !== '') throw new Error('mission code: bad plan');
+  const st = openPlan(storms, longStorm, POLICY);
+  const sp = openPlan(strips, longStrip, ACTION);
+  const ops: OperationsPlan = { standingOrder, ...(st ? { storms: st } : {}), ...(sp ? { strips: sp } : {}) };
+  return { ...designOf(f), ops };
+}
+
+function designOf(f: string[]): MissionDesign {
   if (f.length !== 17) throw new Error('mission code: wrong field count');
   const [scenario, ...tail] = f as [string, ...string[]];
   const partIds = tail.slice(0, 7);

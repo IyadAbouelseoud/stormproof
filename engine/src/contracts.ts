@@ -260,8 +260,9 @@ export interface TargetPass {
   id: string;
   day: number;
   date: ISODate;
-  /** Minutes after 00:00 UTC of that day. */
+  /** Minutes after 00:00 UTC of that day. Event looks: from the orbit's local time, because the replay fixes only the day. */
   minute: number;
+  /** The Sun is high enough over the target for a camera (from its real position). */
   daylight: boolean;
   /** 'orbit' = propagated here; 'event' = one of eventReplay's looks (the flood window). */
   source: 'orbit' | 'event';
@@ -308,6 +309,8 @@ export interface PhotoOrder {
   /** 1-based. */
   n: number;
   kind: 'routine' | 'flood';
+  /** Missions with a flood only: is this routine order before the flood or after it? */
+  phase?: 'before' | 'after';
   opensDay: number;
   opensDate: ISODate;
   closedDay: number | null;
@@ -315,8 +318,13 @@ export interface PhotoOrder {
   stripsHome: number;
   /** never = the satellite was gone before the order could be worked. */
   status: 'filled' | 'part-filled' | 'empty' | 'never';
-  /** 0..3, one per strip home (flood: see docs/handoff/engine.md). game-balanced. */
+  /**
+   * 0..3. Routine: one per strip home. Flood: a useful look that came home gives 3 on the day itself, 2 the next day,
+   * 1 the day after. game-balanced.
+   */
   stars: number;
+  /** Always set by the engine: the order's result in one line. */
+  why?: Msg;
 }
 
 export interface StormMoment {
@@ -326,16 +334,19 @@ export interface StormMoment {
   kp: number;
   /** Strips on board that day, before the storm. */
   stripsAtRisk: string[];
-  /** A pass of an open order falls on this day; its picture is lost in safe mode. */
+  /** Pass id: an open order's next picture is due on this day; it is lost in safe mode. */
   passAtStake: string | null;
   /** True when the clock should stop for the player (something at stake). */
   stops: boolean;
   policy: StormPolicy;
   decided: boolean;
-  /** Computer reset (only when riding out). */
+  /**
+   * Computer reset (only when riding out). Drawn from the seed and this storm's id alone.
+   * Before the player decides, this holds the outcome under the standing order: do not show it until they have.
+   */
   reset: boolean;
-  /** What the same storm would have done under the other choice is never shown before the decision. */
   stripsLost: string[];
+  /** Everyday data wiped by the reset, MB (strips are counted apart). */
   dataLostMB: number;
 }
 
@@ -364,6 +375,10 @@ export interface OpsMoment {
   /** Strip, storm or pass id; 'end' for the end of the flight. */
   id: string;
   day: number;
+  /** Fractional days since launch: stop the clock here. Always set; two moments never share it. */
+  at?: number;
+  /** The player has already decided this one. */
+  decided?: boolean;
 }
 
 /** One pass over the event target inside the look window (prompt E2). */

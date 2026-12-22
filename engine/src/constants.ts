@@ -22,6 +22,18 @@ export const FUNDA_LAT_DEG = -8.9;
 export const FUNDA_LON_DEG = 13.2;
 export const ELEVATION_MASK_DEG = 10;
 export const TARGET_LAT_DEG = -16.0;
+export const TARGET_LON_DEG = 13.5;
+/** The Sun must stand this high over the target for an optical strip. */
+export const MIN_SUN_ELEVATION_DEG = 10;
+
+/** Photo orders per flight, strips per order, and the least days between two strips of one order (v2). */
+export const ORDERS = 6;
+export const STRIPS_PER_ORDER = 3;
+export const STRIP_SPACING_DAYS = 21;
+/** A mission with a dated event also gets this many orders in the time after it. */
+export const ORDERS_AFTER_EVENT = 3;
+/** Those orders are spread over this many days. */
+export const AFTER_EVENT_DAYS = 730;
 
 export const CML_MARGIN_PCT = 35;
 export const FCC_DISPOSAL_YEARS = 5;
@@ -56,6 +68,13 @@ export const SOURCES: Record<string, string> = {
   FUNDA_LON_DEG: 'AGENTS.md s5; Funda ground station, approximate location',
   ELEVATION_MASK_DEG: 'game-balanced',
   TARGET_LAT_DEG: 'game-balanced (centre of the Cunene/Namibe drought area, approximate)',
+  TARGET_LON_DEG: 'game-balanced (centre of the Cunene/Namibe drought area, approximate)',
+  MIN_SUN_ELEVATION_DEG: 'game-balanced (enough light for a camera)',
+  ORDERS: 'game-balanced (docs/GAME.md, Rules in orbit)',
+  ORDERS_AFTER_EVENT: 'game-balanced (sources.csv ops-orders-after)',
+  AFTER_EVENT_DAYS: 'game-balanced (sources.csv ops-orders-after)',
+  STRIPS_PER_ORDER: 'game-balanced (docs/GAME.md, Rules in orbit)',
+  STRIP_SPACING_DAYS: 'game-balanced (sources.csv ops-strip-spacing)',
   CML_MARGIN_PCT: 'AGENTS.md s5; JPL Concept Maturity Level 4 design margins',
   FCC_DISPOSAL_YEARS: 'FCC 22-74 (5-year rule)',
   NASA_DISPOSAL_YEARS: 'NASA-STD-8719.14C (25-year rule)',

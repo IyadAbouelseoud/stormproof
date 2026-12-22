@@ -1,6 +1,7 @@
 /**
  * simulate(): design -> SimResult. Pure and deterministic given (design, data):
  * all randomness comes from createRng(design.seed), drawn in a fixed order (slip, then storm votes).
+ * With player operations (design.ops, v2) each storm draws on its own instead: operations.ts.
  *
  * Mode semantics:
  *  - plan: 2019 panel forecast Sun, planned launch date, no events.
@@ -31,6 +32,7 @@ import { launchSlipMonths, resolveStorms, stormAlerts, type Storm } from './even
 import { fitCheck, resolveDesign } from './launch';
 import { encodeMission } from './mission-code';
 import { r1 } from './msg';
+import { operations, resolveOpsStorms, stormDays } from './operations';
 import { fundaPasses, groundTrack, gsdM, revisitDays, type PassStats } from './orbit';
 import { powerBudget } from './power';
 import { createRng } from './rng';
@@ -133,7 +135,10 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
   // ---- events (truth only) ----
   const lastDay = f.startDay + f.days;
   const alerts = isTruth ? stormAlerts(data.storms, f.startDay, lastDay) : [];
-  const stormOutcome = new Map(resolveStorms(alerts, design.stormPolicy, rng).map((o) => [o.day, o]));
+  // With a plan each storm has its own draw; without one, the frozen path draws in order from the main stream.
+  const opsStorms = design.ops ? resolveOpsStorms(alerts, design.ops, design.seed) : null;
+  const wipedMB = new Map<number, number>();
+  const stormOutcome = new Map((opsStorms ? stormDays(opsStorms) : resolveStorms(alerts, design.stormPolicy, rng)).map((o) => [o.day, o]));
   const kpByDay = new Map<number, number>();
   if (isTruth) for (const s of data.storms) {
     const d = dayNum(s.date);
@@ -153,6 +158,7 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
     const cap = downlinkMBPerDay(rateMbps, passesAt(design.orbit.type, s.altKm).contactMinPerDay);
     // Computer reset while riding out a storm: the onboard buffer is wiped and counted as lost.
     const wiped = ev?.bufferLost ? stored : 0;
+    if (wiped > 0) wipedMB.set(s.day - f.startDay, wiped);
     if (ev?.bufferLost) stored = 0;
     const c = commsDay(stored, gen, cap, storageMB);
     stored = c.storedMB;
@@ -273,5 +279,11 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
     missionCode: encodeMission(design),
     ...(ev ? { eventReplay: ev } : {}),
     groundTrack: groundTrack(design.orbit.type, alt),
+    ...(opsStorms ? {
+      operations: operations({
+        design, scenario: res.scenario, camera, pointing, fit, timeline, reentered: !f.lowerBound, storms: opsStorms, stormRecord: data.storms,
+        wipedMB, event: ev, gaugeMinPerDay: passes.contactMinPerDay,
+      }),
+    } : {}),
   };
 }
