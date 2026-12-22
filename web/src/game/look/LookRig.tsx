@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import {
-  BasicShadowMap, Color, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type PerspectiveCamera, type SpotLight,
+  BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type PerspectiveCamera, type SpotLight,
 } from 'three';
 import type { LightMood } from '../core/contracts';
 import { useSettings, type Quality } from '../state/settingsStore';
@@ -22,12 +22,8 @@ const LEVEL: Record<Quality, { msaa: number; ao: 'Low' | 'Medium' | null; aoHalf
   medium: { msaa: 0, ao: 'Low', aoHalf: true, bloom: true, smaa: true, shadow: 1024, panels: 1 },
   high: { msaa: 4, ao: 'Medium', aoHalf: true, bloom: true, smaa: false, shadow: 2048, panels: 2 },
 };
-/** Candela at full strength. The bake uses the same bulb and panels, so these match hall.json's groups. */
-const LAMP_CD = 3.4;
-const PANEL_CD = 5.0;
-const WARM = new Color('#FFC58F');
-const PANEL = new Color('#FFE8CF');
 
+const ONE = [1, 1, 1] as const;
 const ease = (from: number, to: number, seconds: number, dt: number): number => from + (to - from) * (1 - Math.exp((-3 * dt) / seconds));
 
 export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
@@ -46,6 +42,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const sun = useRef<DirectionalLight>(null);
   const taken = useRef(0);
   const first = useRef(true);
+  const shown = useRef(0);
   const refl = useRef<Reflections | null>(null);
 
   useEffect(() => {
@@ -117,14 +114,18 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const pb = look.panels[1] ?? pa;
     place(A, pa, [-2, 0.9, 0]);
     place(B, pb, [-2, 0.9, 0]);
-    const live = (l: SpotLight, cd: number): void => {
+    const live = (l: SpotLight, cd: number, color: readonly number[]): void => {
+      if (cd > 0.002 && l.intensity <= 0.002) l.shadow.needsUpdate = true;
       l.intensity = cd;
-      l.shadow.autoUpdate = cd > 0.002;
+      l.color.setRGB(color[0]!, color[1]!, color[2]!);
+      l.shadow.autoUpdate = cd > 0.002 && !look.still;
     };
+    const LAMP_CD = look.lampLight.cd;
+    const PANEL_CD = look.panelLight.cd;
     const site = !def.sun || mood === 'dawn';
-    live(L, site ? LAMP_CD * g.y : 0);
-    live(A, site ? PANEL_CD * g.z : 0);
-    live(B, site ? PANEL_CD * g.z : 0);
+    live(L, site ? LAMP_CD * g.y : 0, look.lampLight.color);
+    live(A, site ? PANEL_CD * g.z : 0, look.panelLight.color);
+    live(B, site ? PANEL_CD * g.z : 0, look.panelLight.color);
     fitSpot(L, 0.028, level.shadow);
     fitSpot(A, 0.22, Math.min(1024, level.shadow));
     fitSpot(B, 0.22, Math.min(1024, level.shadow));
@@ -156,6 +157,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
           L.intensity = LAMP_CD * only[1];
           A.intensity = B.intensity = PANEL_CD * only[2];
           L.shadow.needsUpdate = only[1] > 0;
+          A.shadow.needsUpdate = B.shadow.needsUpdate = only[2] > 0;
           return () => { L.intensity = keep[0]; A.intensity = keep[1]; B.intensity = keep[2]; S.visible = keep[3]; };
         });
         if (!R.busy) look.captured++;
@@ -172,7 +174,12 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     }
 
     // ---- draw ----
-    post.grade.exposure = look.now.exposure;
+    // Black until the room has been seen once: nothing may stand there without its reflections.
+    shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + dt / 0.5) : 0;
+    post.grade.exposure = look.now.exposure * shown.current * shown.current;
+    const b = def.balance ?? ONE;
+    const w = post.grade.balance;
+    w.set(to(w.x, b[0], 0.9), to(w.y, b[1], 0.9), to(w.z, b[2], 0.9));
     if (post.bloom) {
       post.bloom.intensity = def.bloom;
       // The threshold is a brightness on film, so it moves with the exposure.
@@ -184,9 +191,9 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
 
   return (
     <>
-      <spotLight ref={lamp} name="look_lamp" color={WARM} angle={0.92} penumbra={0.55} decay={2} castShadow />
-      <spotLight ref={panelA} name="look_panel_a" color={PANEL} angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 0} />
-      <spotLight ref={panelB} name="look_panel_b" color={PANEL} angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 1} />
+      <spotLight ref={lamp} name="look_lamp" angle={0.92} penumbra={0.55} decay={2} castShadow />
+      <spotLight ref={panelA} name="look_panel_a" angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 0} />
+      <spotLight ref={panelB} name="look_panel_b" angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 1} />
       <directionalLight ref={sun} name="look_sun" visible={false} castShadow />
     </>
   );

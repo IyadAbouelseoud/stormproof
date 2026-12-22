@@ -17,7 +17,10 @@ interface Entry {
   clearcoat?: number; clearcoatRough?: number; emissive?: string; emissiveIntensity?: number;
   set?: string; tile?: number; group?: 'night' | 'lamp' | 'work';
 }
-const LIB = library.materials as unknown as Record<string, Entry>;
+const LIB: Record<string, Entry> = { ...(library.materials as unknown as Record<string, Entry>) };
+// In the hall's light a silicon cell at its measured albedo is a black tile; the blue people know is the thin-film
+// reflection, which needs a metal's tinted highlight.
+LIB.solar_cell = { ...LIB.solar_cell!, color: '#17275E', metal: 0.55, rough: 0.3 };
 export const MATERIAL_NAMES: readonly string[] = Object.keys(LIB);
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
@@ -275,6 +278,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
     const put = (file: string): Texture => {
       const t = image(setUrl(d.set!, file)).tex;
       const c = t.clone(); // same picture on the card, own repeat
+      c.version = 0; // nothing to send before the picture is here
       c.repeat.set(rep, rep);
       void image(setUrl(d.set!, file)).ready.then(() => { c.needsUpdate = true; });
       return c;

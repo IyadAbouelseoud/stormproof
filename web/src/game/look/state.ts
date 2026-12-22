@@ -26,6 +26,8 @@ export interface MoodDef {
   groups: [number, number, number];
   /** Linear exposure before the film curve. */
   exposure: number;
+  /** White balance: the eye (and the camera) half forgets that a warm room is warm. Default neutral. */
+  balance?: [number, number, number];
   /** Live light of open places. */
   sun?: { color: string; intensity: number; from: [number, number, number]; size: number };
   sky?: { zenith: string; horizon: string; ground: string; intensity: number; glow?: string };
@@ -34,9 +36,9 @@ export interface MoodDef {
 
 /** Hall numbers are tuned on the bench; pad and orbit are honest defaults the later lanes can start from. */
 export const MOODS: Record<LightMood, MoodDef> = {
-  dark: { groups: [1, 0, 0], exposure: 5.2, bloom: 0.25 },
-  lamp: { groups: [0.8, 1, 0], exposure: 1.35, bloom: 0.45 },
-  work: { groups: [0.6, 0.55, 1], exposure: 0.95, bloom: 0.3 },
+  dark: { groups: [1, 0, 0], exposure: 11, bloom: 0.25 },
+  lamp: { groups: [2.2, 1, 0], exposure: 2.5, bloom: 0.45, balance: [0.95, 1, 1.12] },
+  work: { groups: [1.6, 1.25, 0.6], exposure: 2.1, bloom: 0.34, balance: [0.94, 1, 1.18] },
   control: { groups: [1, 0.6, 0], exposure: 2.4, bloom: 0.35 },
   dawn: {
     groups: [1, 0.3, 0], exposure: 1.25, bloom: 0.35,
@@ -69,6 +71,11 @@ interface Rig {
   /** Eased values, for scenes that follow the light (dust in the beam, a glowing filament). */
   now: { groups: Vector3; exposure: number };
   sunFrom: V3 | null;
+  /** Set by a scene while nothing in it moves: the bench shadows are kept instead of drawn again. */
+  still: boolean;
+  /** Candela and linear colour of the bench lamp and of one tent panel, from hall.json, as baked. */
+  lampLight: { cd: number; color: V3 };
+  panelLight: { cd: number; color: V3 };
 }
 export const look: Rig = {
   lamp: null,
@@ -81,5 +88,8 @@ export const look: Rig = {
   hideFromCapture: new Set(),
   now: { groups: new Vector3(1, 0, 0), exposure: MOODS.dark.exposure },
   sunFrom: null,
+  still: false,
+  lampLight: { cd: 2.2, color: [1, 0.66, 0.36] },
+  panelLight: { cd: 7.2, color: [1, 0.87, 0.71] },
 };
 export const captureRoom = (): void => { look.captureWanted++; };

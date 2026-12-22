@@ -6,6 +6,7 @@ import { director } from '../../core/director';
 import { resumeMission, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, HudLayer, askSetup, openOverlay } from '../../hud';
+import { preloadHall } from '../../places/Hall';
 import { TitleWorld } from './World';
 import './title.css';
 
@@ -33,7 +34,7 @@ function Hud(): React.JSX.Element {
 const scene: SceneModule = {
   id: 'title', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['briefing', 'hangar'],
   World: TitleWorld, Hud,
-  preload: () => Promise.resolve(),
-  arrival: { position: [1.9, 1.62, 3.3], target: [-2.75, 1.42, -0.55], fov: 36, keep: 1.1, look: { yaw: 0.2, pitch: 0.08 } },
+  preload: preloadHall,
+  arrival: { position: [-1.7, 1.33, 1.62], target: [-2.42, 1.25, -0.05], fov: 35, keep: 0.5, look: { yaw: 0.16, pitch: 0.06 } },
 };
 export default scene;

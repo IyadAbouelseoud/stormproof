@@ -9,11 +9,11 @@ import { BenchSet, table } from './Bench';
 import { dressBench, useCorner } from './store';
 
 /** Satellite and tray in one picture. */
-export const BUILD: CameraPose = { position: [-1.02, 1.5, 1.12], target: [-1.86, 1.14, 0.04], fov: 31, keep: 0.34 };
+export const BUILD: CameraPose = { position: [-1.16, 1.74, 0.99], target: [-1.88, 1.14, 0.04], fov: 32, keep: 0.34 };
 /** Closer, a little from above, while the part goes in. */
-const SEAT: CameraPose = { position: [-1.32, 1.66, 0.86], target: [-1.96, 1.3, 0], fov: 29, keep: 0.24 };
+const SEAT: CameraPose = { position: [-1.42, 1.78, 0.82], target: [-1.97, 1.26, 0], fov: 30, keep: 0.24 };
 /** Back and lower: the wings need the width. */
-const ALIVE: CameraPose = { position: [-1.5, 1.42, 1.72], target: [-2, 1.19, 0], fov: 34, keep: 0.62 };
+const ALIVE: CameraPose = { position: [-1.62, 1.36, 1.36], target: [-2, 1.17, 0], fov: 33, keep: 0.6 };
 /** Turned so the cells look at the camera. */
 const CELLS = Math.PI + 0.42;
 

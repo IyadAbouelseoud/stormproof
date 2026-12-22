@@ -16,14 +16,17 @@ const measure = async (name) => console.log(name, await p.evaluate(() => new Pro
   const f = () => { const x = performance.now(); t.push(x - last); last = x; c = gl.info.render.calls; n = gl.info.render.triangles; gl.info.reset(); if (t.length < 120) requestAnimationFrame(f); else { t.sort((a, z) => a - z); const e = gl.getContext().getExtension('WEBGL_debug_renderer_info'); res(`${gl.getContext().getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 45)} p50 ${t[60].toFixed(1)} p95 ${t[114].toFixed(1)} calls ${c} tris ${n} tex ${gl.info.memory.textures} buf ${gl.domElement.width}x${gl.domElement.height}`); } };
   requestAnimationFrame(f);
 })));
-const ready = () => p.waitForFunction(async () => window.__three && (await import('/src/game/look/state.ts')).look.captured > 0, null, { timeout: 60000 });
+const state = () => p.evaluate(async () => { const l = (await import('/src/game/look/state.ts')).look; return JSON.stringify({ corner: (await import('/src/game/scenes/hangar/store.ts')).useCorner.getState().s, now: l.now, lamp: l.lamp, exp: l.exposure, cap: l.captured, bulb: l.bulb, aim: l.aim, cd: l.lampLight, pd: l.panelLight, panels: l.panels }); });
+// waitForFunction does not wait for an async answer, so ask again ourselves.
+const until = async (what, fn, arg, ms = 40000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn, arg).catch(() => false)) return true; await p.waitForTimeout(12); } console.log('never came:', what); return false; };
+const ready = () => until('ready', async () => window.__three && (await import('/src/game/look/state.ts')).look.captured > 0);
 if (only.includes('title')) {
   await p.goto(`http://localhost:3000/#scene=title${link}`);
   await ready();
   await p.waitForTimeout(700); await shot('title-1-dark');
-  const lamp = (min) => p.waitForFunction(async (m) => { const l = (await import('/src/game/look/state.ts')).look; return l.now.groups.y >= m; }, min, { timeout: 15000, polling: 16 });
+  const lamp = (min) => until('lamp', async (m) => (await import('/src/game/look/state.ts')).look.now.groups.y >= m, min);
   await lamp(0.2); await shot('title-2-switch');
-  await p.waitForTimeout(3500); await shot('title-3-lit');
+  await p.waitForTimeout(3500); await shot('title-3-lit'); console.log(await state());
   await measure('title');
 }
 if (only.includes('hangar')) {
@@ -34,7 +37,7 @@ if (only.includes('hangar')) {
     if (k === 'tray') { const n = hallNodes.get('tray_camera'); if (n) n.getWorldPosition(v); else v.set(-1.62, 0.985, 0.16); } else v.set(-2, 1.41, 0);
     v.project(camera); return [((v.x + 1) / 2) * size.width, ((1 - v.y) / 2) * size.height];
   }, what);
-  const note = (k) => p.waitForFunction(async (kk) => (await import('/src/game/scenes/hangar/store.ts')).useCorner.getState().s.note.kind === kk, k, { timeout: 15000, polling: 16 }).catch(() => console.log('never came:', k));
+  const note = (k) => until(k, async (kk) => (await import('/src/game/scenes/hangar/store.ts')).useCorner.getState().s.note.kind === kk, k);
   const [x, y] = await at('tray'); const [mx, my] = await at('mount');
   await p.mouse.move(x, y); await p.mouse.down();
   for (let i = 1; i <= 24; i++) { await p.mouse.move(x + ((mx - x) * 0.55 * i) / 24, y + ((my - y) * 0.55 * i) / 24 - 30 * Math.sin((i / 24) * 3.1), { steps: 1 }); await p.waitForTimeout(16); }
@@ -45,6 +48,6 @@ if (only.includes('hangar')) {
   await note('latched'); await p.waitForTimeout(500); await shot('bench-5-latched');
   await p.waitForTimeout(3200); await shot('bench-6-ready');
   await p.getByTestId('power-on').click(); await note('opening'); await p.waitForTimeout(1500); await shot('bench-7-half');
-  await note('locked'); await p.waitForTimeout(1500); await shot('bench-8-open'); await measure('open');
+  await note('locked'); console.log(await state()); await p.waitForTimeout(1500); await shot('bench-8-open'); await measure('open');
 }
 await b.close();

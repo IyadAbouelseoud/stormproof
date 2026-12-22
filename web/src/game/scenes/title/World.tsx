@@ -6,7 +6,7 @@ import { reducedMotion } from '../../core/settings';
 import { useGame } from '../../core/mission';
 import { MOODS, look } from '../../look';
 import { hallReady } from '../../places/Hall';
-import { BenchSet, table } from '../hangar/Bench';
+import { BenchSet } from '../hangar/Bench';
 import { dressBench } from '../hangar/store';
 
 /** Seconds of darkness once the room is there, before the switch. */
@@ -36,7 +36,6 @@ export function TitleWorld(): React.JSX.Element {
     return () => { look.lamp = null; look.exposure = 1; h.current?.(); h.current = null; };
   }, []);
   useFrame((_, dt) => {
-    if (!table.push && table.goal === null && !reducedMotion()) table.angle += dt * 0.012; // the bearing creeps
     if (lit) {
       hum.current ??= audio.loop('lamp.hum', { at: look.bulb, gain: 0.25, fade: 2 });
       return;

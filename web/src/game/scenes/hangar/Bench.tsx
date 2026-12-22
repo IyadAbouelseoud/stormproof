@@ -13,10 +13,11 @@ import { crew, samePlayer, stationOf, useCrew } from '../../core/crew';
 import { reducedMotion } from '../../core/settings';
 import { useMission } from '../../../store';
 import { Dust } from '../../look/Dust';
+import { look } from '../../look';
 import { hallNodes } from '../../places/Hall';
 import { PartObject, Satellite } from '../../satellite/Satellite';
 import { nextStep } from './corner';
-import { act, useCorner } from './store';
+import { LOOSE, act, useCorner } from './store';
 
 const FIX = new Vector3(...SITE.fixture.center);
 /** Where the loose part lies if the hall has no tray for it. */
@@ -248,6 +249,8 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
   useEffect(() => () => { hum.current?.(); hum.current = null; roll.current?.(); roll.current = null; }, []);
 
   const lastDetent = useRef(0);
+  const last = useRef({ turn: 9, open: 0, quiet: 0 });
+  useEffect(() => () => { look.still = false; }, []);
   useFrame((st, raw) => {
     if (!mine) return;
     const dt = Math.min(raw, 1 / 20);
@@ -306,9 +309,10 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
     const carrying = now.hand !== null;
     const fittedHere = now.fitted.includes(loose);
     if (hand.current) hand.current.visible = !fittedHere && known;
-    for (const slot of Object.keys(parts)) {
+    // Shown only once it is in, so nothing is rebuilt at the moment it latches.
+    for (const slot of LOOSE) {
       const o = names.current.get(`shown_${slot}`);
-      if (o) o.visible = now.fitted.includes(slot as PartSlot);
+      if (o) o.visible = now.fitted.includes(slot);
     }
     hold.since += dt;
 
@@ -428,6 +432,13 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
     } else if (now.power === 'on') deploy.current = 1;
     else deploy.current = calm ? 0 : Math.max(0, deploy.current - dt / 1.5);
 
+    // ---- nothing moves: the shadows may rest ----
+    const l = last.current;
+    const moving = l.turn !== table.angle || l.open !== deploy.current || (!hold.resting && !fittedHere) || now.seating !== null || screws.t >= 0 || Math.abs(z.v) + Math.abs(z.vt) > 1e-4;
+    l.turn = table.angle; l.open = deploy.current;
+    l.quiet = moving ? 0 : l.quiet + dt;
+    look.still = l.quiet > 0.4;
+
     // ---- glow ----
     const u = glow.ring.uniforms;
     u.uOn!.value = MathUtils.damp(u.uOn!.value as number, live && known && carrying ? 1 : 0, 8, dt);
@@ -450,12 +461,10 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
         {/* Camera end up: gravity helps, and the lens is what you see. */}
         <group rotation-z={Math.PI}>
           <Satellite
-            formFactor={ff} parts={parts} drive={deploy} power={s.power === 'off' ? 'off' : 'on'}
+            formFactor={ff} parts={parts} drive={deploy} apart={LOOSE} power={s.power === 'off' ? 'off' : 'on'}
             onNodes={(n) => {
               names.current = n;
               setReady(true);
-              // Each part as fitted: shown only once it is in, so nothing is rebuilt at the moment it latches.
-              for (const slot of Object.keys(parts)) { const o = n.get(`socket_${slot}_1`)?.children.at(-1); if (o) n.set(`shown_${slot}`, o); }
             }}
           />
         </group>

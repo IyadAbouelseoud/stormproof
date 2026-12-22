@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { Mesh, type Group, type Object3D } from 'three';
+import { BufferAttribute, BufferGeometry, Mesh, type Group, type Material, type Matrix4, type Object3D } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
 const loader = new GLTFLoader();
@@ -56,4 +57,59 @@ export function shadows(root: Object3D, cast: boolean | ((m: Mesh) => boolean), 
     m.castShadow = typeof cast === 'function' ? cast(m) : cast;
     m.receiveShadow = receive;
   });
+}
+
+/** Plain float copy of a geometry in another space, with only the attributes our materials read. */
+function plain(g: BufferGeometry, m: Matrix4, color: boolean): BufferGeometry {
+  const out = new BufferGeometry();
+  const n = g.getAttribute('position').count;
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ...(color ? [['color', 3]] : [])] as [string, number][]) {
+    const from = g.getAttribute(name);
+    const to = new Float32Array(n * size);
+    if (from) for (let i = 0; i < n; i++) for (let c = 0; c < size; c++) to[i * size + c] = from.getComponent(i, c);
+    else if (name === 'color') to.fill(1);
+    out.setAttribute(name, new BufferAttribute(to, size));
+  }
+  const idx = g.index;
+  const ix = new Uint32Array(idx ? idx.count : n);
+  for (let i = 0; i < ix.length; i++) ix[i] = idx ? idx.getX(i) : i;
+  out.setIndex(new BufferAttribute(ix, 1));
+  out.applyMatrix4(m);
+  return out;
+}
+/**
+ * One draw per material for everything that moves together. `moves` names the nodes that turn, slide or hide on
+ * their own: each keeps its own meshes. Nodes stay where they are; only the meshes are gathered. Returns the new
+ * geometries, which the caller disposes.
+ */
+export function gather(root: Object3D, moves: (o: Object3D) => boolean): BufferGeometry[] {
+  root.updateMatrixWorld(true);
+  const groups = new Map<string, { home: Object3D; meshes: Mesh[] }>();
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || mesh.children.length || Array.isArray(mesh.material) || moves(mesh)) return;
+    let home: Object3D = mesh.parent!;
+    while (home !== root && !moves(home)) home = home.parent!;
+    const key = `${home.uuid}|${mesh.material.uuid}|${mesh.castShadow}|${mesh.geometry.hasAttribute('color')}`;
+    const g = groups.get(key);
+    if (g) g.meshes.push(mesh); else groups.set(key, { home, meshes: [mesh] });
+  });
+  const made: BufferGeometry[] = [];
+  for (const { home, meshes } of groups.values()) {
+    if (meshes.length < 2) continue;
+    const first = meshes[0]!;
+    const inv = home.matrixWorld.clone().invert();
+    const parts = meshes.map((m) => plain(m.geometry, inv.clone().multiply(m.matrixWorld), m.geometry.hasAttribute('color')));
+    const geo = mergeGeometries(parts);
+    for (const x of parts) x.dispose();
+    if (!geo) continue;
+    made.push(geo);
+    const one = new Mesh(geo, first.material);
+    one.name = `gathered_${(first.material as Material).name}`;
+    one.castShadow = first.castShadow;
+    one.receiveShadow = first.receiveShadow;
+    for (const m of meshes) m.removeFromParent();
+    home.add(one);
+  }
+  return made;
 }

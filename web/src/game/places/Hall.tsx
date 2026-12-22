@@ -11,7 +11,8 @@ export interface HallProps {
   door?: number;
 }
 interface Atlas { size: number; range: { night: number; lamp: number; work: number }; meshes: string[] }
-interface HallManifest { files?: Record<string, unknown>; light?: Record<string, Atlas>; door?: { track: [number, number][] } }
+interface HallManifest { files?: Record<string, unknown>; light?: Record<string, Atlas>; door?: { track: [number, number][] }; lights?: { lamp?: Light; panels?: (Omit<Light, 'candela'> & { size: [number, number]; radiance: number })[] } }
+interface Light { candela: number; colorLinear: [number, number, number] }
 
 const FILES = ['bench', 'room', 'door', 'props'] as const;
 type FileId = (typeof FILES)[number];
@@ -48,8 +49,8 @@ function maps(id: string, a: Atlas): Promise<LightMaps> {
   return p;
 }
 export const loadHall = (): Promise<HallManifest> => loadJson<HallManifest>('models/manifests/hall.json');
-/** The bench first: it is what the opening frame shows. */
-export const preloadHall = (): Promise<void> => loadHall().then((m) => buildFile('bench', m)).then(() => undefined);
+/** Everything the first frame can see, so nothing pops in. */
+export const preloadHall = (): Promise<void> => loadHall().then((m) => Promise.all(FILES.map((f) => buildFile(f, m)))).then(() => undefined);
 
 /** Point at arc length s along the door's track, with the tangent's angle from straight up. */
 function onTrack(track: [number, number][], s: number): { x: number; y: number; a: number } {
@@ -87,11 +88,15 @@ export function Hall({ door = 0 }: HallProps): React.JSX.Element {
     const a = at('panel_1');
     const b = at('panel_2');
     if (a && b) look.panels = [a, b];
+    const li = man?.lights;
+    if (li?.lamp) look.lampLight = { cd: li.lamp.candela, color: li.lamp.colorLinear };
+    const pn = li?.panels?.[0];
+    if (pn) look.panelLight = { cd: pn.radiance * pn.size[0] * pn.size[1], color: pn.colorLinear };
     hallReady.bench = true;
     for (const f of arrived) f();
     arrived = [];
     return () => { hallReady.bench = false; hallNodes.clear(); };
-  }, [bench]);
+  }, [bench, man]);
   // Every arrival changes what the bench reflects.
   useEffect(() => { captureRoom(); }, [bench, room, shut, props]);
 

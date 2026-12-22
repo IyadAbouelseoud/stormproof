@@ -8,7 +8,7 @@ import {
 } from 'three';
 import type { PartSlot, SatelliteProps } from '../core/contracts';
 import { applySharedMaterials, releaseMaterial, sharedMaterial } from '../look';
-import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
+import { gather, loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
 import { hingeAt } from './motion';
 
 export const BODY_M = { '1U': [0.1, 0.1135, 0.1], '3U': [0.1, 0.3405, 0.1], '6U': [0.2263, 0.3405, 0.1] } as const;
@@ -97,7 +97,7 @@ function doubleFrame(frame: Object3D): Group {
     b.position.set(0, py, pz);
     g.add(b);
   };
-  add(w + 0.001, y - 0.016, z - 0.016, 0, 0, 'anodised_black');
+  add(w + 0.001, y - 0.016, z - 0.016, 0, 0, 'kapton_gold');
   for (const s of [-1, 1]) {
     for (const k of [-1, 0, 1]) add(w + 0.004, 0.016, 0.0022, k * 0.118, s * (z / 2 - 0.0056), 'alu_machined');
     add(w + 0.004, 0.003, 0.07, s * (y / 2 - 0.0082), 0, 'alu_machined');
@@ -122,6 +122,8 @@ function standInFrame(ff: '1U'): Group {
   return g;
 }
 
+/** Inside the body, behind its walls. */
+const deep = (o: Object3D): boolean => { for (let q: Object3D | null = o; q; q = q.parent) if (/^shown_(battery|computer|pointing)$/.test(q.name)) return true; return false; };
 /** Rate-independent approach; three time constants reach 95 %. */
 const near = (a: number, b: number, rate: number, dt: number): number => a + (b - a) * (1 - Math.exp(-rate * dt));
 
@@ -130,9 +132,11 @@ export interface SatelliteExtra {
   onNodes?: (n: Map<string, Object3D>, m: SatManifest) => void;
   /** Moves the hinges every frame without a render; wins over `deploy`. */
   drive?: { current: number };
+  /** Slots whose part is shown, hidden or handled on its own (`shown_<slot>` in the nodes). The rest is gathered into few draws. */
+  apart?: readonly PartSlot[];
 }
 
-export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes, drive }: SatelliteProps & SatelliteExtra): React.JSX.Element {
+export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes, drive, apart }: SatelliteProps & SatelliteExtra): React.JSX.Element {
   const m = useLoaded(loadSatManifest, 'sat');
   const wanted = Object.entries(parts).filter((e): e is [PartSlot, string] => Boolean(e[1])).sort();
   const key = `${formFactor}|${wanted.map((e) => e[1]).join()}|${m ? 1 : 0}`;
@@ -162,6 +166,7 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
     for (const { slot, p } of fitted) {
       if (!p) continue;
       const o = p.scene.clone(true);
+      o.name = `shown_${slot}`;
       if (slot === 'panels') {
         // The pair sits on the body, not on a mount; other frames get it moved out or cut down to their size.
         if (ff === '1U') o.scale.set(1, 1 / 3, 1);
@@ -192,7 +197,8 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       shadows(body, false, false);
     } else {
       own = applySharedMaterials(body, hot ? { heat: heatU } : {});
-      shadows(body, true);
+      // Loose screws, wires, chips and what sits deep inside would triple the shadow passes and change nothing you see.
+      shadows(body, (x) => !/screw|gold|wire|chip|led_|glass|cord|kapton|connector|solder|plastic/.test((x.material as Material).name ?? '') && !deep(x));
       // Lights are this satellite's own, so one can be off while another is on.
       body.traverse((o) => {
         const mesh = o as Mesh;
@@ -206,13 +212,15 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
         }
       });
     }
-    return { body, own, all: nodes(body) };
+    const free = new Set([...m.hinges.map((h) => h.node), ...m.wheels.nodes, 'cover_z', 'screw_1', 'screw_2', 'screw_3', 'screw_4', ...(apart ?? []).map((q) => `shown_${q}`)]);
+    const geos = ghost ? [] : gather(body, (x) => free.has(x.name) || (x as Mesh).isMesh && ((x as Mesh).material as Material).name?.startsWith('led_'));
+    return { body, own, geos, all: nodes(body) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, set, ghost, hot]);
   useEffect(() => {
     if (!built) return undefined;
     if (m) onNodes?.(built.all, m);
-    return () => { for (const x of built.own) releaseMaterial(x); };
+    return () => { for (const x of built.own) releaseMaterial(x); for (const g of built.geos) g.dispose(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [built]);
 
