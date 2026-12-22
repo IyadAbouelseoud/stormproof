@@ -679,7 +679,7 @@ def _(r, v):
     put(x, thud(r, .25, 150, .2, .08, 500), 0, .5)
     put(x, strike(r, .4, 410 + 30 * v, 18, .12, .6e-3, .65, spread=.1), .048 + .01 * v, .55)
     sheet = sum(a * np.sin(TAU * f * t + p) * np.exp(-t / d) for f, a, d, p in ((71, .5, .13, 0), (118, .5, .12, 1), (187, .35, .09, 2), (266, .25, .07, 3)))
-    put(x, sheet * np.minimum(1, t / .002), 0, .3)
+    put(x, fade(sheet * np.minimum(1, t / .002), 0, .25), 0, .3)
     return room(x, r, .3, .12)
 
 
