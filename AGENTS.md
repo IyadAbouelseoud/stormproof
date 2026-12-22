@@ -59,4 +59,4 @@ node assets/blender/build.mjs             # models, needs BLENDER_BIN
 Dev servers are in `.claude/launch.json`, one per lane.
 
 ## Languages and players
-English and Arabic, with right-to-left layout. Cadet and Engineer modes share one engine and one score. Mouse, touch and keyboard all reach the end of the game. The owner reviews Arabic; mark lines you are unsure of.
+English and Arabic, with right-to-left layout. Every scene works for both missions (Angola, Jeddah) and all four ways to play (Cadet or Engineer, solo or crew of four on one device), with one engine and one score: `docs/GAME.md`. Mouse, touch and keyboard all reach the end of the game. The owner reviews Arabic; mark lines you are unsure of.

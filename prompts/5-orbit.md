@@ -26,6 +26,8 @@ The whole idea of the game happens here: the plan drawn in a pale line, the real
 
 **Two missions.** `docs/GAME.md`, "Two missions", says how they differ. Angola is the long watch: the same river through dry and green seasons. Jeddah is the countdown: "before" pictures of the city, the date coming closer, NASA's rain estimates building, then the few passes the engine gives, under cloud or through it. Give that day the best direction in the flight, and keep it quiet. The passes in the flood window come from `eventReplay` and nowhere else.
 
+**Four ways to play.** See `docs/GAME.md`. Cadet sees about three things at a time and still gets every warning; Engineer can open the telemetry and leave it open. In a crew the device stays on the table: Orbit plans with the Lead, Science takes and holds the strips, Orbit sends them, and a storm with something at stake is a vote by all four, for that storm. Make Science and Orbit disagree. No handover screens in flight, and the clock waits while people talk.
+
 **The end.** The last weeks, the drag you can hear, the glow, wings going, the signal stopping mid-word. Or, when the design was right, a satellite still at work when the record runs out. Both deserve a held shot and silence.
 
 Everything that moves is driven by `skyAt()` and the engine result. Where an effect is exaggerated to be seen, Engineer mode says so.
@@ -39,6 +41,7 @@ Judge it as `docs/ART.md` describes, with the `look-reviewer` agent.
 - A flight takes five to eight minutes and has no dead minute. Play all of these through: for Angola, the 480 km demo, a design that survives and a very short flight; for Jeddah, all three demos (optical that meets cloud, radar over budget, lean radar), and one that is not flying on the day.
 - A new player can say what the Sun did and why their satellite came down when it did.
 - After Jeddah they can say whether they were there, whether they could see, and why.
+- All four ways to play finish both missions. In a crew, nobody goes two minutes without a decision, a vote or a reason to argue. Test the vote for every combination, ties and missing votes included.
 - Every number and state matches the engine for the same day. Test that.
 - The "take your time" setting, pause, keyboard, touch and reload mid-flight all work, in both languages.
 - Budgets hold with a storm on screen, and `docs/handoff/orbit.md` is written.

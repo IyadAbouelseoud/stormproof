@@ -1,6 +1,6 @@
 # Gemini prompts
 
-Everything worth making with Gemini for the new game: 113 pictures and clips, 45 voice lines in two languages, 6 pieces of music. **Nothing here holds up the build.** Make as many as you enjoy making, in the order below.
+Everything worth making with Gemini for the new game: 117 pictures and clips, 49 voice lines in two languages, 6 pieces of music. **Nothing here holds up the build.** Make as many as you enjoy making, in the order below.
 
 | File | What | Where it ends up |
 |---|---|---|

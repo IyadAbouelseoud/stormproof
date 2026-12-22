@@ -46,6 +46,30 @@ Attach: `patch-storm` from your first set, for the stitching.
 Embroidered space-mission patch, straight-on, on a plain near-black background. Round, thick brass-coloured stitched border, visible thread texture, navy ground with lapis blue, off-white and brass thread. One clear idea, readable at a small size. A single thin arc falling from an orbit ring into the Earth's blue edge. No people, no figures, no silhouettes. No text, letters or numbers. No logos or flags. No watermark.
 ```
 
+### `patch-cadet.png` · 1:1
+The Cadet choice at the start.
+Attach: `patch-storm` from your first set, for the stitching.
+
+```
+Embroidered space-mission patch, straight-on, on a plain near-black background. Round, thick brass-coloured stitched border, visible thread texture, navy ground with lapis blue, off-white and brass thread. One clear idea, readable at a small size. A small satellite and one bright guiding star above a simple horizon. No people, no figures, no silhouettes. No text, letters or numbers. No logos or flags. No watermark.
+```
+
+### `patch-engineer.png` · 1:1
+The Engineer choice. Make it a pair with the Cadet patch.
+Attach: `patch-storm` from your first set, for the stitching.
+
+```
+Embroidered space-mission patch, straight-on, on a plain near-black background. Round, thick brass-coloured stitched border, visible thread texture, navy ground with lapis blue, off-white and brass thread. One clear idea, readable at a small size. The same small satellite drawn as an exploded view with fine measuring lines. No people, no figures, no silhouettes. No text, letters or numbers. No logos or flags. No watermark.
+```
+
+### `patch-full-crew.png` · 1:1
+Flown by a crew of four.
+Attach: `patch-storm` from your first set, for the stitching.
+
+```
+Embroidered space-mission patch, straight-on, on a plain near-black background. Round, thick brass-coloured stitched border, visible thread texture, navy ground with lapis blue, off-white and brass thread. One clear idea, readable at a small size. Four small different symbols around one satellite: a key, a lens, a lightning bolt, a dish. No people, no figures, no silhouettes. No text, letters or numbers. No logos or flags. No watermark.
+```
+
 ### `patch-second-chance.png` · 1:1
 Flew again after a loss.
 Attach: `patch-storm` from your first set, for the stitching.

@@ -27,6 +27,8 @@ Sixty to seventy-five seconds from ignition to release on a first flight, skippa
 
 The flame and smoke deserve real work. Try a volumetric or layered shader plume driven by one "outside pressure" value from pad to vacuum, and smoke that catches the light of the flame. Keep it inside the frame budget; the plume must still look right on Medium.
 
+**Four ways to play.** See `docs/GAME.md`. Go or no-go is made for a crew: each player answers for their station, the Lead gives the final go, Orbit releases the satellite and Power opens the wings. Solo hears the other stations answer and does the last steps alone. Cadet gets each answer in plain words, Engineer with its value and limit.
+
 The ascent is an illustration. Show the design's own numbers and no invented speed, height or force.
 
 ## How to work
@@ -38,5 +40,5 @@ Judge it in motion as `docs/ART.md` describes, with the `look-reviewer` agent.
 - With the sound on, a person who has seen it once wants to watch the liftoff again.
 - The satellite that drifts away is the one the player built.
 - The slip, a failed check, skip, pause, a lost WebGL context and a page reload in the middle all end in a sensible place.
-- Both missions, both rockets, both languages, desktop and phone, reduced motion.
+- Both missions, both rockets, all four ways to play, both languages, desktop and phone, reduced motion.
 - Budgets hold during ignition, the heaviest moment, and `docs/handoff/launch.md` is written.

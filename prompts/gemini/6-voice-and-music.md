@@ -60,6 +60,15 @@ For Arabic add: `Modern Standard Arabic with a natural, relaxed delivery, like c
 | orbit-09 | Last contact | Last pass over Funda. | آخر مرور فوق فندا. |
 | orbit-10 | End | No signal. | لا إشارة. |
 
+Lines for a crew of four only. When a person holds a station its voice mostly goes quiet, and the loop talks to them instead:
+
+| id | When | English | العربية |
+|---|---|---|---|
+| lead-40 | Handover | Next station. It's yours. | المحطة التالية. هي لك الآن. |
+| lead-41 | Vote opens | I need a call from everyone. | أحتاج إلى رأي الجميع. |
+| lead-42 | Tie | It's a tie. Lead decides. | تعادل. القرار للقائد. |
+| lead-43 | Vote closed | That's the call. We stand by it. | هذا هو القرار، ونلتزم به جميعًا. |
+
 Lines for one mission only:
 
 | id | When | English | العربية |

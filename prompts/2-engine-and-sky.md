@@ -17,7 +17,7 @@ What it must do:
 - Passes move from day to day. The current functions restart the same day at every call; propagate from launch instead, using the same equations. Daylight comes from the Sun's position.
 - A storm's reset draw depends only on the seed and that storm, so one decision never changes another storm's luck. One pair of recorded storms shares a day; handle it.
 - Decisions change data, never lifetime, density or the score formula.
-- A new mission code that carries the plan. Old `SP1-` codes keep working and mean the same thing.
+- A new mission code that carries the plan and leaves player names out; today's codes include them. Old `SP1-` codes keep working and mean the same thing, names and all.
 - Both missions work, by the rules in `docs/GAME.md`, "Two missions". In Jeddah the orders lead up to the flood, and the flood window uses the existing `eventReplay` passes, never a second schedule. A launch after the flood, or a slip past it, is a clear result and not an error.
 - A way to resume after a decision: recompute, and continue from the same day.
 
@@ -48,5 +48,6 @@ Test first for part A (`superpowers:test-driven-development`). Parts A and B are
 - Every existing test passes unchanged, including the frozen hashes, and the new behaviour has tests: same input gives the same result, storms are independent, data adds up, codes round-trip, a broken code fails politely.
 - A mission with a plan simulates in under a quarter of a second on this machine.
 - Both missions have a test that plays from launch to end with a plan, including Jeddah with an optical camera, with radar, with a launch that slips past the flood and with a satellite that falls before it.
+- A test shows that crew or solo, Cadet or Engineer, the same design and decisions give the same outcome. Crew roles may only appear in the echoed design.
 - Someone building the orbit scene can read `docs/handoff/engine.md` and know every field, with one worked example for each mission.
 - You have looked at the pictures: right date, right way up, no watermark, no NASA emblem.

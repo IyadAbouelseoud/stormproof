@@ -21,6 +21,8 @@ The radar camera is offered in Jeddah only. It is large and power-hungry, and wr
 
 The rules and logic in `AssemblyValidator.ts` and `assemblyStore.ts` are sound and tested. Use them and replace what sits on top.
 
+**Four ways to play.** See `docs/GAME.md`. Cadet hears what a part fixed in one sentence and sees the next useful thing glow; Engineer has mass, power, energy, volume and margins at hand, live. In a crew, Science fits the camera, Orbit fits the radio, Power fits the rest and runs the power-on test, and the Lead signs off. Group the work so the device changes hands few times, and let everyone else look and point.
+
 Before the first flight of a mission, predictions come from the 2019 forecast (`simulatePlan`), as `docs/GAME.md` describes.
 
 ## How to work
@@ -31,6 +33,7 @@ Judge it as `docs/ART.md` describes, with the `look-reviewer` agent.
 ## Done when
 - Both missions build well: an Angola imager, and a Jeddah radar satellite that passes every check.
 - A first-time player builds a valid satellite with no instructions beyond what the bench shows them.
+- Solo and a crew of four, Cadet and Engineer, all build the same satellite and get the same result.
 - The same result is reachable by drag, by tapping and by keyboard, in both languages, on a desktop and a phone.
 - What is on the bench always matches the design the engine receives. Test that.
 - Fitting a part is fun the twentieth time.

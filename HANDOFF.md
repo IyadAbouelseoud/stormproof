@@ -2,7 +2,7 @@
 
 Updated 22 December 2026.
 
-**Now:** the plan for the new game is written and on `main`, for both missions, Angola and Jeddah. Nothing in the game has changed yet, so the live site plays as before. Building has not started; the owner says when.
+**Now:** the plan for the new game is written and on `main`, for both missions (Angola and Jeddah) and all four ways to play (Cadet or Engineer, solo or crew). Nothing in the game has changed yet, so the live site plays as before. Building has not started; the owner says when.
 
 **Next, on the owner's word:** wave 1, from branch `v2` (the same commit as `main` today), two sessions side by side: `prompts/1-stage.md` and `prompts/2-engine-and-sky.md`. How to run them: `prompts/README.md`.
 

@@ -170,6 +170,13 @@ Things on the desks.
 Photorealistic prop sheet for a 3D modeller, plain mid-grey background, soft light, items laid out with space between them, all from one small control room: headset, brass desk lamp, blank clipboard, covered launch switch with a key, round gauge without numerals, desk telephone, rubber stamp, binder with blank spine, thermos, small potted plant, folded blanket, wall clock with hands and no numerals. No people, no figures, no silhouettes. No text, letters or numbers. No logos, flags or badges. No watermark.
 ```
 
+### `sheet-props-stations.png` · 16:9
+One set per crew station, so each desk is recognisably somebody's.
+
+```
+Photorealistic prop sheet for a 3D modeller, plain mid-grey background, soft light, four separate groups with clear space between them, each a small brass desk plate with a plain engraved symbol and three personal work objects. First group, symbol of a ringed planet with a key: key on a cord, folded checklist, stopwatch. Second, symbol of a lens: magnifier, contact prints, coloured pencils. Third, symbol of a lightning bolt: multimeter, spare battery cell, insulated pliers. Fourth, symbol of an orbit ring with a dish: brass compass, small orbit ring model, headset. No people, no figures, no silhouettes. No text, letters or numbers. No logos, flags or badges. No watermark.
+```
+
 ### `sheet-ground-station.png` · 16:9
 Where the photos come down.
 

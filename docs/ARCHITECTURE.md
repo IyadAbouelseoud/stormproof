@@ -20,7 +20,7 @@ A lane edits its own folders and reads everything else. When a lane needs a chan
 | **3 Hangar** | `web/src/game/scenes/hangar/`, `web/src/game/{satellite,assembly}/`, the assembly store, `<Hall>`, `assets/blender/{satellite,hall}/`, `content/assembly/` |
 | **4 Launch** | `web/src/game/scenes/launch/`, `<PadExterior>`, `<Rocket>`, `assets/blender/launch/` |
 | **5 Orbit** | `web/src/game/scenes/{planning,orbit}/`, `web/src/game/sky/` (`<Earth>`, `<SunDisc>`, `<Stars>`) |
-| **6 Story** | `web/src/game/scenes/{title,briefing,debrief,archive}/`, `<ControlRoom>`, `assets/blender/control-room/`, crew mode, settings, tutorial, music and voice files, `docs/COPY.md` |
+| **6 Story** | `web/src/game/scenes/{title,briefing,debrief,archive}/`, `<ControlRoom>`, `assets/blender/control-room/`, crew set-up and flow, settings, tutorial, music and voice files, `docs/COPY.md` |
 | **7 Finish** | Everything, after the lanes are merged |
 
 Shared by all, append only: `content/sources.csv`, `web/public/models/manifests/`, `package.json`. When a merge conflicts there, keep both sides.
@@ -84,16 +84,29 @@ interface MissionDressing {
   voice: string[];                            // extra radio lines
 }
 
+// Cadet or Engineer. Switching re-renders text and instruments and nothing else.
+usePresentation(): 'cadet' | 'engineer';
+// Text: a `cadet.<key>` entry replaces `<key>` in Cadet. Every key works in both; numbers come from the same params.
+
+// Who may use a control. In solo every call answers "yes" and no crew interface is mounted.
+type ControlId = string;                      // e.g. 'part.camera', 'orbit.altitude', 'strip.hold', 'launch.go'
+stationOf(control: ControlId): RoleId;        // one table for the whole game, from docs/GAME.md
+useStation(control: ControlId): { mine: boolean; role: RoleId; playerName?: string };
+crew.handTo(role: RoleId, reason: Msg): Promise<void>;        // between acts; the scene stays mounted
+crew.vote(eventId: string): Promise<{ policy: StormPolicy; votes: Votes }>;   // uses the existing majority()
+
 // Sound. A cue is a name; the file, variations and bus live in the cue table.
 audio.play(cue: CueId, opts?: { at?: Vector3; gain?: number }): void;
 audio.music(state: 'hall' | 'plan' | 'launch' | 'orbit' | 'storm' | 'end' | 'none'): void;
 ```
 
+**Crew play belongs to every lane.** Stage builds the kit once: station table, badge, handover, vote panel, the "whose call" prompt. Story writes and tunes it. Each lane declares the station for each of its own controls and makes its scene work in all four ways to play.
+
 Set pieces with one owner that other lanes also place in their scenes: `<Satellite>`, `<Hall door={0..1}>`, `<PadExterior>`, `<Rocket>`, `<ControlRoom>`, `<Earth>`, `<SunDisc>`, `<Stars>`. Stage provides a working blockout of each at true size, so no lane waits for another.
 
 Stage and Engine run at the same time, so Stage uses a fixture for `skyAt()` and the operations data, shaped as above. When both are merged, the Engine lane's `engineAdapter.ts` is the real one.
 
-Every scene opens on its own at `#scene=<id>` with a fixture mission (`&mission=angola` or `&mission=jeddah-flood`), so a lane can work, test and take captures without the rest of the game.
+Every scene opens on its own at `#scene=<id>` with a fixture mission (`&mission=angola` or `&mission=jeddah-flood`, `&mode=cadet` or `engineer`, `&crew=1`), so a lane can work, test and take captures without the rest of the game.
 
 ## Models
 - Metres, glTF axes, true size. Origins at hinges and mounting faces. Stable snake_case names.

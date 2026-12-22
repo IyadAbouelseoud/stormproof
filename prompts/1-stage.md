@@ -21,7 +21,9 @@ You own the Stage row in `docs/ARCHITECTURE.md`. Work on `v2-stage`, cut from `v
 
 **The blockouts.** Every shared set piece and every scene at true size, plain but lit, opening at `#scene=<id>` with a fixture mission. You can walk the whole game from title to debrief in grey boxes, for Angola and for Jeddah. Later lanes replace the boxes; they should not need to touch your folders.
 
-The interface kit is a few parts done well: a panel, a gauge, a choice, a warning, a subtitle, a prompt. They work in Arabic, with a keyboard and at 390 px wide.
+**Four ways to play.** Cadet or Engineer, solo or crew, as `docs/GAME.md` sets out. Build the shared pieces here, because every lane needs them: the switch between depths, the station table, badges, handover, vote panel and the "whose call" prompt. In solo none of the crew pieces exist on screen.
+
+The interface kit is a few parts done well: a panel, a gauge, a choice, a warning, a subtitle, a prompt. Each has a Cadet and an Engineer depth. They work in Arabic, with a keyboard and at 390 px wide.
 
 ## How to work
 Useful skills: `gamedev:game-loop`, `gamedev:game-visuals`, `gamedev:threejs-scene-setup`, `gamedev:threejs-materials-lighting`, `gamedev:game-feel`, `gamedev:camera-systems`, `gamedev:audio-design`. The Blender MCP is yours in this wave.
@@ -31,7 +33,7 @@ The corner and the frame can be built side by side. Judge the corner the way `do
 ## Done when
 - The corner, seen beside the benchmark, belongs in the same conversation, both still and moving.
 - A new session could start any wave-2 lane from `docs/ARCHITECTURE.md` and `contracts.ts` without asking you anything. Update that document to match what you built.
-- The grey walk-through works in English and Arabic, on a desktop and at 390 × 844, with mouse, touch and keyboard, with no network requests.
+- The grey walk-through works in all four ways to play, in English and Arabic, on a desktop and at 390 × 844, with mouse, touch and keyboard, with no network requests.
 - Frame times on this machine are measured and written down.
 - Old engine and assembly logic tests still pass.
 

@@ -40,7 +40,7 @@ One shared library, named the same in Blender and in the game, so a bolt on the 
 ## Places to build
 **Integration hall.** About 24 × 16 × 10 m. Pale epoxy floor with worn lines, ribbed insulated walls, steel trusses, overhead crane, high windows. A tall roll-up door in the east wall faces the pad. The bench stands in a soft-walled clean tent, with a turntable fixture, torque tools, a parts rack with foam cut-outs, a microscope, a cable tree. A mug and a radio on a trolley outside the clean line. A briefing board and one wall screen.
 
-**Control room.** Upstairs, looking down into the hall on one side and out to the pad on the other. A round table with a glass top that shows the Earth. Three desks, old and new equipment together. The black box wall: past flights pinned up as cards, string and prints.
+**Control room.** Upstairs, looking down into the hall on one side and out to the pad on the other. A round table with a glass top that shows the Earth. Four stations: a desk each for Science, Power and Orbit, and the Lead's place standing at the table. Old and new equipment together, and each station with its own badge and its own habits. The black box wall: past flights pinned up as cards, string and prints.
 
 **Pad.** Half a kilometre of concrete, crawlway, service tower, strongback, water tank, four lightning masts, flame trench, floodlights, scrub, dunes, sea and the horizon behind. The hall is visible from the pad and the pad from the hall.
 
@@ -86,7 +86,7 @@ Rebuilt from zero; the old models are not a base. It is the hero and gets the mo
 - The site is fictional. Clouds are illustrative unless they come from a dated NASA layer.
 
 ## Interface
-The world carries as much as it can: the table shows the orbit, the wall shows the Sun, the satellite shows its own state. Panels exist for exact values, warnings and choices, and they look like they belong to the same workshop: dark glass or painted metal, thin brass lines, engraved labels, mono figures. Few at a time. Warnings are always on a readable layer, never only in the scenery. Words are HTML text, in English and Arabic, never painted into a texture.
+The world carries as much as it can: the table shows the orbit, the wall shows the Sun, the satellite shows its own state. Panels exist for exact values, warnings and choices, and they look like they belong to the same workshop: dark glass or painted metal, thin brass lines, engraved labels, mono figures. Few at a time. Warnings are always on a readable layer, never only in the scenery. Cadet and Engineer are the same panels at two depths, not two designs: Engineer opens more instruments, in the same style and the same places. Each crew station has a badge and a name; its colour is never the only sign, and never Sol. Words are HTML text, in English and Arabic, never painted into a texture.
 
 ## Sound
 Sound does half of the realism. Buses: Master, Music, World, Effects, Voice, Interface, each with a slider.

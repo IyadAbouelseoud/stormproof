@@ -126,11 +126,50 @@ Both missions get the full treatment: their own briefing, props, orders, voices,
 - Rain caused the flood, not the Sun. One small satellite cannot warn of a flood that lasts hours. Both are said plainly.
 - **This was a real disaster in a real city, the one where this project began.** The tone is quiet and factual. No flood is modelled or shown as spectacle, nobody is in trouble on screen, and the player is never scored on harm.
 
-## Crew of four
-One device, passed around. Roles, voting and the tie rule stay as they are. Each role owns real controls: the systems lead gives the final go and breaks ties, science owns the camera and the orders, power owns frame and power parts, orbit and comms owns the orbit, rocket, date and downlink. A handover never hides the satellite.
+## Four ways to play
+Two choices, made separately: how much the game explains (Cadet or Engineer) and who is playing (solo or crew). All four combinations play both missions from start to finish. None of them changes physics, targets, prices, luck or score: the same design with the same decisions ends the same way in all four.
 
-## Cadet and Engineer
-Same engine, same targets, same score. Cadet uses everyday words and points at the next useful thing. Engineer shows units, terms and the source of every number.
+### Cadet and Engineer
+Cadet is where everyone starts. Either can be chosen at any moment, in any scene, without losing anything or restarting. A crew shares one setting.
+
+| | Cadet | Engineer |
+|---|---|---|
+| Words | "Air thickness", "smallest thing you can see", "storm strength 7 of 9" | Neutral density, GSD, Kp 7, with units |
+| Build | What this part fixes and what it costs you, in a sentence. The next useful thing glows softly | Mass, power, energy, volume and margins against the 35% rule, live |
+| Plan | A thick-to-thin band of air and a promise in days | Density at altitude, F10.7 and Ap, period, eclipse, disposal rules |
+| Launch | Each station's answer in plain words | The same answer with its value and limit |
+| Fly | Higher, lower, fine, in danger. Close to three things on screen | A telemetry panel: altitude, density ratio, contact minutes, memory, orbit count |
+| Storm | "One in five chance we lose these photos" | The same odds, tagged game-balanced, with Kp and the storm's record |
+| Debrief | What happened, in three sentences | The full cause chain, plan against truth day by day, the source of each number |
+| Help | Offered when the player hesitates, then stays quiet | On request |
+
+- **Cadet is not a lesser game.** Every decision, every warning and every fact that can change the outcome is in both. Cadet never hides a danger to keep things simple.
+- **Engineer is not a wall of numbers.** The scene stays the same; the depth is in instruments the player opens and can leave open.
+- The step from one to the other is part of the fun: any Cadet term can be opened to show the Engineer name and value behind it.
+- A geomagnetic storm is called that in Engineer and "a storm in Earth's magnetic field" in Cadet. "Solar storm", which today's game uses, goes.
+
+### Solo
+One player runs every station and never sees crew interface: no handovers, no votes, no station tags. The other stations are voices on the loop, so the player is alone at the controls and not alone in the room.
+
+### Crew of four
+Four people, one device, no accounts and no network. The four stations are real places in the control room and on the bench, each with its own badge.
+
+| Station | Decides | Has to talk to |
+|---|---|---|
+| **Systems Lead** | The mission; signing off the build; the final go; the standing order for storms; the tie; the one change for the next flight | Everybody. The budget is theirs to defend |
+| **Science** | The camera; when to take a strip; whether to hold for another | Orbit, who has to send it. Power, who has to feed the camera |
+| **Power and Spacecraft** | Frame, panels, battery, computer, pointing, fuel; the power-on test; opening the wings in orbit | Science, whose camera wants everything |
+| **Orbit and Comms** | Orbit, rocket, launch date; the radio; sending to the ground; releasing the satellite | The Lead, about cost and the disposal rule |
+
+- **Every station has something to do in every act**, in both missions. The tension is built in: Science wants to hold the strips, Orbit wants to send them home. If they cannot agree, the Lead settles it.
+- **Everyone can see everything.** Anyone may look, point and argue. Only the owner's hand works the control, and a control that belongs to someone else says whose it is.
+- **Pass the device only between acts or when the bench changes hands**, at most five times before launch. The handover names the player and their job, keeps the satellite in view and takes one tap.
+- **In flight the device stays on the table.** No handover screens. A call comes up with the station's badge and name, and that player reaches in. On a phone the same call says who to pass it to, without covering the scene.
+- **A storm with something at stake is a vote.** Four votes, open on the table. The majority decides, the Lead's vote breaks a tie, and if the Lead has not voted a tie means ride it out. This is today's rule, unchanged. It is taken per storm now, not once for the whole flight.
+- **On a timed moment** the crew always gets the time it needs to talk; the clock waits for the vote.
+- **Two or three can play.** One person takes more than one station, and still votes once for each.
+- Names are optional and stay on the device. They do not go into a mission code people share. Today's codes do carry them; old codes still open.
+- The debrief shows who called what, as a story to laugh about and not a blame list. The black box remembers the crew.
 
 ## Approaches considered
 | Approach | Good | Why not, or why |
@@ -148,3 +187,5 @@ Phone sync, accounts, network multiplayer, chatbots, live API calls, a temperatu
 - The player cannot say, after one flight, what the Sun did to them.
 - The rooms look like they come from different games.
 - Jeddah feels like Angola with the names changed.
+- A Cadet misses something that mattered, or an Engineer cannot find a value.
+- One person in a crew of four spends the evening watching.

@@ -21,6 +21,8 @@ Wave 3        7 Finish ──► you play ──► live site
 | 6 | [Story](6-story.md) | Title, briefing, control room, debrief, black box, crew, voice, music | 1 |
 | 7 | [Finish](7-finish.md) | Everything joined, played, tuned, shipped | 3, 4, 5, 6 |
 
+Every lane builds its scenes for both missions, Angola and Jeddah, and for all four ways to play: Cadet or Engineer, solo or crew of four.
+
 You are needed twice: to look at the corner Stage builds, because every lane copies its look, and to play the game before it goes live.
 
 ## Running a prompt

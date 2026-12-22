@@ -19,7 +19,9 @@ The other lanes make the spectacle. You make it one evening with one crew: how t
 
 **The black box.** Past flights as cards on the wall, their ghosts, and what this crew now knows: which years of the Sun, which storms, what each taught. Saved on the device, exported and restored by mission code, and still fine when storage is blocked.
 
-**The crew.** Four roles on one device with handovers that take seconds, the vote and the tie rule as they are. Solo has none of it.
+**The crew.** `docs/GAME.md`, "Four ways to play", is the design; Stage has built the kit. You make it a good evening for four people: choosing seats and badges quickly, two or three players sharing four stations, names optional, handovers that take one tap and say something worth hearing, a debrief that tells who called what and makes them laugh. When a person holds a station, that voice on the loop steps back. Solo shows no trace of any of it.
+
+**Cadet and Engineer.** You own the words for both depths across the whole game, with every lane's text. Read all of Cadet as someone who has never heard of a CubeSat, and all of Engineer as someone who builds them. Any Cadet term opens to its Engineer name and value. Replace "solar storm", which is wrong for these records.
 
 **The loop, in words and sound.** Short calls from the stations with subtitles, written so they react to this flight. Music as `docs/ART.md` describes. Voice and music files may arrive in `assets/incoming/`; the game must be complete without them, and you can make sound yourself.
 
@@ -39,5 +41,6 @@ Judge the scenes as `docs/ART.md` describes, with the `look-reviewer` agent.
 - The black box makes the third flight feel different from the first.
 - Arabic place names are spelled one way everywhere. The scenarios and `docs/COPY.md` use كونه and فندا; `web/src/i18n/` and `content/text/art-alt.json` still say كونيني and فوندا. Ask Iyad which is right.
 - Every line exists in English and Arabic, fits at 390 px, and uncertain Arabic is listed for Iyad.
-- Four people can pass one phone round for a whole mission without confusion.
+- Four people can play a whole mission on one laptop, and on one phone, without asking whose turn it is. So can two.
+- Switching between Cadet and Engineer in the middle of any scene loses nothing and leaves no term untranslated.
 - Budgets hold, and `docs/handoff/story.md` is written.
