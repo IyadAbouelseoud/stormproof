@@ -55,7 +55,7 @@ Ids: `o3`, `o3-s2`, `p-<day>-<minute>`, `flood-1`, `c-<day>-<minute>`, storms ke
 **Jeddah optical, `optical-fails`**, same launch: `flood-1` at 07:53 UTC on 24 November meets storm cloud (`event.optical_cloud`); strip missed, order `empty`, 0 stars. The flight goes on for 1,006 days.
 
 ## Measured (`BALANCE=1 npx vitest run test/balance.test.ts` in `engine/`)
-Storms with something at stake per flight, seeds varied: Angola 5.5 on average, 98% of flights 2 or more; Jeddah 2.6, all 2 or more. A player who holds and uses safe mode when strips are on board brings home 0 to 2.5 more strips than one who rides everything out; one who sends every strip at once gets about a third of the stars.
+Storms with something at stake per flight, seeds varied: Angola 5.5 on average, 98% of flights 2 or more; Jeddah 2.6, all 2 or more. A player who holds and uses safe mode when strips are on board brings home 0 to 2.2 more strips than one who rides everything out; one who sends every strip at once gets about a third of the stars.
 
 Speed: a 1,394-day mission with a plan takes about 15 ms, an 8,506-day one about 100 ms.
 
