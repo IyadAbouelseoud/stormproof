@@ -1,13 +1,13 @@
 // Briefing: the board on the hall's west wall. Two missions and the challenges, pinned as cards; the one
 // picked comes forward into the light. Then the job in one breath, and "accept".
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import type { Group } from 'three';
 import { ALL_CHALLENGES, JEDDAH_CHALLENGES, type Challenge } from '../../../challenges';
 import { SCENARIO_IDS } from '../../../engineAdapter';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
-import { damp } from '../../core/camera';
+import { camera, damp } from '../../core/camera';
 import { SITE, type SceneModule } from '../../core/contracts';
 import { dressingOf } from '../../core/dressing';
 import { acceptMission, challengeById, hasFlown, pickMission, promiseOf, useGame } from '../../core/mission';
@@ -61,6 +61,12 @@ function World(): React.JSX.Element {
   const scenarioId = useMission((s) => s.design.scenarioId);
   const onId = picked ? challengeId ?? scenarioId : null;
   const on = CARDS.find((c) => c.id === onId);
+  // Step up to the chosen card; step back when it is put down.
+  useEffect(() => {
+    const [bx, by] = SITE.board.center;
+    const at = on?.at ?? [0, 0];
+    void camera.to({ position: [bx + (on ? (on.challenge ? 1.35 : 1.75) : 2.75), by + at[1] * 0.8 + 0.04, -at[0]], target: [bx, by + at[1], -at[0]], fov: 38, keep: on ? 0.5 : 1.35, look: { yaw: 0.25, pitch: 0.12 } }, { seconds: 1.5 });
+  }, [on]);
   return (
     <group position={[SITE.board.center[0] + 0.06, SITE.board.center[1], 0]} rotation-y={Math.PI / 2} name="briefing_board">
       <mesh material={sharedMaterial('cork')} receiveShadow><boxGeometry args={[2.7, 1.3, 0.02]} /></mesh>

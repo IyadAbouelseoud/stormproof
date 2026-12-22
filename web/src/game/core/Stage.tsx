@@ -2,9 +2,10 @@
 import React, { Suspense, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
-import { LookRig } from '../look';
+import { LookRig, look } from '../look';
+import { orbitView } from '../sky/orbitView';
 import { audio } from '../audio';
-import { CameraRig } from './camera';
+import { CameraRig, camera as rig } from './camera';
 import { tickClock } from './clock';
 import { Contained } from './Contained';
 import { useDirector } from './director';
@@ -15,6 +16,9 @@ import { useText } from './text';
 function Heartbeat(): null {
   const forward = useMemo(() => new Vector3(), []);
   const camera = useThree((s) => s.camera);
+  const get = useThree((s) => s.get);
+  // For looking and measuring in development, never in the shipped game.
+  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView } });
   useFrame((_, dt) => {
     tickClock(dt);
     camera.getWorldDirection(forward);

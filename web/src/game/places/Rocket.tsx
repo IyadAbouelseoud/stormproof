@@ -76,12 +76,13 @@ function plume(): ShaderMaterial {
     transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
     uniforms: { uT: { value: 0 }, uBurn: { value: 0 }, uThin: { value: 0 }, uHot: { value: new Color('#FFF2DC') }, uSol: { value: new Color('#FF5A1F') } },
     vertexShader: `uniform float uThin; varying float vY; varying vec3 vN, vV;
-      void main(){ vY = 1.0 - uv.y; vec3 p = position; float w = 1.0 + pow(vY, 0.75) * uThin * 6.0; p.xz *= w; vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }`,
+      void main(){ vY = clamp(1.0 - uv.y, 0.0, 1.0); vec3 p = position; float w = 1.0 + pow(vY, 0.75) * uThin * 6.0; p.xz *= w; vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }`,
     fragmentShader: `uniform float uT, uBurn, uThin; uniform vec3 uHot, uSol; varying float vY; varying vec3 vN, vV;
-      void main(){ float core = pow(abs(dot(normalize(vN), normalize(vV))), 1.0 + 1.5 * vY);
-        float diamonds = 0.82 + 0.18 * sin(vY * 58.0 - uT * 3.0) * (1.0 - uThin) * (1.0 - vY);
+      void main(){ float y = clamp(vY, 0.0, 1.0); // edge samples reach past the ends, and pow of a negative is not a number
+        float core = pow(abs(dot(normalize(vN), normalize(vV))) + 1e-4, 1.0 + 1.5 * y);
+        float diamonds = 0.82 + 0.18 * sin(vY * 58.0 - uT * 3.0) * (1.0 - uThin) * (1.0 - y);
         float flick = 0.95 + 0.05 * sin(uT * 37.0 + vY * 9.0);
-        float fall = pow(1.0 - vY, mix(1.3, 2.6, uThin));
+        float fall = pow(1.0 - y, mix(1.3, 2.6, uThin));
         vec3 c = mix(uSol, uHot, clamp(fall * core * 1.25, 0.0, 1.0));
         gl_FragColor = vec4(c * core * fall * diamonds * flick * uBurn * mix(9.0, 1.6, uThin), 1.0); }`,
   });

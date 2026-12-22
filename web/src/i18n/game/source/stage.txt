@@ -1,0 +1,180 @@
+# The frame: menus, settings, crew, errors, words every scene shares.
+stage.canvas | The game world. Every action has a button or a key. | عالم اللعبة. لكل فعل زر أو مفتاح.
+error.lost | The 3D picture stopped. | توقّفت الصورة ثلاثية الأبعاد.
+error.restore | Bring it back | أعد تشغيلها
+error.classic | Open the first version, without 3D | افتح النسخة الأولى من دون عرض ثلاثي الأبعاد
+error.webgl | This browser cannot draw the 3D world. The first version of the game still works here. | لا يستطيع هذا المتصفح رسم العالم ثلاثي الأبعاد. النسخة الأولى من اللعبة تعمل هنا.
+error.data | The mission data did not load. | لم تُحمّل بيانات المهمة.
+error.scene | That part of the game did not load. | لم يُحمّل هذا الجزء من اللعبة.
+error.invalid_code | This mission code is not valid. Check it and try again. | رمز المهمة غير صالح. تحقّق منه ثم حاول مجددًا.
+common.close | Close | إغلاق
+common.retry | Try again | حاول مجددًا
+common.skip | Skip | تخطَّ
+act.title | Title | البداية
+act.briefing | Briefing | الإيجاز
+act.hangar | Build | البناء
+act.planning | Orbit and rocket | المدار والصاروخ
+act.launch | Launch | الإطلاق
+act.orbit | In orbit | في المدار
+act.debrief | Debrief | مراجعة المهمة
+act.archive | The black box | الصندوق الأسود
+title.line | Build it on the forecast. Fly it under the real Sun. | ابنِه على التوقعات، وأطلقه تحت الشمس الحقيقية.
+title.start | Start | ابدأ
+title.new | New mission | مهمة جديدة
+title.continue | Continue | متابعة
+title.resume_at | {mission}: {act} | {mission}: {act}
+setup.title | Before you start | قبل أن تبدأ
+setup.presentation | How do you want to play? | كيف تريد أن تلعب؟
+setup.cadet | Cadet | المتدرّب
+setup.engineer | Engineer | المهندس
+setup.cadet_desc | Plain words. Open any term to see its real name and value. | كلمات بسيطة. افتح أي مصطلح لترى اسمه العلمي وقيمته.
+setup.engineer_desc | Every measurement and margin. Same game, same score. | كل القياسات والهوامش. اللعبة نفسها والنتيجة نفسها.
+setup.players | Who is on the mission? | من سيشارك في المهمة؟
+setup.solo | Solo | لاعب واحد
+setup.crew | Crew of four | فريق من أربعة
+setup.solo_desc | You run every station. | أنت تدير جميع المحطات.
+setup.crew_desc | Four stations, one device. Two or three players can share them. | أربع محطات وجهاز واحد. يمكن للاعبين أو ثلاثة أن يتقاسموها.
+setup.sound | Sound | الصوت
+setup.sound_note | Better with sound on. | التجربة أفضل مع الصوت.
+setup.confirm | Begin | ابدأ
+setup.change_later | You can change all of this in Settings. | يمكنك تغيير كل هذا من الإعدادات.
+settings.language | Language | اللغة
+settings.sound | Sound | الصوت
+settings.sound_on | Sound on | تشغيل الصوت
+settings.subtitles | Subtitles | الترجمة النصية
+settings.comfort | Comfort | الراحة
+settings.take_time | Take your time | خذ وقتك
+settings.take_time_note | Everything waits for you: the clock runs slower and no step has a limit. | كل شيء ينتظرك: يسير الزمن أبطأ ولا مهلة لأي خطوة.
+settings.motion | Movement | الحركة
+settings.motion_system | As this device | حسب الجهاز
+settings.motion_full | Full | كاملة
+settings.motion_reduced | Reduced | مخففة
+settings.shake | Camera shake | اهتزاز الكاميرا
+settings.flashes | Flashes | الومضات
+settings.text_size | Text size | حجم النص
+settings.quality | Picture quality | جودة الصورة
+bus.master | All sound | كل الأصوات
+bus.music | Music | الموسيقى
+bus.world | Places | المكان
+bus.effects | Effects | المؤثرات
+bus.voice | Voices | الأصوات البشرية
+bus.interface | Buttons | الأزرار
+quality.low | Low | منخفضة
+quality.medium | Medium | متوسطة
+quality.high | High | عالية
+menu.open | Menu | القائمة
+menu.pause | Paused | إيقاف مؤقت
+menu.resume_game | Resume | متابعة اللعب
+menu.settings | Settings | الإعدادات
+menu.controls | Controls | التحكم
+menu.credits | Credits | المصادر والشكر
+menu.quit | Leave the mission | مغادرة المهمة
+menu.quit_confirm | Your mission is saved. You can continue it from the title. | مهمتك محفوظة. يمكنك متابعتها من شاشة البداية.
+menu.stay | Stay | ابقَ
+menu.to_title | Go to the title | إلى شاشة البداية
+keys.look | Move the mouse, or drag | حرّك الفأرة أو اسحب
+keys.look.does | Look around | انظر حولك
+keys.tab | Tab | Tab
+keys.tab.does | Next control | عنصر التحكم التالي
+keys.enter | Enter | Enter
+keys.enter.does | Choose | اختر
+keys.space | Space | مفتاح المسافة
+keys.space.does | Run or stop the flight clock; release; open the wings | شغّل ساعة الرحلة أو أوقفها؛ حرّر القمر؛ افتح الجناحين
+keys.arrows | Arrow keys | مفاتيح الأسهم
+keys.arrows.does | Move a slider or go through choices | حرّك المؤشر أو تنقّل بين الخيارات
+keys.escape | Escape | Escape
+keys.escape.does | Close, or pause | أغلق أو أوقف مؤقتًا
+credits.data | Solar and geomagnetic records: NASA/GSFC OMNI and GFZ Potsdam. Forecasts: NASA MSFC. Air density: NRLMSIS 2.1, for non-commercial use. | سجلات الشمس والمغناطيسية الأرضية: NASA/GSFC OMNI و‏GFZ Potsdam. التوقعات: NASA MSFC. كثافة الهواء: NRLMSIS 2.1 للاستخدام غير التجاري.
+credits.model | Every number comes from the game's own engine and its listed sources. Values marked Game-balanced were set for play. | كل رقم مصدره محرك اللعبة أو مصادرها المدرجة. القيم الموسومة «موزونة للعبة» ضُبطت من أجل اللعب.
+credits.pictures | The Sun: NASA/SDO and the AIA and HMI science teams. The Earth: NASA Earth Observatory. Mission areas: NASA Worldview. | الشمس: NASA/SDO وفريقا AIA وHMI. الأرض: NASA Earth Observatory. مناطق المهمات: NASA Worldview.
+credits.independent | An independent game. NASA did not make it and does not endorse it. | لعبة مستقلة. لم تصنعها وكالة NASA ولا تتبناها.
+credits.art | The rooms, rockets and satellites are original models. | الغرف والصواريخ والأقمار نماذج أصلية.
+save.broken | The last save could not be read, so it was set aside. Your settings are safe. | تعذّرت قراءة آخر حفظ فوُضع جانبًا. إعداداتك سليمة.
+save.blocked | This browser does not allow saving. The mission will last until you close the page. | لا يسمح هذا المتصفح بالحفظ. ستبقى المهمة حتى تغلق الصفحة.
+sound.on | Turn sound off | أوقف الصوت
+sound.off | Turn sound on | شغّل الصوت
+crew.name | Name (optional) | الاسم (اختياري)
+crew.names_note | Names stay on this device. | تبقى الأسماء على هذا الجهاز.
+crew.whose | {who} | {who}
+crew.call | {who} decides this. | القرار لـ{who}.
+crew.pass_phone | Pass the device to {who}. | سلّم الجهاز إلى {who}.
+crew.pass | Pass the device to | سلّم الجهاز إلى
+crew.ready | I have it | استلمته
+role.systems-lead | Systems Lead | قائد الأنظمة
+role.systems-lead.short | Lead | القائد
+role.systems-lead.does | Picks the mission, gives the last go, breaks ties. | يختار المهمة، ويعطي الإذن الأخير، ويحسم التعادل.
+role.science | Science Officer | مسؤول العلوم
+role.science.short | Science | العلوم
+role.science.does | The camera, the photos and the Sun. | الكاميرا والصور والشمس.
+role.power-spacecraft | Power and Spacecraft Engineer | مهندس الطاقة والمركبة
+role.power-spacecraft.short | Spacecraft | المركبة
+role.power-spacecraft.does | Panels, battery and frame. | الألواح والبطارية والهيكل.
+role.orbit-comms | Orbit and Communications Officer | مسؤول المدار والاتصالات
+role.orbit-comms.short | Orbit | المدار
+role.orbit-comms.does | Orbit, rocket and sending photos home. | المدار والصاروخ وإرسال الصور إلى الأرض.
+role.ground | Ground | الأرض
+kit.engineer_says | An engineer says | يقول المهندس
+tag.forecast | Forecast | توقعات
+tag.balanced | Game-balanced | موزونة للعبة
+tag.estimate | Estimate | تقدير
+tag.record | Recorded | مرصود
+vote.title | Crew vote | تصويت الطاقم
+vote.count | {count} of 4 | {count} من 4
+vote.none | Everyone chooses for themselves. | كلٌّ يختار بنفسه.
+vote.so_far | So far: {what} | حتى الآن: {what}
+vote.tie_lead | A tie. The Lead decides: {what} | تعادل. يحسم القائد: {what}
+vote.tie_open | A tie. The Lead has not voted yet. | تعادل. لم يصوّت القائد بعد.
+vote.apply | Do it | نفّذوا القرار
+vote.close_early | Close the vote now | أغلقوا التصويت الآن
+handover.build | The satellite is on the bench. Finish the build. | القمر على طاولة العمل. أكمل البناء.
+handover.plan | It is built. Choose its orbit, rocket and date. | اكتمل البناء. اختر المدار والصاروخ والتاريخ.
+handover.launch | The plan is ready. Take the launch poll. | الخطة جاهزة. ابدأ استطلاع الإطلاق.
+handover.control | This one is yours. | هذا القرار لك.
+unit.km | km | كم
+unit.m | m | م
+unit.kg | kg | كغ
+unit.days | days | يوم
+unit.GB | GB | غ.ب
+unit.min/day | min/day | دقيقة/يوم
+note.forecast | Judged on the 2019 forecast. | محسوب على توقعات 2019.
+sun.forecast | The Sun as forecast in 2019 | الشمس كما توقّعوها في 2019
+sun.real | The Sun as recorded | الشمس كما رُصدت
+chart.height | Height over time. Day {day}: {a} km flown, {b} km promised. | الارتفاع مع الزمن. اليوم {day}: الفعلي {a} كم، والموعود {b} كم.
+chart.promised | Promised | الموعود
+chart.flown | Flown | الفعلي
+goal.revisit | Pass overhead often | المرور المتكرر فوق الهدف
+goal.gsd | See enough detail | دقة كافية في الصور
+goal.data-delivered | Send enough home | إرسال بيانات كافية
+goal.lifetime | Stay up long enough | البقاء مدة كافية
+goal.cost | Stay within budget | الالتزام بالميزانية
+goal.event-look | See the city after the flood | رؤية المدينة بعد الفيضان
+goal.revisit.target | every {x} or less | كل {x} أو أقل
+goal.gsd.target | {x} or finer | {x} أو أدق
+goal.data-delivered.target | {x} or more | {x} أو أكثر
+goal.lifetime.target | {x} or more | {x} أو أكثر
+goal.cost.target | {x} or less | {x} أو أقل
+goal.event-look.target | {x} or less | {x} أو أقل
+goal.met | {x}, needs {target} | {x}، والمطلوب {target}
+goal.missed | {x}, but needs {target} | {x}، لكن المطلوب {target}
+term.goal_revisit | Revisit time | زمن إعادة الزيارة
+cadet.term.goal_revisit | Passes over the place | المرور فوق المكان
+why.goal_revisit | The longest usual wait between two passes over the target. | أطول انتظار معتاد بين مرورين فوق الهدف.
+term.goal_gsd | Ground resolution (GSD) | دقة الصورة على الأرض (GSD)
+cadet.term.goal_gsd | Smallest thing it can see | أصغر ما يمكن رؤيته
+why.goal_gsd | The width of ground in one dot of the picture. Smaller is sharper. | عرض الأرض في نقطة واحدة من الصورة. كلما صغر زادت الدقة.
+term.goal_data-delivered | Data delivered | البيانات المستلمة
+cadet.term.goal_data-delivered | Photos sent home | الصور المرسلة إلى الأرض
+why.goal_data-delivered | It counts only when the ground station has it. | لا تُحسب إلا حين تستلمها المحطة الأرضية.
+term.goal_lifetime | Orbital lifetime | العمر المداري
+cadet.term.goal_lifetime | Days in space | الأيام في الفضاء
+why.goal_lifetime | Thin air slows the satellite until it falls. A stronger Sun makes that air thicker. | يبطئ الهواء الرقيق القمر حتى يسقط. وحين تشتد الشمس يزداد هذا الهواء كثافة.
+term.goal_cost | Mission cost | تكلفة المهمة
+cadet.term.goal_cost | Money spent | المال المصروف
+why.goal_cost | Parts, rocket seat and operations. | المكونات ومقعد الصاروخ والتشغيل.
+term.goal_event-look | Useful look after the event | رؤية مفيدة بعد الحدث
+cadet.term.goal_event-look | Seeing the city after the flood | رؤية المدينة بعد الفيضان
+term.air | Air density | كثافة الهواء
+cadet.term.air | Air up there | الهواء هناك
+why.air | Even at this height there is a little air. It slows the satellite down. | حتى على هذا الارتفاع يوجد قليل من الهواء، وهو يبطئ القمر.
+term.disposal | Time to fall after the mission | مدة السقوط بعد المهمة
+note.disposal | The FCC rule asks for five years or less. | تشترط قاعدة FCC خمس سنوات أو أقل.

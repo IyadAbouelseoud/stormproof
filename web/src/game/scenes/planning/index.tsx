@@ -76,7 +76,7 @@ function Hud(): React.JSX.Element {
   return (
     <HudLayer>
       <Dock wide label={t('act.planning')}>
-        <Panel label={t('plan.promise')} aside={<Tag kind="forecast" />} tone="lapis" testId="promise">
+        <Panel label={t('plan.promise')} aside={<Tag kind="forecast" />} tone="lapis" className="sp-panel--fixed" testId="promise">
           <p className="sp-promise"><strong className="sp-num">{p.lowerBound ? t('plan.at_least', { days: num(days) }) : num(days)}</strong> <span>{t('plan.days')}</span></p>
           <p className="sp-small">{t(event ? (endDate > event && design.launchDate < event ? 'plan.there' : 'plan.not_there') : life?.met ? 'plan.enough' : 'plan.short', { target: num(life?.target ?? 0), date: event ? tx.date(event) : '', end: tx.date(endDate) })}</p>
         </Panel>

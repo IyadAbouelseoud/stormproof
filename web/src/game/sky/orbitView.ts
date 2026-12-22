@@ -9,7 +9,7 @@ import { EARTH_R_KM } from './Earth';
 const RAD = Math.PI / 180;
 /** Seconds the picture takes for one turn round the Earth, and the Sun's angle to the orbit (drawn, not computed). */
 export const TURN_SECONDS = 150;
-const BETA = 24 * RAD;
+const BETA = 38 * RAD;
 
 class OrbitView {
   u = -0.5;
@@ -57,7 +57,7 @@ class OrbitView {
     v.lon = (this.node + Math.atan2(Math.cos(incl) * Math.sin(u), Math.cos(u))) / RAD;
     v.heading = Math.atan2(Math.cos(incl), Math.sin(incl) * Math.cos(u)) / RAD;
     const a = this.noon - u;
-    v.sun.set(-Math.sin(BETA), Math.cos(BETA) * Math.cos(a), -Math.cos(BETA) * Math.sin(a)).normalize();
+    v.sun.set(Math.sin(BETA), Math.cos(BETA) * Math.cos(a), -Math.cos(BETA) * Math.sin(a)).normalize();
     const dip = -Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + v.altitudeKm)) ** 2);
     const k = Math.max(0, Math.min(1, (v.sun.y - dip + 0.03) / 0.06));
     this.lit = k * k * (3 - 2 * k);

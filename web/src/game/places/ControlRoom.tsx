@@ -30,7 +30,7 @@ const room = once((b) => {
   for (const y of [3.6, 5.15]) b.box('steel_paint_navy', [6.27, 0.07, 0.18], [6.5, y, Z1]);
   for (const z of [-14.2, -11.6, -9]) b.box('steel_paint_navy', [0.16, 1.6, 0.07], [X1 + 0.06, 4.32, z]);
   for (const y of [3.55, 5.1]) b.box('steel_paint_navy', [0.18, 0.07, 5.27], [X1 + 0.06, y, -11.6]);
-  b.box('glass_clear', [6.2, 1.55, 0.012], [6.5, 4.37, Z1]).box('glass_clear', [0.012, 1.55, 5.2], [X1 + 0.06, 4.32, -11.6]);
+  // The panes are only a hint of dust: a real glass here mirrors every lamp in the room as a blot over the pad.
   // skirting and cable tray: something close and something far
   b.box('steel_paint_grey', [X1 - X0, 0.1, 0.03], [6.5, Y0 + 0.05, Z0 + 0.02]).box('steel_paint_grey', [8.6, 0.05, 0.16], [6.5, 5.45, Z0 + 0.1]);
   // ceiling grid

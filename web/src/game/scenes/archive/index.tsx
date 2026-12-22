@@ -22,7 +22,7 @@ function curve(tl: readonly { altitudeKm: number }[], span: number, w: number, h
   }
   return new Line(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pts, 3)), new LineBasicMaterial({ color }));
 }
-function FlightCard({ p, i }: { p: PastFlight; i: number }): React.JSX.Element {
+function FlightCard({ p, i, row }: { p: PastFlight; i: number; row: number }): React.JSX.Element {
   const { plan, real } = useMemo(() => {
     const r = pastResult(p);
     const q = promiseOf(p.design);
@@ -33,8 +33,8 @@ function FlightCard({ p, i }: { p: PastFlight; i: number }): React.JSX.Element {
   }, [p]);
   useDispose(plan.geometry);
   useDispose(real.geometry);
-  const x = ((i % COLS) - (COLS - 1) / 2) * 0.72;
-  const y = 0.36 - Math.floor(i / COLS) * 0.52;
+  const x = ((i % COLS) - (row - 1) / 2) * 0.72;
+  const y = 0.3 - Math.floor(i / COLS) * 0.52;
   return (
     <group position={[x, y, 0.01]} rotation-z={Math.sin(i * 7.3) * 0.025}>
       <mesh material={sharedMaterial('paper')}><boxGeometry args={[0.6, 0.44, 0.004]} /></mesh>
@@ -47,7 +47,7 @@ function FlightCard({ p, i }: { p: PastFlight; i: number }): React.JSX.Element {
 }
 function World(): React.JSX.Element {
   const past = useGame((s) => s.past);
-  return <group position={ROOM.wall.center} name="black_box">{past.slice(-COLS * 2).map((p, i) => <FlightCard key={p.id} p={p} i={i} />)}</group>;
+  return <group position={ROOM.wall.center} name="black_box">{past.slice(-COLS * 2).map((p, i, all) => <FlightCard key={p.id} p={p} i={i} row={Math.min(all.length, COLS)} />)}</group>;
 }
 
 function Hud(): React.JSX.Element {

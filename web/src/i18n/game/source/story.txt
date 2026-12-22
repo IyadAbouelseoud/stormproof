@@ -1,0 +1,116 @@
+# Briefing, planning, debrief, black box.
+mission.select_title | Choose your mission | اختر مهمتك
+mission.select_hint | Pick a job. Then build a satellite that can do it. | اختر المهمة، ثم صمّم قمرًا قادرًا على تنفيذها.
+mission.flown | Flown before | سبق أن أطلقتها
+mission.challenges | Challenges | التحديات
+mission.challenge | Challenge | تحدٍّ
+mission.angola.title | Watch the Cunene | راقب منطقة كونيني
+mission.angola.place | Angola | أنغولا
+mission.angola.card | Photograph the drought in southern Angola for three years. | صوّر الجفاف في جنوب أنغولا لمدة ثلاث سنوات.
+mission.angola.brief | The Cunene needs regular pictures. Your satellite passes over, takes them and sends them to the station at Funda. How long it lasts depends on the Sun. | تحتاج منطقة كونيني إلى صور منتظمة. يمر قمرك فوقها ويصورها ويرسل الصور إلى محطة فوندا. أما مدة بقائه فتعتمد على الشمس.
+mission.angola.limit1 | One small satellite sees a place every few days, not every hour. | يرى القمر الصغير المكان مرة كل بضعة أيام، لا كل ساعة.
+mission.angola.limit2 | Some figures and estimates come from secondary sources. | تستند بعض الأرقام والتقديرات إلى مصادر ثانوية.
+mission.angola.orders | {n} photo orders are waiting over the Cunene. Each is three strips, and each strip has to reach Funda. | ينتظرك {n} من طلبات التصوير فوق كونيني. كل طلب ثلاثة أشرطة، ويجب أن يصل كل شريط إلى فوندا.
+mission.jeddah-flood.title | Jeddah after rain | جدة بعد المطر
+mission.jeddah-flood.place | Saudi Arabia | السعودية
+mission.jeddah-flood.card | Be in orbit on 24 November 2022, and see the city after the flood. | كن في المدار يوم 24 نوفمبر 2022، وانظر إلى المدينة بعد الفيضان.
+mission.jeddah-flood.brief | Heavy rain flooded Jeddah on 24 November 2022. Be up there that day, with a camera that can bring back a useful picture. Cloud blocks an ordinary camera. | أغرقت أمطار غزيرة جدة في 24 نوفمبر 2022. كن هناك في ذلك اليوم بكاميرا تعود بصورة مفيدة. السحب تحجب الكاميرا العادية.
+mission.jeddah-flood.limit1 | One small satellite sees a place every few days. It cannot warn of a flood hours ahead. | يرى القمر الصغير المكان مرة كل بضعة أيام، فلا يستطيع التحذير من الفيضان قبل ساعات.
+mission.jeddah-flood.limit2 | The rain caused the flood. The Sun only decides how long the satellite stays up. | الأمطار سببت الفيضان. أما الشمس فتحدد مدة بقاء القمر في المدار فقط.
+mission.jeddah-flood.limit3 | The 6U radar camera is a design study, not a flown instrument. | كاميرا الرادار لقمر 6U دراسة تصميمية، وليست جهازًا سبق إطلاقه.
+mission.jeddah-flood.orders | {n} photo orders are waiting over Jeddah. One of them is the flood. | ينتظرك {n} من طلبات التصوير فوق جدة، أحدها للفيضان.
+radio.angola.1 | The ground is dry here. We need to see how far the green goes. | الأرض جافة هنا. نريد أن نرى إلى أين تمتد الخضرة.
+radio.angola.2 | Anything you send comes down at Funda. We will be listening. | كل ما ترسله يصل إلى فوندا. سنكون في انتظاره.
+radio.jeddah.1 | Heavy rain, and the streets filled with water. | مطر غزير، وامتلأت الشوارع بالماء.
+radio.jeddah.2 | We need eyes above it, and they have to see through cloud. | نحتاج إلى عين فوقها، قادرة على الرؤية عبر السحب.
+brief.objectives | What it must do | ما المطلوب من القمر
+brief.event | The day that counts: {date} | اليوم الحاسم: {date}
+brief.limits | What one small satellite cannot do | ما لا يستطيعه قمر صغير واحد
+brief.accept | Accept the mission | اقبل المهمة
+brief.change_mission | Choose another | اختر غيرها
+plan.promise | The promise, on the 2019 forecast | الوعد حسب توقعات 2019
+plan.at_least | {days}+ | +{days}
+plan.days | days in orbit | يومًا في المدار
+plan.enough | Long enough. The mission needs {target} days. | مدة كافية. تحتاج المهمة إلى {target} يومًا.
+plan.short | Too short. The mission needs {target} days. | مدة قصيرة. تحتاج المهمة إلى {target} يومًا.
+plan.there | On this forecast it is still up on {date}. It would fall about {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويسقط نحو {end}.
+plan.not_there | On this plan it is not in orbit on {date}. | حسب هذه الخطة لا يكون في المدار يوم {date}.
+plan.forecast_2019 | The band is the Sun as forecast in 2019. Nobody has seen the real one yet. | الشريط هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
+plan.wall_2019 | On the wall: the real Sun on {date}. | على الجدار: الشمس الحقيقية يوم {date}.
+plan.wall_real | On the wall: the real Sun on {date}, which you have flown through. | على الجدار: الشمس الحقيقية يوم {date}، وقد حلّقت تحتها من قبل.
+plan.drawn | Heights on the table globe are drawn four times taller than life. | الارتفاعات على كرة الطاولة مرسومة أربعة أضعاف حقيقتها.
+orbit.altitude | Height | الارتفاع
+orbit.type | Path | المسار
+orbit.sso | Over the poles | فوق القطبين
+orbit.iss | 51.6° | ‎51.6°
+orbit.date | Launch month | شهر الإطلاق
+orbit.continue | Go to launch | إلى الإطلاق
+air.thicker | {x} times thicker than at 500 km | أكثف {x} مرة منه عند 500 كم
+air.thinner | {x} times thinner than at 500 km | أرقّ {x} مرة منه عند 500 كم
+air.same | About the same as at 500 km | مثل الهواء عند 500 كم تقريبًا
+rocket.electron | Small, and all yours. It goes where you ask. | صغير وكله لك، ويذهب حيث تطلب.
+rocket.spacex-rideshare | A shared seat on a big one. Cheaper, with fewer choices. | مقعد مشترك في صاروخ كبير. أرخص، وخياراته أقل.
+rocket.detail | {kg} kg, {lo} to {hi} km | {kg} كغ، من {lo} إلى {hi} كم
+disposal.years | {x} years | {x} سنة
+check.mass | Too heavy for the frame | أثقل مما يحتمله الهيكل
+check.volume | Too much for the frame | أكبر من سعة الهيكل
+check.power | Not enough power | الطاقة غير كافية
+check.energy | The battery will not last the night side | البطارية لا تكفي الجانب المظلم
+check.budget | Over budget | أعلى من الميزانية
+check.data | The memory fills up | تمتلئ الذاكرة
+check.comms | Not enough time with the ground station | وقت الاتصال بالمحطة غير كافٍ
+check.rocket-capacity | Too heavy for this rocket | أثقل مما يحمله هذا الصاروخ
+check.rocket-orbit | This rocket does not go there | هذا الصاروخ لا يصل إلى هناك
+check.launch-window | This rocket does not fly in that month | هذا الصاروخ لا ينطلق في ذلك الشهر
+check.disposal | It stays up too long after the mission | يبقى في المدار أطول مما ينبغي بعد المهمة
+debrief.line_fell | Promised {plan} days. Flew {days}. | الموعود {plan} يومًا، والفعلي {days}.
+debrief.line_alive | Promised {plan} days. {days} so far, and still up. | الموعود {plan} يومًا. مضى {days} وما زال في المدار.
+debrief.sun_took | The real Sun took {days} days. | أخذت الشمس الحقيقية {days} يومًا.
+debrief.sun_gave | The real Sun gave {days} more days. | منحت الشمس الحقيقية {days} يومًا إضافيًا.
+debrief.sun_even | The real Sun kept the promise. | أوفت الشمس الحقيقية بالوعد.
+debrief.by_forecast | The rest of this flight is NASA's forecast. | ما تبقى من هذه الرحلة من توقعات NASA.
+debrief.challenge_won | Challenge met | تحقق التحدي
+debrief.challenge_lost | Challenge not met | لم يتحقق التحدي
+debrief.why | Why | الأسباب
+debrief.pictures | Photos | الصور
+debrief.storms | Storms | العواصف
+story.sun | The real Sun was stronger than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية أقوى من التوقعات، فكان الهواء هناك أكثف {x} مرة مما خُطط له.
+story.sun_kind | The real Sun was kinder than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية ألطف من التوقعات، فبلغت كثافة الهواء هناك {x} من المخطط.
+story.slip | The launch came {months} months late, into a different Sun. | تأخر الإطلاق {months} شهرًا، فواجه القمر شمسًا مختلفة.
+story.goals | It did {met} of its {of} jobs, and won {stars} of {max} stars. | أنجز {met} من مهامه الـ{of}، ونال {stars} من {max} نجمة.
+debrief.sources | Recorded F10.7 and Kp: OMNI, GFZ. Forecasts: NASA MSFC. Air: NRLMSIS 2.1. | قيم F10.7 وKp المرصودة: OMNI وGFZ. التوقعات: NASA MSFC. الهواء: NRLMSIS 2.1.
+debrief.stars | {stars} of {max} stars. {home} strips came home, {lost} were lost. | {stars} من {max} نجمة. وصل {home} من الأشرطة وفُقد {lost}.
+debrief.pictures_note | These are NASA pictures of the same place near those dates, not your satellite's. Pictures: | هذه صور NASA للمكان نفسه في تواريخ قريبة، وليست صور قمرك. الصور:
+debrief.storms_met | Strong storms met: {all}. Decisions: {calls}. | العواصف القوية: {all}. القرارات: {calls}.
+debrief.no_calls | No storm ever put a photo at risk. | لم تهدد أي عاصفة صورك.
+debrief.one_change | One change | تعديل واحد
+debrief.change_plan | Change the orbit | غيّر المدار
+debrief.change_build | Change the build | غيّر البناء
+debrief.new_mission | Choose a mission | اختر مهمة
+debrief.copy_code | Copy the design code | انسخ رمز التصميم
+debrief.code_copied | Copied | نُسخ
+call.safe | Safe mode. The strips were safe, and there was no photo that day. | الوضع الآمن. سلمت الأشرطة ولم تُلتقط صورة ذلك اليوم.
+call.fine | Kept working. Nothing went wrong. | واصل العمل ولم يحدث شيء.
+call.reset | Kept working. The computer reset. Strips lost: {n}. | واصل العمل فأُعيد تشغيل الحاسوب. الأشرطة المفقودة: {n}.
+fix.working | Flying the alternatives… | نجرّب البدائل…
+fix.none | No single change does better. Try a different build. | لا يوجد تعديل واحد أفضل. جرّب بناءً مختلفًا.
+fix.alt_up | Fly higher, at {km} km. | حلّق أعلى، عند {km} كم.
+fix.alt_down | Fly lower, at {km} km. | حلّق أدنى، عند {km} كم.
+fix.pointing | Point it better. | حسّن توجيه القمر.
+fix.launch | Launch in another month, on {date}. | أطلق في شهر آخر، يوم {date}.
+fix.gain | Worth {n} more points on the real Sun. | يضيف {n} نقطة تحت الشمس الحقيقية.
+fix.fly | Fly it | أطلقه
+box.title | What you have flown | ما أطلقته
+box.empty | Nothing here yet | لا شيء هنا بعد
+box.body | Every flight stays on this wall, with the promise in blue and what happened in black. | تبقى كل رحلة على هذا الجدار: الوعد بالأزرق وما حدث بالأسود.
+box.empty_body | Every flight leaves a card on this wall. The first one is yours to make. | تترك كل رحلة بطاقة على هذا الجدار، والأولى بانتظارك.
+box.months | {n} months | {n} شهرًا
+box.days | {n} days | {n} يومًا
+box.stars | {n} of {max} stars | {n} من {max} نجمة
+box.crew | Crew: {names} | الطاقم: {names}
+box.fly | Fly this again | أطلقه مجددًا
+box.code | Open a design from a code | افتح تصميمًا برمز
+box.open | Open | افتح
+term.lived | Real Sun you have lived through | الشمس الحقيقية التي عشتها
+term.stormsmet | Strong storms met | العواصف القوية التي واجهتها
+term.score | Score | النتيجة

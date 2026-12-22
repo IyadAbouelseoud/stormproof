@@ -56,7 +56,7 @@ export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonE
   cue?: string;
   testId?: string;
 }
-export function Button({ children, look = 'key', icon, control, cue = 'ui.press', testId, onClick, className, ...rest }: ButtonProps): React.JSX.Element {
+export function Button({ children, look = 'key', icon, control, cue = 'ui.confirm', testId, onClick, className, ...rest }: ButtonProps): React.JSX.Element {
   const own = useOwner(control);
   return (
     <button
@@ -120,7 +120,7 @@ export function Readout({ id, value, plain, tone = 'plain', tag, size = 'm', tes
         ) : (
           <span className="sp-term sp-term--plain">{name}</span>
         )}
-        <span className="sp-read__value">
+        <span className={cx('sp-read__value', cadet && plain !== undefined && 'is-plain')}>
           {(tone === 'warn' || tone === 'bad' || tone === 'good') && <Icon name={tone === 'good' ? 'ok' : tone === 'warn' ? 'warn' : 'fail'} size={16} />}
           <bdi>{shown}</bdi>
         </span>
@@ -186,7 +186,7 @@ function ChoiceKey({ o, picked, onPick }: { o: Option; picked: boolean | undefin
       aria-pressed={picked}
       disabled={o.disabled}
       data-testid={o.testId}
-      onClick={() => { if (own && !own.mine) own.ask(); else { audio.play('ui.press'); onPick(o.id); } }}
+      onClick={() => { if (own && !own.mine) own.ask(); else { audio.play('ui.confirm'); onPick(o.id); } }}
     >
       <span className="sp-opt__mark">{own ? <StationGlyph role={own.role} /> : o.icon ? <Icon name={o.icon} size={24} /> : null}</span>
       <span className="sp-opt__title">{o.title}</span>

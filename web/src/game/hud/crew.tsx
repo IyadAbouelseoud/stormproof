@@ -50,7 +50,7 @@ export function HandoverStrip({ role, reason }: { role: RoleId; reason: string }
   return (
     <div className="sp-scrim sp-scrim--low" data-testid="handover">
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="sp-handover-title">
-        <HandoverCard role={role} reason={reason} onReady={() => { audio.play('ui.seat'); crew.confirmHandover(); }} />
+        <HandoverCard role={role} reason={reason} onReady={() => { audio.play('ui.confirm'); crew.confirmHandover(); }} />
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ export function VotePanel(): React.JSX.Element | null {
   const safe = cast.filter((r) => v.votes[r] === 'safe-mode').length;
   const tie = cast.length > 0 && safe * 2 === cast.length;
   const what = t(cast.length && majority(v.votes) === 'safe-mode' ? 'storm.safe' : 'storm.ride');
-  const vote = (r: RoleId, p: StormPolicy): void => { audio.play('ui.press'); crew.castVote(r, p); setLast(r); };
+  const vote = (r: RoleId, p: StormPolicy): void => { audio.play('ui.vote'); crew.castVote(r, p); setLast(r); };
   return (
     <div className="sp-vote" data-testid="vote" role="group" aria-label={t('vote.title')}>
       <p className="sp-vote__head"><span className="sp-engraved">{t('vote.title')}</span><span className="sp-num">{t('vote.count', { count: cast.length })}</span></p>

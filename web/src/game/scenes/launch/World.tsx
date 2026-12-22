@@ -59,7 +59,7 @@ export function World(): React.JSX.Element {
       Object.assign(ascent, { released: 0, wings: 0 });
       done.current.clear();
       orbitView.start(design.orbit.type, design.orbit.altitudeKm);
-      orbitView.u = -1.25;
+      orbitView.u = orbitView.noon - 1.25;
       useDawn.setState({ goal: 0.62 });
       director.stage({ mood: 'dawn' });
       void camera.to(padPose(spec), { seconds: ascent.short ? 2.5 : 6.5, via: [[60, 9, -12], [PX - 190, 14, 60]] });
@@ -108,16 +108,16 @@ export function World(): React.JSX.Element {
     once('space', () => {
       director.stage({ space: 'space', mood: 'space' });
       const at = along(spec.split - spec.fairing - 0.8);
-      if (t < BEATS.fairing) void camera.to({ position: add(at, [-spec.height * 0.62, spec.height * 0.1, spec.height * 0.72]), target: at, fov: 40, look: { yaw: 0.4, pitch: 0.2 } }, { seconds: 0 });
+      if (t < BEATS.fairing) void camera.to({ position: add(at, [spec.height * 0.62, spec.height * 0.1, -spec.height * 0.72]), target: at, fov: 40, look: { yaw: 0.4, pitch: 0.2 } }, { seconds: 0 });
     });
     d.thin = 1;
     d.burn = t < BEATS.staging ? 1 : t < BEATS.staging + 1.6 ? 0 : t < BEATS.cutoff ? 0.8 : 0;
     d.stage = t < BEATS.staging ? 0 : 0.5 + (t - BEATS.staging) ** 2 * 1.7;
     d.fairing = MathUtils.clamp((t - BEATS.fairing) / 5, 0, 1);
     if (t > BEATS.staging && t < BEATS.fairing) once('staging', () => { say('launch.stage', 'power-spacecraft'); camera.shake(0.35); });
-    if (t > BEATS.fairing - 3.2) once('nose', () => { void camera.to({ position: add(along(spec.rf), [-spec.rf * 4.6, spec.rf * 1.8, spec.rf * 5]), target: along(spec.rf * 0.6), fov: 42, look: { yaw: 0.5, pitch: 0.3 } }, { seconds: t < BEATS.fairing ? 2.6 : 0 }); });
+    if (t > BEATS.fairing - 3.2) once('nose', () => { void camera.to({ position: add(along(spec.rf), [spec.rf * 4.2, spec.rf * 1.8, -spec.rf * 5]), target: along(spec.rf * 0.6), fov: 42, look: { yaw: 0.5, pitch: 0.3 } }, { seconds: t < BEATS.fairing ? 2.6 : 0 }); });
     if (t > BEATS.fairing) once('fairing', () => { say('launch.fairing', 'science'); camera.shake(0.25); });
-    if (t > BEATS.cutoff) once('cutoff', () => { say('radio.cutoff', 'ground'); void camera.to({ position: [1.35, 0.75, 1.9], target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } }, { seconds: t < BEATS.release ? 3.4 : 0 }); });
+    if (t > BEATS.cutoff) once('cutoff', () => { say('radio.cutoff', 'ground'); void camera.to({ position: [1.3, 0.5, -1.5], target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } }, { seconds: t < BEATS.release ? 3.4 : 0 }); });
     if (t >= BEATS.release && phase === 'ascent') once('release', () => setPhase('release'));
 
     // The satellite lets go, drifts clear, and stands up over the Earth.

@@ -2,3 +2,4 @@
 .sp-date { display: grid; gap: 6px; }
 .sp-dock > .sp-actions--dock { flex: none; }
 @media (max-width: 760px) { .sp-promise strong { font-size: calc(30px * var(--text-scale)); } [data-testid='promise'] .sp-panel__head { padding-block-start: 10px; } }
+.sp-promise strong { font-family: var(--ui); }

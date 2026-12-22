@@ -136,7 +136,7 @@ function Hud(): React.JSX.Element | null {
             </>
           )}
         </Panel>
-        <Panel label={t('debrief.one_change')} tone="lapis" testId="fix">
+        <Panel label={t('debrief.one_change')} tone="lapis" className="sp-panel--fixed" testId="fix">
           <p>{fix === undefined ? t('fix.working') : fixText ?? t('fix.none')}</p>
           {fix && <p className="sp-small">{t('fix.gain', { n: num(fix.gain) })}</p>}
           <div className="sp-actions">

@@ -9,11 +9,12 @@ import { orbitView } from './orbitView';
 import { Stars } from './Stars';
 import { SunDisc } from './SunDisc';
 
+export const SPACE_EXPOSURE = 1.8;
 export function SpaceStage({ month, sunImage }: { month: number; sunImage: SkyState['sunImage'] }): React.JSX.Element {
   const view = useMemo(() => ({ current: orbitView.view }), []);
   const dir = useMemo(() => ({ current: orbitView.view.sun }), []);
   const dim = useRef(1);
-  useEffect(() => () => { look.sunFrom = null; (look as { sunGain?: number }).sunGain = 1; }, []);
+  useEffect(() => () => { look.sunFrom = null; (look as { sunGain?: number }).sunGain = 1; look.exposure = 1; }, []);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1);
     orbitView.pace = flightClock.playing ? 1.6 : 0.6;
@@ -21,6 +22,8 @@ export function SpaceStage({ month, sunImage }: { month: number; sunImage: SkySt
     look.sunFrom = orbitView.view.sun.toArray() as [number, number, number];
     (look as { sunGain?: number }).sunGain = orbitView.lit;
     dim.current = orbitView.lit;
+    // Exposed for the satellite; the Earth is drawn darker by the same amount, or its clouds would burn out.
+    look.exposure = SPACE_EXPOSURE;
   });
   return (
     <>

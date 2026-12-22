@@ -29,7 +29,7 @@ function discMaterial(): ShaderMaterial {
 /** In space. `dir` is read every frame. */
 export function SunDisc({ image, dir, dim }: { image: SkyState['sunImage']; dir: React.RefObject<Vector3>; dim?: React.RefObject<number> }): React.JSX.Element {
   const g = useRef<Group>(null);
-  const mat = useMemo(() => { const m = discMaterial(); m.depthTest = false; return m; }, []);
+  const mat = useMemo(() => { const m = discMaterial(); m.depthTest = false; m.transparent = false; return m; }, []);
   useDispose(mat);
   const tex = usePicture(image?.src);
   mat.uniforms.uMap!.value = tex;

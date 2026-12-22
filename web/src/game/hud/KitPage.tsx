@@ -48,7 +48,7 @@ export function KitPage(): React.JSX.Element {
       <Cell name="Warnings"><Warning level="note" title={t('debrief.challenge_won')} live={false} /><Warning level="caution" title={t('launch.blocked')} live={false}>{t('note.forecast')}</Warning><Warning level="danger" title={t('storm.stake_both', { n: 2 })} live={false} /></Cell>
       <Cell name="Subtitle, prompt, icons"><SubtitleLine from="ground" k="radio.range" /><SubtitleLine from="orbit-comms" k="launch.liftoff" /><Prompt k="launch.release_prompt" /><p className="kit-icons">{['ok', 'warn', 'fail', 'picture', 'send', 'hold', 'storm', 'shield', 'rain', 'clock', 'rocket', 'pin', 'book', 'play', 'pause', 'sound', 'mute', 'menu', 'close', 'arrow'].map((n) => <Icon key={n} name={n} size={26} />)}</p></Cell>
       <Cell name="Crew badges"><div className="kit-badges">{ROLES.map((r) => <Badge key={r} role={r} />)}</div><WhoseCall control="strip.hold" />{team ? <Panel><VotePanel /></Panel> : <p className="sp-small">Solo shows no crew interface. Switch to crew of four to see the vote and the badges.</p>}</Cell>
-      <Cell name="Handover" wide><div className="kit-stage"><HandoverCard role="power-spacecraft" reason={t('handover.build')} onReady={() => undefined} /></div></Cell>
+      <Cell name="Handover" wide><div className="kit-stage"><HandoverCard role="power-spacecraft" reason="handover.build" onReady={() => undefined} /></div></Cell>
       <Shell />
     </div>
   );

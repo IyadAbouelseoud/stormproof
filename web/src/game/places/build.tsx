@@ -36,8 +36,10 @@ export class Builder {
   /** A turned shape: [radius, height] pairs. */
   lathe(mat: string, profile: [number, number][], at: Vector3Tuple, seg = 40, from = 0, arc = Math.PI * 2): this {
     const g = new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), seg, from, arc);
+    // Never close to zero: a texture squeezed to a line cannot be lit.
+    const wide = Math.max(...profile.map(([r]) => r));
     const len = profile.at(-1)![1] - profile[0]![1] || 1;
-    return this.add(mat, place(scaleUv(g, (u, t) => [u * profile[0]![0] * arc, t * len]), at));
+    return this.add(mat, place(scaleUv(g, (u, t) => [u * wide * arc, t * len]), at));
   }
   /** A square bar from a to b. */
   bar(mat: string, a: Vector3Tuple, b: Vector3Tuple, t: number): this {

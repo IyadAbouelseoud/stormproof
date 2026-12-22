@@ -82,14 +82,15 @@ function surface(depth: boolean): ShaderMaterial {
 }
 function shell(depthTest: boolean): ShaderMaterial {
   return new ShaderMaterial({
-    side: BackSide, transparent: true, depthWrite: false, depthTest, blending: AdditiveBlending,
-    uniforms: { uSun: { value: new Vector3(1, 0, 0) }, uAir: { value: new Color('#5b96ff') }, uThick: { value: 1 }, uFlat: { value: 0 } },
+    // The big one is drawn before anything opaque, so that the satellite covers it.
+    side: BackSide, transparent: depthTest, depthWrite: false, depthTest, blending: AdditiveBlending,
+    uniforms: { uSun: { value: new Vector3(1, 0, 0) }, uAir: { value: new Color('#5b96ff') }, uThick: { value: 1 }, uFlat: { value: 0 }, uGain: { value: depthTest ? 1 : 0.5 } },
     vertexShader: 'varying vec3 vN, vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 uSun, uAir; uniform float uThick, uFlat; varying vec3 vN, vW;
+    fragmentShader: `uniform vec3 uSun, uAir; uniform float uThick, uFlat, uGain; varying vec3 vN, vW;
       void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float k = -dot(n, v); // 0 at the outer edge
         float mu = dot(n, normalize(uSun)); float day = mix(smoothstep(-0.28, 0.2, mu), 0.8, uFlat);
         vec3 c = mix(vec3(1.0, 0.5, 0.26), uAir, smoothstep(-0.12, 0.22, mu + uFlat));
-        gl_FragColor = vec4(c * pow(clamp(k * uThick, 0.0, 1.0), 2.0) * day * 1.5, 1.0); }`,
+        gl_FragColor = vec4(c * pow(clamp(k * uThick, 0.0, 1.0), 2.0) * day * 1.5 * uGain, 1.0); }`,
   });
 }
 function useMaps(m: ShaderMaterial, month: number, full: boolean): void {
@@ -115,7 +116,7 @@ export interface EarthView {
 /** `view` is read every frame: move the satellite by changing it, not by re-rendering. */
 export function Earth({ view, month }: { view: React.RefObject<EarthView>; month: number }): React.JSX.Element {
   const group = useRef<Group>(null);
-  const ground = useMemo(() => surface(false), []);
+  const ground = useMemo(() => { const m = surface(false); m.uniforms.uGain!.value = 0.5; return m; }, []);
   const air = useMemo(() => shell(false), []);
   useDispose(ground);
   useDispose(air);
