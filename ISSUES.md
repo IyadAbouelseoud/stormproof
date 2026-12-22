@@ -75,5 +75,6 @@ Changed, by Claude under the owner's open brief, for the owner to correct:
 - **Crew.** Handovers only between acts; in flight the device stays on the table. Ownership is per control and no longer per screen. The storm vote is per storm, with the tie rule unchanged. Two or three players may share the four stations. New mission codes leave names out.
 - **Blender is scripts only**, without a window and without the Blender MCP (owner, 22 December: save usage). Write, check one contact sheet, edit, show.
 - **Arabic place names:** كونيني and فوندا. The owner left the choice to the planner. The Story lane changes the old spellings in `content/`.
+- **The Gemini pack is cut** from 117 pictures and clips to 4 pictures and 8 voice recordings (owner, 22 December). The sessions make the rest; the long list is in git history.
 - **Integration branch** is `v2`. `rebuild/game-experience` is out of use.
 - **Dependencies** no longer need a question when they meet the rule in `AGENTS.md`.

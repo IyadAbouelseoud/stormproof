@@ -15,7 +15,7 @@ The player has to feel that this machine is theirs, because everything after thi
 
 The radar camera is offered in Jeddah only. It is large and power-hungry, and wrestling it into a 6U frame should be the hardest and best build in the game.
 
-**The hall.** The rest of the room around Stage's bench, to the same quality, with the door that opens on the pad. Build it in Blender from the references in `assets/incoming/gemini/`.
+**The hall.** The rest of the room around Stage's bench, to the same quality, with the door that opens on the pad. Build it in Blender from `docs/ART.md`, the hall picture in `assets/incoming/gemini/` if it is there, and the corner Stage finished.
 
 **The work.** Take, carry, turn, seat, latch, remove, undo. Weight, resistance and settling in the motion and the sound. A mount that is wrong says so before the player lets go, and says why. Each part fitted shows its consequence on the satellite and in the numbers: what it fixed, what it broke. Changing the frame is a moment, not a dropdown. Then the power-on test.
 

@@ -36,4 +36,4 @@ Branches: `v2-stage`, `v2-engine`, `v2-hangar`, `v2-launch`, `v2-orbit`, `v2-sto
 **Four lanes on one computer** is heavy, since each runs a browser and Blender. If the machine struggles, run Launch with Orbit, then Hangar with Story. Blender runs from Python scripts without a window, so lanes never wait for each other and use fewer tool calls.
 
 ## Your pictures and sounds
-[`gemini/`](gemini/README.md) has a ready prompt for every reference picture, texture, decal, card, patch, voice line and piece of music that would help. None of them holds up a lane. What arrives gets used; what does not gets made another way. The hall and pad references help most, so do those before wave 2.
+[`gemini/`](gemini/README.md) has four pictures and eight voice recordings for you to make. None of them holds up a lane. The hall and satellite pictures help most before wave 1, the pad, control room and voices before wave 2. The sessions make everything else.
