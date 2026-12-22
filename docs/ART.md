@@ -117,4 +117,4 @@ Not with a self-scored table. For each scene:
 1. Capture it as played, at rest and in motion, at 1440 × 900 and 390 × 844.
 2. Give the captures, the benchmark and this page to a **fresh reviewer agent** that has not seen the code. Ask for the three things that most give it away as a web demo.
 3. Fix those three. Repeat until the reviewer's list is taste rather than faults, at most four rounds.
-4. The owner looks twice: after the first prompt, and before release.
+4. Do the rest of the checks in `docs/CHECKS.md`. Nobody waits for the owner; he sees captures when a wave is finished.

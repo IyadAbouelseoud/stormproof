@@ -35,7 +35,7 @@ A pipeline script that fetches once and bundles, with `docs/SCIENCE.md` listing 
 - both target areas, Cunene and Jeddah, through the seasons, choosing days clear enough to see the ground. Look at them;
 - the flood days: Jeddah from 23 to 27 November 2022 and the rain estimates are already in `web/public/img/gibs/`. Index them with the rest, and fill in more hours of rain if that makes the build-up read better.
 
-Each group has a manifest with source, date, link and credit, and an index the game can read by date. Read Helioviewer's usage terms first and keep requests slow. Aim for about 30 MB in total, in sizes a phone can load.
+Each group has a manifest with source, date, link and credit, and an index the game can read by date. Read Helioviewer's usage terms first and keep requests slow. If the terms or a source do not allow what we need, use another NASA source or leave it out, and note it. Aim for about 30 MB in total, in sizes a phone can load.
 
 Add at least one Jeddah challenge to `content/demo/challenges.json`, solved by a design you have run, beside the three for Angola.
 
@@ -51,3 +51,5 @@ Test first for part A (`superpowers:test-driven-development`). Parts A and B are
 - A test shows that crew or solo, Cadet or Engineer, the same design and decisions give the same outcome. Crew roles may only appear in the echoed design.
 - Someone building the orbit scene can read `docs/handoff/engine.md` and know every field, with one worked example for each mission.
 - You have looked at the pictures: right date, right way up, no watermark, no NASA emblem.
+
+Check and finish as `docs/CHECKS.md` says, without stopping to ask.

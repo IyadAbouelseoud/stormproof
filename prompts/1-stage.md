@@ -32,9 +32,11 @@ The corner and the frame can be built side by side. Judge the corner the way `do
 
 ## Done when
 - The corner, seen beside the benchmark, belongs in the same conversation, both still and moving.
-- A new session could start any wave-2 lane from `docs/ARCHITECTURE.md` and `contracts.ts` without asking you anything. Update that document to match what you built.
+- A new session could start any wave-2 lane from `docs/ARCHITECTURE.md` and `contracts.ts` from that alone. Update that document to match what you built.
 - The grey walk-through works in all four ways to play, in English and Arabic, on a desktop and at 390 × 844, with mouse, touch and keyboard, with no network requests.
 - Frame times on this machine are measured and written down.
 - Old engine and assembly logic tests still pass.
 
-Then show Iyad the corner running, with a few captures, and ask whether this is the look. Wave 2 waits for that answer. Leave `docs/handoff/stage.md`.
+You are the judge of the look, so be a hard one: wave 2 copies whatever you accept. Put the corner beside the benchmark and beside real photographs of clean rooms and CubeSats, and give `look-reviewer` a capture from each of three moments: the lamp coming on, the part latching, the wings opening. Leave `docs/handoff/stage.md`.
+
+Check and finish as `docs/CHECKS.md` says, without stopping to ask.

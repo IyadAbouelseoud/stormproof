@@ -76,5 +76,6 @@ Changed, by Claude under the owner's open brief, for the owner to correct:
 - **Blender is scripts only**, without a window and without the Blender MCP (owner, 22 December: save usage). Write, check one contact sheet, edit, show.
 - **Arabic place names:** كونيني and فوندا. The owner left the choice to the planner. The Story lane changes the old spellings in `content/`.
 - **The Gemini pack is cut** from 117 pictures and clips to 4 pictures and 8 voice recordings (owner, 22 December). The sessions make the rest; the long list is in git history.
+- **No stops.** Sessions never ask the owner and never wait for his look (owner, 22 December). They check themselves by `docs/CHECKS.md`, merge into `v2`, and the last lane reports the wave. He starts each wave and says when to release.
 - **Integration branch** is `v2`. `rebuild/game-experience` is out of use.
 - **Dependencies** no longer need a question when they meet the rule in `AGENTS.md`.

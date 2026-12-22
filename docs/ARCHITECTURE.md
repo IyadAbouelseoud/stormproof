@@ -122,7 +122,7 @@ Every model, room, bake and review render is a Python script in `assets/blender/
 1. **Write** the whole part or room in one script, with its sizes and counts as named values at the top.
 2. **Check** with one run. The script prints a short report: names, true size, triangles, and anything missing or out of place. One command renders a contact sheet, a single picture with about six views (front, side, three-quarter, close-up, the game camera, inside or underneath). Look at that one picture.
 3. **Edit** the script. Collect every fault you see on the sheet and fix them together, then run again.
-4. **Show.** When it holds up, look at it in the game. Then it goes to the `look-reviewer`, and to the owner where the prompt asks for him.
+4. **Show.** When it holds up, look at it in the game. Then it goes to the `look-reviewer`. The owner sees it when the wave is finished.
 
 - Drafts are quick: low samples, small size, no bake, only the part you are changing. Bake and render at full quality once the shape is settled.
 - Print totals and faults, not scene dumps. Send long Blender logs to a file and read the end of it.

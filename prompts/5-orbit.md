@@ -45,3 +45,5 @@ Judge it as `docs/ART.md` describes, with the `look-reviewer` agent.
 - Every number and state matches the engine for the same day. Test that.
 - The "take your time" setting, pause, keyboard, touch and reload mid-flight all work, in both languages.
 - Budgets hold with a storm on screen, and `docs/handoff/orbit.md` is written.
+
+Check and finish as `docs/CHECKS.md` says, without stopping to ask.

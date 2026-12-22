@@ -3,12 +3,9 @@
 Seven prompts in three waves. The old plan had thirteen, one after another.
 
 ```
-Wave 1        1 Stage ───────────► you look ──┐
-              2 Engine and sky ───────────────┤
-                                              ▼
-Wave 2        3 Hangar │ 4 Launch │ 5 Orbit │ 6 Story     (all four at once)
-                                              │
-Wave 3        7 Finish ──► you play ──► live site
+You start wave 1        1 Stage │ 2 Engine and sky                    ► you get told
+You start wave 2        3 Hangar │ 4 Launch │ 5 Orbit │ 6 Story       ► you get told
+You start wave 3        7 Finish                                      ► you get told
 ```
 
 | # | Prompt | Makes | Waits for |
@@ -23,15 +20,19 @@ Wave 3        7 Finish ──► you play ──► live site
 
 Every lane builds its scenes for both missions, Angola and Jeddah, and for all four ways to play: Cadet or Engineer, solo or crew of four.
 
-You are needed twice: to look at the corner Stage builds, because every lane copies its look, and to play the game before it goes live.
+**Nobody stops to ask you anything.** Each session decides, builds, checks itself against the rules, the game skills and the references, puts its work on `v2` and tells you. How they do that is in [`docs/CHECKS.md`](../docs/CHECKS.md). You start a wave, and you hear back when it is finished.
 
-## Running a prompt
-1. Open a new Claude Code session in this repository with Claude Opus 5.6, in its own worktree, starting from `v2`. (The first wave starts from the commit that holds this plan.)
-2. Start at **medium** effort. Go up to high for 1, 3, 4 and 5 only if the first result looks thin.
-3. Send one line: `Read prompts/3-hangar.md and do it.`
-4. When it is done, tell that session to merge its branch into `v2`. Wave 1 merges before wave 2 starts. In wave 2 the order does not matter, because each lane has its own folders.
+## Running a wave
+1. Open one new Claude Code session for each prompt in the wave: this repository, Claude Opus 5.6, its own worktree, starting from `v2`. Set the permission mode to **auto**, or the app itself will stop to ask you about commands.
+2. Medium effort is the place to start. If wave 1 looks thin to you, use high for wave 2.
+3. Send one line: `Read prompts/1-stage.md and do it.`
+4. Leave it. The last session in a wave to finish joins everything, plays it, and tells you the wave is done. Then start the next one.
 
-Branches: `v2-stage`, `v2-engine`, `v2-hangar`, `v2-launch`, `v2-orbit`, `v2-story`. `main` stays as it is, and so does the live site, until Finish.
+If a session stops because of a usage limit or a crash, send it `carry on`. If you feel like saying something while they work, say it; they fold it in and keep going.
+
+After wave 3, saying "release" puts the game on the live site. That is the only thing kept for you.
+
+Branches: `v2-stage`, `v2-engine`, `v2-hangar`, `v2-launch`, `v2-orbit`, `v2-story`. Each session cuts its branch from the newest `origin/v2` and merges it back itself. The live site stays as it is until you say "release".
 
 **Four lanes on one computer** is heavy, since each runs a browser and Blender. If the machine struggles, run Launch with Orbit, then Hangar with Story. Blender runs from Python scripts without a window, so lanes never wait for each other and use fewer tool calls.
 

@@ -40,7 +40,9 @@ Judge the scenes as `docs/ART.md` describes, with the `look-reviewer` agent.
 - After a lost flight, they can say what to change, and the button does it.
 - The black box makes the third flight feel different from the first.
 - Arabic place names are spelled one way everywhere: كونيني and فوندا. The scenario texts in `content/` still have كونه and فندا; change them. (كونه is also an ordinary word, "his being", so it misreads.)
-- Every line exists in English and Arabic, fits at 390 px, and uncertain Arabic is listed for Iyad.
+- Every line exists in English and Arabic, fits at 390 px, and Arabic you are unsure of is listed in your note.
 - Four people can play a whole mission on one laptop, and on one phone, without asking whose turn it is. So can two.
 - Switching between Cadet and Engineer in the middle of any scene loses nothing and leaves no term untranslated.
 - Budgets hold, and `docs/handoff/story.md` is written.
+
+Check and finish as `docs/CHECKS.md` says, without stopping to ask.

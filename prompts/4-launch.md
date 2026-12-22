@@ -42,3 +42,5 @@ Judge it in motion as `docs/ART.md` describes, with the `look-reviewer` agent.
 - The slip, a failed check, skip, pause, a lost WebGL context and a page reload in the middle all end in a sensible place.
 - Both missions, both rockets, all four ways to play, both languages, desktop and phone, reduced motion.
 - Budgets hold during ignition, the heaviest moment, and `docs/handoff/launch.md` is written.
+
+Check and finish as `docs/CHECKS.md` says, without stopping to ask.

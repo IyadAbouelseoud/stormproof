@@ -38,3 +38,5 @@ Judge it as `docs/ART.md` describes, with the `look-reviewer` agent.
 - What is on the bench always matches the design the engine receives. Test that.
 - Fitting a part is fun the twentieth time.
 - Budgets hold, and `docs/handoff/hangar.md` is written.
+
+Check and finish as `docs/CHECKS.md` says, without stopping to ask.
