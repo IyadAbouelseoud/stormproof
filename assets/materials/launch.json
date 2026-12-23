@@ -1,4 +1,21 @@
 {
   "_note": "Materials added by this lane. Same fields as library.json; names must be new.",
-  "materials": {}
+  "materials": {
+    "land":           { "color": "#B4A88F", "metal": 0, "rough": 0.96, "set": "sand", "tile": 5.0, "use": "dunes; the shader lays asphalt, gravel and turf over it" },
+    "asphalt":        { "color": "#4B4C4E", "metal": 0, "rough": 0.86, "set": "asphalt", "tile": 5.0, "use": "crawlway and service road" },
+    "pad_concrete":   { "color": "#8F8B82", "metal": 0, "rough": 0.84, "set": "padconcrete", "tile": 8.0, "use": "apron, trench, plinths" },
+    "pad_steel":      { "color": "#565C63", "metal": 0.35, "rough": 0.58, "set": "weathered", "tile": 6.0, "use": "service tower, mount" },
+    "pad_navy":       { "color": "#2C3643", "metal": 0.2, "rough": 0.55, "set": "weathered", "tile": 6.0, "use": "strongback" },
+    "pad_galv":       { "color": "#8C9298", "metal": 0.7, "rough": 0.52, "set": "steel", "tile": 1.2, "use": "masts, rails, gratings, cable trays" },
+    "pad_white":      { "color": "#D4D1C6", "metal": 0, "rough": 0.5, "set": "weathered", "tile": 9.0, "use": "tank, cladding, fibreglass poles" },
+    "pad_yellow":     { "color": "#A98324", "metal": 0, "rough": 0.55, "set": "weathered", "tile": 4.0, "use": "guard rails near the ground, bollards" },
+    "pad_pipe":       { "color": "#B9BDC2", "metal": 0.85, "rough": 0.38, "set": "steel", "tile": 0.9, "use": "insulated and bare pipework" },
+    "flood_lens":     { "color": "#FFF7EA", "metal": 0, "rough": 0.4, "emissive": "#FFF4E2", "emissiveIntensity": 60, "use": "floodlights and work lights of the pad" },
+    "beacon_red":     { "color": "#2A0A0A", "metal": 0, "rough": 0.4, "emissive": "#FF2B2B", "emissiveIntensity": 14, "use": "obstruction lights" },
+    "hull_white":     { "color": "#DDDBD4", "metal": 0, "rough": 0.44, "clearcoat": 0.25, "clearcoatRough": 0.35, "set": "hull", "tile": 3.6, "use": "heavy rocket" },
+    "hull_carbon":    { "color": "#1D1F22", "metal": 0.1, "rough": 0.42, "clearcoat": 0.4, "clearcoatRough": 0.28, "set": "carbon", "tile": 1.2, "use": "light rocket, interstage" },
+    "engine_metal":   { "color": "#8A8178", "metal": 1, "rough": 0.38, "set": "steel", "tile": 0.5, "use": "nozzles, plumbing" },
+    "engine_dark":    { "color": "#2B2826", "metal": 0.8, "rough": 0.55, "set": "steel", "tile": 0.4, "use": "inside of nozzles, heat shield, vacuum nozzle" },
+    "engine_copper":  { "color": "#A8664A", "metal": 1, "rough": 0.34, "set": "steel", "tile": 0.4, "use": "chambers" }
+  }
 }

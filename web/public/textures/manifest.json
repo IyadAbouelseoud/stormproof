@@ -21,6 +21,13 @@
     "concrete": 512,
     "sand": 512,
     "carpet": 512,
-    "wood": 512
+    "wood": 512,
+    "asphalt": 1024,
+    "padconcrete": 1024,
+    "hull": 1024,
+    "carbon": 512,
+    "weathered": 1024,
+    "sea": 512,
+    "breakup": 512
   }
 }

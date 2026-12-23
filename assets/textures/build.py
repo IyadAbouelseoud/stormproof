@@ -476,6 +476,7 @@ def lit(name: str, px: int = 260, light=(-0.86, 0.35, 0.36)):
 
 
 def sheet(names):
+    names = [n for n in names if any(v.get("set") == n for v in LIB.values())]  # masks have no material of their own
     px, cols = 260, 4
     rows = -(-len(names) // cols)
     s = Image.new("RGB", (cols * px * 2, rows * px))
