@@ -75,6 +75,7 @@ debrief.why | Why | الأسباب
 debrief.pictures | Photos | الصور
 debrief.storms | Storms | العواصف
 story.sun | The real Sun was stronger than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية أقوى من التوقعات، فكان الهواء هناك أكثف {x} مرة مما خُطط له.
+story.sun_near | The real Sun was close to the forecast. The air up there was about as thick as planned. | كانت الشمس الحقيقية قريبة من التوقعات، فكانت كثافة الهواء هناك كما خُطط لها تقريبًا.
 story.sun_kind | The real Sun was kinder than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية ألطف من التوقعات، فبلغت كثافة الهواء هناك {x} من المخطط.
 story.slip | The launch came {months:month} late, into a different Sun. | تأخر الإطلاق {months:month}، فواجه القمر شمسًا مختلفة.
 story.goals | It did {met} of its {of} jobs, and won {stars} of {max} stars. | أنجز {met} من مهامه الـ{of}، ونال {stars} من {max} نجمة.

@@ -67,6 +67,7 @@ function Hud(): React.JSX.Element | null {
   const slip = slipMonths(flight);
   const storms = o?.storms.filter((s) => s.day <= end) ?? [];
   const calls = storms.filter((s) => s.stops || s.decided);
+  const thick = Number(r.causes.find((c) => c.id === 'density')?.effect.value ?? 1);
   const near = (d: string): ReturnType<typeof pictureFor> => pictureFor(flight.design.scenarioId, d);
   const marks = [...storms.map((s) => ({ day: s.day, kind: 'storm' as const })), ...(o?.orders.flatMap((x) => x.strips.flatMap((s) => (s.homeDay !== null ? [{ day: s.homeDay, kind: 'picture' as const }] : []))) ?? [])];
   const fixText = fix && t(`fix.${fix.kind}`, { km: num(fix.design.orbit.altitudeKm), date: tx.date(fix.design.launchDate) });
@@ -82,7 +83,7 @@ function Hud(): React.JSX.Element | null {
               <HeightChart truth={r} plan={flight.plan} day={end} marks={marks} />
               {cadet ? (
                 <ol className="sp-why">
-                  <li>{t(pv.sunTookDays > 0 ? 'story.sun' : 'story.sun_kind', { x: num(Number(r.causes.find((c) => c.id === 'density')?.effect.value ?? 1), 1) })}</li>
+                  <li>{t(Math.abs(thick - 1) < 0.05 ? 'story.sun_near' : thick > 1 ? 'story.sun' : 'story.sun_kind', { x: num(thick, 1) })}</li>
                   {slip > 0 && <li>{t('story.slip', { months: num(slip) })}</li>}
                   <li>{t('story.goals', { met: num(met), of: num(r.score.requirements.length), stars: num(o?.totals.stars ?? 0), max: num(o?.totals.maxStars ?? 0) })}</li>
                 </ol>

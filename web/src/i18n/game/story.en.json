@@ -75,6 +75,7 @@
   "debrief.pictures": "Photos",
   "debrief.storms": "Storms",
   "story.sun": "The real Sun was stronger than the forecast. The air up there was {x} times as thick as planned.",
+  "story.sun_near": "The real Sun was close to the forecast. The air up there was about as thick as planned.",
   "story.sun_kind": "The real Sun was kinder than the forecast. The air up there was {x} times as thick as planned.",
   "story.slip": "The launch came {months:month} late, into a different Sun.",
   "story.goals": "It did {met} of its {of} jobs, and won {stars} of {max} stars.",

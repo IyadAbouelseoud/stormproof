@@ -88,7 +88,7 @@ export function HeightChart({ truth, plan, day, marks = [] }: { truth: SimResult
   const span = Math.max(cut, Math.min(plan.timeline.length, cut * 1.45), 60);
   const start = Math.max(truth.timeline[0]!.altitudeKm, plan.timeline[0]!.altitudeKm);
   // Room above the curves for the label and the storm marks.
-  const top = start + (start - 100) * 0.26;
+  const top = start + (start - 100) * 0.34;
   const px = (d: number): number => (d / span) * 300;
   const py = (km: number): number => 100 - ((km - 100) / (top - 100)) * 96;
   const path = (r: Pick<SimResult, 'timeline'>, last: number): string => {

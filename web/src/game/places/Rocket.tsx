@@ -79,12 +79,13 @@ function plume(): ShaderMaterial {
       void main(){ vY = clamp(1.0 - uv.y, 0.0, 1.0); vec3 p = position; float w = 1.0 + pow(vY, 0.75) * uThin * 6.0; p.xz *= w; vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }`,
     fragmentShader: `uniform float uT, uBurn, uThin; uniform vec3 uHot, uSol; varying float vY; varying vec3 vN, vV;
       void main(){ float y = clamp(vY, 0.0, 1.0); // edge samples reach past the ends, and pow of a negative is not a number
-        float core = pow(abs(dot(normalize(vN), normalize(vV))) + 1e-4, 1.0 + 1.5 * y);
+        float core = pow(abs(dot(normalize(vN), normalize(vV))) + 1e-4, 1.0 + 1.5 * y + 1.6 * uThin);
         float diamonds = 0.82 + 0.18 * sin(vY * 58.0 - uT * 3.0) * (1.0 - uThin) * (1.0 - y);
         float flick = 0.95 + 0.05 * sin(uT * 37.0 + vY * 9.0);
         float fall = pow(1.0 - y, mix(1.3, 2.6, uThin));
-        vec3 c = mix(uSol, uHot, clamp(fall * core * 1.25, 0.0, 1.0));
-        gl_FragColor = vec4(c * core * fall * diamonds * flick * uBurn * mix(9.0, 1.6, uThin), 1.0); }`,
+        // In vacuum the gas spreads at once: a pale veil, and only a small bright core at the bell.
+        vec3 c = mix(mix(uSol, vec3(0.66, 0.64, 0.72), uThin), uHot, clamp(fall * core * 1.25, 0.0, 1.0));
+        gl_FragColor = vec4(c * core * fall * diamonds * flick * uBurn * (mix(9.0, 0.3, uThin) + uThin * 7.0 * exp(-y * 34.0)), 1.0); }`,
   });
 }
 

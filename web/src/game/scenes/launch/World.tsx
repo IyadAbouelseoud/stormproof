@@ -19,6 +19,7 @@ import { SunWall } from '../../places/SunWall';
 import { Satellite } from '../../satellite/Satellite';
 import { useDawn } from '../../sky/Dawn';
 import { orbitView } from '../../sky/orbitView';
+import { look } from '../../look';
 import { SpaceStage } from '../../sky/SpaceStage';
 import { ORBIT_POSE } from '../orbit/pose';
 import { BEATS, SHORT, ascent, beatAt, climb, countAt, useBeat } from './ascent';
@@ -73,6 +74,8 @@ export function World(): React.JSX.Element {
     if (phase === 'release' && beatAt(ascent) === 'release') useBeat.setState({ beat: 'release' });
   }, [phase, design, spec]);
   useEffect(() => () => { Object.assign(ascent, { t: 0, released: 0, wings: 0 }); useBeat.setState({ beat: 'dawn', count: 10 }); }, []);
+  // Before dawn the eye is used to the dark room; outside it settles again.
+  useEffect(() => { look.exposure = flying ? 1 : 1.45; return () => { look.exposure = 1; }; }, [flying]);
   // Leaving the ground for good: once, whichever way we got here.
   const once = (id: string, f: () => void): void => { if (!done.current.has(id)) { done.current.add(id); f(); } };
 
@@ -112,9 +115,13 @@ export function World(): React.JSX.Element {
     });
     d.thin = 1;
     d.burn = t < BEATS.staging ? 1 : t < BEATS.staging + 1.6 ? 0 : t < BEATS.cutoff ? 0.8 : 0;
-    d.stage = t < BEATS.staging ? 0 : 0.5 + (t - BEATS.staging) ** 2 * 1.7;
+    d.stage = t < BEATS.staging ? 0 : 1 + (t - BEATS.staging) * 3 + (t - BEATS.staging) ** 2 * 1.7;
     d.fairing = MathUtils.clamp((t - BEATS.fairing) / 5, 0, 1);
-    if (t > BEATS.staging && t < BEATS.fairing) once('staging', () => { say('launch.stage', 'power-spacecraft'); camera.shake(0.35); });
+    if (t > BEATS.staging && t < BEATS.fairing) {
+      once('staging', () => camera.shake(0.35));
+      // The call comes when the gap can be seen.
+      if (t > BEATS.staging + 1.3) once('staged', () => say('launch.stage', 'power-spacecraft'));
+    }
     if (t > BEATS.fairing - 3.2) once('nose', () => { void camera.to({ position: add(along(spec.rf), [spec.rf * 4.2, spec.rf * 1.8, -spec.rf * 5]), target: along(spec.rf * 0.6), fov: 42, look: { yaw: 0.5, pitch: 0.3 } }, { seconds: t < BEATS.fairing ? 2.6 : 0 }); });
     if (t > BEATS.fairing) once('fairing', () => { say('launch.fairing', 'science'); camera.shake(0.25); });
     if (t > BEATS.cutoff) once('cutoff', () => { say('radio.cutoff', 'ground'); void camera.to({ position: [1.3, 0.5, -1.5], target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } }, { seconds: t < BEATS.release ? 3.4 : 0 }); });
