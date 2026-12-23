@@ -1,7 +1,7 @@
 // The two rockets, by id from content/rockets.json: a slim light launcher about 18 m tall and a rideshare
 // rocket about 70 m tall. Original and unbranded. Origin = centre of the first stage's base, y up.
 // Stages and fairing halves are separate, driven every frame through `drive` without re-rendering.
-import React, { useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { Solids, once, type Builder, type Built } from './build';

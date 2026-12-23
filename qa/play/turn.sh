@@ -4,7 +4,8 @@
 # measure = frame times: waits until nobody else uses the graphics chip. Waits for its turn, runs, lets go.
 kind=$1; shift
 if [ "$kind" = measure ]; then exec sh "$0" gpu-first sh "$0" gpu-second "$@"; fi
-slots=1; from=1 case "$kind" in gpu) slots=2;; gpu-first) kind=gpu;; gpu-second) kind=gpu; from=2; slots=2;; esac
+slots=1; from=1
+case "$kind" in gpu) slots=2;; gpu-first) kind=gpu;; gpu-second) kind=gpu; from=2; slots=2;; esac
 base="$(cd "$(dirname "$0")" && pwd)/shots"; mkdir -p "$base"
 t=0
 while :; do
