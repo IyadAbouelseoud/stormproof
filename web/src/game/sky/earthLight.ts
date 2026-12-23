@@ -8,11 +8,12 @@ import { useDispose } from '../places/build';
 import { EARTH_DETAIL, earthMaterial } from './earthShader';
 import { SCREEN } from './Earth';
 
-const EVERY = 0.5; // seconds
+/** Seconds between two pictures: blurring one for the rough surfaces takes the graphics chip some milliseconds. */
+const EVERY = 1.1;
 /** `of`: the Earth on screen, whose maps and place are shared. */
 export function useEarthLight(of: ShaderMaterial, on: boolean): void {
   const gl = useThree((s) => s.gl);
-  const small = useMemo(() => { const m = earthMaterial(EARTH_DETAIL.low); m.uniforms = of.uniforms; return m; }, [of]);
+  const small = useMemo(() => { const m = earthMaterial(EARTH_DETAIL.low, 5); m.uniforms = of.uniforms; return m; }, [of]);
   useDispose(small);
   const kit = useMemo(() => {
     const cube = new WebGLCubeRenderTarget(64, { type: HalfFloatType, generateMipmaps: true });

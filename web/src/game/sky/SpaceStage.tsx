@@ -66,7 +66,7 @@ export function SpaceStage({ month, sunImage, waiting = false, from = 'near', re
     look.exposure = NIGHT_EYE ** night;
     seen.current = MathUtils.damp(seen.current, night, 0.9, dt);
     // The surroundings (earthLight.ts) bring most of the Earth's light; this is what it lacks: a little from the whole sky below.
-    earthshine.value = out ? 0 : 0.05 + 0.45 * Math.max(0, v.sun.y);
+    earthshine.value = out ? 0 : 0.16 + 0.7 * Math.max(0, v.sun.y);
   });
   return (
     <>

@@ -15,15 +15,16 @@ export const SUN_E = 5.2;
 
 export interface EarthDetail { cloudSteps: number; airSteps: number; fine: boolean }
 export const EARTH_DETAIL = {
-  high: { cloudSteps: 6, airSteps: 14, fine: true },
-  medium: { cloudSteps: 2, airSteps: 9, fine: true },
+  high: { cloudSteps: 7, airSteps: 14, fine: true },
+  medium: { cloudSteps: 3, airSteps: 9, fine: true },
   low: { cloudSteps: 1, airSteps: 7, fine: false },
 } satisfies Record<string, EarthDetail>;
 
-export function earthMaterial(q: EarthDetail): ShaderMaterial {
+/** `fill`: for the picture of the Earth in the satellite's surfaces, this much brighter than life, as a photographer would fill the shadows. */
+export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
   const air = airTables();
   return new ShaderMaterial({
-    defines: { CLOUD_STEPS: q.cloudSteps, AIR_STEPS: q.airSteps, ...(q.fine ? { FINE: 1 } : {}) },
+    defines: { CLOUD_STEPS: q.cloudSteps, AIR_STEPS: q.airSteps, ...(q.fine ? { FINE: 1 } : {}), ...(fill ? { FILL: fill.toFixed(2) } : {}) },
     depthTest: false, depthWrite: false, transparent: false,
     // Light is added, and what stands behind (stars, the Sun) is dimmed by the air in front of it.
     blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
@@ -50,7 +51,7 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
       uniform float uHasDay, uPix, uE, uLamps, uKp;
       in vec3 vRay;
       ${AIR_GLSL}
-      const float TOP = 8.0; // km, the highest cloud
+      const float TOP = 7.0; // km, the highest cloud
       float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
       vec2 mapUv(vec3 e) { return vec2(atan(-e.z, e.x) / (2.0 * PI) + 0.5, asin(clamp(e.y, -1.0, 1.0)) / PI + 0.5); }
       vec2 mapGrad(vec3 e, vec3 de) { float c = max(1e-4, e.x * e.x + e.z * e.z); return vec2((e.z * de.x - e.x * de.z) / (2.0 * PI * c), de.y / (PI * sqrt(c))); }
@@ -97,17 +98,27 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
         if (lid.x < 1e8 && lid.y > 0.0) {
           float end = hit ? ground.x : min(near, lid.y);
           vec3 at = vec3(0.0);
+          float was = -1.0, wasLevel = 1.0;
           for (int i = 0; i < CLOUD_STEPS; i++) {
-            float level = 1.0 - (float(i) + (CLOUD_STEPS > 1 ? jit : 0.5)) / float(CLOUD_STEPS); // from the top down
-            #if CLOUD_STEPS == 1
-              level = 0.35;
-            #endif
+            float level = CLOUD_STEPS == 1 ? 0.35 : 1.0 - (float(i) + 0.75) / float(CLOUD_STEPS); // from the top down
             vec2 k = shell(b, level * TOP);
             float t = k.x < 1e8 ? clamp(k.x, max(lid.x, 0.0), end) : end;
             vec2 c = cloudAt(uFix * normalize(uEye + d * t));
-            float in1 = c.x * smoothstep(-0.06, 0.12, c.y - level + 0.5 / float(CLOUD_STEPS));
+            float over = c.y - level, at1 = level;
+            #if CLOUD_STEPS > 1
+              // The ray went under a top between two steps: a straight line between them says where.
+              if (over > 0.0 && was < 0.0 && c.x > 0.01) {
+                at1 = mix(level, wasLevel, over / (over - was));
+                k = shell(b, at1 * TOP);
+                t = k.x < 1e8 ? clamp(k.x, max(lid.x, 0.0), end) : end;
+                vec2 c2 = cloudAt(uFix * normalize(uEye + d * t));
+                c = vec2(max(c.x * 0.5, c2.x), c2.y);
+              }
+            #endif
+            float in1 = c.x * smoothstep(-0.05, 0.05, over + (CLOUD_STEPS > 1 ? 0.0 : 0.5));
+            was = over; wasLevel = level;
             float w = max(0.0, in1 - solid);
-            solid += w; tc += w * t; high += w * min(c.y, level + 0.5 / float(CLOUD_STEPS));
+            solid += w; tc += w * t; high += w * min(c.y, at1 + 0.04);
           }
           if (solid > 0.001) { tc /= solid; high /= solid; } else tc = end;
         }
@@ -254,9 +265,16 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
           float mlat = asin(clamp(abs(dot(e0, uAurora.xyz)), 0.0, 1.0)) * 57.29578;
           float band = exp(-pow((mlat - uAurora.w) / (2.2 + 0.25 * uKp), 2.0)) * smoothstep(3.0, 8.0, uKp);
           float muN = dot(normalize(pNear), s);
-          back += vec3(0.0012, 0.0085, 0.0036) * band * smoothstep(-0.05, -0.2, muN) * (hit ? 0.35 + solid : 0.3);
+          back += vec3(0.0012, 0.0085, 0.0036) * band * smoothstep(-0.05, -0.2, muN) * (hit ? 0.35 + solid : 0.3)
+          #ifdef FILL
+            * 9.0 // here the curtains themselves are missing
+          #endif
+          ;
         }
         float through = hit ? 0.0 : dot(T, vec3(0.3333));
+        #ifdef FILL
+          back *= FILL;
+        #endif
         gl_FragColor = vec4(max(back, 0.0), 1.0 - through);
       }`,
   });
