@@ -4,7 +4,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import {
-  AdditiveBlending, MathUtils, Mesh, PlaneGeometry, Quaternion, Raycaster, ShaderMaterial, Vector2, Vector3, type Group, type Object3D,
+  AdditiveBlending, Color, CylinderGeometry, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Raycaster, ShaderMaterial, Vector2, Vector3, type Group, type Object3D,
 } from 'three';
 import { audio } from '../../audio';
 import { camera } from '../../core/camera';
@@ -26,6 +26,8 @@ const TRAY = new Vector3(-1.62, 0.985, 0.16);
 const HOVER = 0.098;
 const LIFT = 0.1;
 const OPEN_SECONDS = 3.1;
+/** How far the captive screws stand out until they are driven. */
+const PROUD = 0.0075;
 /** Seconds into part.latch at which it hits: it starts early so the hit lands as the part goes home. */
 const LATCH_HIT = 0.09;
 
@@ -50,19 +52,21 @@ export const table = {
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---- brass glow round a mount or a tray ---------------------------------------------------------
+const BRASS = new Color().setRGB(0.58, 0.352, 0.103);
+const GO = new Color().setRGB(0.1, 0.62, 0.3);
 function glowMaterial(): ShaderMaterial {
   return new ShaderMaterial({
     transparent: true, depthWrite: false, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-    uniforms: { uOn: { value: 0 }, uNear: { value: 0 }, uT: { value: 0 }, uHalf: { value: 0.0425 } },
+    uniforms: { uOn: { value: 0 }, uNear: { value: 0 }, uT: { value: 0 }, uHalf: { value: 0.0425 }, uColor: { value: BRASS.clone() } },
     vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform float uOn, uNear, uT, uHalf; varying vec2 vP;
+    fragmentShader: `uniform float uOn, uNear, uT, uHalf; uniform vec3 uColor; varying vec2 vP;
       void main() {
         vec2 q = abs( vP ) - uHalf + 0.008; float d = length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ) - 0.008;
         float w = mix( 0.0011, 0.0016, uNear );
         float line = exp( - ( d / w ) * ( d / w ) );
         float halo = exp( - max( d, 0.0 ) / mix( 0.006, 0.011, uNear ) ) * step( -0.0006, d ) * 0.32;
         float breath = mix( 0.82 + 0.18 * sin( uT * 2.4 ), 1.0, uNear );
-        gl_FragColor = vec4( vec3( 0.58, 0.352, 0.103 ) * ( line + halo ) * uOn * breath * mix( 1.1, 2.3, uNear ), 1.0 );
+        gl_FragColor = vec4( uColor * ( line + halo ) * uOn * breath * mix( 1.1, 2.3, uNear ), 1.0 );
       }`,
   });
 }
@@ -113,9 +117,13 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
   const screws = useRef({ t: -1, n: 0 }).current;
   const wake = useRef({ t: -1, n: 0 }).current;
   const button = useRef(0);
+  /** The light on the mounting plate: amber while a part goes in, green once its screws are home. */
+  const lamp = useRef<Mesh>(null);
+  const lampAt = useRef(new Vector3(0.039, 0.0072, 0)).current;
+  const flash = useRef(0);
   const removing = useRef(false);
-  const glow = useMemo(() => ({ ring: glowMaterial(), pad: glowMaterial(), geo: new PlaneGeometry(0.16, 0.16) }), []);
-  useEffect(() => () => { glow.ring.dispose(); glow.pad.dispose(); glow.geo.dispose(); }, [glow]);
+  const glow = useMemo(() => ({ ring: glowMaterial(), pad: glowMaterial(), geo: new PlaneGeometry(0.16, 0.16), lamp: new MeshBasicMaterial(), bulb: new CylinderGeometry(0.0034, 0.0034, 0.0026, 18) }), []);
+  useEffect(() => () => { glow.ring.dispose(); glow.pad.dispose(); glow.geo.dispose(); glow.lamp.dispose(); glow.bulb.dispose(); }, [glow]);
 
   // ---- geometry of the moment ----
   const w = useRef({ mount: new Vector3(), out: new Vector3(0, 1, 0), q: new Quaternion(), tray: TRAY.clone(), goal: new Vector3(), a: new Vector3(), b: new Vector3(), ray: new Raycaster(), q2: new Quaternion() }).current;
@@ -231,6 +239,14 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
     if (kind === 'returned' || kind === 'wrong') { hold.since = 0; point.mode = 'none'; }
     if (kind === 'seating') { seat.t = 0; seat.from.copy(hold.p); seat.latched = seat.slid = false; point.mode = 'none'; }
     if (kind === 'latched') {
+      // The light sits on the side of the plate that the player sees.
+      const eye = get().camera.position;
+      let best = -9;
+      for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const d = w.a.set(x, 0, y).applyQuaternion(w.q).dot(w.b.copy(eye).sub(w.mount));
+        if (d > best) { best = d; lampAt.set(x * 0.039, 0.0072, y * 0.039); }
+      }
+      if (reducedMotion()) flash.current = 1;
       screws.t = reducedMotion() ? -1 : 0;
       screws.n = 0;
       settle.current.v = -0.085;
@@ -417,11 +433,24 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         const n = names.current.get(`screw_${i + 1}`);
         if (!n) continue;
         n.userData.q ??= n.quaternion.clone();
-        const k = MathUtils.clamp((screws.t - (0.25 + i * 0.21)) / 0.17, 0, 1);
-        n.quaternion.copy(n.userData.q as Quaternion).multiply(SPIN.setFromAxisAngle(Y, -k * k * 1.9));
+        const k = MathUtils.clamp((screws.t - (0.22 + i * 0.27)) / 0.25, 0, 1);
+        n.quaternion.copy(n.userData.q as Quaternion).multiply(SPIN.setFromAxisAngle(Y, -k * k * 9.4));
+        n.userData.y ??= n.position.y;
+        n.position.y = (n.userData.y as number) + PROUD * (1 - k * k * (3 - 2 * k));
       }
-      if (screws.t > 0.42 + screws.n * 0.21) { screws.n++; play('torque.click', 0.7); z.vt += screws.n % 2 ? 0.012 : -0.012; }
-      if (screws.n >= 4) screws.t = -1;
+      if (screws.t > 0.46 + screws.n * 0.27) { screws.n++; play('torque.click', 0.7); z.vt += screws.n % 2 ? 0.012 : -0.012; }
+      if (screws.n >= 4) { screws.t = -1; flash.current = 1; }
+    }
+
+    // ---- the light on the plate ----
+    flash.current = Math.max(0, flash.current - dt / 1.6);
+    if (lamp.current && known) {
+      const busy = now.seating !== null || screws.t >= 0;
+      lamp.current.visible = fittedHere || busy;
+      lamp.current.position.copy(w.mount).add(w.a.copy(lampAt).applyQuaternion(w.q));
+      lamp.current.quaternion.copy(w.q);
+      const on = (busy ? (calm || time % 0.3 < 0.17 ? 3.2 : 0.3) : 2.6 + flash.current * 5) / look.now.exposure;
+      if (busy) glow.lamp.color.setRGB(on, on * 0.42, on * 0.05); else glow.lamp.color.setRGB(on * 0.08, on, on * 0.36);
     }
 
     // ---- power-on ----
@@ -444,15 +473,16 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
 
     // ---- nothing moves: the shadows may rest ----
     const l = last.current;
-    const moving = l.turn !== table.angle || l.open !== deploy.current || (!hold.resting && !fittedHere) || now.seating !== null || screws.t >= 0 || Math.abs(z.v) + Math.abs(z.vt) > 1e-4;
+    const moving = l.turn !== table.angle || l.open !== deploy.current || (!hold.resting && !fittedHere) || now.seating !== null || screws.t >= 0 || flash.current > 0 || Math.abs(z.v) + Math.abs(z.vt) > 1e-4;
     l.turn = table.angle; l.open = deploy.current;
     l.quiet = moving ? 0 : l.quiet + dt;
     look.still = l.quiet > 0.4;
 
     // ---- glow ----
     const u = glow.ring.uniforms;
-    u.uOn!.value = MathUtils.damp(u.uOn!.value as number, live && known && carrying ? 1 : 0, 8, dt);
-    u.uNear!.value = MathUtils.damp(u.uNear!.value as number, now.hand?.over ? 1 : 0, 12, dt);
+    (u.uColor!.value as Color).lerpColors(BRASS, GO, MathUtils.smoothstep(flash.current, 0, 0.25));
+    u.uOn!.value = Math.max(MathUtils.damp(u.uOn!.value as number, live && known && carrying ? 1 : 0, 8, dt), live ? flash.current ** 2 : 0);
+    u.uNear!.value = MathUtils.damp(u.uNear!.value as number, now.hand?.over || flash.current > 0 ? 1 : 0, 12, dt);
     u.uT!.value = calm ? 0.65 : time;
     if (ring.current && known) {
       ring.current.visible = (u.uOn!.value as number) > 0.01;
@@ -480,7 +510,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         </group>
       </group>
       <group ref={hand} visible={false}>
-        {parts[loose] && <PartObject id={parts[loose]} />}
+        {parts[loose] && <PartObject id={parts[loose]} onReady={(o) => { o.traverse((x) => { if (/^screw_\d$/.test(x.name)) x.position.y = (x.userData.y ??= x.position.y) as number + PROUD; }); }} />}
         {live && (
           <mesh
             position={[0, -0.02, 0]} onPointerDown={grab}
@@ -492,6 +522,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
           </mesh>
         )}
       </group>
+      <mesh ref={lamp} geometry={glow.bulb} material={glow.lamp} visible={false} />
       <mesh ref={ring} geometry={glow.geo} material={glow.ring} visible={false} renderOrder={7} />
       <mesh ref={pad} geometry={glow.geo} material={glow.pad} visible={false} rotation-x={-Math.PI / 2} renderOrder={7} />
       <Dust />

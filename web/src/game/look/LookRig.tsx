@@ -40,6 +40,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const lamp = useRef<SpotLight>(null);
   const panelA = useRef<SpotLight>(null);
   const panelB = useRef<SpotLight>(null);
+  const moon = useRef<SpotLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const taken = useRef(0);
   const first = useRef(true);
@@ -144,10 +145,16 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const PANEL_CD = look.panelLight.cd;
     const site = !def.sun || mood === 'dawn';
     live(L, site ? LAMP_CD * g.y : 0, look.lampLight.color);
-    // Panel A is the moon while the panels are off.
+    live(A, site ? PANEL_CD * g.z : 0, look.panelLight.color);
+    // The cold edge from behind. It has no shadow, and rooms do not see it: it is for what stands on the bench.
     const R = refl.current;
-    const moon = site && mood !== 'dawn' && !R?.busy ? look.moon.cd * Math.max(0, 1 - g.z * 10) : 0;
-    if (moon > 0) { place(A, look.moon.from, look.aim); live(A, moon, look.moon.color); } else live(A, site ? PANEL_CD * g.z : 0, look.panelLight.color);
+    const M = moon.current;
+    if (M) {
+      place(M, look.moon.from, look.aim);
+      M.intensity = site && mood !== 'dawn' && !R?.busy ? look.moon.cd * Math.min(1, 14 / look.now.exposure) : 0; // an eye used to the dark needs less
+      M.color.setRGB(look.moon.color[0], look.moon.color[1], look.moon.color[2]);
+    }
+    U.uGlass.value.set(look.bulb[0], look.bulb[1], look.bulb[2], site && mood !== 'dawn' ? Math.min(1, 2.5 / look.now.exposure) : 0);
     live(B, site ? PANEL_CD * g.z : 0, look.panelLight.color);
     fitSpot(L, 0.028, level.shadow);
     fitSpot(A, 0.22, Math.min(1024, level.shadow));
@@ -245,6 +252,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       <spotLight ref={lamp} name="look_lamp" angle={0.92} penumbra={0.55} decay={2} castShadow />
       <spotLight ref={panelA} name="look_panel_a" angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 0} />
       <spotLight ref={panelB} name="look_panel_b" angle={0.95} penumbra={1} decay={2} castShadow={level.panels > 1} />
+      {/* Last of the spots: the shader knows it by its place. */}
+      <spotLight ref={moon} name="look_moon" angle={0.5} penumbra={0.8} decay={2} />
       <directionalLight ref={sun} name="look_sun" visible={false} castShadow />
     </>
   );

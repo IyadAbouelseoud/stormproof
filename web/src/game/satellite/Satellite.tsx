@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
-  AdditiveBlending, BoxGeometry, BufferGeometry, Color, CylinderGeometry, Group, MathUtils, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3,
+  AdditiveBlending, BoxGeometry, BufferGeometry, Color, CylinderGeometry, Group, MathUtils, Mesh, Object3D, Quaternion, ShaderMaterial, TorusGeometry, Vector3,
   type IUniform, type Material, type MeshStandardMaterial, type PerspectiveCamera,
 } from 'three';
 import type { PartSlot, SatelliteProps } from '../core/contracts';
@@ -81,13 +81,13 @@ function ghostMaterial(): ShaderMaterial {
 /** What rides in the second half of a 6U; everything else is in the first. */
 const FAR_HALF: ReadonlySet<string> = new Set(['radio', 'pointing', 'fuel']);
 /** Drops the triangles that lie wholly inside `cut` (in the space of `root`) and gives those meshes their own index. */
-function carve(root: Object3D, cut: (p: Vector3) => boolean): void {
+function carve(root: Object3D, cut: (p: Vector3) => boolean, only?: RegExp): void {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert();
   const p = new Vector3();
   root.traverse((o) => {
     const mesh = o as Mesh;
-    if (!mesh.isMesh || !mesh.geometry.index) return;
+    if (!mesh.isMesh || !mesh.geometry.index || (only && !only.test((mesh.material as Material).name))) return;
     const pos = mesh.geometry.getAttribute('position');
     const m = inv.clone().multiply(mesh.matrixWorld);
     const gone = new Uint8Array(pos.count);
@@ -105,6 +105,18 @@ function carve(root: Object3D, cut: (p: Vector3) => boolean): void {
     g.setIndex(keep);
     mesh.geometry = g;
   });
+}
+/**
+ * The hair-thin wires and tabs on the cells are a third of a pixel wide on the bench and broke up into dashes.
+ * They go, and the cell's own shader draws its fingers and busbars, which stay whole at any distance.
+ */
+const CELL_WIRE = /^alu_machined$/;
+const onFrame = (p: Vector3): boolean => Math.abs(p.x) < 0.0375 && (p.z < -0.0501 || (p.z > 0.0499 && p.y < -0.0719)) && (Math.abs(p.y) < 0.0402 || (Math.abs(p.y) > 0.0719 && Math.abs(p.y) < 0.1525));
+const onWing = (p: Vector3): boolean => p.z > -0.0315 && p.z < 0.0395;
+function dropFingers(root: Object3D): void {
+  const gone: Object3D[] = [];
+  root.traverse((o) => { if ((o as Mesh).isMesh && ((o as Mesh).material as Material).name === 'solar_finger') gone.push(o); });
+  for (const o of gone) o.removeFromParent();
 }
 /**
  * One 6U body out of the one frame that is modelled: two halves with the rails between them taken away, joined by
@@ -150,6 +162,38 @@ function doubleFrame(frame: Object3D): Group {
   lid.position.x = -off;
   const raised = add(0.066, 0.27, 0.001, -0.0055, 0.0503, 'alu_brushed');
   raised.position.x = -off;
+  // Cells on the shared face too, and a Sun sensor in each gap between them.
+  const cell = new BoxGeometry(0.036, 0.0343, 0.0006);
+  const uv = cell.getAttribute('uv'); // as on the modelled cells: metres, the split at v = 1
+  for (const k of [-1, 0, 1]) {
+    const foil = add(0.0412, 0.0785, 0.0004, k * 0.112, -0.0502, 'kapton_gold');
+    foil.position.x = 0;
+    for (const h of [-1, 1]) {
+      const c = new Mesh(cell.clone(), sharedMaterial('solar_cell'));
+      const t = c.geometry.getAttribute('uv');
+      for (let i = 0; i < t.count; i++) t.setXY(i, (uv.getX(i) - 0.5) * 0.036, 1 + (h > 0 ? uv.getY(i) : uv.getY(i) - 1) * 0.0343);
+      c.position.set(0, k * 0.112 + h * 0.0179, -0.0506);
+      g.add(c);
+    }
+  }
+  for (const s of [-1, 1]) {
+    add(0.024, 0.02, 0.005, s * 0.056, -0.0516, 'anodised_black');
+    const eye = new Mesh(new CylinderGeometry(0.0062, 0.0062, 0.0012, 24).rotateX(Math.PI / 2), sharedMaterial('glass_lens'));
+    eye.position.set(0, s * 0.056, -0.0546);
+    const rim = new Mesh(new TorusGeometry(0.0068, 0.0009, 8, 28), sharedMaterial('brass'));
+    rim.position.copy(eye.position);
+    g.add(eye, rim);
+  }
+  // The second half has no part at the camera end: a plate with a navigation antenna closes it.
+  const top = -(y / 2 - 0.0058);
+  const shut = add(0.0834, 0.0022, 0.0834, top, 0, 'alu_brushed');
+  shut.position.x = -off;
+  const patch = add(0.03, 0.0045, 0.03, top - 0.003, 0, 'plastic_white');
+  patch.position.x = -off;
+  const foot = add(0.04, 0.0018, 0.04, top - 0.0018, 0, 'anodised_black');
+  foot.position.x = -off;
+  const pin = new CylinderGeometry(0.0023, 0.0023, 0.0016, 12);
+  for (const e of [-1, 1]) for (const f of [-1, 1]) { const b = new Mesh(pin, sharedMaterial('steel_screw')); b.position.set(-off + e * 0.0365, top - 0.0016, f * 0.0365); g.add(b); }
   for (const e of [-1, 1]) for (let i = 0; i < 5; i++) bolt(-off + e * 0.0372, -0.0055 + (i - 2) * 0.0725, 0.0505);
   return g;
 }
@@ -187,8 +231,7 @@ function standInFrame(ff: '1U'): Group {
 
 /** Metres at which the light model takes over, for a 40 degree lens; it gives back a little closer so it never flickers. */
 const FAR_AT = 4;
-/** Metres beyond which the hair-thin lines on the cells are finer than a pixel. */
-const FINGERS_TO = 1.2;
+const HOLDS = ['holddown_px', 'holddown_nx'];
 /** Inside the body, behind its walls. */
 const deep = (o: Object3D): boolean => { for (let q: Object3D | null = o; q; q = q.parent) if (/^shown_(battery|computer|pointing)$/.test(q.name)) return true; return false; };
 /** Rate-independent approach; three time constants reach 95 %. */
@@ -231,11 +274,13 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       const g = ghostMaterial();
       small.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).material = g; });
       shadows(small, false, false);
-      return { body: small, small: null, smallNodes: null, inside: null, fingers: [] as Object3D[], own: [g] as Material[], geos: gather(small, (x) => HINGED.test(x.name)), all: nodes(small) };
+      return { body: small, small: null, smallNodes: null, inside: null, own: [g] as Material[], geos: gather(small, (x) => HINGED.test(x.name)), all: nodes(small) };
     }
     const body = new Group();
     body.name = 'satellite_body';
-    const f = !frame ? standInFrame('1U') : ff === '6U' ? doubleFrame(frame) : frame.clone(true);
+    const bare = frame?.clone(true) ?? null;
+    if (bare) { dropFingers(bare); carve(bare, onFrame, CELL_WIRE); }
+    const f = !bare ? standInFrame('1U') : ff === '6U' ? doubleFrame(bare) : bare;
     body.add(f);
     const names = nodes(f);
     const [bx, by] = BODY_M[ff];
@@ -244,9 +289,11 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       const o = p.scene.clone(true);
       o.name = `shown_${slot}`;
       if (slot === 'panels') {
+        dropFingers(o);
+        carve(o, onWing, CELL_WIRE);
         // The pair sits on the body, not on a mount; other frames get it moved out or cut down to their size.
         if (ff === '1U') o.scale.set(1, 1 / 3, 1);
-        else if (ff === '6U') { for (const s of ['px', 'nx']) { const w = o.getObjectByName(`wing_${s}`); if (w) w.position.x += Math.sign(w.position.x) * (bx / 2 - 0.05); } }
+        else if (ff === '6U') { for (const s of ['px', 'nx']) for (const n of [`wing_${s}`, `holddown_${s}`]) { const w = o.getObjectByName(n); if (w) w.position.x += (s === 'px' ? 1 : -1) * (bx / 2 - 0.05); } }
         o.scale.multiplyScalar(p.scale);
         body.add(o);
         continue;
@@ -297,10 +344,8 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       const o = apart?.includes(q) ? undefined : body.getObjectByName(`shown_${q}`);
       if (o) inside.attach(o);
     }
-    const free = new Set(['inside', ...m.hinges.map((h) => h.node), ...m.wheels.nodes, 'cover_z', 'screw_1', 'screw_2', 'screw_3', 'screw_4', ...(apart ?? []).map((q) => `shown_${q}`)]);
+    const free = new Set(['inside', ...HOLDS, ...m.hinges.map((h) => h.node), ...m.wheels.nodes, 'cover_z', 'screw_1', 'screw_2', 'screw_3', 'screw_4', ...(apart ?? []).map((q) => `shown_${q}`)]);
     const geos = ghost ? [] : gather(body, (x) => free.has(x.name) || (x as Mesh).isMesh && ((x as Mesh).material as Material).name?.startsWith('led_'));
-    const fingers: Object3D[] = [];
-    body.traverse((o) => { if ((o as Mesh).isMesh && ((o as Mesh).material as Material).name === 'solar_finger') fingers.push(o); });
     const all = nodes(body);
     if (small) {
       own.push(...applySharedMaterials(small, hot ? { heat: heatU } : {}));
@@ -308,7 +353,7 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
       geos.push(...gather(small, (x) => HINGED.test(x.name)));
       small.visible = false;
     }
-    return { body, small, smallNodes: small && nodes(small), inside, fingers, own, geos, all };
+    return { body, small, smallNodes: small && nodes(small), inside, own, geos, all };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, set, ghost, hot]);
   useEffect(() => {
@@ -338,7 +383,8 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
     const cam = state.camera as PerspectiveCamera;
     const d = built.body.parent!.getWorldPosition(axis).distanceTo(cam.position) * (cam.isPerspectiveCamera ? Math.tan(MathUtils.degToRad(cam.fov / 2)) / 0.364 : 1);
     if (small) { small.visible = d > (small.visible ? FAR_AT * 0.92 : FAR_AT); built.body.visible = !small.visible; }
-    for (const f of built.fingers) f.visible = d < FINGERS_TO;
+    // The cords that hold the wings are cut as they open.
+    for (const id of HOLDS) { const n = built.all.get(id); if (n) n.visible = out < 0.004; }
     if (built.inside) built.inside.visible = open || cover.current > 0.01 || out > 0.001;
     for (const h of m.hinges) for (const n of [built.all.get(h.node), built.smallNodes?.get(h.node)]) {
       if (!n) continue;

@@ -11,23 +11,25 @@ import { dressBench, useCorner } from './store';
 /** Satellite and tray in one picture. */
 export const BUILD: CameraPose = { position: [-1.14, 1.76, 1.02], target: [-1.88, 1.18, 0.03], fov: 34, keep: 0.34 };
 /** Closer, a little from above, while the part goes in. */
-const SEAT: CameraPose = { position: [-1.42, 1.78, 0.82], target: [-1.97, 1.26, 0], fov: 30, keep: 0.24 };
-/** Back and lower: the wings need the width. */
-const ALIVE: CameraPose = { position: [-1.62, 1.36, 1.36], target: [-2, 1.17, 0], fov: 33, keep: 0.6 };
-/** Turned so the cells look at the camera. */
-const CELLS = Math.PI + 0.42;
+const SEAT: CameraPose = { position: [-1.5, 1.74, 0.74], target: [-1.98, 1.31, 0], fov: 28, keep: 0.19 };
+/** From below the edge of the wings while they swing: they pass overhead. */
+const OPENING: CameraPose = { position: [-1.52, 1.12, 1.12], target: [-2, 1.23, 0], fov: 33, keep: 0.31 };
+/** Then up over the top plate, until the lens looks back. */
+const ALIVE: CameraPose = { position: [-1.5, 1.7, 1.02], target: [-2, 1.22, 0], fov: 33, keep: 0.31 };
+/** Three-quarter on, the cells turned towards the lamp. */
+const CELLS = Math.PI - 0.32;
 
 export function HangarWorld(): React.JSX.Element {
   const built = useGame((s) => s.built);
   useEffect(() => dressBench(built), [built]);
   const s = useCorner((c) => c.s);
   const here = useDirector((d) => d.scene === 'hangar' && !d.travelling);
-  const shot = s.seating ? 'seat' : s.power === 'off' ? 'build' : 'alive';
+  const shot = s.seating ? 'seat' : s.power === 'off' ? 'build' : s.power === 'on' ? 'alive' : 'opening';
   useEffect(() => {
     if (!here) return;
     const calm = reducedMotion();
-    if (shot === 'alive') { table.speed = 0; table.goal = CELLS; }
-    const [pose, seconds] = { build: [BUILD, 1.8], seat: [SEAT, 1.3], alive: [ALIVE, 3.4] }[shot] as [CameraPose, number];
+    if (shot === 'opening' || (shot === 'alive' && table.goal === null && Math.abs(Math.sin((table.angle - CELLS) / 2)) > 0.9)) { table.speed = 0; table.goal = CELLS; }
+    const [pose, seconds] = { build: [BUILD, 1.8], seat: [SEAT, 1.3], opening: [OPENING, 2.6], alive: [ALIVE, 3] }[shot] as [CameraPose, number];
     // After the latch the camera stays close until the screws are in.
     const wait = shot === 'build' && useCorner.getState().s.note.kind === 'latched' && !calm ? 1500 : 0;
     const id = setTimeout(() => { void camera.to(pose, { seconds: calm ? 0 : seconds }); }, wait);

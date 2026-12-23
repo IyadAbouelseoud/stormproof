@@ -68,6 +68,6 @@ if (only.includes('hangar')) {
   await note('latched'); await p.waitForTimeout(500); await shot('bench-5-latched');
   await p.waitForTimeout(3200); await shot('bench-6-ready');
   await p.getByTestId('power-on').click(); await note('opening'); await p.waitForTimeout(1500); await shot('bench-7-half');
-  await note('locked'); console.log(await state()); await p.waitForTimeout(1500); await shot('bench-8-open'); await measure('open');
+  await note('locked'); console.log(await state()); await p.waitForTimeout(3600); await shot('bench-8-open'); await measure('open');
 }
 await b.close();

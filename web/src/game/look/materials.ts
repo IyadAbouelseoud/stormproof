@@ -18,13 +18,13 @@ interface Entry {
   set?: string; tile?: number; group?: 'night' | 'lamp' | 'work';
 }
 const LIB: Record<string, Entry> = { ...(library.materials as unknown as Record<string, Entry>) };
-// In the hall's light a silicon cell at its measured albedo is a black tile; the blue people know is the thin-film
-// reflection, which needs a metal's tinted highlight.
+// A silicon cell is nearly black; its blue is the thin-film reflection, which needs a metal's tinted highlight. Its
+// fingers, busbars and coverglass are drawn by the shader (LK_CELL).
 // The curtain is there to catch glints, not to hang as fog in front of the hall.
-LIB.vinyl_clear = { ...LIB.vinyl_clear!, color: '#9AA4A8', opacity: 0.05, rough: 0.2 };
+LIB.vinyl_clear = { ...LIB.vinyl_clear!, color: '#9C8A80', opacity: 0.025, rough: 0.55 };
 // Seen through a barrel, coated glass is dark with one clean reflection, not milky.
 LIB.glass_clear = { ...LIB.glass_clear!, color: '#20262C', opacity: 0.06 };
-LIB.solar_cell = { ...LIB.solar_cell!, color: '#17275E', metal: 0.55, rough: 0.3 };
+LIB.solar_cell = { ...LIB.solar_cell!, color: '#070C28', metal: 0.3, rough: 0.42 };
 // Aluminised film: a mirror under amber. The library's half-metal reads as orange paint in warm light.
 LIB.kapton_gold = { ...LIB.kapton_gold!, color: '#E3AE42', metal: 1, rough: 0.17 };
 export const MATERIAL_NAMES: readonly string[] = Object.keys(LIB);
@@ -33,7 +33,7 @@ const BASE = import.meta.env?.BASE_URL ?? '/';
 /** Sets that cover many square metres: mixed from shifted copies so no patch is ever seen twice in a row. */
 const LARGE = new Set(['epoxy', 'paint', 'concrete', 'sand', 'laminate', 'carpet']);
 const NO_ROUGH = new Set(['foam', 'cork', 'sand', 'carpet']);
-const NORMAL_SCALE: Record<string, number> = { epoxy: 0.55, brushed: 0.55, machined: 0.6, kapton: 1.15, vinyl: 0.5, anodised: 0.5, laminate: 0.45 };
+const NORMAL_SCALE: Record<string, number> = { epoxy: 0.55, brushed: 0.55, machined: 0.6, kapton: 1.15, vinyl: 0.1, anodised: 0.5, laminate: 0.45 };
 const EMIT = { night: 0, lamp: 1, work: 2 } as const;
 
 // ---- textures ---------------------------------------------------------------------------------
@@ -41,13 +41,16 @@ const EMIT = { night: 0, lamp: 1, work: 2 } as const;
 const bitmap = (flip: boolean): ImageBitmapLoader => new ImageBitmapLoader().setOptions({ imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 const upright = bitmap(true);
 const asIs = bitmap(false);
+/** Below high quality every picture goes to the card at half its size: a quarter of the memory. Decided as it loads. */
+const fit = (b: ImageBitmap): Promise<ImageBitmap> | ImageBitmap => (useSettings.getState().quality === 'high' ? b
+  : createImageBitmap(b, { resizeWidth: b.width >> 1, resizeHeight: b.height >> 1, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then((s) => { b.close(); return s; }));
 const images = new Map<string, { tex: Texture; ready: Promise<void> }>();
 function image(url: string): { tex: Texture; ready: Promise<void> } {
   let e = images.get(url);
   if (!e) {
     const tex = new Texture();
     tex.flipY = false; // the bitmap is turned already
-    const ready = upright.loadAsync(url).then((b) => { tex.image = b; tex.needsUpdate = true; }, () => { console.warn(`[look] texture missing: ${url}`); });
+    const ready = upright.loadAsync(url).then(fit).then((b) => { tex.image = b; tex.needsUpdate = true; }, () => { console.warn(`[look] texture missing: ${url}`); });
     tex.wrapS = tex.wrapT = RepeatWrapping;
     tex.colorSpace = NoColorSpace;
     tex.minFilter = LinearMipmapLinearFilter;
@@ -104,6 +107,25 @@ uniform vec4 uProbe;
   varying float vLead;
 #endif
 float lkAO = 1.0;
+#ifdef LK_CELL
+  uniform vec4 uGlass; // bulb position, and how much of the room the coverglass shows (0 in space)
+  // A line d away and w wide, never thinner on screen than a pixel: it fades instead of breaking up.
+  float lkLine( float d, float w, float px ) { float r = max( w, px ); return ( w / r ) * ( 1.0 - smoothstep( r * 0.5, r * 0.5 + px, abs( d ) ) ); }
+  // Coverglass: the lamp and the tall windows of the hall, where they really stand, so every panel shows another part.
+  vec3 lkGlass( vec3 p, vec3 r ) {
+    vec2 t = max( ( vec2( 7.0, 6.0 ) - p.xz ) / r.xz, ( vec2( -11.0, -6.0 ) - p.xz ) / r.xz );
+    float k = min( t.x, t.y );
+    vec3 h = p + r * k;
+    float along = ( t.x < t.y ? h.z : h.x ) + 0.22 * h.y;
+    float pane = smoothstep( 0.02, 0.62, 0.5 + 0.5 * cos( ( along + 0.55 ) * 6.2832 / 4.4 ) );
+    float tall = smoothstep( 0.1, 2.4, h.y ) * ( 1.0 - smoothstep( 4.2, 6.5, h.y ) );
+    vec3 c = vec3( 0.42, 0.62, 1.0 ) * pane * tall * ( 0.35 + 0.65 * smoothstep( 0.0, 3.0, h.y ) );
+    vec3 b = uGlass.xyz - p;
+    float along2 = max( dot( b, r ), 0.0 );
+    float off = length( b - r * along2 ) / ( 0.10 + 0.16 * along2 );
+    return c * 0.055 * uGroups.x + vec3( 1.0, 0.72, 0.42 ) * exp( - off * off ) * 0.34 * uGroups.y * step( 1e-4, along2 );
+  }
+#endif
 float lkLum( vec3 c ) { return dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 float lkHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float lkValue( vec2 p ) {
@@ -139,6 +161,15 @@ const COLOR = /* glsl */ `
 #ifdef LK_AO
   lkAO = vColor.r;
   diffuseColor.rgb *= mix( 0.80, 1.0, lkAO );
+#endif
+#ifdef LK_CELL
+  // Fingers every 1.6 mm, a busbar along the split and along the outer edge. The split is at v = 1.
+  float lkV = abs( vUv.y - 1.0 ), lkPx = length( vec2( dFdx( vUv.x ), dFdy( vUv.x ) ) ), lkPy = length( vec2( dFdx( vUv.y ), dFdy( vUv.y ) ) );
+  float lkFinger = lkLine( ( fract( vUv.x / 0.0016 ) - 0.5 ) * 0.0016, 0.00011, lkPx ) * ( 1.0 - smoothstep( 0.0009, 0.0016, lkPx ) );
+  lkFinger = mix( 0.025, lkFinger, 1.0 - smoothstep( 0.0005, 0.0012, lkPx ) );
+  float lkBar = max( lkLine( lkV - 0.0021, 0.0011, lkPy ), lkLine( lkV - 0.0325, 0.0006, lkPy ) );
+  float lkMetal = max( lkFinger * 0.55, lkBar * 0.9 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.46, 0.55 ), lkMetal );
 #endif
 `;
 const ROUGH = /* glsl */ `
@@ -193,7 +224,7 @@ const LIGHTS = (): string => {
 				lkCoat = clearcoatSpecularDirect;
 			#endif
 			$&
-			#if UNROLLED_LOOP_INDEX > 0
+			#if UNROLLED_LOOP_INDEX > 0 && UNROLLED_LOOP_INDEX < 3
 				// The captured room already shows the panels as they are, so their highlight comes from there.
 				reflectedLight.directSpecular = mix( reflectedLight.directSpecular, lkSpec, saturate( uGroups.z * 4.0 ) );
 				#ifdef USE_CLEARCOAT
@@ -206,7 +237,9 @@ const LIGHTS = (): string => {
 
 const MAPS = swapIn(swapIn(swapIn(ShaderChunk.lights_fragment_maps, /#ifdef USE_LIGHTMAP[\s\S]*?#endif/, `#ifdef USE_LIGHTMAP
     vec3 lkN = texture2D( lightMap, vLightMapUv ).rgb, lkL = texture2D( uLightLamp, vLightMapUv ).rgb, lkW = texture2D( uLightWork, vLightMapUv ).rgb;
-    vec3 lkBaked = PI * ( uGroups.x * uLightRange.x * lkN * lkN + uGroups.y * uLightRange.y * lkL * lkL + lkWork * uGroups.z * uLightRange.z * lkW * lkW );
+    lkN = lkN * lkN;
+    lkN = mix( vec3( lkLum( lkN ) ), lkN, 0.45 ); // moonlight has little colour
+    vec3 lkBaked = PI * ( uGroups.x * uLightRange.x * lkN + uGroups.y * uLightRange.y * lkL * lkL + lkWork * uGroups.z * uLightRange.z * lkW * lkW );
     #ifdef LK_BOX
       lkBaked -= PI * ( 1.0 - uRoomWork ) * uGroups.z * uLightRange.z * lkW * lkW;
     #endif
@@ -227,6 +260,13 @@ const AO = `${ShaderChunk.aomap_fragment}
   reflectedLight.indirectSpecular *= saturate( pow( saturate( dot( geometryNormal, geometryViewDir ) ) + lkAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + lkAO );
   reflectedLight.directDiffuse *= mix( 0.72, 1.0, lkAO );
   reflectedLight.directSpecular *= mix( 0.6, 1.0, lkAO );
+#endif
+#if defined( LK_CELL ) && defined( USE_CLEARCOAT )
+  if ( uGlass.w > 0.001 ) {
+    vec3 lkW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+    vec3 lkR = reflect( normalize( lkW - cameraPosition ), inverseTransformDirection( geometryClearcoatNormal, viewMatrix ) );
+    clearcoatSpecularIndirect += lkGlass( lkW, lkR ) * uGlass.w * ( 1.0 + 3.0 * pow( 1.0 - saturate( dot( geometryClearcoatNormal, geometryViewDir ) ), 3.0 ) );
+  }
 #endif
 #ifdef LK_GLASS
   // Glass lets the room through but keeps all of its own reflection; it thickens at a glancing angle.
@@ -324,6 +364,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
     if (v.light.box) defines.LK_BOX = 1;
   }
   if (v.heat) defines.LK_HEAT = 1;
+  if (name === 'solar_cell') { defines.LK_CELL = 1; defines.USE_UV = ''; }
   if (!v.light && !glass) defines.LK_FINE = name === 'kapton_gold' ? '0.27' : name === 'alu_brushed' ? '0.45' : d.metal && d.metal > 0.5 ? '0.5' : '0.3';
   m.defines = defines;
   m.onBeforeCompile = (s) => patch(s, v);
@@ -379,7 +420,7 @@ export function setMaterialQuality(q: Quality): void {
 
 /** Light maps are data: linear, no mipmaps, clamped. */
 export function loadLightMaps(id: string, url: (group: string) => string, range: { night: number; lamp: number; work: number }, box: boolean): Promise<LightMaps> {
-  const one = (g: string): Promise<Texture> => asIs.loadAsync(url(g)).then((b) => {
+  const one = (g: string): Promise<Texture> => asIs.loadAsync(url(g)).then(box ? fit : (b) => b).then((b) => {
     const t = new Texture(b);
     t.colorSpace = NoColorSpace;
     t.generateMipmaps = false;

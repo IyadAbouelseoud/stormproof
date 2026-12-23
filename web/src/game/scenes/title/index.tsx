@@ -38,7 +38,7 @@ const scene: SceneModule = {
   // The words stand at the reading side, so the satellite stands at the other; on a phone it stands above them.
   get arrival(): CameraPose {
     const look = { yaw: 0.16, pitch: 0.06 };
-    if (window.innerWidth < window.innerHeight) return { position: [-1.62, 1.36, 1.62], target: [-2.06, 0.98, 0], fov: 40, keep: 0.2, look };
+    if (window.innerWidth < window.innerHeight) return { position: [-1.62, 1.36, 1.62], target: [-2.03, 0.9, 0], fov: 46, keep: 0.24, look };
     return text().dir === 'rtl'
       ? { position: [-2.3, 1.33, 1.62], target: [-1.55, 1.25, -0.05], fov: 35, keep: 0.5, look }
       : { position: [-1.7, 1.33, 1.62], target: [-2.42, 1.25, -0.05], fov: 35, keep: 0.5, look };
