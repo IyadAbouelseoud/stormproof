@@ -36,16 +36,16 @@ export function Stars({ turn, brightness = 1, seen }: { turn?: React.RefObject<Q
     uniforms: { uGain: { value: 0 }, uPx: { value: 1 } },
     vertexShader: `attribute vec3 tint; attribute float mag; uniform float uGain, uPx; varying vec3 vC;
       void main(){ float f = pow(10.0, -0.4 * mag); vC = mix(vec3(1.0), tint, 0.75) * pow(f, 0.8) * uGain;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = (3.4 + 3.0 * sqrt(f)) * uPx; }`,
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = (4.0 + 3.0 * sqrt(f)) * uPx; }`,
     // A bell 1.6 dots wide: a star is a point, but one no wider than a dot would flicker as it crosses the screen.
-    fragmentShader: `varying vec3 vC; uniform float uPx; void main(){ vec2 p = (gl_PointCoord - 0.5) * 2.0; float r = dot(p, p); if (r > 1.0) discard; gl_FragColor = vec4(vC * exp(-r * 5.5) * (1.0 - r), 0.0); }`,
+    fragmentShader: `varying vec3 vC; uniform float uPx; void main(){ vec2 p = (gl_PointCoord - 0.5) * 2.0; float r = dot(p, p); if (r > 1.0) discard; gl_FragColor = vec4(vC * exp(-r * 3.4) * (1.0 - r), 1.0); }`,
   }), []);
   useDispose(back);
   useDispose(mat);
   back.uniforms.uMap!.value = milky;
   useFrame(({ camera, viewport }) => {
     const k = seen?.current ?? 1;
-    back.uniforms.uGain!.value = milky ? 0.05 * brightness * k * k : 0;
+    back.uniforms.uGain!.value = milky ? 0.022 * brightness * k * k : 0;
     mat.uniforms.uGain!.value = 1.3 * brightness * (0.012 + k);
     mat.uniforms.uPx!.value = viewport.dpr;
     g.current?.position.copy(camera.position);

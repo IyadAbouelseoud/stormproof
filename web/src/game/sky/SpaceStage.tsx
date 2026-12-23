@@ -18,7 +18,7 @@ import { SunDisc } from './SunDisc';
 
 const NORTH = new Vector3(0, 1, 0);
 /** How far the eye opens on the night side, against the day side. */
-const NIGHT_EYE = 6;
+const NIGHT_EYE = 7;
 /** The eye on the day side. The stage opens it by itself at night; a scene that takes look.exposure for a moment multiplies this. */
 export const SPACE_EXPOSURE = 1;
 export interface SpaceStageProps {

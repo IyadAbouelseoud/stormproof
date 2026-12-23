@@ -50,23 +50,25 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
       uniform float uHasDay, uPix, uE, uLamps, uKp;
       in vec3 vRay;
       ${AIR_GLSL}
-      const float TOP = 13.0; // km, the highest cloud
+      const float TOP = 8.0; // km, the highest cloud
       float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
       vec2 mapUv(vec3 e) { return vec2(atan(-e.z, e.x) / (2.0 * PI) + 0.5, asin(clamp(e.y, -1.0, 1.0)) / PI + 0.5); }
       vec2 mapGrad(vec3 e, vec3 de) { float c = max(1e-4, e.x * e.x + e.z * e.z); return vec2((e.z * de.x - e.x * de.z) / (2.0 * PI * c), de.y / (PI * sqrt(c))); }
       vec2 gGx, gGy; float gLod; // set once for each dot: the size of a dot on the ground
-      vec2 fineAt(vec3 e, float f) { return textureLod(uNoise, e * f, max(0.0, gLod + log2(f))).rg; }
+      vec2 fineAt(vec3 e, float f) { return textureLod(uNoise, e * f, max(0.0, gLod + log2(f) - 0.7)).rg; }
       /** x: how solid the cloud is, y: how high its top stands, 0 to 1. */
       vec2 cloudAt(vec3 e) {
         float c = textureGrad(uCloud, mapUv(e), gGx, gGy).r;
         #ifdef FINE
-          float soft = 4.0 * c * (1.0 - c);
+          // Edges break up into smaller clouds; the middle of a deck only gets its grain.
           vec2 a = fineAt(e + 0.004 * vec3(c, -c, c), 41.0), b = fineAt(e.zxy, 173.0);
-          c += (soft * 0.85 + 0.1 * step(0.02, c)) * ((a.g - 0.5) * 0.62 + (a.r - 0.5) * 0.25 + (b.g - 0.5) * 0.42);
-          if (gLod < -7.6) c += soft * 0.3 * (fineAt(e.yzx, 611.0).g - 0.5);
+          float eat = 0.50 * (1.0 - a.g) + 0.34 * (1.0 - b.g) + 0.10 * (a.r - 0.5);
+          eat += 0.30 * (0.55 - fineAt(e.yzx, 611.0).g);
+          c = c * 1.28 - eat * (0.95 - 0.62 * c) * smoothstep(0.0, 0.12, c);
         #endif
-        float solid = smoothstep(0.13, 0.72, c);
-        return vec2(solid, solid * (0.25 + 0.75 * smoothstep(0.3, 1.05, c)));
+        c = max(c, 0.0);
+        float solid = min(1.0, 0.55 * smoothstep(0.02, 0.5, c) + 0.5 * smoothstep(0.2, 0.75, c)); // a thin veil round a thick heart
+        return vec2(solid, 0.10 + 0.14 * solid + 0.6 * smoothstep(0.35, 1.2, c));
       }
       void main() {
         vec3 d = normalize(vRay), s = uSun;
@@ -103,7 +105,7 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
             vec2 k = shell(b, level * TOP);
             float t = k.x < 1e8 ? clamp(k.x, max(lid.x, 0.0), end) : end;
             vec2 c = cloudAt(uFix * normalize(uEye + d * t));
-            float in1 = c.x * smoothstep(-0.02, 0.1, c.y - level + 0.5 / float(CLOUD_STEPS));
+            float in1 = c.x * smoothstep(-0.06, 0.12, c.y - level + 0.5 / float(CLOUD_STEPS));
             float w = max(0.0, in1 - solid);
             solid += w; tc += w * t; high += w * min(c.y, level + 0.5 / float(CLOUD_STEPS));
           }
@@ -154,11 +156,11 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
           #endif
           // Blue Marble is made to look bright on paper. Down to what land really gives back, and its greens and sands apart again.
           float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
-          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.22)) * vec3(0.90, 0.92, 0.80);
+          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.32)) * vec3(0.88, 0.95, 0.70);
           land = pow(land, vec3(1.12)) * 0.74 * exp2((stops - 0.5) * 3.2 * 1.25);
           land *= 1.0 + (n1.r - 0.5) * 0.22 + (n2.g - 0.5) * 0.3;
           // The sea is nearly black; what we see is a little blue from below, shallow water, and the sky in it.
-          vec3 sea = vec3(0.0035, 0.0125, 0.034) + max(vec3(0.0), base - vec3(0.004, 0.018, 0.06)) * vec3(0.16, 0.34, 0.42);
+          vec3 sea = vec3(0.0022, 0.0085, 0.024) + max(vec3(0.0), base - vec3(0.004, 0.018, 0.06)) * vec3(0.16, 0.34, 0.42);
           vec3 alb = mix(land, sea, wet);
 
           // Shadows of the clouds, thrown away from the Sun.
@@ -190,7 +192,8 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
           float var = 0.003 + 0.00512 * wind;
           float facet = exp(-(1.0 - c2h) / (c2h * var)) / (PI * var * c2h * c2h);
           float fres = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(h, s)), 5.0);
-          col += wet * shade * sunG * min(facet * fres / (4.0 * max(muV, 0.12)), 3.0) * smoothstep(-0.01, 0.06, mu) * (0.75 + 0.5 * n2.g);
+          float gl = facet * fres / (4.0 * max(muV, 0.12));
+          col += wet * shade * sunG * gl / (1.0 + gl * 1.3) * smoothstep(-0.01, 0.06, mu) * (0.75 + 0.5 * n2.g);
           float skyF = 0.02 + 0.98 * pow(1.0 - muV, 5.0) * 0.35;
           col += wet * skyF * softAir(2.0, mu) * uE * 1.4;
 
@@ -199,12 +202,16 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
           if (dark > 0.0) {
             float lamp = textureGrad(uLights, uv, gGx, gGy).r;
             lampGlow = textureLod(uLights, uv, 5.0).r;
-            lamp = lamp * lamp * 1.5 + 0.05 * smoothstep(0.03, 0.2, lamp);
-            lamp *= 0.35 + 1.9 * n2.g * n2.g + 0.5 * n1.g;
-            col += dark * uLamps * lamp * mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.80, 0.56), smoothstep(0.25, 0.9, lamp)) * 0.42;
+            lamp = lamp * lamp * 1.3 + 0.16 * smoothstep(0.02, 0.25, lamp);
+            float street = fineAt(e0.zxy, 1100.0).g;
+            lamp *= 0.30 + 1.1 * n2.g * n2.g + 0.9 * street * street;
+            col += dark * uLamps * lamp * mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.80, 0.56), smoothstep(0.25, 0.9, lamp)) * 1.0;
             col += alb * vec3(0.0011, 0.0013, 0.0018) * dark; // starlight and airglow: only just not black
           }
         }
+        // Orbit photographs are taken through a haze filter: looking down, a third of the blue veil goes; towards the limb it is all there.
+        float haze = hit ? mix(1.0, 0.62, smoothstep(0.04, 0.5, -dot(normalize(pNear), d))) : 1.0;
+        S *= haze; Sc *= haze; T = pow(T, vec3(haze)); Tc = pow(Tc, vec3(haze));
         vec3 back = col * T + S * uE;
 
         // ---- the clouds themselves ----
@@ -222,7 +229,11 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
           vec3 sunC = sunAir(hk + 0.3, mu) * uE;
           float lit = max(0.0, max(mu, 0.0) + slope * 0.42 * sqrt(max(0.0, 1.0 - mu * mu)));
           // Thin cloud lets light through, thick cloud sends it back.
-          float white = mix(0.5, 0.86, smoothstep(0.1, 0.9, high));
+          float white = mix(0.55, 0.88, smoothstep(0.1, 0.8, high));
+          #ifdef FINE
+            vec2 g1 = fineAt(ec.zxy, 173.0), g2 = fineAt(ec.yzx, 611.0);
+            white *= 0.74 + 0.22 * g1.g + 0.20 * g2.g; // folds in the tops, too small to throw shadows of their own
+          #endif
           float ahead = 1.0 + 0.9 * pow(max(cs, 0.0), 4.0) * (1.0 - solid * 0.6);
           vec3 c = white / PI * (sunC * lit * mix(0.32, 1.0, open) * ahead + softAir(hk, mu) * PI * uE * (0.75 + 0.5 * high));
           float dark = smoothstep(0.02, -0.12, mu);
@@ -236,7 +247,7 @@ export function earthMaterial(q: EarthDetail): ShaderMaterial {
           float low = airHeight(b, near);
           float k = exp(-pow((low - 88.0) / 7.0, 2.0)) + 0.35 * smoothstep(20.0, 80.0, low) * step(low, 95.0);
           float muN = dot(normalize(pNear), s);
-          back += vec3(0.0030, 0.0058, 0.0021) * k * smoothstep(-0.05, -0.3, muN);
+          back += vec3(0.0022, 0.0034, 0.0016) * k * smoothstep(-0.05, -0.3, muN);
         }
         // ---- light of the aurora on what lies under it ----
         if (uKp > 3.0) {

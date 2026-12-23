@@ -40,16 +40,16 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
       out vec3 vP; out float vH, vA, vK, vLit;
       // Folds of three sizes. Slow: a fold takes tens of seconds to pass.
       float wave(float a, float k) {
-        return 1.05 * sin(a * 7.0 + k * 2.1 + uT * 0.011) + 0.62 * sin(a * 19.0 - k * 4.7 - uT * 0.023 + 1.3 * sin(a * 5.0 + k))
-             + 0.26 * sin(a * 53.0 + k * 9.1 + uT * 0.05 + 2.0 * sin(a * 13.0 - k * 2.0)) + 0.09 * sin(a * 167.0 - k * 3.0 - uT * 0.11 + 2.2 * sin(a * 41.0 + k));
+        return 1.0 * sin(a * 7.0 + k * 2.1 + uT * 0.011) + 0.7 * sin(a * 19.0 - k * 4.7 - uT * 0.023 + 1.3 * sin(a * 5.0 + k))
+             + 0.42 * sin(a * 47.0 + k * 9.1 + uT * 0.05 + 2.4 * sin(a * 13.0 - k * 2.0)) + 0.17 * sin(a * 131.0 - k * 3.0 - uT * 0.11 + 2.6 * sin(a * 37.0 + k));
       }
       void main() {
         float k = position.z, a = uFrom + position.x * uSpan;
         // The sheet turns back on itself where it folds.
-        float b = a + 0.010 * sin(a * 29.0 + k * 3.3 + uT * 0.03) + 0.0035 * sin(a * 83.0 - k * 5.0 - uT * 0.06);
+        float b = a + 0.022 * sin(a * 29.0 + k * 3.3 + uT * 0.03) + 0.009 * sin(a * 83.0 - k * 5.0 - uT * 0.06);
         float apart = (k + 0.5) / uCount;
         float lat = uEdge + 0.6 + apart * (2.6 + uKp * 0.75) + wave(b, k) * (0.42 + 0.05 * uKp);
-        vH = position.y; vA = a; vK = k;
+        vH = position.y; vA = b; vK = k;
         float km = mix(97.0, 330.0, position.y);
         float l = radians(lat) - (km - 97.0) / (2.0 * 6371.0 * tan(radians(lat))); // along the field, which leans to the equator
         vec3 m = vec3(cos(l) * cos(b), cos(l) * sin(b), sin(l) * uSide);
@@ -76,19 +76,19 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
         float fine = texture(uNoise, vec3(vA * 17.0, vK * 0.37 + uT * 0.004, vH * 0.05)).r;
         float finer = texture(uNoise, vec3(vA * 61.0, vK * 0.71 - uT * 0.011, vH * 0.09)).r;
         float broad = texture(uNoise, vec3(vA * 1.7 + uT * 0.0016, vK * 0.23, 0.31)).r;
-        float ray = 0.22 + 1.1 * fine * fine + 0.8 * finer * finer * fine;
-        float reach = 26.0 + 62.0 * fine * broad;
+        float ray = 0.42 + 0.5 * fine + 0.75 * finer * finer * fine;
+        float reach = 9.0 + 30.0 * fine * broad;
         float green = smoothstep(97.0, 108.0, km) * exp(-max(0.0, km - 110.0) / reach);
-        float red = smoothstep(150.0, 230.0, km) * exp(-max(0.0, km - 235.0) / 42.0);
+        float red = smoothstep(150.0, 230.0, km) * exp(-max(0.0, km - 220.0) / 34.0) * (1.0 - vH * vH);
         float hem = smoothstep(97.0, 100.0, km) * smoothstep(110.0, 101.0, km);
         float storm = smoothstep(3.0, 8.5, uKp);
         // A thin sheet is brighter seen along itself.
         vec3 n = cross(dFdx(vP), dFdy(vP)); float ln = length(n);
         float along = ln > 1e-14 ? abs(dot(n / ln, d)) : 1.0;
         float thick = min(1.0 / max(along, 0.18), 5.0) * 0.45;
-        float on = smoothstep(0.28 - 0.16 * storm, 0.75, broad);
-        vec3 c = vec3(0.10, 1.0, 0.32) * green * ray + vec3(0.9, 0.05, 0.13) * red * (0.35 + 0.65 * fine) * 0.34 * storm + vec3(0.62, 0.16, 0.85) * hem * ray * 0.5 * storm;
-        gl_FragColor = vec4(c * on * night * thick * (0.05 + 0.30 * storm), 0.0);
+        float on = smoothstep(0.34 - 0.12 * storm, 0.85, broad); on *= on;
+        vec3 c = vec3(0.05, 1.0, 0.24) * green * ray + vec3(0.9, 0.05, 0.13) * red * (0.35 + 0.65 * fine) * 0.16 * storm + vec3(0.62, 0.16, 0.85) * hem * ray * 0.28 * storm;
+        gl_FragColor = vec4(c * on * night * thick * (0.045 + 0.13 * storm), 1.0);
       }`,
   }), [n]);
   useDispose(geo);

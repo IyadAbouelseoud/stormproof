@@ -28,7 +28,7 @@ export function SunDisc({ image, dir, air, read = 0 }: { image: SkyState['sunIma
         float edge = smoothstep(1.28, 1.0, r), disc = smoothstep(1.01, 0.97, r), rim = sqrt(max(0.0, 1.0 - min(r, 1.0) * min(r, 1.0)));
         vec3 bare = vec3(1.0, 0.95, 0.86) * disc * (9.0 + 5.0 * rim) * (0.55 + 0.9 * pic.g) + pic * pic * edge * (1.0 - disc) * 3.0;
         vec3 read = pic * edge * 1.9;
-        gl_FragColor = vec4(mix(bare, read, uRead) * mix(uAir, vec3(max(uAir.r, 0.0)), uRead), 0.0); }`,
+        gl_FragColor = vec4(mix(bare, read, uRead) * mix(uAir, vec3(max(uAir.r, 0.0)), uRead), 1.0); }`,
   }), []);
   // In the lens: a soft bloom and a few thin rays from the edges of the aperture.
   const glare = useMemo(() => new ShaderMaterial({
@@ -37,9 +37,9 @@ export function SunDisc({ image, dir, air, read = 0 }: { image: SkyState['sunIma
     fragmentShader: `uniform float uK; uniform vec3 uAir; varying vec2 vUv;
       void main(){ vec2 p = (vUv - 0.5) * 2.0; float r = length(p); if (r > 1.0) discard; float a = atan(p.y, p.x) + 0.26;
         float out1 = (1.0 - r) * (1.0 - r);
-        float veil = 0.010 / (r * r + 0.012) + 0.05 * exp(-r * 4.0);
-        float ray = pow(abs(cos(a * 3.0)), 260.0) * 0.030 / (r + 0.03) + pow(abs(cos(a * 9.0 + 1.1)), 90.0) * 0.0045 / (r + 0.05);
-        gl_FragColor = vec4((vec3(1.0, 0.93, 0.84) * veil + vec3(0.95, 0.97, 1.0) * ray * exp(-r * 2.6)) * out1 * uK * uAir, 0.0); }`,
+        float veil = 0.0016 / (r * r + 0.0005) + 0.035 * exp(-r * 9.0);
+        float ray = pow(abs(cos(a * 3.0)), 260.0) * 0.012 / (r + 0.02) + pow(abs(cos(a * 9.0 + 1.1)), 90.0) * 0.002 / (r + 0.04);
+        gl_FragColor = vec4((vec3(1.0, 0.93, 0.84) * veil + vec3(0.95, 0.97, 1.0) * ray * exp(-r * 2.6)) * out1 * uK * uAir, 1.0); }`,
   }), []);
   useDispose(disc);
   useDispose(glare);
