@@ -8,4 +8,4 @@
 .sp-sheet .sp-actions, [data-testid='fix'] .sp-actions { align-items: stretch; }
 
 /* Phone: one column that scrolls as a whole; two squeezed panels would show nothing of the first. */
-@media (max-width: 760px) { .sp-dock:has([data-testid='fix']) { justify-content: flex-start; overflow: hidden auto; max-block-size: 60dvh; pointer-events: auto; overscroll-behavior: contain; } .sp-dock:has([data-testid='fix']) > * { flex: none; } .sp-dock:has([data-testid='fix']) .sp-panel__body { overflow: visible; mask-image: none; } }
+@media (max-width: 760px) { .sp-dock:has([data-testid='fix']) { justify-content: flex-start; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--brass-lo) transparent; max-block-size: 60dvh; pointer-events: auto; overscroll-behavior: contain; } .sp-dock:has([data-testid='fix']) > * { flex: none; } .sp-dock:has([data-testid='fix']) .sp-panel__body { overflow: visible; mask-image: none; } }
