@@ -36,12 +36,12 @@ The types are in `web/src/game/core/contracts.ts`, with comments, and that file 
 
 | Part | File in `web/src/game/` | How to use it |
 |---|---|---|
-| Start | `main.tsx`, `GameApp.tsx`, `core/route.ts` | The game or `#classic`, never both; going between them reloads. Boot: engine data, save, title. |
+| Start | `main.tsx`, `GameApp.tsx`, `core/route.ts` | The game or `#classic`, never both; going between them reloads. Boot: save, title, and only when the lamp is on (or the player goes on sooner) the engine's tables and the far end of the hall. Every scene but the title waits for the numbers (`setGate` in the director). A deep link loads the numbers first. |
 | Canvas | `core/Stage.tsx`, `core/GameCanvas.tsx` | One canvas for the session. A lost graphics context pauses and offers Restore. |
 | Rooms | `core/SiteStage.tsx`, `places/` | Hall, control room and pad stand in one world in metres (`SITE`). A scene names the rooms it sees in `places`; its own `World` never mounts them. |
 | Scenes | `core/director.ts`, `scenes/<id>/index.tsx` | Each exports a `SceneModule`. `director.go(id)` moves the camera inside the site and fades to space; reduced motion cuts. It waits until the new picture has been drawn (`core/drawn.ts`). `director.stage({ mood, space })` changes light or space inside a scene. |
 | Camera | `core/camera.tsx` | `to`, `hold`, `shake`, look around within limits. `keep` is the half-width that must stay visible on a phone. |
-| Light | `look/` | Six moods. A scene may take `look.lamp`, `look.exposure`, `look.sunFrom` and `look.sunGain`, and gives them back when it leaves. |
+| Light | `look/` | Six moods, one file per owner in `look/moods/`. A scene may take `look.lamp`, `look.exposure`, `look.sunFrom` and `look.sunGain`, and gives them back when it leaves. |
 | Lamps | `core/RoomLamps.tsx` | Write `<RoomLamp>`, never `<pointLight>`: a different number of lights makes three.js build every material again, for seconds. |
 | Clock | `core/clock.ts` | `flightClock`, in days. `holdFor(reason)` stacks; menus and handovers hold it. `runTo(day)` lands exactly on the day. |
 | Mission | `core/mission.ts` | Wraps `store.ts`. `usePromise()` is all that may be shown before the first flight: the 2019 forecast. `commitLaunch()` draws the luck once and keeps it in the design. `nextMoment`, `decideStorm`, `decideStrip`, `endFlight`. The save holds the design and the decisions, never a result. |
@@ -56,14 +56,17 @@ The types are in `web/src/game/core/contracts.ts`, with comments, and that file 
 
 **Any scene alone:** `#scene=<id>&mission=angola|jeddah-flood&mode=cadet|engineer&crew=1&lang=ar&quality=low|medium|high&motion=reduced&day=400&flown=1&challenge=<id>`. It uses a fixture mission with fixed luck and never touches the save.
 
-**Text:** `stage`, `story`, `launch` and `orbit` are written in `web/src/i18n/game/source/<lane>.txt`, one line per key: `key | English | Arabic`. Run `node qa/play/text.mjs` to make the JSON; do not edit that JSON by hand. `hangar.*.json` is written directly.
+**Text:** every lane writes in `web/src/i18n/game/source/<lane>.txt` (stage, story, plan, launch, orbit, hangar, debrief), one line per key: `key | English | Arabic`. Run `node qa/play/text.mjs` to make the JSON; do not edit the JSON by hand.
+
+**One file per lane:** materials in `assets/materials/<lane>.json`, texture makers in `assets/textures/<lane>.py`, sound makers in `assets/audio/<lane>.py` (each with its own `manifest-<lane>.json`). The shared build scripts gather them.
 
 **Crew play belongs to every lane.** Each lane declares the station of its own controls and makes its scene work in all four ways to play.
 
 ## Looking and checking
 | Command | What it does |
 |---|---|
-| `sh qa/play/serve.sh` | Builds a copy and serves it on 3011, so that edits by others do not disturb a run |
+| `sh qa/play/serve.sh` | Builds a copy to test on, so that edits by others do not disturb a run. `serve.sh <lane> <port>` gives a lane its own |
+| `sh qa/play/turn.sh gpu\|blender\|measure <command>` | Takes turns on one small machine: two browsers or one Blender at a time; `measure` waits until nobody else uses the graphics chip |
 | `node qa/play/stage.mjs mission=jeddah-flood mode=engineer crew=1 lang=ar size=390x844 input=touch` | Plays title to debrief with ordinary controls: 0 console errors, 0 outside requests, layout faults, one contact sheet. Also `input=keyboard`, `motion=reduced`, `reload=1`, `film=1`, `strip=send`, `storm=safe` |
 | `node qa/play/run.mjs "scene=orbit&day=400" shot:a key:Space shot:b --size=390x844` | A few steps in one scene, one picture |
 | `node qa/play/pace.mjs [scenes] [quality]` | Frame time, and what blocks the page for longer than 50 ms |
