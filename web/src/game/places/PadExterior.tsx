@@ -2,16 +2,15 @@
 // flame trench, floodlights, dunes, sea and horizon; and the hall seen from the pad. Blockout at true size.
 // The rocket is placed by the scene (scenes/launch), at PAD_TOP.
 import React, { useMemo } from 'react';
-import { BufferAttribute, PlaneGeometry, type Vector3Tuple } from 'three';
+import { BufferAttribute, PlaneGeometry } from 'three';
 import { RoomLamp } from '../core/RoomLamps';
 import { SITE } from '../core/contracts';
 import { sharedMaterial } from '../look';
 import { Dawn } from '../sky/Dawn';
 import { Solids, once } from './build';
 
-const [PX, , PZ] = SITE.pad.center;
-/** Where a rocket's base stands. */
-export const PAD_TOP: Vector3Tuple = [PX, 3.2, PZ];
+export { DELUGE, PAD_TOP, TRENCH, usePad, type PadPoint } from './pad/site';
+const [PX] = SITE.pad.center;
 const SHORE = 1050;
 
 const hard = once((b) => {

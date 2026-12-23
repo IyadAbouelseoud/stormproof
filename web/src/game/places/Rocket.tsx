@@ -5,34 +5,9 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { Solids, once, type Builder, type Built } from './build';
+import { ROCKETS, rocketSpec, type RocketDrive, type RocketSpec } from './rocket/spec';
 
-export interface RocketSpec {
-  height: number;
-  /** Radii of the body and the fairing. */
-  r: number;
-  rf: number;
-  /** Heights where the first stage ends and the fairing begins. */
-  split: number;
-  fairing: number;
-  engines: number;
-}
-export const ROCKETS: Record<string, RocketSpec> = {
-  electron: { height: 18, r: 0.6, rf: 0.62, split: 12.1, fairing: 15.5, engines: 9 },
-  'spacex-rideshare': { height: 70, r: 1.83, rf: 2.6, split: 42.5, fairing: 56.8, engines: 9 },
-};
-export const rocketSpec = (id: string): RocketSpec => ROCKETS[id] ?? ROCKETS['spacex-rideshare']!;
-
-export interface RocketDrive {
-  /** Metres the first stage has fallen behind; the second stage's engine shows once it is off. */
-  stage: number;
-  /** 0 closed .. 1 gone. */
-  fairing: number;
-  /** Flame of whichever engine is running, 0..1. */
-  burn: number;
-  /** 0 at sea level .. 1 in vacuum: the plume widens as the air thins. */
-  thin: number;
-}
-export const stillRocket = (): RocketDrive => ({ stage: 0, fairing: 0, burn: 0, thin: 0 });
+export { ROCKETS, flameRadius, rocketSpec, stillRocket, type RocketDrive, type RocketSpec } from './rocket/spec';
 
 const bell = (b: Builder, x: number, y: number, z: number, r: number): void => { b.lathe('steel_dark', [[r * 0.42, 0], [r * 0.5, -r * 0.5], [r * 0.8, -r * 1.3], [r, -r * 2.1], [r * 0.96, -r * 2.1], [r * 0.45, -r * 0.4]], [x, y, z], 24); };
 function parts(s: RocketSpec): { first: () => Built; second: () => Built; half: () => Built } {
@@ -70,9 +45,6 @@ function parts(s: RocketSpec): { first: () => Built; second: () => Built; half: 
 }
 const BUILT = Object.fromEntries(Object.entries(ROCKETS).map(([id, s]) => [id, parts(s)]));
 
-/** Where a flame hangs: the group's origin is the middle of the nozzle exits, gas leaves along -y. */
-export const flameRadius = (s: RocketSpec, stage: 'first' | 'second'): number => (stage === 'first' ? s.r * 0.92 : s.r * 0.6);
-
 /** `first` and `second` are mounted at the engines of each stage: the launch scene hangs its plumes there. */
 export function Rocket({ rocketId, drive, first: firstFlame, second: secondFlame }: { rocketId: string; drive?: React.RefObject<RocketDrive>; first?: React.ReactNode; second?: React.ReactNode }): React.JSX.Element {
   const s = rocketSpec(rocketId);
@@ -94,11 +66,11 @@ export function Rocket({ rocketId, drive, first: firstFlame, second: secondFlame
   });
   return (
     <group name="rocket">
-      <group ref={first}><Solids of={built.first()} /><group position={[0, -s.r * 0.5, 0]}>{firstFlame}</group></group>
+      <group ref={first}><Solids of={built.first()} /><group position={[0, s.exit.first, 0]}>{firstFlame}</group></group>
       <Solids of={built.second()} />
       <group ref={left} position={[0, s.fairing, 0]}><Solids of={built.half()} /></group>
       <group ref={right} position={[0, s.fairing, 0]}><group rotation-y={Math.PI}><Solids of={built.half()} /></group></group>
-      <group position={[0, s.split - s.r * 1.35, 0]}>{secondFlame}</group>
+      <group position={[0, s.exit.second, 0]}>{secondFlame}</group>
     </group>
   );
 }
