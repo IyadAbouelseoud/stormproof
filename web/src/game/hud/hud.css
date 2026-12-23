@@ -191,11 +191,11 @@ button.sp-term:hover, button.sp-term[aria-expanded='true'] { color: var(--brass-
 .sp-vote__result { min-block-size: 3em; font-size: calc(14.5px * var(--text-scale)); color: var(--bone-2); }
 
 /* ---- sheets ---- */
-.sp-sheet { display: flex; flex-direction: column; inline-size: min(480px, 100%); max-block-size: min(100%, 860px); border-radius: 4px; border: 1px solid #3a4351; border-block-start-color: var(--brass); background: linear-gradient(178deg, #202732, #141921 40%, #10141b); box-shadow: 0 30px 80px #000; }
+.sp-sheet { display: flex; flex-direction: column; inline-size: min(480px, 100%); max-block-size: min(calc(100dvh - 32px), 860px); border-radius: 4px; border: 1px solid #3a4351; border-block-start-color: var(--brass); background: linear-gradient(178deg, #202732, #141921 40%, #10141b); box-shadow: 0 30px 80px #000; }
 .sp-sheet--wide { inline-size: min(1080px, 100%); }
 .sp-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 12px 26px; border-block-end: 1px solid var(--line-soft); } [dir='rtl'] .sp-sheet__head { padding: 18px 26px 12px 20px; }
 .sp-sheet__head h2 { font: 800 calc(30px * var(--text-scale)) / 1.1 var(--display); text-transform: uppercase; } html[lang='ar'] .sp-sheet__head h2 { font-weight: 700; font-size: calc(24px * var(--text-scale)); line-height: 1.4; }
-.sp-sheet__body { display: grid; gap: 20px; padding: 20px 26px 26px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--brass-lo) transparent; }
+.sp-sheet__body { display: grid; gap: 20px; min-block-size: 0; padding: 20px 26px 26px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--brass-lo) transparent; }
 .sp-sheet--wide > .sp-sheet__body { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 24px 36px; align-items: start; }
 .sp-sheet--wide section { display: grid; gap: 16px; }
 [data-testid='setup'] .sp-names, [data-testid='setup'] .sp-actions { grid-column: 1 / -1; }
@@ -260,3 +260,4 @@ body:has(.kit) .sp-game { position: fixed; }
 .sp-panel__body[data-more] { mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 6px)); }
 .sp-panel__body:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -3px; }
 @media (max-width: 760px) { .sp-game[data-scene='launch'] .sp-subtitles { inset-block-start: 128px; } .sp-game[data-scene='orbit'] .sp-subtitles { inset-block-start: 212px; } .sp-game[data-scene='orbit']:has(.has-card) .sp-subtitles { inset-block-start: 170px; } html[lang='ar'] .sp-top__act { font-size: calc(17px * var(--text-scale)); } }
+@media (max-width: 760px) { .sp-names__role small { display: none; } .sp-names label { padding: 8px 10px; } [data-testid="setup"] .sp-sheet__body { padding-block-end: 0; } [data-testid="setup"] .sp-actions { position: sticky; inset-block-end: 0; padding-block: 10px 12px; background: #11161d; } }

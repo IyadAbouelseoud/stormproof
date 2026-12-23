@@ -78,7 +78,7 @@ const ORDER = [
   'go-science', 'go-power-spacecraft', 'go-orbit-comms', 'go-systems-lead', 'poll-start', 'commit', 'rollout', ...(o.film ? [] : ['skip']), 'release', 'wings', 'enter-orbit',
   'start-clock', 'vote', `strip-${o.strip}`, `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
 ];
-let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let idle = Date.now(); let setup = false; let day = '';
+let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let missed = 0; let idle = Date.now(); let setup = false; let day = '';
 await press('start');
 for (;;) {
   if (await live('fix')) break;
@@ -99,20 +99,20 @@ for (;;) {
     if (id === 'commit') committed = true;
     if (/^(strip|storm)-/.test(id)) stops++;
     if (/^(strip|storm)-|carry-on/.test(id) && o.reload && !reloaded && stops >= 3) {
-      reloaded = true; day = await p.locator('.sp-tele__day').innerText();
+      reloaded = true; fast = false; day = await p.locator('.sp-tele__day').innerText();
       await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.arrived === 'title', null, { timeout: 60000 }); await look('title-continue');
       if (o.input === 'keyboard') await p.keyboard.press('Tab');
       await press('continue'); await p.getByTestId('ready-card').waitFor();
       const after = await p.locator('.sp-tele__day').innerText(); if (after !== day) fault(`resumed on "${after}", left on "${day}"`); await look('resumed'); mark('reloaded'); did = 'reload'; break;
     }
-    try { await press(id); } catch (e) { if (await live(id)) fault(`press ${id}: ${String(e).slice(0, 120)}`); }
+    try { await press(id); } catch (e) { if (await live(id)) { fault(`press ${id}: ${String(e).slice(0, 120)}`); missed++; } }
     mark(id); did = id;
     if (id === 'start-clock' && !fast) { fast = true; await p.waitForTimeout(400); await look('flying'); if (await live('speed-8')) await press('speed-8'); }
     break;
   }
   if (!did && !fast && await live('speed-8')) fast = true;
   if (did) idle = Date.now(); else { if (o.film) for (const s of ['climb', 'space', 'staged', 'open']) if (await p.locator(`[data-beat=${s}]`).count()) await look(`ascent-${s}`); if (await live('print')) await look('print'); }
-  if (Date.now() - idle > 90000) { fault(`stuck: ${(await p.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.dataset.testid).join())).slice(0, 300)}`); await look('stuck'); break; }
+  if (missed > 2 || Date.now() - idle > 90000) { fault(`stuck: ${(await p.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.dataset.testid).join())).slice(0, 300)}`); await look('stuck'); break; }
   await p.waitForTimeout(did ? 250 : 120);
 }
 if (!faults.size || !(await live('title-settings'))) {
