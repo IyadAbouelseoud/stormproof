@@ -1,0 +1,252 @@
+// How the Earth is drawn: one ray for each dot of the screen, through real air, to cloud, sea or land.
+// NASA's maps give what is where; noise only adds structure finer than a dot of the maps (5 to 10 km).
+// Clouds have height, throw shadows and shade themselves. Light is in the same units as the Sun of the space mood,
+// so the satellite and the planet stand in one light.
+import { CustomBlending, DataTexture, Matrix3, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector3, Vector4 } from 'three';
+import { AIR_GLSL, airTables } from './air';
+import { noiseBlock } from './textures';
+
+const dot = (r: number, g: number, b: number): DataTexture => { const t = new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
+export const BLACK = dot(0, 0, 0);
+export const GREY = dot(128, 128, 128);
+export const SEA = dot(8, 20, 46);
+/** 1 on the satellite is this on the Earth: moods/space.ts, sun.intensity. */
+export const SUN_E = 5.2;
+
+export interface EarthDetail { cloudSteps: number; airSteps: number; fine: boolean }
+export const EARTH_DETAIL = {
+  high: { cloudSteps: 6, airSteps: 14, fine: true },
+  medium: { cloudSteps: 2, airSteps: 9, fine: true },
+  low: { cloudSteps: 1, airSteps: 7, fine: false },
+} satisfies Record<string, EarthDetail>;
+
+export function earthMaterial(q: EarthDetail): ShaderMaterial {
+  const air = airTables();
+  return new ShaderMaterial({
+    defines: { CLOUD_STEPS: q.cloudSteps, AIR_STEPS: q.airSteps, ...(q.fine ? { FINE: 1 } : {}) },
+    depthTest: false, depthWrite: false, transparent: false,
+    // Light is added, and what stands behind (stars, the Sun) is dimmed by the air in front of it.
+    blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
+    uniforms: {
+      uDay: { value: SEA }, uRelief: { value: GREY }, uCloud: { value: BLACK }, uLights: { value: BLACK }, uWater: { value: BLACK }, uRegion: { value: GREY },
+      uBox: { value: new Vector4(0, 0, 0, 0) }, uHasDay: { value: 0 }, uNoise: { value: noiseBlock() },
+      uSunAir: { value: air.sun }, uSoft: { value: air.soft },
+      uSun: { value: new Vector3(1, 0, 0) }, uEye: { value: new Vector3(0, 1.08, 0) }, uEye2: { value: 0.16 }, uFix: { value: new Matrix3() },
+      uPix: { value: 0.0007 }, uE: { value: SUN_E }, uLamps: { value: 1 }, uAurora: { value: new Vector4(0, 1, 0, 0) }, uKp: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      out vec3 vRay;
+      void main() {
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+        vec4 v = inverse(projectionMatrix) * vec4(position.xy, 1.0, 1.0);
+        vRay = transpose(mat3(viewMatrix)) * (v.xyz / v.w);
+      }`,
+    fragmentShader: /* glsl */ `
+      precision highp float; precision highp sampler3D;
+      uniform sampler2D uDay, uRelief, uCloud, uLights, uWater, uRegion;
+      uniform sampler3D uNoise;
+      uniform vec4 uBox, uAurora;
+      uniform mat3 uFix;
+      uniform float uHasDay, uPix, uE, uLamps, uKp;
+      in vec3 vRay;
+      ${AIR_GLSL}
+      const float TOP = 13.0; // km, the highest cloud
+      float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+      vec2 mapUv(vec3 e) { return vec2(atan(-e.z, e.x) / (2.0 * PI) + 0.5, asin(clamp(e.y, -1.0, 1.0)) / PI + 0.5); }
+      vec2 mapGrad(vec3 e, vec3 de) { float c = max(1e-4, e.x * e.x + e.z * e.z); return vec2((e.z * de.x - e.x * de.z) / (2.0 * PI * c), de.y / (PI * sqrt(c))); }
+      vec2 gGx, gGy; float gLod; // set once for each dot: the size of a dot on the ground
+      vec2 fineAt(vec3 e, float f) { return textureLod(uNoise, e * f, max(0.0, gLod + log2(f))).rg; }
+      /** x: how solid the cloud is, y: how high its top stands, 0 to 1. */
+      vec2 cloudAt(vec3 e) {
+        float c = textureGrad(uCloud, mapUv(e), gGx, gGy).r;
+        #ifdef FINE
+          float soft = 4.0 * c * (1.0 - c);
+          vec2 a = fineAt(e + 0.004 * vec3(c, -c, c), 41.0), b = fineAt(e.zxy, 173.0);
+          c += (soft * 0.85 + 0.1 * step(0.02, c)) * ((a.g - 0.5) * 0.62 + (a.r - 0.5) * 0.25 + (b.g - 0.5) * 0.42);
+          if (gLod < -7.6) c += soft * 0.3 * (fineAt(e.yzx, 611.0).g - 0.5);
+        #endif
+        float solid = smoothstep(0.13, 0.72, c);
+        return vec2(solid, solid * (0.25 + 0.75 * smoothstep(0.3, 1.05, c)));
+      }
+      void main() {
+        vec3 d = normalize(vRay), s = uSun;
+        float b = dot(uEye, d), jit = ign(gl_FragCoord.xy);
+        vec2 ground = shell(b, 0.0), air = shell(b, ${'100.0'});
+        // The nearest approach stands in for a miss, so that neighbouring dots always agree on where they look.
+        bool hit = ground.x < 1e8 && ground.y > 0.0;
+        float near = max(-b, 0.0);
+        vec3 pNear = uEye + d * (hit ? max(ground.x, 0.0) : near);
+        vec3 e0 = uFix * normalize(pNear);
+        vec3 dx = dFdx(e0), dy = dFdy(e0);
+        if (air.y < 0.0 || air.x > 1e8) discard;
+        float t0 = max(air.x, 0.0);
+        gGx = mapGrad(e0, dx); gGy = mapGrad(e0, dy);
+        gLod = 0.5 * log2(max(1e-14, length(dx) * length(dy))) + 6.0; // in dots of the noise block, for one block to an Earth radius
+        float cs = dot(d, s);
+        float pr = 0.0596831 * (1.0 + cs * cs);
+        const float g = 0.8;
+        float pm = 0.1193662 * ((1.0 - g * g) * (1.0 + cs * cs)) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * cs, 1.5));
+        vec3 S = vec3(0.0), T = vec3(1.0), C = vec3(0.0);
+        vec3 sFix = uFix * s;
+
+        // ---- clouds: where the ray enters them ----
+        vec2 lid = shell(b, TOP);
+        float solid = 0.0, high = 0.0, tc = 0.0;
+        if (lid.x < 1e8 && lid.y > 0.0) {
+          float end = hit ? ground.x : min(near, lid.y);
+          vec3 at = vec3(0.0);
+          for (int i = 0; i < CLOUD_STEPS; i++) {
+            float level = 1.0 - (float(i) + (CLOUD_STEPS > 1 ? jit : 0.5)) / float(CLOUD_STEPS); // from the top down
+            #if CLOUD_STEPS == 1
+              level = 0.35;
+            #endif
+            vec2 k = shell(b, level * TOP);
+            float t = k.x < 1e8 ? clamp(k.x, max(lid.x, 0.0), end) : end;
+            vec2 c = cloudAt(uFix * normalize(uEye + d * t));
+            float in1 = c.x * smoothstep(-0.02, 0.1, c.y - level + 0.5 / float(CLOUD_STEPS));
+            float w = max(0.0, in1 - solid);
+            solid += w; tc += w * t; high += w * min(c.y, level + 0.5 / float(CLOUD_STEPS));
+          }
+          if (solid > 0.001) { tc /= solid; high /= solid; } else tc = end;
+        }
+
+        // ---- the air in front ----
+        vec3 Sc, Tc;
+        if (hit) {
+          float tg = ground.x;
+          float mid = solid > 0.001 ? min(tc, tg) : tg - (tg - t0) * 0.06;
+          const int N1 = (AIR_STEPS + 1) / 2 + 1; const int N2 = 3;
+          for (int i = 0; i < N1; i++) { float x = 1.0 - (float(i) + jit) / float(N1); airStep(b, mid - (mid - t0) * x * x, (mid - t0) * 2.0 * x / float(N1) * RE, d, pr, pm, S, T); }
+          Sc = S; Tc = T;
+          for (int i = 0; i < N2; i++) airStep(b, mix(mid, tg, (float(i) + 0.5) / float(N2)), (tg - mid) / float(N2) * RE, d, pr, pm, S, T);
+        } else {
+          float L = max(1e-4, air.y - near), L0 = near - t0;
+          Sc = S; Tc = T;
+          bool past = false;
+          for (int i = 0; i < AIR_STEPS; i++) {
+            float x = (float(i) + jit) / float(AIR_STEPS) * 2.0 - 1.0;
+            float a = 0.25 + 0.75 * abs(x);
+            float len = x < 0.0 ? L0 : L;
+            if (!past && x > 0.0) { Sc = S; Tc = T; past = true; }
+            airStep(b, near + len * x * a, len * (0.25 + 1.5 * abs(x)) * 2.0 / float(AIR_STEPS) * RE, d, pr, pm, S, T);
+          }
+        }
+
+        // ---- the ground ----
+        vec3 col = vec3(0.0);
+        float lampGlow = 0.0;
+        if (hit) {
+          vec3 n = normalize(pNear);
+          float mu = dot(n, s), muV = max(0.02, -dot(n, d));
+          vec2 uv = mapUv(e0);
+          vec3 base = textureGrad(uDay, uv, gGx, gGy).rgb;
+          float wet = textureGrad(uWater, uv, gGx, gGy).r;
+          wet = smoothstep(0.35, 0.65, wet) * uHasDay;
+          float stops = textureGrad(uRelief, uv, gGx, gGy).r;
+          vec2 q = (uv - uBox.xy) / max(uBox.zw, 1e-5);
+          if (uBox.z > 0.0 && q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0) {
+            vec2 f = smoothstep(0.0, 0.18, q) * smoothstep(0.0, 0.18, 1.0 - q);
+            stops = mix(stops, textureGrad(uRegion, q, gGx / uBox.zw, gGy / uBox.zw).r, f.x * f.y);
+          }
+          vec2 n1 = vec2(0.5), n2 = vec2(0.5);
+          #ifdef FINE
+            n1 = fineAt(e0, 67.0); n2 = fineAt(e0.yzx, 389.0);
+          #endif
+          // Blue Marble is made to look bright on paper. Down to what land really gives back, and its greens and sands apart again.
+          float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
+          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.22)) * vec3(0.90, 0.92, 0.80);
+          land = pow(land, vec3(1.12)) * 0.74 * exp2((stops - 0.5) * 3.2 * 1.25);
+          land *= 1.0 + (n1.r - 0.5) * 0.22 + (n2.g - 0.5) * 0.3;
+          // The sea is nearly black; what we see is a little blue from below, shallow water, and the sky in it.
+          vec3 sea = vec3(0.0035, 0.0125, 0.034) + max(vec3(0.0), base - vec3(0.004, 0.018, 0.06)) * vec3(0.16, 0.34, 0.42);
+          vec3 alb = mix(land, sea, wet);
+
+          // Shadows of the clouds, thrown away from the Sun.
+          float el = max(mu, 0.035);
+          vec3 st = normalize(sFix - e0 * mu + 1e-5);
+          float shade = 1.0;
+          #if CLOUD_STEPS > 1
+          if (mu > -0.05) {
+            float r1 = min(2.2 / el, 60.0), r2 = min(7.0 / el, 200.0);
+            vec2 c1 = cloudAt(normalize(e0 + st * r1 / RE)), c2 = cloudAt(normalize(e0 + st * r2 / RE));
+            shade = (1.0 - 0.72 * c1.x * smoothstep(0.05, 0.3, c1.y)) * (1.0 - 0.72 * c2.x * smoothstep(0.35, 0.7, c2.y));
+          }
+          #endif
+          vec3 sunG = sunAir(0.0, mu) * uE;
+          // Low light picks out the ground: noise leans towards or away from it.
+          #ifdef FINE
+            float lean = (fineAt(e0 + st * 0.0012, 389.0).r - fineAt(e0 - st * 0.0012, 389.0).r) * (1.0 - wet);
+          #else
+            float lean = 0.0;
+          #endif
+          float face = max(0.0, mu + lean * 0.5 * smoothstep(0.7, 0.05, mu) * step(0.0, mu + 0.02));
+          vec3 sky = softAir(0.0, mu) * PI * uE;
+          col = alb / PI * (sunG * face * shade + sky);
+
+          // The Sun in the sea: how many wavelets lean just the right way (Cox and Munk 1954), rougher where the wind blows.
+          vec3 h = normalize(s - d);
+          float ch = dot(n, h), c2h = ch * ch;
+          float wind = 2.5 + 9.0 * smoothstep(0.2, 0.9, n1.r) * (0.55 + 0.9 * n2.r);
+          float var = 0.003 + 0.00512 * wind;
+          float facet = exp(-(1.0 - c2h) / (c2h * var)) / (PI * var * c2h * c2h);
+          float fres = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(h, s)), 5.0);
+          col += wet * shade * sunG * min(facet * fres / (4.0 * max(muV, 0.12)), 3.0) * smoothstep(-0.01, 0.06, mu) * (0.75 + 0.5 * n2.g);
+          float skyF = 0.02 + 0.98 * pow(1.0 - muV, 5.0) * 0.35;
+          col += wet * skyF * softAir(2.0, mu) * uE * 1.4;
+
+          // Lamps, on the dark side only. The map's dots are 5 km: noise breaks them into streets.
+          float dark = smoothstep(0.02, -0.1, mu);
+          if (dark > 0.0) {
+            float lamp = textureGrad(uLights, uv, gGx, gGy).r;
+            lampGlow = textureLod(uLights, uv, 5.0).r;
+            lamp = lamp * lamp * 1.5 + 0.05 * smoothstep(0.03, 0.2, lamp);
+            lamp *= 0.35 + 1.9 * n2.g * n2.g + 0.5 * n1.g;
+            col += dark * uLamps * lamp * mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.80, 0.56), smoothstep(0.25, 0.9, lamp)) * 0.42;
+            col += alb * vec3(0.0011, 0.0013, 0.0018) * dark; // starlight and airglow: only just not black
+          }
+        }
+        vec3 back = col * T + S * uE;
+
+        // ---- the clouds themselves ----
+        if (solid > 0.001) {
+          vec3 pc = uEye + d * tc, nc = normalize(pc), ec = uFix * nc;
+          float mu = dot(nc, s), el = max(mu, 0.03), hk = high * TOP;
+          vec3 st = normalize(sFix - ec * mu + 1e-5);
+          float open = 1.0, slope = 0.0;
+          #if CLOUD_STEPS > 1
+            const float r1 = 5.0, r2 = 17.0;
+            vec2 c1 = cloudAt(normalize(ec + st * r1 / RE)), c2 = cloudAt(normalize(ec + st * r2 / RE));
+            open = exp(-1.1 * max(0.0, c1.y * TOP - hk - r1 * el) - 0.7 * max(0.0, c2.y * TOP - hk - r2 * el));
+            slope = clamp((hk - c1.y * TOP) / r1, -0.7, 1.0);
+          #endif
+          vec3 sunC = sunAir(hk + 0.3, mu) * uE;
+          float lit = max(0.0, max(mu, 0.0) + slope * 0.42 * sqrt(max(0.0, 1.0 - mu * mu)));
+          // Thin cloud lets light through, thick cloud sends it back.
+          float white = mix(0.5, 0.86, smoothstep(0.1, 0.9, high));
+          float ahead = 1.0 + 0.9 * pow(max(cs, 0.0), 4.0) * (1.0 - solid * 0.6);
+          vec3 c = white / PI * (sunC * lit * mix(0.32, 1.0, open) * ahead + softAir(hk, mu) * PI * uE * (0.75 + 0.5 * high));
+          float dark = smoothstep(0.02, -0.12, mu);
+          c += dark * white * (vec3(0.0011, 0.0013, 0.0018) + uLamps * lampGlow * lampGlow * vec3(0.12, 0.06, 0.02));
+          back = mix(back, c * Tc + Sc * uE + (hit ? vec3(0.0) : (S - Sc) * uE * (1.0 - solid)), solid);
+          if (!hit) T *= 1.0 - solid;
+        }
+        // ---- the air's own faint light at night, 95 km up: a thin line above the dark limb ----
+        vec2 glow = shell(b, 95.0);
+        if (!hit && glow.x < 1e8) {
+          float low = airHeight(b, near);
+          float k = exp(-pow((low - 88.0) / 7.0, 2.0)) + 0.35 * smoothstep(20.0, 80.0, low) * step(low, 95.0);
+          float muN = dot(normalize(pNear), s);
+          back += vec3(0.0030, 0.0058, 0.0021) * k * smoothstep(-0.05, -0.3, muN);
+        }
+        // ---- light of the aurora on what lies under it ----
+        if (uKp > 3.0) {
+          float mlat = asin(clamp(abs(dot(e0, uAurora.xyz)), 0.0, 1.0)) * 57.29578;
+          float band = exp(-pow((mlat - uAurora.w) / (2.2 + 0.25 * uKp), 2.0)) * smoothstep(3.0, 8.0, uKp);
+          float muN = dot(normalize(pNear), s);
+          back += vec3(0.0012, 0.0085, 0.0036) * band * smoothstep(-0.05, -0.2, muN) * (hit ? 0.35 + solid : 0.3);
+        }
+        float through = hit ? 0.0 : dot(T, vec3(0.3333));
+        gl_FragColor = vec4(max(back, 0.0), 1.0 - through);
+      }`,
+  });
+}

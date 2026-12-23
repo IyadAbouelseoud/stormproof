@@ -34,6 +34,8 @@ export interface SkyIndex {
   earthNight: SkyPicture | null;
   earthClouds: SkyPicture | null;
   earthRelief: SkyPicture | null;
+  /** Grey maps for the Earth close to: values, not colours. Relief and regions hold what they add to the month's map, in stops. */
+  earthDetail: { clouds: SkyPicture; lights: SkyPicture; water: SkyPicture; regions: Record<string, SkyPicture & { bbox: [number, number, number, number] }> };
   /** White = water, for the sea's shine. */
   earthWater?: SkyPicture | null;
   /** Stars and Milky Way in one map. */

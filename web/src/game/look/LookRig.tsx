@@ -215,7 +215,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       }
       const outside = Boolean(def.sky);
       if (def.sky) {
-        scene.environment = R.paintSky(def.sky, new Vector3(...(look.sunFrom ?? def.sun?.from ?? [1, 0.2, 0])));
+        scene.environment = def.sky.own ?? R.paintSky(def.sky, new Vector3(...(look.sunFrom ?? def.sun?.from ?? [1, 0.2, 0])));
         U.uGroups.value.x = 1;
       } else if (R.room.night) scene.environment = R.room.night;
       U.uEnvLamp.value = R.room.lamp ?? scene.environment;

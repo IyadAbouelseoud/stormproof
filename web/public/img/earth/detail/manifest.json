@@ -1,0 +1,126 @@
+{
+ "projection": "Plate carree, as ../manifest.json; regions carry their own box [south, west, north, east]. Grey values, not colours.",
+ "retrieved": "2026-12-24",
+ "files": [
+  {
+   "file": "clouds.webp",
+   "size": [
+    8192,
+    4096
+   ],
+   "bytes": 6317458,
+   "date": "2019-09-23",
+   "credit": "NASA EOSDIS GIBS / Worldview; Suomi NPP VIIRS",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2019-09-23",
+   "made": "as ../clouds.webp, twice the size"
+  },
+  {
+   "file": "lights.webp",
+   "size": [
+    8192,
+    4096
+   ],
+   "bytes": 199346,
+   "date": "2016",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+   "made": "lamps only, grey: red minus blue"
+  },
+  {
+   "file": "region-angola.webp",
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 348612,
+   "date": "2004",
+   "credit": "NASA EOSDIS GIBS / Worldview; Blue Marble Next Generation, MODIS Terra",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_NextGeneration&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-27.0%2C4.0%2C-7.0%2C24.0&WIDTH=2048&HEIGHT=2048",
+   "bbox": [
+    -27.0,
+    4.0,
+    -7.0,
+    24.0
+   ],
+   "made": "as relief.webp for the land round the target, 1 km to a dot"
+  },
+  {
+   "file": "region-jeddah-flood.webp",
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 401478,
+   "date": "2004",
+   "credit": "NASA EOSDIS GIBS / Worldview; Blue Marble Next Generation, MODIS Terra",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_NextGeneration&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=11.5%2C29.0%2C31.5%2C49.0&WIDTH=2048&HEIGHT=2048",
+   "bbox": [
+    11.5,
+    29.0,
+    31.5,
+    49.0
+   ],
+   "made": "as relief.webp for the land round the target, 1 km to a dot"
+  },
+  {
+   "file": "relief.webp",
+   "size": [
+    8192,
+    4096
+   ],
+   "bytes": 1902684,
+   "date": "2004",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/january/world.topo.bathy.200401.3x21600x10800.jpg",
+   "made": "what the finer Blue Marble adds to day-MM.webp, middle of four months, in stops: 2 ** ((v / 255 - 0.5) * 3.2)"
+  },
+  {
+   "file": "small/clouds.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 1529136,
+   "date": "2019-09-23",
+   "credit": "NASA EOSDIS GIBS / Worldview; Suomi NPP VIIRS",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2019-09-23",
+   "made": "as ../clouds.webp, twice the size"
+  },
+  {
+   "file": "small/lights.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 53554,
+   "date": "2016",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+   "made": "lamps only, grey: red minus blue"
+  },
+  {
+   "file": "small/relief.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 246202,
+   "date": "2004",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/january/world.topo.bathy.200401.3x21600x10800.jpg",
+   "made": "what the finer Blue Marble adds to day-MM.webp, middle of four months, in stops: 2 ** ((v / 255 - 0.5) * 3.2)"
+  },
+  {
+   "file": "water.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 336316,
+   "date": "2015",
+   "credit": "NASA EOSDIS GIBS / Worldview; MODIS Terra",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_L3_Land_Water_Mask&STYLES=&FORMAT=image%2Fpng&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2015-01-01",
+   "made": "white = water, black = land"
+  }
+ ]
+}

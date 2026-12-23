@@ -1,6 +1,7 @@
 // What the light is doing right now. One set of uniforms that every shared material reads, so a mood
 // change is a few numbers and never a recompile. LookRig eases them; scenes may take the lamp by hand.
 import { Vector3, Vector4, type CubeTexture, type Texture } from 'three';
+import type { Pass } from 'postprocessing';
 import type { LightMood } from '../core/contracts';
 import { CONTROL } from './moods/control';
 import { HALL } from './moods/hall';
@@ -42,7 +43,7 @@ export interface MoodDef {
   balance?: [number, number, number];
   /** Live light of open places. */
   sun?: { color: string; intensity: number; from: [number, number, number]; size: number };
-  sky?: { zenith: string; horizon: string; ground: string; intensity: number; glow?: string };
+  sky?: { zenith: string; horizon: string; ground: string; intensity: number; glow?: string; /** Surroundings a scene has made itself; used instead of the painted sky. */ own?: Texture };
   bloom: number;
   /** Colour strength and contrast of the film. Defaults 1.16 and 1.18. */
   saturation?: number;
@@ -76,6 +77,10 @@ interface Rig {
   sunGain: number;
   /** Set by a scene while nothing in it moves: the bench shadows are kept instead of drawn again. */
   still: boolean;
+  /** A scene's own full-picture pass (the launch smoke), laid over the scene before bloom and film. */
+  extra: Pass | null;
+  /** Contact shadows of the post chain; a scene turns them off while its picture has no use for them. */
+  contact: boolean;
   /** Candela and linear colour of the bench lamp and of one tent panel, from hall.json, as baked. */
   lampLight: { cd: number; color: V3 };
   panelLight: { cd: number; color: V3 };
@@ -95,6 +100,8 @@ export const look: Rig = {
   sunFrom: null,
   sunGain: 1,
   still: false,
+  extra: null,
+  contact: true,
   lampLight: { cd: 2.2, color: [1, 0.66, 0.36] },
   panelLight: { cd: 7.2, color: [1, 0.87, 0.71] },
   moon: { cd: 3, from: [-2.75, 2.35, -1.9], color: [0.78, 0.89, 1] },

@@ -1,0 +1,121 @@
+// The aurora: thin sheets of light that stand on the oval round the magnetic pole, 100 to 300 km up. Green from oxygen
+// low down, deep red above it, a violet hem in strong storms. The oval widens towards the equator with the day's Kp
+// (NOAA SWPC's table of where it stands overhead). Folds and rays are drawn, not measured.
+import React, { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Matrix3, ShaderMaterial, Vector3, type Mesh } from 'three';
+import { useQualitySettings } from '../core/settings';
+import { useDispose } from '../places/build';
+import { EARTH_R_KM, MAG_POLE, auroraEdge, frame, type EarthView } from './Earth';
+import { orbitView } from './orbitView';
+import { noiseBlock } from './textures';
+
+const E1 = new Vector3(0, 1, 0).cross(MAG_POLE).normalize();
+const E2 = MAG_POLE.clone().cross(E1);
+/** Sheets: how many, and how finely each is cut along its length. */
+const CUT = { high: [9, 1500], medium: [6, 700], low: [4, 360] } as const;
+
+function sheets(n: number, along: number): BufferGeometry {
+  const at: number[] = [];
+  const index: number[] = [];
+  for (let k = 0; k < n; k++) for (let i = 0; i <= along; i++) for (let v = 0; v < 2; v++) at.push(i / along - 0.5, v, k);
+  const row = (along + 1) * 2;
+  for (let k = 0; k < n; k++) for (let i = 0; i < along; i++) { const a = k * row + i * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(at, 3)).setIndex(index);
+}
+
+export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JSX.Element {
+  const quality = useQualitySettings((s) => s.quality);
+  const [n, along] = CUT[quality];
+  const geo = useMemo(() => sheets(n, along), [n, along]);
+  const mat = useMemo(() => new ShaderMaterial({
+    side: DoubleSide, depthTest: false, depthWrite: false, transparent: false, blending: AdditiveBlending,
+    uniforms: {
+      uFix: { value: new Matrix3() }, uEye: { value: new Vector3() }, uCam: { value: new Vector3() }, uSun: { value: new Vector3() }, uUnit: { value: EARTH_R_KM },
+      uAxis: { value: new Matrix3().set(E1.x, E2.x, MAG_POLE.x, E1.y, E2.y, MAG_POLE.y, E1.z, E2.z, MAG_POLE.z) },
+      uSpan: { value: 2 }, uFrom: { value: 0 }, uSide: { value: 1 }, uEdge: { value: 60 }, uKp: { value: 0 }, uT: { value: 0 }, uCount: { value: n }, uNoise: { value: noiseBlock() },
+    },
+    vertexShader: /* glsl */ `
+      uniform mat3 uFix, uAxis; uniform vec3 uEye, uCam, uSun; uniform float uUnit, uSpan, uFrom, uSide, uEdge, uKp, uT, uCount;
+      out vec3 vP; out float vH, vA, vK, vLit;
+      // Folds of three sizes. Slow: a fold takes tens of seconds to pass.
+      float wave(float a, float k) {
+        return 1.05 * sin(a * 7.0 + k * 2.1 + uT * 0.011) + 0.62 * sin(a * 19.0 - k * 4.7 - uT * 0.023 + 1.3 * sin(a * 5.0 + k))
+             + 0.26 * sin(a * 53.0 + k * 9.1 + uT * 0.05 + 2.0 * sin(a * 13.0 - k * 2.0)) + 0.09 * sin(a * 167.0 - k * 3.0 - uT * 0.11 + 2.2 * sin(a * 41.0 + k));
+      }
+      void main() {
+        float k = position.z, a = uFrom + position.x * uSpan;
+        // The sheet turns back on itself where it folds.
+        float b = a + 0.010 * sin(a * 29.0 + k * 3.3 + uT * 0.03) + 0.0035 * sin(a * 83.0 - k * 5.0 - uT * 0.06);
+        float apart = (k + 0.5) / uCount;
+        float lat = uEdge + 0.6 + apart * (2.6 + uKp * 0.75) + wave(b, k) * (0.42 + 0.05 * uKp);
+        vH = position.y; vA = a; vK = k;
+        float km = mix(97.0, 330.0, position.y);
+        float l = radians(lat) - (km - 97.0) / (2.0 * 6371.0 * tan(radians(lat))); // along the field, which leans to the equator
+        vec3 m = vec3(cos(l) * cos(b), cos(l) * sin(b), sin(l) * uSide);
+        vec3 p = (uAxis * m) * uFix; // the transpose of uFix: from the Earth's axes to the scene's
+        // The oval sits nearer the equator at midnight than at noon.
+        vLit = dot(p, uSun);
+        p *= 1.0 + km / 6371.0;
+        vP = p;
+        gl_Position = projectionMatrix * viewMatrix * vec4(uCam + (p - uEye) * uUnit, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      precision highp sampler3D;
+      uniform sampler3D uNoise; uniform vec3 uEye; uniform float uKp, uT;
+      in vec3 vP; in float vH, vA, vK, vLit;
+      void main() {
+        // Behind the Earth?
+        vec3 d = vP - uEye; float L = length(d); d /= L;
+        float b = dot(uEye, d), q = b * b - dot(uEye, uEye) + 1.0;
+        if (q > 0.0 && -b - sqrt(q) > 0.0 && -b - sqrt(q) < L) discard;
+        float night = smoothstep(-0.02, -0.2, vLit);
+        if (night < 0.01) discard;
+        float km = mix(97.0, 330.0, vH);
+        // Rays: light that follows the field, so it changes along the sheet and hardly with height.
+        float fine = texture(uNoise, vec3(vA * 17.0, vK * 0.37 + uT * 0.004, vH * 0.05)).r;
+        float finer = texture(uNoise, vec3(vA * 61.0, vK * 0.71 - uT * 0.011, vH * 0.09)).r;
+        float broad = texture(uNoise, vec3(vA * 1.7 + uT * 0.0016, vK * 0.23, 0.31)).r;
+        float ray = 0.22 + 1.1 * fine * fine + 0.8 * finer * finer * fine;
+        float reach = 26.0 + 62.0 * fine * broad;
+        float green = smoothstep(97.0, 108.0, km) * exp(-max(0.0, km - 110.0) / reach);
+        float red = smoothstep(150.0, 230.0, km) * exp(-max(0.0, km - 235.0) / 42.0);
+        float hem = smoothstep(97.0, 100.0, km) * smoothstep(110.0, 101.0, km);
+        float storm = smoothstep(3.0, 8.5, uKp);
+        // A thin sheet is brighter seen along itself.
+        vec3 n = cross(dFdx(vP), dFdy(vP)); float ln = length(n);
+        float along = ln > 1e-14 ? abs(dot(n / ln, d)) : 1.0;
+        float thick = min(1.0 / max(along, 0.18), 5.0) * 0.45;
+        float on = smoothstep(0.28 - 0.16 * storm, 0.75, broad);
+        vec3 c = vec3(0.10, 1.0, 0.32) * green * ray + vec3(0.9, 0.05, 0.13) * red * (0.35 + 0.65 * fine) * 0.34 * storm + vec3(0.62, 0.16, 0.85) * hem * ray * 0.5 * storm;
+        gl_FragColor = vec4(c * on * night * thick * (0.05 + 0.30 * storm), 0.0);
+      }`,
+  }), [n]);
+  useDispose(geo);
+  useDispose(mat);
+  const mesh = useRef<Mesh>(null);
+  useFrame(({ camera, clock }) => {
+    if (!mesh.current) return;
+    const { kp } = view.current;
+    mesh.current.visible = kp > 2.5;
+    if (!mesh.current.visible) return;
+    const u = mat.uniforms;
+    u.uFix!.value.copy(frame.fix);
+    u.uEye!.value.copy(frame.eye);
+    u.uCam!.value.copy(camera.position);
+    u.uSun!.value.copy(frame.sun);
+    u.uUnit!.value = frame.unit;
+    // The nearer pole, and in low orbit only the part of its oval that can be in view, cut on fixed steps so that nothing crawls.
+    const e = frame.eye.clone().applyMatrix3(frame.fix);
+    u.uSide!.value = e.dot(MAG_POLE) < 0 ? -1 : 1;
+    const out = orbitView.from === 'outside';
+    const span = out ? 2 * Math.PI : 1.9;
+    const step = span / along;
+    u.uSpan!.value = span;
+    u.uFrom!.value = out ? 0 : Math.round(Math.atan2(e.dot(E2), e.dot(E1)) / step) * step;
+    u.uEdge!.value = auroraEdge(kp);
+    u.uKp!.value = kp;
+    u.uT!.value = clock.elapsedTime;
+  });
+  return <mesh ref={mesh} name="aurora" geometry={geo} material={mat} frustumCulled={false} renderOrder={-90} />;
+}

@@ -1,5 +1,6 @@
-// The Sun: NASA's picture of that day. In space it hangs in its true direction, larger than life so the
-// picture can be read (Engineer says so); in rooms the same picture is on a wall screen.
+// The Sun. In space it is what it is there: a white disc too bright to look at, with the glare a real lens gives. NASA's
+// picture of that day lies in it, and `read` (0 to 1) puts the dark filter in front so that it can be read. The disc is drawn
+// larger than life (Engineer says so). In rooms the same picture is on a wall screen.
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Color, ShaderMaterial, Vector3, type Group } from 'three';
@@ -9,40 +10,57 @@ import { useDispose } from '../places/build';
 import { usePicture } from './textures';
 
 /** True width of the Sun from the Earth is 0.53 degrees; drawn this many times larger. */
-export const SUN_ENLARGED = 5;
-const FAR = 30000;
+export const SUN_ENLARGED = 3.4;
+const FAR = 18000;
+const quad = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 
-function discMaterial(): ShaderMaterial {
-  return new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending,
-    uniforms: { uMap: { value: null }, uHas: { value: 0 }, uTint: { value: new Color('#ff5a1f') }, uGain: { value: 1 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D uMap; uniform float uHas, uGain; uniform vec3 uTint; varying vec2 vUv;
-      void main(){ vec2 p = vUv * 2.0 - 1.0; float r = length(p); vec2 q = (vUv - 0.5) * 3.0 + 0.5;
-        vec3 pic = (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) ? vec3(0.0) : texture2D(uMap, q).rgb;
-        float edge = smoothstep(1.0, 0.82, length((q - 0.5) * 2.0));
-        vec3 c = uHas > 0.5 ? pic * edge * 3.2 : vec3(1.0, 0.93, 0.82) * smoothstep(0.24, 0.22, r) * 4.0;
-        c += uTint * exp(-r * 5.0) * 0.55 * (1.0 - smoothstep(0.6, 1.0, r)) + vec3(1.0, 0.9, 0.78) * exp(-r * 13.0) * 1.2;
-        gl_FragColor = vec4(c * uGain, 1.0); }`,
-  });
-}
-/** In space. `dir` is read every frame. */
-export function SunDisc({ image, dir, dim }: { image: SkyState['sunImage']; dir: React.RefObject<Vector3>; dim?: React.RefObject<number> }): React.JSX.Element {
+/** `dir` is read every frame. `air`: the colour the air leaves of it, 1 1 1 in the clear, falling to red at the limb and to 0 behind the Earth. */
+export function SunDisc({ image, dir, air, read = 0 }: { image: SkyState['sunImage']; dir: React.RefObject<Vector3>; air?: React.RefObject<Color>; read?: number }): React.JSX.Element {
   const g = useRef<Group>(null);
-  const mat = useMemo(() => { const m = discMaterial(); m.depthTest = false; m.transparent = false; return m; }, []);
-  useDispose(mat);
+  // Behind the Earth's air: the disc and its corona. The Earth covers them as it should.
+  const disc = useMemo(() => new ShaderMaterial({
+    depthTest: false, depthWrite: false, transparent: false, blending: AdditiveBlending,
+    uniforms: { uMap: { value: null }, uHas: { value: 0 }, uRead: { value: 0 }, uAir: { value: new Color(1, 1, 1) } }, vertexShader: quad,
+    // The 171 picture's disc fills 78% of its frame; the plane is two frames wide.
+    fragmentShader: `uniform sampler2D uMap; uniform float uHas, uRead; uniform vec3 uAir; varying vec2 vUv;
+      void main(){ vec2 q = (vUv - 0.5) * 2.0 + 0.5; float r = length(vUv - 0.5) * 4.0 / 0.78;
+        vec3 pic = uHas > 0.5 && q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0 ? texture2D(uMap, q).rgb : vec3(0.0);
+        float edge = smoothstep(1.28, 1.0, r), disc = smoothstep(1.01, 0.97, r), rim = sqrt(max(0.0, 1.0 - min(r, 1.0) * min(r, 1.0)));
+        vec3 bare = vec3(1.0, 0.95, 0.86) * disc * (9.0 + 5.0 * rim) * (0.55 + 0.9 * pic.g) + pic * pic * edge * (1.0 - disc) * 3.0;
+        vec3 read = pic * edge * 1.9;
+        gl_FragColor = vec4(mix(bare, read, uRead) * mix(uAir, vec3(max(uAir.r, 0.0)), uRead), 0.0); }`,
+  }), []);
+  // In the lens: a soft bloom and a few thin rays from the edges of the aperture.
+  const glare = useMemo(() => new ShaderMaterial({
+    depthTest: false, depthWrite: false, transparent: false, blending: AdditiveBlending,
+    uniforms: { uK: { value: 0 }, uAir: { value: new Color(1, 1, 1) } }, vertexShader: quad,
+    fragmentShader: `uniform float uK; uniform vec3 uAir; varying vec2 vUv;
+      void main(){ vec2 p = (vUv - 0.5) * 2.0; float r = length(p); if (r > 1.0) discard; float a = atan(p.y, p.x) + 0.26;
+        float out1 = (1.0 - r) * (1.0 - r);
+        float veil = 0.010 / (r * r + 0.012) + 0.05 * exp(-r * 4.0);
+        float ray = pow(abs(cos(a * 3.0)), 260.0) * 0.030 / (r + 0.03) + pow(abs(cos(a * 9.0 + 1.1)), 90.0) * 0.0045 / (r + 0.05);
+        gl_FragColor = vec4((vec3(1.0, 0.93, 0.84) * veil + vec3(0.95, 0.97, 1.0) * ray * exp(-r * 2.6)) * out1 * uK * uAir, 0.0); }`,
+  }), []);
+  useDispose(disc);
+  useDispose(glare);
   const tex = usePicture(image?.src);
-  mat.uniforms.uMap!.value = tex;
-  mat.uniforms.uHas!.value = tex ? 1 : 0;
+  disc.uniforms.uMap!.value = tex;
+  disc.uniforms.uHas!.value = tex ? 1 : 0;
+  disc.uniforms.uRead!.value = read;
   useFrame(({ camera }) => {
     if (!g.current) return;
     g.current.position.copy(dir.current).normalize().multiplyScalar(FAR).add(camera.position);
-    g.current.lookAt(camera.position);
-    mat.uniforms.uGain!.value = dim?.current ?? 1;
+    g.current.quaternion.copy(camera.quaternion);
+    if (air?.current) { disc.uniforms.uAir!.value.copy(air.current); glare.uniforms.uAir!.value.copy(air.current); }
+    glare.uniforms.uK!.value = 1 - read * 0.93;
   });
-  // The picture shows the corona too: its frame is about 1.25 Sun widths, and the plane three frames.
-  const size = 2 * Math.tan((0.53 * SUN_ENLARGED * Math.PI) / 360) * FAR * 1.25 * 3;
-  return <group ref={g} name="sun"><mesh material={mat} scale={size} renderOrder={-97} frustumCulled={false}><planeGeometry /></mesh></group>;
+  const frame = (2 * Math.tan((0.53 * SUN_ENLARGED * Math.PI) / 360) * FAR) / 0.78;
+  return (
+    <group ref={g} name="sun">
+      <mesh material={disc} scale={frame * 2} renderOrder={-97} frustumCulled={false}><planeGeometry /></mesh>
+      <mesh material={glare} scale={FAR * 1.1} renderOrder={-60} frustumCulled={false}><planeGeometry /></mesh>
+    </group>
+  );
 }
 
 /** The picture for a date on a screen in a room, facing +z. */

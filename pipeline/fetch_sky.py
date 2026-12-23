@@ -1,6 +1,6 @@
 """Fetch NASA's Sun, Earth, stars and target areas once and bundle them for the game.
 
-    uv run --with pillow --with openexr python fetch_sky.py sun earth stars targets index
+    uv run --with pillow --with openexr python fetch_sky.py sun earth detail stars targets index
 
 Each group can run alone and resumes from the cache in raw/sky/ (never committed). Shipped files:
 web/public/img/{sun,earth,sky,target}/ with a manifest.json each, and web/src/skyIndex.json, which the
@@ -62,7 +62,7 @@ def fetch(url: str, cache: str) -> bytes:
         try:
             r = _http.get(url, timeout=180)
             _last[host] = time.monotonic()
-            if r.status_code == 200 and r.content:
+            if r.status_code == 200 and r.content and not r.content.lstrip()[:5] == b"<?xml":
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(r.content)
                 return r.content
@@ -310,6 +310,92 @@ def water(w: np.ndarray, ground: Image.Image) -> Image.Image:
     return Image.fromarray(((wet & ~ice) * 255).astype(np.uint8))
 
 
+# ---- the Earth close to -----------------------------------------------------------------------------
+# From 500 km the day maps are 17 screen pixels to a dot. The fine part of the picture is grey (relief, rivers, coasts), so
+# it ships once, as one grey map at twice the size, and is multiplied over the coloured map of any month. Grey maps cost
+# the graphics chip a quarter of a coloured one.
+DETAIL, HALF = (8192, 4096), (4096, 2048)
+DETAIL_MONTHS = (1, 4, 7, 10)
+LOG_RANGE = 1.6                                               # a dot in the grey map: 2 ** ((v / 255 - 0.5) * 2 * LOG_RANGE)
+REGIONS = {"angola": (-27.0, 4.0, -7.0, 24.0), "jeddah-flood": (11.5, 29.0, 31.5, 49.0)}   # south, west, north, east
+REGION_PX = 2048
+BM500 = "BlueMarble_NextGeneration"
+
+
+def grey(im: Image.Image) -> np.ndarray:
+    a = (np.asarray(im.convert("RGB"), np.float32) / 255) ** 2.2
+    return a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def ratio(fine: np.ndarray, coarse: np.ndarray) -> np.ndarray:
+    """How much brighter a dot is than the smooth map below it, in stops. The floor keeps the dark sea quiet."""
+    return np.log2((fine + 0.012) / (coarse + 0.012))
+
+
+def pack_log(r: np.ndarray) -> Image.Image:
+    return Image.fromarray(np.clip((r / (2 * LOG_RANGE) + 0.5) * 255 + 0.5, 0, 255).astype(np.uint8), "L")
+
+
+def smooth_up(im: Image.Image, size: tuple[int, int]) -> np.ndarray:
+    """The coarse map as the graphics chip will draw it: stretched with straight lines between dots."""
+    return np.asarray(Image.fromarray(grey(im), "F").resize(size, Image.BILINEAR), np.float32)
+
+
+def detail() -> None:
+    files = []
+    out = IMG / "earth" / "detail"
+
+    def ship(im: Image.Image, name: str, q: int, half=True, **about) -> None:
+        for size, folder in ((im.size, ""), *([(HALF, "small/")] if half else [])):
+            rel = folder + name
+            n = save(im if size == im.size else im.resize(size, Image.LANCZOS), out / rel, q)
+            files.append({"file": rel, "size": list(size), "bytes": n, **about})
+            print(" ", rel, n // 1024, "KB")
+
+    fine = []
+    for m in DETAIL_MONTHS:                                    # the middle of four seasons: snow and leaves come from the month's own map
+        url = bmng_url(m).replace("5400x2700", "21600x10800")
+        big = picture(fetch(url, f"earth/bmng_{m:02d}_21600.jpg"))
+        small = big.resize(BIG, Image.LANCZOS)
+        fine.append(ratio(grey(big.resize(DETAIL, Image.LANCZOS)), smooth_up(small, DETAIL)).astype(np.float16))
+        del big
+    r = np.median(np.stack(fine), 0).astype(np.float32)
+    del fine
+    ship(pack_log(r), "relief.webp", 72, date="2004", credit=CREDIT_EO, url=bmng_url(1).replace("5400x2700", "21600x10800"),
+         made=f"what the finer Blue Marble adds to day-MM.webp, middle of four months, in stops: 2 ** ((v / 255 - 0.5) * {2 * LOG_RANGE})")
+    del r
+
+    sat = Image.new("RGB", DETAIL)                             # GIBS draws at most 4096 across: four quarters
+    for i, (s, w) in enumerate(((0, -180), (0, 0), (-90, -180), (-90, 0))):
+        url = gibs_url(CLOUD_LAYER, (s, w, s + 90, w + 180), HALF, CLOUD_DAY)
+        sat.paste(picture(fetch(url, f"earth/clouds_viirs_{CLOUD_DAY}_q{i}.jpg")), ((i % 2) * HALF[0], (i // 2) * HALF[1]))
+    url = gibs_url(CLOUD_LAYER, WORLD, BIG, CLOUD_DAY)
+    m9 = int(CLOUD_DAY[5:7])
+    ground = picture(fetch(bmng_url(m9), f"earth/bmng_{m9:02d}.jpg")).resize(DETAIL, Image.LANCZOS)
+    ship(clouds(sat, ground), "clouds.webp", 60, date=CLOUD_DAY, credit=CREDIT_GIBS + "; Suomi NPP VIIRS", url=url, made="as ../clouds.webp, twice the size")
+    del sat, ground
+
+    url = EO + "imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
+    a = np.asarray(picture(fetch(url, "earth/night_3km.jpg")), np.float32)
+    lamps = Image.fromarray(np.clip(a[..., 0] - a[..., 2] * 0.92, 0, 255).astype(np.uint8), "L")   # NASA lays the lamps over dim blue land: keep the lamps
+    ship(lamps.resize(DETAIL, Image.LANCZOS), "lights.webp", 74, date="2016", credit=CREDIT_EO, url=url, made="lamps only, grey: red minus blue")
+
+    ship(Image.open(IMG / "earth" / "water.webp").convert("L"), "water.webp", 80, date="2015", credit=CREDIT_GIBS + "; MODIS Terra", url=gibs_url(WATER_LAYER, WORLD, BIG, "2015-01-01", "image/png"), made="white = water, black = land", half=False)
+
+    for key, box in REGIONS.items():
+        url = gibs_url(BM500, box, (REGION_PX, REGION_PX), None)
+        near = picture(fetch(url, f"earth/region_{key}.jpg"))
+        s, w, n, e = box
+        # The same box of the smooth map, then what the near one adds to it.
+        world = near.resize((round(REGION_PX * 4096 / 360 * (e - w) / REGION_PX),) * 2, Image.LANCZOS)
+        ship(pack_log(ratio(grey(near), smooth_up(world, near.size))), f"region-{key}.webp", 78, half=False, date="2004", credit=CREDIT_GIBS + "; Blue Marble Next Generation, MODIS Terra", url=url, bbox=list(box),
+             made="as relief.webp for the land round the target, 1 km to a dot")
+    (out / "manifest.json").write_text(json.dumps({
+        "projection": "Plate carree, as ../manifest.json; regions carry their own box [south, west, north, east]. Grey values, not colours.",
+        "retrieved": dt.date.today().isoformat(), "files": sorted(files, key=lambda f: f["file"])}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("detail:", len(files), "maps,", sum(f["bytes"] for f in files) // 1024, "KB")
+
+
 # ---- the stars -----------------------------------------------------------------------------------
 STAR_COUNT = 6000
 
@@ -460,6 +546,9 @@ def index() -> None:
     sun = {wl: sorted(f["taken"][:16] for f in man["sun"]["files"] if f["file"].startswith(wl + "/")) for wl in ("171", "hmi")}
     e = {f["file"]: f for f in man["earth"]["files"]}
     s = {f["file"]: f for f in man["sky"]["files"]}
+    near = {f["file"]: f for f in json.loads((IMG / "earth" / "detail" / "manifest.json").read_text(encoding="utf-8"))["files"]}
+    fine = lambda n: {"src": f"img/earth/detail/{n}", **({"small": f"img/earth/detail/small/{n}"} if f"small/{n}" in near else {}),
+                      "date": near[n]["date"], "credit": near[n]["credit"], "link": near[n]["url"]}
     one = lambda g, f, small=True: {"src": f"img/{g}/{f['file']}", **({"small": f"img/{g}/small/{f['file']}"} if small else {}),
                                     "date": f["date"], "credit": f["credit"], "link": f["url"]}
     target: dict[str, list] = {}
@@ -484,7 +573,9 @@ def index() -> None:
         "sun": {"credit": man["sun"]["credit"], "171": sun["171"], "hmi": sun["hmi"]},
         "earthDay": [{"month": m, **one("earth", e[f"day-{m:02d}.webp"])} for m in range(1, 13)],
         "earthNight": one("earth", e["night.webp"]), "earthClouds": one("earth", e["clouds.webp"]), "earthWater": one("earth", e["water.webp"]),
-        "earthRelief": None,
+        "earthRelief": fine("relief.webp"),
+        "earthDetail": {"clouds": fine("clouds.webp"), "lights": fine("lights.webp"), "water": fine("water.webp"),
+                        "regions": {k: {**fine(f"region-{k}.webp"), "bbox": near[f"region-{k}.webp"]["bbox"]} for k in REGIONS}},
         "stars": one("sky", s["stars.webp"]), "milkyWay": {**one("sky", s["small/milkyway.webp"], False)},
         "starList": {**one("sky", s["stars.bin"], False), "count": s["stars.bin"]["count"]},
         "target": target,
@@ -493,7 +584,7 @@ def index() -> None:
     print("index:", INDEX.stat().st_size // 1024, "KB")
 
 
-GROUPS = {"sun": sun, "earth": earth, "stars": stars, "targets": targets, "index": index}
+GROUPS = {"sun": sun, "earth": earth, "detail": detail, "stars": stars, "targets": targets, "index": index}
 
 if __name__ == "__main__":
     for name in sys.argv[1:]:
