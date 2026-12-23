@@ -2,7 +2,8 @@
 import type { Vector3Tuple } from 'three';
 import { create } from 'zustand';
 import { camera } from './camera';
-import type { CameraPose, Director, LightMood, SceneId, SceneModule, SpaceId, Travel } from './contracts';
+import type { CameraPose, Director, LightMood, SceneId, SceneModule, SitePlace, SpaceId, Travel } from './contracts';
+import { pictured } from './drawn';
 import { reducedMotion } from './settings';
 
 type Loader = () => Promise<{ default: SceneModule }>;
@@ -40,12 +41,18 @@ export const useDirector = create<DirectorState>(() => ({
   scene: null, leaving: null, travelling: false, veil: 1, mods: {}, mood: 'dark', space: 'site', visits: {}, failed: null,
 }));
 
+/** The code of the rooms a scene looks into: without it the first picture would have a hole. */
+const ROOMS: Record<SitePlace, () => Promise<unknown>> = {
+  hall: () => import('../places/Hall'),
+  control: () => import('../places/ControlRoom'),
+  pad: () => import('../places/PadExterior'),
+};
 const loaded: Partial<Record<SceneId, Promise<SceneModule>>> = {};
 /** Code and first-frame assets of a scene. Safe to call early and often. A failure can be tried again. */
 export function preload(id: SceneId): Promise<SceneModule> {
   loaded[id] ??= LOADERS[id]()
     .then(async (m) => {
-      await m.default.preload();
+      await Promise.all([m.default.preload(), ...(m.default.space === 'site' ? m.default.places ?? ['hall'] : []).map((p) => ROOMS[p]().catch(() => undefined))]);
       useDirector.setState((s) => ({ mods: { ...s.mods, [id]: m.default } }));
       return m.default;
     })
@@ -122,15 +129,20 @@ async function travel(to: SceneId, how: Travel | undefined, history: 'push' | 'r
     if (!first) await wait(FADE_MS);
     useDirector.setState({ scene: to, leaving: null, ...arrive });
     void camera.to(mod.arrival, { seconds: 0 });
-    await frames(3);
+    if (first) await frames(3); else await pictured();
     useDirector.setState({ veil: 0 });
     await wait(first ? 60 : FADE_MS);
   } else if (mode === 'cut') {
     useDirector.setState({ scene: to, leaving: null, travelling: true, ...arrive });
     void camera.to(mod.arrival, { seconds: 0 });
-    await frames(2);
+    // A cut shows the new picture at once. If it is not ready, go dark instead of leaving the old one up.
+    const dark = setTimeout(() => useDirector.setState({ veil: 1 }), 180);
+    await pictured();
+    clearTimeout(dark);
+    useDirector.setState({ veil: 0 });
   } else {
     useDirector.setState({ scene: to, leaving: from, travelling: true, ...arrive });
+    await pictured(); // the move starts when both rooms can be drawn
     await camera.to(mod.arrival, travelPlan(camera.pose, mod.arrival, visits));
   }
   useDirector.setState((s) => ({ leaving: null, travelling: false, visits: { ...s.visits, [to]: visits + 1 } }));

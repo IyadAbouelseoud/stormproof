@@ -12,7 +12,8 @@ import { Stars } from './Stars';
 import { SunDisc } from './SunDisc';
 
 export const SPACE_EXPOSURE = 1.8;
-export function SpaceStage({ month, sunImage }: { month: number; sunImage: SkyState['sunImage'] }): React.JSX.Element {
+/** `waiting`: mounted but not yet on screen, so that its shaders and pictures are ready when the climb gets there. */
+export function SpaceStage({ month, sunImage, waiting = false }: { month: number; sunImage: SkyState['sunImage']; waiting?: boolean }): React.JSX.Element {
   const view = useMemo(() => ({ current: orbitView.view }), []);
   const dir = useMemo(() => ({ current: orbitView.view.sun }), []);
   const dim = useRef(1);
@@ -20,6 +21,7 @@ export function SpaceStage({ month, sunImage }: { month: number; sunImage: SkySt
   const turn = useRef(new Quaternion());
   useEffect(() => () => { look.sunFrom = null; (look as { sunGain?: number }).sunGain = 1; look.exposure = 1; earthshine.value = 0; }, []);
   useFrame((_, raw) => {
+    if (waiting) return;
     const dt = Math.min(raw, 0.1);
     orbitView.pace = flightClock.playing ? 1.6 : 0.6;
     orbitView.step(dt);

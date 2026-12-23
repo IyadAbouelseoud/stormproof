@@ -141,12 +141,12 @@ export function World(): React.JSX.Element {
         <SunWall date={shown} />
         <group ref={rocket} position={PAD_TOP}><Rocket rocketId={design.rocketId} drive={drive} /></group>
       </group>
-      {space === 'space' && sky && (
-        <>
-          <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} />
+      {sky && (
+        <group visible={space === 'space'}>
+          <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} waiting={space !== 'space'} />
           <group ref={upper} position={along(-(spec.fairing + 0.8))} quaternion={tilt}><Rocket rocketId={design.rocketId} drive={drive} /></group>
           <group ref={sat} quaternion={tilt}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
-        </>
+        </group>
       )}
     </>
   );

@@ -1,5 +1,5 @@
 // The canvas for the whole session: look, site, the current scene's 3D and, while travelling, the one we are leaving.
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { LookRig, look } from '../look';
@@ -9,6 +9,7 @@ import { CameraRig, camera as rig } from './camera';
 import { tickClock } from './clock';
 import { Contained } from './Contained';
 import { useDirector } from './director';
+import { drawn } from './drawn';
 import { GameCanvas } from './GameCanvas';
 import { RoomLamps } from './RoomLamps';
 import { SiteStage } from './SiteStage';
@@ -20,7 +21,10 @@ function Heartbeat(): null {
   const get = useThree((s) => s.get);
   // For looking and measuring in development, never in the shipped game.
   if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView } });
-  useFrame((_, dt) => {
+  const last = useRef(0);
+  useEffect(() => { drawn.live = true; return () => { drawn.live = false; }; }, []);
+  useFrame(({ gl }, dt) => {
+    if (gl.info.render.frame !== last.current) { last.current = gl.info.render.frame; drawn.count++; }
     tickClock(dt);
     camera.getWorldDirection(forward);
     audio.setListener(camera.position.toArray(), forward.toArray());

@@ -32,81 +32,47 @@ One file per lane, so nobody collides:
 - Tests: `web/test/<lane>-*.test.ts` and `qa/play/<lane>.mjs`.
 
 ## Agreements between lanes
-Stage turns these into `web/src/game/core/contracts.ts`. Names may improve while Stage is running; after Stage is done they are fixed, and additions are optional fields.
+The types are in `web/src/game/core/contracts.ts`, with comments, and that file wins over this text. Names other lanes import are fixed; additions are optional fields. What stands behind them, all built:
 
-```ts
-type SceneId = 'title' | 'briefing' | 'hangar' | 'planning' | 'launch' | 'orbit' | 'debrief' | 'archive';
+| Part | File in `web/src/game/` | How to use it |
+|---|---|---|
+| Start | `main.tsx`, `GameApp.tsx`, `core/route.ts` | The game or `#classic`, never both; going between them reloads. Boot: engine data, save, title. |
+| Canvas | `core/Stage.tsx`, `core/GameCanvas.tsx` | One canvas for the session. A lost graphics context pauses and offers Restore. |
+| Rooms | `core/SiteStage.tsx`, `places/` | Hall, control room and pad stand in one world in metres (`SITE`). A scene names the rooms it sees in `places`; its own `World` never mounts them. |
+| Scenes | `core/director.ts`, `scenes/<id>/index.tsx` | Each exports a `SceneModule`. `director.go(id)` moves the camera inside the site and fades to space; reduced motion cuts. It waits until the new picture has been drawn (`core/drawn.ts`). `director.stage({ mood, space })` changes light or space inside a scene. |
+| Camera | `core/camera.tsx` | `to`, `hold`, `shake`, look around within limits. `keep` is the half-width that must stay visible on a phone. |
+| Light | `look/` | Six moods. A scene may take `look.lamp`, `look.exposure`, `look.sunFrom` and `look.sunGain`, and gives them back when it leaves. |
+| Lamps | `core/RoomLamps.tsx` | Write `<RoomLamp>`, never `<pointLight>`: a different number of lights makes three.js build every material again, for seconds. |
+| Clock | `core/clock.ts` | `flightClock`, in days. `holdFor(reason)` stacks; menus and handovers hold it. `runTo(day)` lands exactly on the day. |
+| Mission | `core/mission.ts` | Wraps `store.ts`. `usePromise()` is all that may be shown before the first flight: the 2019 forecast. `commitLaunch()` draws the luck once and keeps it in the design. `nextMoment`, `decideStorm`, `decideStrip`, `endFlight`. The save holds the design and the decisions, never a result. |
+| Sky | `core/sky.ts`, `skyData.ts` | `skyAt(flight, day)` for numbers, `skyData` for NASA pictures. Every picture is shown with its own date. |
+| Mission dressing | `core/dressing.ts` | `dressingOf(id)`, `pictureFor(id, date)`, `floodPicture`, `rainOn`. Scenes never test for a mission by name. |
+| Orbit view | `sky/orbitView.ts`, `sky/SpaceStage.tsx` | Launch and orbit share one Earth, Sun and stars. The view turns once in 150 s because a real day would be a blur; numbers never come from it. |
+| Crew | `core/crew.ts`, `hud/crew.tsx` | One station table. Give every control its `control` id; `<Button control>` shows whose it is. `crew.handTo`, `crew.vote`. In solo none of it is mounted. |
+| Text | `core/text.ts` | `useText()`: `t`, `num`, `date`, `usd`. `cadet.<key>` replaces `<key>`. `{days:day}` writes the counted word correctly in both languages. |
+| Interface | `hud/` | Panel, Button, Choice, Slider, Gauge, Readout, Warning, Prompt, subtitles, `Dock`. All of it in every state at `#kit`. A Cadet term opens to its Engineer name and value. |
+| Sound | `audio/` | `audio.play(cue)`, `audio.loop`, `audio.music(state)`, `say(line, from)`. Cues are in `audio/cues/*.ts`; `audio/places.ts` runs the sound of each room. |
+| Settings | `core/settings.ts` | Quality, language, depth, motion, shake, flashes, text size, volumes, "take your time". |
 
-interface SceneModule {
-  id: SceneId;
-  World: ComponentType;               // 3D, mounted inside the one canvas
-  Hud: ComponentType;                 // HTML over it
-  preload(): Promise<void>;           // resolves when the first frame can draw with nothing popping in
-  arrival: CameraPose;                // where the director's move ends
-}
+**Any scene alone:** `#scene=<id>&mission=angola|jeddah-flood&mode=cadet|engineer&crew=1&lang=ar&quality=low|medium|high&motion=reduced&day=400&flown=1&challenge=<id>`. It uses a fixture mission with fixed luck and never touches the save.
 
-// The director owns travel between scenes. Default is one continuous move; 'cut' when motion is reduced.
-director.go(to: SceneId, how?: 'move' | 'cut' | 'fade'): Promise<void>;
+**Text:** `stage`, `story`, `launch` and `orbit` are written in `web/src/i18n/game/source/<lane>.txt`, one line per key: `key | English | Arabic`. Run `node qa/play/text.mjs` to make the JSON; do not edit that JSON by hand. `hangar.*.json` is written directly.
 
-// Camera. Damped, frame-rate independent. Shake is an offset on top and obeys the comfort switch.
-camera.to(pose: CameraPose, opts?: { seconds?: number; ease?: Ease }): Promise<void>;
-camera.shake(trauma: number): void;
+**Crew play belongs to every lane.** Each lane declares the station of its own controls and makes its scene work in all four ways to play.
 
-// The hero object, the same in every scene.
-interface SatelliteProps {
-  formFactor: FormFactor;
-  parts: Partial<Record<PartSlot, string>>;   // catalogue ids; a missing slot is an empty mount
-  deploy?: number;                            // 0 stowed, 1 wings and antennas out
-  power?: 'off' | 'safe' | 'on';
-  heat?: number;                              // 0..1, re-entry glow
-  open?: boolean;                             // covers off
-  ghost?: boolean;                            // the forecast's satellite
-}
+## Looking and checking
+| Command | What it does |
+|---|---|
+| `sh qa/play/serve.sh` | Builds a copy and serves it on 3011, so that edits by others do not disturb a run |
+| `node qa/play/stage.mjs mission=jeddah-flood mode=engineer crew=1 lang=ar size=390x844 input=touch` | Plays title to debrief with ordinary controls: 0 console errors, 0 outside requests, layout faults, one contact sheet. Also `input=keyboard`, `motion=reduced`, `reload=1`, `film=1`, `strip=send`, `storm=safe` |
+| `node qa/play/run.mjs "scene=orbit&day=400" shot:a key:Space shot:b --size=390x844` | A few steps in one scene, one picture |
+| `node qa/play/pace.mjs [scenes] [quality]` | Frame time, and what blocks the page for longer than 50 ms |
+| `node qa/play/keys.mjs` | Text keys that are used and missing |
+| `node web/scripts/byte-budget.mjs [dist] --list` | Megabytes per scene against `docs/ART.md` |
 
-// What the sky is doing on a day of the flight. Computed from the engine result, nowhere else.
-interface SkyState {
-  date: ISODate; forecast: boolean;
-  f107: number | null; kp: number | null;
-  densityRatio: number;                       // air density now against launch day
-  altitudeKm: number; ghostAltitudeKm: number | null;
-  sunImage: { src: string; date: ISODate } | null;
-}
-skyAt(flight: Flight, day: number): SkyState;
+`web/test/stage-*.test.ts` holds the logic: clock, director, crew, text, saves, and that nothing of the real Sun can be read before the first flight. `window.__stage` (canvas, camera, look, orbit view) exists in development and in the `serve.sh` copy only.
 
-// Time in orbit. One clock; everything reads it.
-flightClock: { day: number; rate: number; playing: boolean; holdFor(reason: string): () => void };
-
-// Everything that differs by mission is looked up here by scenarioId. Scenes never test for a mission by name.
-interface MissionDressing {
-  scenarioId: string;
-  props: string[];                            // set dressing ids for the board, the desk and the wall
-  targetImages: { src: string; date: ISODate; kind: 'optical' | 'rain'; credit: string }[];
-  voice: string[];                            // extra radio lines
-}
-
-// Cadet or Engineer. Switching re-renders text and instruments and nothing else.
-usePresentation(): 'cadet' | 'engineer';
-// Text: a `cadet.<key>` entry replaces `<key>` in Cadet. Every key works in both; numbers come from the same params.
-
-// Who may use a control. In solo every call answers "yes" and no crew interface is mounted.
-type ControlId = string;                      // e.g. 'part.camera', 'orbit.altitude', 'strip.hold', 'launch.go'
-stationOf(control: ControlId): RoleId;        // one table for the whole game, from docs/GAME.md
-useStation(control: ControlId): { mine: boolean; role: RoleId; playerName?: string };
-crew.handTo(role: RoleId, reason: Msg): Promise<void>;        // between acts; the scene stays mounted
-crew.vote(eventId: string): Promise<{ policy: StormPolicy; votes: Votes }>;   // uses the existing majority()
-
-// Sound. A cue is a name; the file, variations and bus live in the cue table.
-audio.play(cue: CueId, opts?: { at?: Vector3; gain?: number }): void;
-audio.music(state: 'hall' | 'plan' | 'launch' | 'orbit' | 'storm' | 'end' | 'none'): void;
-```
-
-**Crew play belongs to every lane.** Stage builds the kit once: station table, badge, handover, vote panel, the "whose call" prompt. Story writes and tunes it. Each lane declares the station for each of its own controls and makes its scene work in all four ways to play.
-
-Set pieces with one owner that other lanes also place in their scenes: `<Satellite>`, `<Hall door={0..1}>`, `<PadExterior>`, `<Rocket>`, `<ControlRoom>`, `<Earth>`, `<SunDisc>`, `<Stars>`. Stage provides a working blockout of each at true size, so no lane waits for another.
-
-Stage and Engine run at the same time, so Stage uses a fixture for `skyAt()` and the operations data, shaped as above. When both are merged, the Engine lane's `engineAdapter.ts` is the real one.
-
-Every scene opens on its own at `#scene=<id>` with a fixture mission (`&mission=angola` or `&mission=jeddah-flood`, `&mode=cadet` or `engineer`, `&crew=1`), so a lane can work, test and take captures without the rest of the game.
+Set pieces that several scenes place: `<Satellite>`, `<Hall>`, `<PadExterior>`, `<Rocket>`, `<ControlRoom>`, `<Earth>`, `<SunDisc>`, `<Stars>`. The pad, the rocket and the control room are plain blockouts at true size with shared materials, ready for wave 2 to replace behind the same names.
 
 ## Models
 - Metres, glTF axes, true size. Origins at hinges and mounting faces. Stable snake_case names.
@@ -132,16 +98,13 @@ Every model, room, bake and review render is a Python script in `assets/blender/
 The shipped game makes no network request. Libraries that fetch by default need their local option: drei `Environment` presets and `Text` without a font, Draco decoder paths, detect-gpu, and star or cloud data in `@takram/*`. The play-through scripts count external requests and must find none.
 
 ## Old code
-| Keep and use | Rebuild, then delete |
+| Keep and use | Behind `#classic` until release, then delete |
 |---|---|
-| `engine/`, `engineAdapter.ts`, `store.ts`, `i18n/` | `web/src/game/{spike,assets}/`, `scenes/HangarScene.tsx`, the three `*Gate.tsx` files |
-| `game/three/{GameCanvas,dispose,webgl}` (Stage moves them to `core/`) | `game/assembly/{HangarWorld,HangarHud}.tsx`, `hangar.css`, `StudioLights.tsx` |
-| `game/assembly/AssemblyValidator.ts`, `game/state/assemblyStore.ts` and their tests | All `.glb` files in `web/public/models/` and the old part scripts in `assets/blender/` |
-| | `web/src/screens/`, most of `web/src/ui/` and old art: reachable at `#classic` until release, removed in Finish |
+| `engine/`, `engineAdapter.ts`, `store.ts`, `i18n/` | `web/src/screens/`, `web/src/ui/`, `App.tsx`, `classic.tsx`, `styles/` except the fonts |
+| `game/state/settingsStore.ts` | `game/assembly/{HangarWorld,HangarHud}.tsx`, `HangarGate.tsx`, `scenes/HangarScene.tsx`, `game.css`, `game/three/` (thin re-exports of `core/`, studio lights, fallback meshes) |
+| `game/assembly/AssemblyValidator.ts`, `game/state/assemblyStore.ts` and their tests | `web/public/models/{satellite,spike}/` and their part scripts in `assets/blender/` |
 
-A browser without WebGL 2 gets a plain message and the `#classic` version for as long as that exists. After release it gets the message and the published results in text.
-
-`web/scripts/byte-budget.mjs` still holds the old plan's limits. Stage resets them to the budgets in `docs/ART.md`.
+`#hangar`, `#spike3d` and `#assets3d` open the hangar scene. A browser without WebGL 2 gets a plain message and a link to `#classic`.
 
 ## Local ports
-`.claude/launch.json` has one dev server per lane so parallel worktrees do not collide: Stage and Finish 3000, Hangar 3011, Launch 3012, Orbit 3013, Story 3014.
+`.claude/launch.json` has one dev server per lane so parallel worktrees do not collide: see the file for the numbers.
