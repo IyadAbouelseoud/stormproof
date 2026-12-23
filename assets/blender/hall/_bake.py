@@ -13,6 +13,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import sys
 import time
 
@@ -152,15 +153,14 @@ def main():
     common.reset_scene()
     sc = bpy.context.scene
     geos, _ = all_geos()
-    targets, names, areas = {}, {}, {}
+    targets, names = {}, {}
     for atlas in ATLAS:
-        objs = []
+        objs, spare = [], []
         for g in geos:
             if g.atlas != atlas:
                 continue
             for o in to_objects(g, bake_mat):
                 names.setdefault(atlas, []).append(o.name)
-                mw = o.matrix_world.copy()
                 bpy.context.view_layer.update()
                 mw = o.matrix_world.copy()
                 o.parent = None
@@ -168,13 +168,19 @@ def main():
                 if o.name.split("__")[-1] in GLOW:
                     o.visible_shadow = o.name.endswith("screen")
                 else:
-                    objs.append(o)
-        with bpy.context.temp_override(active_object=objs[0], object=objs[0], selected_objects=objs, selected_editable_objects=objs):
-            bpy.ops.object.join()
-        targets[atlas] = objs[0]
-        objs[0].name = f"bake_{atlas}"
-        objs[0].data.uv_layers["Lightmap"].active = True
-        objs[0].data.uv_layers["Lightmap"].active_render = True
+                    (spare if "_6u__" in o.name or "__line_" in o.name else objs).append(o)
+        for k, part in enumerate((objs, spare)):          # spare: lit but casting nothing. The 6U jaws stand where the 3U ones do; paint must not darken the floor under it
+            if not part:
+                continue
+            with bpy.context.temp_override(active_object=part[0], object=part[0], selected_objects=part, selected_editable_objects=part):
+                bpy.ops.object.join()
+            o = part[0]
+            targets.setdefault(atlas, []).append(o)
+            o.name = f"bake_{atlas}_{k}"
+            o.data.uv_layers["Lightmap"].active = True
+            o.data.uv_layers["Lightmap"].active_render = True
+            if k:
+                o.visible_shadow = o.visible_diffuse = o.visible_glossy = o.visible_transmission = False
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.max_bounces, sc.cycles.diffuse_bounces = a.samples, 8, 6
     sc.cycles.transparent_max_bounces, sc.cycles.sample_clamp_indirect = 24, 3.0
@@ -196,17 +202,18 @@ def main():
             if g:
                 g.inputs[1].default_value = {"glass_frosted": WINDOW_RADIANCE, "led_green": 1.2, "led_amber": 1.2, "led_blue": 1.2}.get(m.name, 0) if group == "night" else 0
         for atlas in a.atlas.split(","):
-            t0, size, o = time.time(), ATLAS[atlas], targets[atlas]
+            t0, size = time.time(), ATLAS[atlas]
             im = bpy.data.images.new("bake", size, size, alpha=True, float_buffer=True)
             im.colorspace_settings.name = "Non-Color"
             im.generated_color = (0, 0, 0, 0)
-            for s in o.material_slots:
-                s.material.node_tree.nodes["target"].image = im
-            for x in bpy.context.selected_objects:
-                x.select_set(False)
-            o.select_set(True)
-            bpy.context.view_layer.objects.active = o
-            bpy.ops.object.bake(type="DIFFUSE", pass_filter={"INDIRECT"} if group == "lamp" else {"DIRECT", "INDIRECT"}, margin=0, use_clear=True, uv_layer="Lightmap")
+            for k, o in enumerate(targets[atlas]):
+                for sl in o.material_slots:
+                    sl.material.node_tree.nodes["target"].image = im
+                for x in bpy.context.selected_objects:
+                    x.select_set(False)
+                o.select_set(True)
+                bpy.context.view_layer.objects.active = o
+                bpy.ops.object.bake(type="DIFFUSE", pass_filter={"INDIRECT"} if group == "lamp" else {"DIRECT", "INDIRECT"}, margin=0, use_clear=k == 0, uv_layer="Lightmap")
             px = np.array(im.pixels[:], np.float32).reshape(size, size, 4)
             bpy.data.images.remove(im)
             mask = px[..., 3] > 0.5
@@ -217,12 +224,15 @@ def main():
             np.save(os.path.join(raw, f"{atlas}_{group}.npy"), v.astype(np.float16))
             lit = v[mask].max(1)
             rng = min(float(np.percentile(lit, 99.95)) * 1.05, float(np.percentile(lit, 99)) * 2)   # the lamp shade's inside may clip
-            f = os.path.join(OUT, f"{atlas}_{group}.webp")
+            f = os.path.join(raw, f"{atlas}_{group}.webp")
             save(np.sqrt(np.clip(v / rng, 0, 1)), f, a.quality)
             done.setdefault(atlas, {})[group] = round(rng, 5)
             print(f"BAKE {atlas}_{group}: {time.time() - t0:.0f} s, covered {mask.mean():.2f}, median {np.median(lit):.4f}, p99 {np.percentile(lit, 99):.3f}, max {lit.max():.2f}, range {rng:.4f}, {os.path.getsize(f) / 1e3:.0f} kB", flush=True)
         for x in lamps:
             bpy.data.objects.remove(x)
+    for atlas, r in done.items():                  # in place only when all are ready, so nobody loads half a set
+        for g in r:
+            shutil.copyfile(os.path.join(raw, f"{atlas}_{g}.webp"), os.path.join(OUT, f"{atlas}_{g}.webp"))
     man = json.load(open(MANIFEST, encoding="utf8"))
     for atlas, r in done.items():
         e = man["light"].setdefault(atlas, {})

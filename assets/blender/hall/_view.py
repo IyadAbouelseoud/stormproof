@@ -29,7 +29,7 @@ VIEWS = {  # position, target, vertical fov, game axes
     "bench": ((-1.7, 1.75, 1.15), (-2.05, 0.95, 0.02), 50),
     "left": ((-2.55, 1.35, 0.95), (-2.55, 0.97, 0.05), 42),
     "right": ((-1.25, 1.30, 0.75), (-1.35, 1.0, -0.05), 42),
-    "fixture": ((-1.70, 1.10, 0.42), (-2.0, 0.985, 0.0), 26),
+    "fixture": ((-1.68, 1.12, 0.52), (-2.0, 0.985, 0.0), 26),
     "lamp": ((-2.2, 1.55, 0.95), (-2.62, 1.45, -0.05), 40),
     "trolley": ((1.0, 1.35, 2.55), (1.6, 0.92, 1.5), 40),
     "west": ((-4.6, 1.8, 1.2), (-11.8, 2.0, -0.9), 40),
@@ -48,7 +48,7 @@ def bl(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def proxy():
+def proxy(w=0.1):
     """Stand-in for the satellite, never exported."""
     me = bpy.data.meshes.new("proxy")
     import bmesh
@@ -56,7 +56,7 @@ def proxy():
     bmesh.ops.create_cube(bm, size=1)
     bm.to_mesh(me)
     o = bpy.data.objects.new("proxy", me)
-    o.scale = (0.1, 0.1, 0.34)
+    o.scale = (w, 0.1, 0.34)
     o.location = bl((-2, 1.2, 0))
     me.materials.append(mat("alu_machined"))
     bpy.context.scene.collection.objects.link(o)
@@ -171,6 +171,7 @@ def main():
     p.add_argument("--only", help="files to include, comma separated")
     p.add_argument("--cols", type=int, default=2)
     p.add_argument("--baked", action="store_true")
+    p.add_argument("--six", action="store_true", help="6U in the fixture")
     a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
     common.reset_scene()
     sc = bpy.context.scene
@@ -179,7 +180,10 @@ def main():
         objs = baked(geos, {"lamp": (1, 1, 0), "work": (1, 1, 1), "night": (1, 0, 0), "clay": (0, 0, 1)}[a.mood])
     else:
         objs = [o for g in geos if not a.only or g.file in a.only.split(",") for o in to_objects(g, mat)]
-        proxy()
+        proxy(0.2263 if a.six else 0.1)
+    for o in objs:
+        if "fixture_clamp" in o.name:
+            o.hide_render = ("_6u" in o.name) != a.six
     no_shadow(objs)
     groups = {"lamp": ("night", "lamp"), "work": ("night", "lamp", "work"), "night": ("night",), "clay": ()}[a.mood]
     if not a.baked:

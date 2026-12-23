@@ -23,7 +23,7 @@ NAVY, GREY, CRANE = "steel_paint_navy", "steel_paint_grey", "steel_paint_crane"
 WALLS = {"n": T(0, 0, -Z), "s": T(0, 0, Z) @ R("y", 180), "w": T(-X, 0, 0) @ R("y", 90), "e": T(X, 0, 0) @ R("y", -90)}
 # wall frames: s to the right as you face the wall, y up, n into the room. s = x, -x, -z, z for n, s, w, e.
 PENDANTS = [(x, z) for x in (-9.6, -4.8, 0.0, 4.8, 9.6) for z in (-3.6, 3.6)]
-LIT = [(-4.8, 3.6), (0.0, -3.6), (4.8, 3.6)]
+LIT = [(-4.8, 3.6), (0.0, -3.6), (9.6, 3.6)]       # none of them right over the crane
 PENDANT_Y = 8.32
 
 
@@ -464,10 +464,9 @@ def floor(g):
             strip((-11.9, z), (11.9, z), 0.006, "rubber_black")
         y, w = "line_yellow", 0.10
         strip((-11.6, -5.15), (11.0, -5.15), w, y)
-        strip((-11.6, -3.65), (9.9, -3.65), w, y)
-        strip((-11.6, -2.95), (9.9, -2.95), w * 0.9, "line_grey")
+        strip((-11.6, 3.55), (-6.2, 3.55), w * 0.9, "line_grey")       # nothing more on the north side: it sits behind the satellite
         strip((-11.6, 4.75), (11.0, 4.75), w, y)
-        for a, b in (((-5.05, -2.5), (1.05, -2.5)), ((-5.05, 2.55), (1.05, 2.55)), ((-5.0, -2.45), (-5.0, 2.5)), ((1.0, -2.45), (1.0, 2.5))):
+        for a, b in (((-5.05, 2.55), (1.05, 2.55)), ((-5.0, -2.45), (-5.0, 2.5)), ((1.0, -2.45), (1.0, 2.5))):
             strip(a, b, w, y)
         for a, b in (((9.95, -2.75), (9.95, 2.75)), ((11.35, -2.75), (11.35, 2.75)), ((10.0, -2.7), (11.3, -2.7)), ((10.0, 2.7), (11.3, 2.7))):
             strip(a, b, w, y)            # keep-clear box inside the door

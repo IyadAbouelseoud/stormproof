@@ -48,7 +48,7 @@ def bench(g):
         with g.at(T(0, 0, -0.41), d=160):
             g.box((0.02, 0.045, 0), (1.5, 0.07, 0.045), 0.006, mat="alu_extrusion")
             for k in range(6):
-                g.box((-0.55 + 0.17 * k, 0.045, 0.0235), (0.062, 0.05, 0.004), 0.002, mat="plastic_white")
+                g.box((-0.55 + 0.17 * k, 0.045, 0.0235), (0.062, 0.05, 0.004), 0.002, mat="steel_paint_grey")
                 for dx in (-0.012, 0.012):
                     g.cyl((-0.55 + 0.17 * k + dx, 0.045, 0.0245), (-0.55 + 0.17 * k + dx, 0.045, 0.0262), 0.0035, 8, mat="chip_black")
             g.box((0.62, 0.045, 0.0235), (0.035, 0.03, 0.006), 0.002, mat="chip_black")
@@ -144,27 +144,39 @@ def fixture(g):
             g.box((0, 0.0035, sz * 0.066), (0.030, 0.007, 0.062), 0.001, mat="steel_dark")
         g.empty("sat_mount", (0, 1.2 - TURN_Y, 0), "turntable")
         for sz, name in ((-1, "fixture_clamp_l"), (1, "fixture_clamp_r")):
-            # keeps |x| < 0.050; holds only the +-z faces of the rails on their lowest 40 mm, and the feet from below
-            with g.node(name, (0, 0, sz * 0.066)), g.at(I if sz > 0 else R("y", 180), mat="alu_machined"):
-                g.box((0, 0.0135, 0.070), (0.086, 0.013, 0.040), 0.0015)
-                for sx in (-1, 1):
-                    x = sx * 0.0457
-                    g.box((sx * 0.0385, 0.062, 0.0725), (0.011, 0.090, 0.012), 0.0012)          # uprights
-                    g.box((x, 0.105, 0.0580), (0.0083, 0.038, 0.0110), 0.0008)                  # fork prongs
-                    g.box((x, 0.105, 0.0512), (0.0083, 0.036, 0.0022), 0.0004, mat="plastic_white")
-                    g.box((sx * 0.0425, 0.105, 0.0690), (0.0145, 0.038, 0.0130), 0.0010)
-                    g.cyl((x, 0.018, 0.0482), (x, 0.0815, 0.0482), 0.0022, 10, mat="steel_screw")   # clear of |z| < 0.045: the tape antennas open here
-                    g.cyl((x, 0.0805, 0.0482), (x, 0.0846, 0.0482), 0.0026, 12, 0.0005, mat="plastic_white")
-                    g.box((x, 0.0165, 0.0500), (0.0083, 0.007, 0.010), 0.0008)
-                    for y in (0.095, 0.115):
-                        g.bolt((sx * 0.0425, y, 0.0755), (0, 0, 1), 0.0024, 0.002, 10)
-                g.box((0, 0.093, 0.0725), (0.070, 0.012, 0.010), 0.0012)                        # cross-bar
-                g.box((0, 0.034, 0.0725), (0.070, 0.010, 0.010), 0.0012)
-                g.cyl((0, 0.0135, 0.089), (0, 0.0135, 0.101), 0.0035, 10, mat="steel_screw")    # screw and knurled knob
-                kn = ngon(0.0105, 24)
-                kn[::2] *= 0.93
-                with g.at(T(0, 0.0135, 0.1005)):
-                    g.extrude(kn, 0.012, 0, 0.001, mat="brass")
+            jaw(g, sz, name, 0.050)                     # 3U
+            jaw(g, sz, name + "_6u", 0.11315)           # 6U: the game shows one pair or the other
+
+
+def jaw(g, sz, name, half):
+    """One side of the cradle for a body `half` wide in x. It stays inside |x| < half (the wings fold over the x faces),
+    holds only the +-z faces of the outer rails on their lowest 40 mm, and carries the feet from below."""
+    rail, up = half - 0.0043, half - 0.0115
+    S, bar = "steel_screw", 2 * half - 0.014
+    with g.node(name, (0, 0, sz * 0.066)), g.at(I if sz > 0 else R("y", 180), mat="alu_machined"):
+        g.box((0, 0.0135, 0.070), (bar, 0.013, 0.040), 0.0015)
+        for sx in (-1, 1):
+            x = sx * rail
+            g.box((sx * up, 0.062, 0.0725), (0.011, 0.090, 0.012), 0.0012, mat=S)               # uprights
+            g.box((x, 0.105, 0.0580), (0.0083, 0.038, 0.0110), 0.0008, mat=S)                   # fork prongs
+            g.box((x, 0.105, 0.0512), (0.0083, 0.036, 0.0022), 0.0004, mat="plastic_white")
+            g.box((sx * (half - 0.0075), 0.105, 0.0690), (0.0145, 0.038, 0.0130), 0.0010, mat=S)
+            g.cyl((x, 0.018, 0.0482), (x, 0.0815, 0.0482), 0.0022, 10, mat=S)                   # clear of |z| < 0.045: the tape antennas open here
+            g.cyl((x, 0.0805, 0.0482), (x, 0.0846, 0.0482), 0.0026, 12, 0.0005, mat="plastic_white")
+            g.box((x, 0.0165, 0.0500), (0.0083, 0.007, 0.010), 0.0008)
+            for y in (0.095, 0.115):
+                g.bolt((sx * (half - 0.0075), y, 0.0755), (0, 0, 1), 0.0024, 0.002, 10)
+        for y, h in ((0.093, 0.012), (0.034, 0.010)):                                           # cross-bars
+            g.box((0, y, 0.0725), (2 * up - 0.007, h, 0.010), 0.0012, mat=S)
+        if half > 0.08:                                                                         # middle posts and braces on the wide one
+            for sx in (-1, 1):
+                g.box((sx * 0.030, 0.0635, 0.0725), (0.008, 0.050, 0.008), 0.001, mat=S)
+                g.beam((sx * 0.036, 0.088, 0.0725), (sx * (up - 0.004), 0.040, 0.0725), rect(0.006, 0.006), up=(0, 0, 1), mat=S)
+        g.cyl((0, 0.0135, 0.089), (0, 0.0135, 0.101), 0.0035, 10, mat=S)                        # screw and knurled knob
+        kn = ngon(0.0105, 24)
+        kn[::2] *= 0.93
+        with g.at(T(0, 0.0135, 0.1005)):
+            g.extrude(kn, 0.012, 0, 0.001, mat="brass")
 
 
 I = np.eye(4)
@@ -380,7 +392,7 @@ def tools(g):
 
 def meter(g):
     """Small multimeter, blank display, no words. Leads coiled beside it."""
-    with g.at(T(BX - 0.665, BY + 0.006, 0.10), R("y", 18), R("x", 0), d=320):
+    with g.at(T(BX - 0.785, BY, 0.10), R("y", 14), d=320):
         with g.at(R("x", -90)):
             g.extrude(round_rect(0.082, 0.155, 0.012, 3), 0.032, 0, 0.004, mat="rubber_black")
             g.extrude(round_rect(0.068, 0.140, 0.006, 2), 0.0335, 0, 0.0005, mat="plastic_white")
@@ -430,7 +442,7 @@ def microscope(g):
 def harness(g):
     """Cable tree on its peg board, leaning at the back."""
     with g.at(T(BX - 0.40, BY + 0.112, -0.318), R("x", 64), d=260):   # local x right, z down the board, y out of it
-        g.box((0, 0.006, 0), (0.42, 0.012, 0.24), 0.002, mat="wood_dark")
+        g.box((0, 0.006, 0), (0.42, 0.012, 0.24), 0.002, mat="steel_paint_navy")
         for x in np.linspace(-0.18, 0.18, 10):
             for z in np.linspace(-0.09, 0.09, 5):
                 g.cyl((x, 0.0119, z), (x, 0.0124, z), 0.0018, 6, mat="chip_black")
@@ -524,6 +536,16 @@ def tent(g):
         g.tube(np.vstack([spline(cab, 7), [(x1 + 0.012, H - 0.02, z0 + 0.03), (x1 + 0.012, 0.03, z0 + 0.03)]]), 0.007, 7, mat="rubber_black")
         for y in (0.5, 1.2, 1.9, 2.5):
             g.box((x1 + 0.008, y, z0 + 0.03), (0.022, 0.006, 0.03), 0.001, mat="chip_black")
+        # mains lead from the bench out under the curtain to a floor box, taped down where people walk
+        lead = [(BX - 0.70, BY - 0.02, -0.455), (BX - 0.70, 0.30, -0.47), (BX - 0.69, 0.012, -0.56), (BX - 0.66, 0.008, -1.1), (BX - 0.72, 0.008, -1.7), (BX - 0.69, 0.008, -2.2), (BX - 0.70, 0.02, -2.36)]
+        g.tube(spline(lead, 8), 0.0065, 7, mat="rubber_black")
+        g.box((BX - 0.70, 0.022, -2.40), (0.16, 0.044, 0.10), 0.008, mat="steel_paint_grey")
+        g.box((BX - 0.70, 0.0445, -2.40), (0.11, 0.003, 0.06), 0.001, mat="chip_black")
+        for z, w, a in ((-0.98, 0.24, 6), (-1.42, 0.21, -9), (-1.80, 0.26, 3)):
+            t = np.linspace(-w / 2, w / 2, 13)
+            hump = 0.0008 + 0.0146 * np.exp(-((t / 0.013) ** 2))
+            with g.at(T(BX - 0.685, 0, z), R("y", a)):
+                g.sheet(np.stack([np.stack([t, hump, 0 * t + 0.024], 1), np.stack([t, hump, 0 * t - 0.024], 1)], 1), mat="lacing_cord")
         # tacky mat at the way in, a corner lifting
         nu, nv = 21, 13
         u, v = np.meshgrid(np.linspace(-0.6, 0.6, nu), np.linspace(0.25, -0.25, nv), indexing="ij")

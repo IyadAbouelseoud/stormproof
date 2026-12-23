@@ -1951,17 +1951,17 @@
         ],
         "min": [
           -4.545,
-          0,
-          -2.045
+          -0.0169,
+          -2.45
         ],
         "size": [
           5.09,
-          3.22,
-          4.09
+          3.2369,
+          4.495
         ]
       },
-      "bytes": 1149652,
-      "bytesUncompressed": 3254660,
+      "bytes": 1209844,
+      "bytesUncompressed": 3414180,
       "clips": [],
       "compress": "meshopt",
       "file": "hall/bench.glb",
@@ -1969,7 +1969,9 @@
       "nodes": [
         "button_power",
         "fixture_clamp_l",
+        "fixture_clamp_l_6u",
         "fixture_clamp_r",
+        "fixture_clamp_r_6u",
         "lamp_aim",
         "lamp_arm_1",
         "lamp_arm_2",
@@ -1990,8 +1992,8 @@
         "turntable"
       ],
       "script": "hall/hall.py",
-      "sha256": "e022ed4fd72d16aefb7b92cb6baad59eaf0e03d4fd16d2c027a77927d3f8a77f",
-      "triangles": 71568
+      "sha256": "d45797e345618c4a4769048f74b5ad772e9152aa572d390721aa692a234fc329",
+      "triangles": 75162
     },
     {
       "blenderVersion": "5.3.0",
@@ -2012,7 +2014,7 @@
           6.084
         ]
       },
-      "bytes": 232196,
+      "bytes": 232668,
       "bytesUncompressed": 832624,
       "clips": [],
       "compress": "meshopt",
@@ -2034,7 +2036,7 @@
         "door_slat_11"
       ],
       "script": "hall/hall.py",
-      "sha256": "2e02ec5147bca8192b75b980f6500b5963474404de085e7eb0f06da47ccfc591",
+      "sha256": "f7e9ee1cb78510a546afd42567b7711443d685d0cd70a931b5a1e4bfb69637e2",
       "triangles": 13704
     },
     {
@@ -2086,8 +2088,8 @@
           17.375
         ]
       },
-      "bytes": 1323044,
-      "bytesUncompressed": 3899360,
+      "bytes": 1322796,
+      "bytesUncompressed": 3899016,
       "clips": [],
       "compress": "meshopt",
       "file": "hall/room.glb",
@@ -2106,8 +2108,8 @@
         "wall_screen"
       ],
       "script": "hall/hall.py",
-      "sha256": "17025d51f97287d17922d382aa4d611da5605afd98a96fe536dcafb13867cd1a",
-      "triangles": 69918
+      "sha256": "896774a814aea2ebad44ef9d122e788ae66a26d6d37d4d15b6eafe7d14509d71",
+      "triangles": 69914
     },
     {
       "blenderVersion": "5.3.0",

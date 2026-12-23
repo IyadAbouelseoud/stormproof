@@ -21,8 +21,8 @@ MOON = (0.42, 0.62, 1.0)
 LAMP_CD = 2.2                      # white-wall value = cd / d^2 / pi
 PENDANT_CD = 30.0
 PANEL_RADIANCE = 20.0
-WINDOW_RADIANCE = 0.45
-MOON_E = 0.30                      # irradiance on a face turned to the moon, inside the glass
+WINDOW_RADIANCE = 1.0
+MOON_E = 0.7                      # irradiance on a face turned to the moon, inside the glass
 MOON_DIR = unit((0.80, -0.36, -0.62))
 
 
@@ -68,7 +68,8 @@ def manifest(files, atlases):
             "slats": _room.SLATS, "slatHeight": _room.SLAT_H,
             "note": "slat i has its origin on the inner face at its top edge; closed it sits at arc length slatHeight*(i+1) along the track ([x, y]). Open by adding up to 6.05 m, and turn each slat about z to the track's tangent.",
         },
-        "fixture": {"turntableTopY": _bench.TURN_Y, "clampSlide": {"fixture_clamp_l": [0, 0, -1], "fixture_clamp_r": [0, 0, 1]}, "clampTravel": 0.02},
+        "fixture": {"turntableTopY": _bench.TURN_Y, "clampSlide": {"fixture_clamp_l": [0, 0, -1], "fixture_clamp_r": [0, 0, 1]}, "clampTravel": 0.02,
+                    "wide": "fixture_clamp_l_6u and fixture_clamp_r_6u replace the 3U pair when a 6U (0.2263 wide) stands here; show one pair only"},
         "button": {"node": "button_power", "travel": [0, -0.004, 0]},
         "lights": lights(),
         "light": old.get("light", {}),

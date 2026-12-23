@@ -15,7 +15,7 @@
  "files": {
   "room": {
    "atlas": "room",
-   "triangles": 69918,
+   "triangles": 69914,
    "drawCalls": 30,
    "meshes": [
     "room__alu_brushed",
@@ -77,8 +77,8 @@
   },
   "bench": {
    "atlas": "bench",
-   "triangles": 71568,
-   "drawCalls": 59,
+   "triangles": 75162,
+   "drawCalls": 68,
    "meshes": [
     "bench__alu_brushed",
     "bench__alu_extrusion",
@@ -104,6 +104,7 @@
     "bench__screen",
     "bench__steel_dark",
     "bench__steel_paint_grey",
+    "bench__steel_paint_navy",
     "bench__steel_screw",
     "bench__wire_white",
     "bench__wood_dark",
@@ -112,10 +113,18 @@
     "fixture_clamp_l__brass",
     "fixture_clamp_l__plastic_white",
     "fixture_clamp_l__steel_screw",
+    "fixture_clamp_l_6u__alu_machined",
+    "fixture_clamp_l_6u__brass",
+    "fixture_clamp_l_6u__plastic_white",
+    "fixture_clamp_l_6u__steel_screw",
     "fixture_clamp_r__alu_machined",
     "fixture_clamp_r__brass",
     "fixture_clamp_r__plastic_white",
     "fixture_clamp_r__steel_screw",
+    "fixture_clamp_r_6u__alu_machined",
+    "fixture_clamp_r_6u__brass",
+    "fixture_clamp_r_6u__plastic_white",
+    "fixture_clamp_r_6u__steel_screw",
     "lamp_arm_1__brass",
     "lamp_arm_1__lamp_enamel",
     "lamp_arm_1__rubber_black",
@@ -173,15 +182,15 @@
  "atlases": {
   "room": {
    "size": 2048,
-   "scale": 0.9952,
-   "charts": 3737,
-   "fill": 0.677
+   "scale": 0.9992,
+   "charts": 3735,
+   "fill": 0.679
   },
   "bench": {
    "size": 2048,
    "scale": 1.5011,
-   "charts": 1630,
-   "fill": 0.554
+   "charts": 1768,
+   "fill": 0.564
   },
   "props": {
    "size": 1024,
@@ -263,7 +272,8 @@
     1
    ]
   },
-  "clampTravel": 0.02
+  "clampTravel": 0.02,
+  "wide": "fixture_clamp_l_6u and fixture_clamp_r_6u replace the 3U pair when a 6U (0.2263 wide) stands here; show one pair only"
  },
  "button": {
   "node": "button_power",
@@ -378,7 +388,7 @@
    {
     "node": "pendant_3",
     "position": [
-     4.8,
+     9.6,
      8.395,
      3.6
     ],
@@ -392,7 +402,7 @@
    }
   ],
   "night": {
-   "windowRadiance": 0.45,
+   "windowRadiance": 1.0,
    "colorLinear": [
     0.42,
     0.62,
@@ -403,7 +413,7 @@
     -0.3351,
     -0.5772
    ],
-   "moonIrradiance": 0.3
+   "moonIrradiance": 0.7
   }
  },
  "light": {
@@ -434,6 +444,7 @@
     "bench__screen",
     "bench__steel_dark",
     "bench__steel_paint_grey",
+    "bench__steel_paint_navy",
     "bench__steel_screw",
     "bench__wire_white",
     "bench__wood_dark",
@@ -442,10 +453,18 @@
     "fixture_clamp_l__brass",
     "fixture_clamp_l__plastic_white",
     "fixture_clamp_l__steel_screw",
+    "fixture_clamp_l_6u__alu_machined",
+    "fixture_clamp_l_6u__brass",
+    "fixture_clamp_l_6u__plastic_white",
+    "fixture_clamp_l_6u__steel_screw",
     "fixture_clamp_r__alu_machined",
     "fixture_clamp_r__brass",
     "fixture_clamp_r__plastic_white",
     "fixture_clamp_r__steel_screw",
+    "fixture_clamp_r_6u__alu_machined",
+    "fixture_clamp_r_6u__brass",
+    "fixture_clamp_r_6u__plastic_white",
+    "fixture_clamp_r_6u__steel_screw",
     "lamp_arm_1__brass",
     "lamp_arm_1__lamp_enamel",
     "lamp_arm_1__rubber_black",
@@ -471,9 +490,9 @@
     "turntable__steel_dark"
    ],
    "range": {
-    "night": 0.03141,
-    "lamp": 2.22505,
-    "work": 2.03701
+    "night": 0.06732,
+    "lamp": 2.43174,
+    "work": 2.06035
    },
    "files": {
     "night": "models/hall/light/bench_night.webp",
@@ -534,9 +553,9 @@
     "door_slat_11__door_panel"
    ],
    "range": {
-    "night": 0.12573,
-    "lamp": 0.00956,
-    "work": 0.7469
+    "night": 0.27972,
+    "lamp": 0.01116,
+    "work": 0.83086
    },
    "files": {
     "night": "models/hall/light/room_night.webp",
@@ -570,9 +589,9 @@
     "props__wood_dark"
    ],
    "range": {
-    "night": 0.02934,
-    "lamp": 0.00604,
-    "work": 0.31881
+    "night": 0.05152,
+    "lamp": 0.00854,
+    "work": 0.37728
    },
    "files": {
     "night": "models/hall/light/props_night.webp",
