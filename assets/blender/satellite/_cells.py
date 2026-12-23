@@ -17,9 +17,9 @@ def module(w=74.0, h=74.0, cut=8.0, gap=1.4, z=0.0, tabs=3, seed=1, kapton=True,
         out["solar_cell"].append(put(plate(P, z0=-0.2, z1=0.3, ch=0.12, bot=False), move(0, 0, z)))
     z += 0.3
     for i, x in enumerate(np.linspace(-w * 0.26, w * 0.26, tabs)):  # welded silver tabs with a stress-relief slot
-        out["solar_grid"].append(put(plate(rrect(4.8, 2.9, 0.5, n=2), [] if lean else [rrect(1.7, 0.7, 0.3, n=2)], 0, 0.22, 0.07, bot=False), move(x, 0, z)))
+        out["solar_grid"].append(put(plate(cut_square(4.8, 2.9, 0.4), [] if lean or i != 1 else [rrect(1.7, 0.7, 0.3, n=2)], 0, 0.22, 0.07, bot=False), move(x, 0, z)))
         for s in (-1, 1):
-            out["solar_grid"].append(put(plate(rrect(5.2, 3.6, 0.5, n=2), [] if lean else [circle(0.7, 6, (0, s * 0.6))], -0.35, 0.2, 0.07, bot=False), move(x, s * (h / 2 + 0.7), z)))
+            out["solar_grid"].append(put(plate(cut_square(5.2, 3.6, 0.4), [] if lean or i != 1 else [circle(0.7, 6, (0, s * 0.6))], -0.35, 0.2, 0.07, bot=False), move(x, s * (h / 2 + 0.7), z)))
     # bypass diodes in two of the cut corners
     for s in (-1, 1):
         M = move(s * (w / 2 - cut * 0.28), s * (h / 2 - cut * 0.28), z - 0.3) @ rot("z", -45)

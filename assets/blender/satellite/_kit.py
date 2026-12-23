@@ -230,8 +230,9 @@ def fill(loops, dens=0):
     return v, f[inside(v[f].mean(1), loops)]
 
 
-def plate(outer, holes=(), z0=0.0, z1=1.0, ch=0.25, dens=0, top=True, bot=True):
-    """A 2D outline with holes, given thickness z0..z1 and soft chamfers. A hole may be (loop, top chamfer) to countersink it."""
+def plate(outer, holes=(), z0=0.0, z1=1.0, ch=0.25, dens=0, top=True, bot=True, lite=False):
+    """A 2D outline with holes, given thickness z0..z1 and soft chamfers. A hole may be (loop, top chamfer) to countersink it.
+    lite: for thin sheet whose back is hardly seen: no chamfer and no inner points there."""
     loops = [(_ccw(np.asarray(outer, float)), ch, ch)]
     for h in holes:
         L, c = h if isinstance(h, tuple) else (h, min(ch, 0.2))
@@ -241,7 +242,7 @@ def plate(outer, holes=(), z0=0.0, z1=1.0, ch=0.25, dens=0, top=True, bot=True):
     n = 0
     lim = (z1 - z0) * 0.48
     for L, ct, cb in loops:
-        cb = min(cb, lim)
+        cb = 0.0 if lite else min(cb, lim)
         ct = min(ct, z1 - z0 - 0.02 - cb)
         d = np.roll(L, -1, 0) - L
         e = np.stack([d[:, 1], -d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]  # outward normal of edge i
@@ -258,13 +259,13 @@ def plate(outer, holes=(), z0=0.0, z1=1.0, ch=0.25, dens=0, top=True, bot=True):
             na, nb = avg[i] if sm[i] else e[i], avg[j] if sm[j] else e[i]
             V += [(*T[i], z1), (*T[j], z1), (*L[i], z1 - ct), (*L[j], z1 - ct), (*L[i], z0 + cb), (*L[j], z0 + cb), (*B[i], z0), (*B[j], z0)]
             N += [(0, 0, 1)] * 2 + [(*na, 0), (*nb, 0)] * 2 + [(0, 0, -1)] * 2
-            for a in ((0, 2, 4) if bot else (0, 2)):
+            for a in ((0, 2, 4) if bot and not lite else (0, 2)):
                 F += [(n + a, n + a + 1, n + a + 3), (n + a, n + a + 3, n + a + 2)]
             n += 8
     gs = [geo(V, N, F)]
     for on, cap, z, s in ((top, caps[0], z1, 1), (bot, caps[1], z0, -1)):
         if on:
-            v, f = fill(cap, dens)
+            v, f = fill(cap, dens if s > 0 or not lite else 0)
             gs.append(geo(np.c_[v, np.full(len(v), z)], np.tile((0, 0, s), (len(v), 1)), f))
     return join(*gs)
 
@@ -369,14 +370,14 @@ def lacing(C, at, R, turns=3, r=0.22):
     """Waxed cord tied round a bundle at fraction `at` of its path, with a small knot."""
     T, U, W = _frames(C)
     i = int(np.clip(at * (len(C) - 1), 1, len(C) - 2))
-    t = np.linspace(0, 2 * np.pi * turns, 9 * turns)
+    t = np.linspace(0, 2 * np.pi * turns, 6 * turns + 1)
     P = C[i] + (np.cos(t)[:, None] * U[i] + np.sin(t)[:, None] * W[i]) * (R + r * 0.6) + T[i] * ((t / (2 * np.pi) - turns / 2) * r * 2.1)[:, None]
     k = C[i] + U[i] * (R + r * 1.8)
 
     def tail(s):
         return tube(spline([k, k + U[i] * 0.8 + s * W[i] * 1.2, k + U[i] * 0.3 + s * W[i] * 2.4 + T[i] * 0.6], 1.3), r * 0.8, 3)
 
-    return join(tube(P, r, 4), put(rbox((0, 0, 0), (1.1, 0.9, 1.0), 0.3), frame(k, U[i])), tail(1), tail(-1))
+    return join(tube(P, r, 3, caps=False), put(rbox((0, 0, 0), (1.1, 0.9, 1.0), 0.3), frame(k, U[i])), tail(1), tail(-1))
 
 
 # foil ------------------------------------------------------------------
@@ -467,7 +468,7 @@ def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, 
 _cache: dict = {}
 
 
-def screw_holes(P, r=1.9, n=10):
+def screw_holes(P, r=1.9, n=8):
     """Countersunk holes for csk(): a real gap round the head, so every screw has its dark ring."""
     return [(circle(r + 0.3, n, p), 0.42) for p in P]
 
@@ -505,9 +506,30 @@ def _hexhead(r, h, socket, n, ch):
     return _cache[key]
 
 
+def _flathead(r, n):
+    """Only what shows of a sunk screw: a bevel, the face, the hex and its floor. 46 triangles."""
+    key = ("flat", r, n)
+    if key not in _cache:
+        k, dep, bev = r * 0.5, 0.7, 0.16
+        a, b, hx = circle(r, n), circle(r - bev, n), circle(k, 6)
+        ring = lathe([(r + 0.05, -0.3), (r - bev, 0)], n, 0)
+        cv, cf = fill([b, hx])
+        fv, ff_ = fill([hx])
+        W, WN, WF = [], [], []
+        for i in range(6):
+            p, q = hx[i], hx[(i + 1) % 6]
+            m, j = -unit((p + q) / 2), len(W)
+            W += [(*p, 0), (*q, 0), (*q, -dep), (*p, -dep)]
+            WN += [(*m, 0)] * 4
+            WF += [(j, j + 1, j + 2), (j, j + 2, j + 3)]
+        up = (0, 0, 1)
+        _cache[key] = join(ring, geo(np.c_[cv, np.zeros(len(cv))], np.tile(up, (len(cv), 1)), cf), geo(np.c_[fv, np.full(len(fv), -dep)], np.tile(up, (len(fv), 1)), ff_), geo(W, WN, WF))
+    return _cache[key]
+
+
 def csk(p, d, r=1.9, sink=0.22, n=10):
     """Flat-head hex screw sitting just below the surface at p, facing d, each turned to its own angle."""
-    return put(_hexhead(r, 0.0, r * 0.5, n, 0.12), frame(np.asarray(p) - unit(d) * sink, d, turn=rng.uniform(0, 60)))
+    return put(_flathead(r, n), frame(np.asarray(p) - unit(d) * sink, d, turn=rng.uniform(0, 60)))
 
 
 def cap_screw(p, d, r=1.9, h=None, washer=True, n=12):
@@ -519,7 +541,7 @@ def cap_screw(p, d, r=1.9, h=None, washer=True, n=12):
 
 
 def hexnut(p, d, r=2.4, h=1.8):
-    return put(plate(circle(r, 6), [circle(r * 0.5, 10)], 0, h, 0.2), frame(p, d, turn=rng.uniform(0, 60)))
+    return put(plate(circle(r, 6), [], 0, h, 0.2, bot=False), frame(p, d, turn=rng.uniform(0, 60)))
 
 
 # ------------------------------------------------------------------ nodes
@@ -669,7 +691,7 @@ def saddle(node, T, x, y, turn=0):
 
 def wires(node, P, n, at=(), r=0.46, spread=0.0, plugged=False, step=3.2, mat_="wire_white"):
     """A laced run with its ties, and a plug on its end."""
-    g, C, R = bundle(P, n, r, step=step, seg=5, spread=spread)
+    g, C, R = bundle(P, n, r, step=step, seg=4, spread=spread)
     node.add(mat_, g)
     for a in at:
         node.add("lacing_cord", lacing(C, a, R))
