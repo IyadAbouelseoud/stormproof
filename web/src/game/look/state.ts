@@ -2,6 +2,10 @@
 // change is a few numbers and never a recompile. LookRig eases them; scenes may take the lamp by hand.
 import { Vector3, Vector4, type CubeTexture, type Texture } from 'three';
 import type { LightMood } from '../core/contracts';
+import { CONTROL } from './moods/control';
+import { HALL } from './moods/hall';
+import { PAD } from './moods/pad';
+import { SPACE } from './moods/space';
 
 export const QUALITY_TAPS = { low: 4, medium: 8, high: 14 } as const;
 
@@ -47,26 +51,8 @@ export interface MoodDef {
   peak?: number;
 }
 
-/** Hall numbers are tuned on the bench; pad and orbit are honest defaults the later lanes can start from. */
-export const MOODS: Record<LightMood, MoodDef> = {
-  // Moonlight: the eye sees little colour in it, and the shadows are black.
-  dark: { groups: [1, 0, 0], exposure: 24, bloom: 0.25, balance: [1.02, 1, 1.03], saturation: 0.8, contrast: 1.4, peak: 0.17 },
-  lamp: { groups: [3.0, 1, 0], exposure: 2.5, bloom: 0.45, balance: [0.95, 1, 1.12] },
-  // The bench lamp is the key; the tent's panels only fill, and the hall behind falls away.
-  work: { groups: [1.1, 1.7, 0.26], room: 0.4, exposure: 2.15, bloom: 0.38, balance: [0.97, 1, 1.12] },
-  control: { groups: [1, 0.6, 0], exposure: 2.4, bloom: 0.35 },
-  dawn: {
-    groups: [1, 0.3, 0], exposure: 1.25, bloom: 0.35,
-    sun: { color: '#FFB27A', intensity: 1.7, from: [60, 9, 6], size: 0.03 },
-    sky: { zenith: '#1B2A44', horizon: '#C9946B', ground: '#2A2622', intensity: 0.55, glow: '#FFC79A' },
-  },
-  // One hard white source, no fill but Earthshine from below.
-  space: {
-    groups: [0, 0, 0], exposure: 0.8, bloom: 0.3,
-    sun: { color: '#FFFDF8', intensity: 5.2, from: [40, 14, 22], size: 0.0046 },
-    sky: { zenith: '#000000', horizon: '#05080D', ground: '#5C84B8', intensity: 0.22 },
-  },
-};
+/** One file per owner in moods/. */
+export const MOODS: Record<LightMood, MoodDef> = { ...HALL, ...CONTROL, ...PAD, ...SPACE };
 
 type V3 = [number, number, number];
 interface Rig {

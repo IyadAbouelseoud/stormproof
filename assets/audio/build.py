@@ -793,11 +793,13 @@ def render(name, v):
     return x * g
 
 
-def main(args):
+def main(args, lane=""):
+    """A lane keeps its own script, assets/audio/<lane>.py: `import build as b`, clear b.CUES, add its own with @b.cue,
+    and end with b.main(sys.argv[1:], "<lane>"). Its list goes to manifest-<lane>.json."""
     sheet = args[args.index("--sheet") + 1] if "--sheet" in args else None
     only = [a for a in args if not a.startswith("--") and a != sheet]
     OUT.mkdir(parents=True, exist_ok=True)
-    mpath = OUT / "manifest.json"
+    mpath = OUT / (f"manifest-{lane}.json" if lane else "manifest.json")
     entries = {e["file"]: e for e in json.loads(mpath.read_text(encoding="utf-8"))["files"]} if mpath.exists() and only else {}
     shots, bad = [], 0
     for name, (fn, count, peak, lufs, loop, kbps, note) in CUES.items():
@@ -816,11 +818,11 @@ def main(args):
                 f.append(f"peak after encoding {pk}")
             bad += len(f)
             entries[dest.name] = dict(cue=name, seconds=round(x.shape[-1] / SR, 3), channels=1 if x.ndim == 1 else 2, loop=loop,
-                                      lufs=li if li is not None and li > -69 else None, peakDb=pk, bytes=dest.stat().st_size, made=f"assets/audio/build.py: {note}")
+                                      lufs=li if li is not None and li > -69 else None, peakDb=pk, bytes=dest.stat().st_size, made=f"assets/audio/{lane or 'build'}.py: {note}")
             shots.append((stem, x if x.ndim == 1 else x[0], loop))
             if f:
                 print(stem, "FAULT:", "; ".join(f))
-    if not only or "music" in only:
+    if not lane and (not only or "music" in only):
         music(entries)
     files = [dict(file=k, **{a: b for a, b in v.items() if a != "file"}) for k, v in sorted(entries.items())]
     mpath.write_text(json.dumps({"note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's "

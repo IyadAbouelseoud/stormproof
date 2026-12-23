@@ -22,6 +22,7 @@ import { orbitView } from '../../sky/orbitView';
 import { look } from '../../look';
 import { SpaceStage } from '../../sky/SpaceStage';
 import { ORBIT_POSE } from '../orbit/pose';
+import { Plume } from './Plume';
 import { BEATS, SHORT, ascent, beatAt, climb, countAt, useBeat } from './ascent';
 import { useCalendar } from './calendar';
 
@@ -146,12 +147,12 @@ export function World(): React.JSX.Element {
     <>
       <group visible={space === 'site'}>
         <SunWall date={shown} />
-        <group ref={rocket} position={PAD_TOP}><Rocket rocketId={design.rocketId} drive={drive} /></group>
+        <group ref={rocket} position={PAD_TOP}><Rocket rocketId={design.rocketId} drive={drive} first={<Plume stage="first" spec={spec} drive={drive} />} second={<Plume stage="second" spec={spec} drive={drive} />} /></group>
       </group>
       {sky && (
         <group visible={space === 'space'}>
           <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} waiting={space !== 'space'} />
-          <group ref={upper} position={along(-(spec.fairing + 0.8))} quaternion={tilt}><Rocket rocketId={design.rocketId} drive={drive} /></group>
+          <group ref={upper} position={along(-(spec.fairing + 0.8))} quaternion={tilt}><Rocket rocketId={design.rocketId} drive={drive} first={<Plume stage="first" spec={spec} drive={drive} />} second={<Plume stage="second" spec={spec} drive={drive} />} /></group>
           <group ref={sat} quaternion={tilt}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
         </group>
       )}

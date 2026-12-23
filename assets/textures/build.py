@@ -23,7 +23,7 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "web", "public", "textures")
-LIB = json.load(open(os.path.join(ROOT, "assets", "materials", "library.json"), encoding="utf8"))["materials"]
+LIB = {k: v for f in sorted(os.listdir(os.path.join(ROOT, "assets", "materials"))) if f.endswith(".json") for k, v in json.load(open(os.path.join(ROOT, "assets", "materials", f), encoding="utf8"))["materials"].items()}
 
 
 # ---- building blocks, all periodic -------------------------------------------------------------
@@ -410,6 +410,17 @@ SETS = {  # name: (maker, size, quality of color / normal / rough)
 }
 
 
+def lanes():
+    """assets/textures/<lane>.py may add sets: `from build import *` and `SETS["name"] = (maker, size, (q, q, q))`."""
+    import importlib
+    import sys as _s
+    _s.modules.setdefault("build", _s.modules[__name__])
+    _s.path.insert(0, HERE)
+    for f in sorted(os.listdir(HERE)):
+        if f.endswith(".py") and f != "build.py" and not f.startswith("_"):
+            importlib.import_module(f[:-3])
+
+
 def save(name: str):
     make, n, q = SETS[name]
     c, nrm, r = make(Field(n, name))
@@ -479,6 +490,7 @@ def sheet(names):
 
 
 if __name__ == "__main__":
+    lanes()
     want = sys.argv[1:] or list(SETS)
     missing = {v["set"] for v in LIB.values() if "set" in v} - set(SETS)
     if missing:

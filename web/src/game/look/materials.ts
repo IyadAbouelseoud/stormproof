@@ -9,6 +9,10 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import library from '../../../../assets/materials/library.json';
+import satelliteLib from '../../../../assets/materials/satellite.json';
+import hallLib from '../../../../assets/materials/hall.json';
+import launchLib from '../../../../assets/materials/launch.json';
+import controlLib from '../../../../assets/materials/control-room.json';
 import { useSettings, type Quality } from '../state/settingsStore';
 import { QUALITY_TAPS, U } from './state';
 
@@ -17,7 +21,7 @@ interface Entry {
   clearcoat?: number; clearcoatRough?: number; emissive?: string; emissiveIntensity?: number;
   set?: string; tile?: number; group?: 'night' | 'lamp' | 'work';
 }
-const LIB: Record<string, Entry> = { ...(library.materials as unknown as Record<string, Entry>) };
+const LIB: Record<string, Entry> = Object.assign({}, ...[library, satelliteLib, hallLib, launchLib, controlLib].map((l) => l.materials as unknown as Record<string, Entry>)) as Record<string, Entry>;
 // A silicon cell is nearly black; its blue is the thin-film reflection, which needs a metal's tinted highlight. Its
 // fingers, busbars and coverglass are drawn by the shader (LK_CELL).
 // The curtain is there to catch glints, not to hang as fog in front of the hall.

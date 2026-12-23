@@ -1,0 +1,54 @@
+# The bench. Owner: Hangar.
+hangar.wait.files | Opening the hangar: {n} of {of} files | نفتح الحظيرة: {n} من {of} ملفًا
+hangar.wait.light | Setting the light | نضبط الإضاءة
+hangar.panel | Work bench | طاولة العمل
+hangar.step.pick.label | One part left | بقي مكوّن واحد
+hangar.step.pick.title | {part} | {part}
+hangar.step.pick.body | Everything else is fitted and checked. The camera goes on the top plate, lens to the sky. | كل المكونات الأخرى مثبتة ومفحوصة. مكان الكاميرا على اللوح العلوي، وعدستها إلى السماء.
+cadet.hangar.step.pick.body | Everything else is in. The camera goes on top, lens up. | كل شيء آخر في مكانه. الكاميرا توضع في الأعلى، والعدسة نحو السقف.
+hangar.step.place.label | In hand | في يدك
+hangar.step.place.title | {part} | {part}
+hangar.step.place.body | Hold it over the lit mount. It lines itself up when it is close. | أمسكها فوق نقطة التثبيت المضيئة. ستنضبط وحدها حين تقترب.
+hangar.step.wait.label | Stand by | انتظر
+hangar.step.wait.title | Hands clear | ارفع يديك
+hangar.step.wait.body | Let it finish moving. | اتركه حتى يتوقف عن الحركة.
+hangar.step.power.label | Build complete | اكتمل التجميع
+hangar.step.power.title | Power-on test | اختبار التشغيل
+hangar.step.power.body | Close the main relay. The computer starts, the wheels spin up, then the hold-down lets the wings go. | أغلق المرحّل الرئيسي. يبدأ الحاسوب، ثم تدور عجلات التوجيه، ثم يحرر القفل الأجنحة.
+cadet.hangar.step.power.body | Switch it on. The lights come up, the wheels start to spin, then the wings open. | شغّله. تضيء المصابيح، وتبدأ العجلات بالدوران، ثم تنفتح الأجنحة.
+hangar.step.done.label | Test passed | نجح الاختبار
+hangar.step.done.title | It is awake | استيقظ القمر
+hangar.step.done.body | Power is good, the wheels are turning and both wings are locked. Next: where it flies, and when. | الطاقة سليمة، والعجلات تدور، والجناحان مقفلان في وضع الفتح. الخطوة التالية: أين يطير، ومتى.
+cadet.hangar.step.done.body | The power is on, the wheels are turning and the wings are locked open. Next: where it flies, and when. | يعمل القمر، والعجلات تدور، والجناحان مفتوحان ومقفلان. الخطوة التالية: أين يطير، ومتى.
+hangar.do.pick | Pick up the camera | ارفع الكاميرا
+hangar.do.place | Fit it to the mount | ثبّتها في مكانها
+hangar.do.back | Put it back | أعدها إلى مكانها
+hangar.do.power | Power on | شغّل القمر
+hangar.do.undo | Undo | تراجع
+hangar.do.done | Plan the orbit | خطّط المدار
+hangar.gsd_value | {m} m | {m} م
+hangar.mass_value | {kg} kg | {kg} كغ
+term.bench_gsd | Ground resolution, 500 km | الدقة الأرضية من 500 كم
+cadet.term.bench_gsd | Smallest thing it can see | أصغر شيء تراه
+why.bench_gsd | Measured from 500 km up. Fly lower and the picture gets sharper. | القياس من ارتفاع 500 كم. كلما انخفض القمر صارت الصورة أوضح.
+term.bench_mass | Mass | الكتلة
+cadet.term.bench_mass | Weight | الوزن
+hangar.prompt.pick.mouse | Drag the camera to the satellite. Drag anywhere else to turn the table. | اسحب الكاميرا إلى القمر. اسحب في أي مكان آخر لتدير الطاولة.
+hangar.prompt.pick.touch | Drag the camera to the satellite, or tap it. Swipe to turn the table. | اسحب الكاميرا إلى القمر أو المسها. مرّر إصبعك لتدير الطاولة.
+hangar.prompt.pick.keyboard | Press Enter to pick up the camera. Left and right arrows turn the table. | اضغط Enter لرفع الكاميرا. السهمان الأيمن والأيسر يديران الطاولة.
+hangar.prompt.pick | Move the camera to the satellite. | انقل الكاميرا إلى القمر.
+hangar.prompt.place.mouse | Let go over the lit mount. | اتركها فوق نقطة التثبيت المضيئة.
+hangar.prompt.place.touch | Let go over the lit mount, or tap it. | اتركها فوق نقطة التثبيت المضيئة، أو المس النقطة.
+hangar.prompt.place.keyboard | Press Enter to fit it. Escape puts it back. | اضغط Enter لتثبيتها. زر Escape يعيدها.
+hangar.prompt.place | Let go over the lit mount. | اتركها فوق نقطة التثبيت المضيئة.
+hangar.prompt.power | Switch it on. | شغّله.
+hangar.prompt.done | Turn the table and have a look. | أدر الطاولة وتأمّله.
+hangar.note.lifted | {part} in hand. | {part} في يدك.
+hangar.note.returned | {part} back in its tray. | عادت {part} إلى مكانها.
+hangar.note.wrong | It does not fit there. {part} back in its tray. | لا تناسب هذا الموضع. عادت {part} إلى مكانها.
+hangar.note.latched | {part} fitted and screwed down. | ثُبّتت {part} وشُدّت براغيها.
+hangar.note.removed | {part} taken off, back in its tray. | أُزيلت {part} وعادت إلى مكانها.
+hangar.note.power-early | Fit the camera first. | ثبّت الكاميرا أولًا.
+hangar.note.power | Power on. | بدأ التشغيل.
+hangar.note.locked | Wings open and locked. The satellite is awake. | انفتح الجناحان وأُقفلا. استيقظ القمر.
+hangar.note.power-off | Power off. Wings folded. | أُطفئ القمر وطُوي الجناحان.

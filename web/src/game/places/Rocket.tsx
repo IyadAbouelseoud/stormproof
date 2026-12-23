@@ -3,8 +3,8 @@
 // Stages and fairing halves are separate, driven every frame through `drive` without re-rendering.
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, Color, CylinderGeometry, DoubleSide, ShaderMaterial, type Group, type Mesh } from 'three';
-import { Solids, once, useDispose, type Builder, type Built } from './build';
+import type { Group } from 'three';
+import { Solids, once, type Builder, type Built } from './build';
 
 export interface RocketSpec {
   height: number;
@@ -70,35 +70,17 @@ function parts(s: RocketSpec): { first: () => Built; second: () => Built; half: 
 }
 const BUILT = Object.fromEntries(Object.entries(ROCKETS).map(([id, s]) => [id, parts(s)]));
 
-const FLAME = new CylinderGeometry(0.98, 0.5, 1, 40, 24, true).translate(0, -0.5, 0);
-function plume(): ShaderMaterial {
-  return new ShaderMaterial({
-    transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
-    uniforms: { uT: { value: 0 }, uBurn: { value: 0 }, uThin: { value: 0 }, uHot: { value: new Color('#FFF2DC') }, uSol: { value: new Color('#FF5A1F') } },
-    vertexShader: `uniform float uThin; varying float vY; varying vec3 vN, vV;
-      void main(){ vY = clamp(1.0 - uv.y, 0.0, 1.0); vec3 p = position; float w = 1.0 + pow(vY, 0.75) * uThin * 6.0; p.xz *= w; vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }`,
-    fragmentShader: `uniform float uT, uBurn, uThin; uniform vec3 uHot, uSol; varying float vY; varying vec3 vN, vV;
-      void main(){ float y = clamp(vY, 0.0, 1.0); // edge samples reach past the ends, and pow of a negative is not a number
-        float core = pow(abs(dot(normalize(vN), normalize(vV))) + 1e-4, 1.0 + 1.5 * y + 1.6 * uThin);
-        float diamonds = 0.82 + 0.18 * sin(vY * 58.0 - uT * 3.0) * (1.0 - uThin) * (1.0 - y);
-        float flick = 0.95 + 0.05 * sin(uT * 37.0 + vY * 9.0);
-        float fall = pow(1.0 - y, mix(1.3, 2.6, uThin));
-        // In vacuum the gas spreads at once: a pale veil, and only a small bright core at the bell.
-        vec3 c = mix(mix(uSol, vec3(0.66, 0.64, 0.72), uThin), uHot, clamp(fall * core * 1.25, 0.0, 1.0));
-        gl_FragColor = vec4(c * core * fall * diamonds * flick * uBurn * (mix(9.0, 0.3, uThin) + uThin * 7.0 * exp(-y * 34.0)), 1.0); }`,
-  });
-}
+/** Where a flame hangs: the group's origin is the middle of the nozzle exits, gas leaves along -y. */
+export const flameRadius = (s: RocketSpec, stage: 'first' | 'second'): number => (stage === 'first' ? s.r * 0.92 : s.r * 0.6);
 
-export function Rocket({ rocketId, drive }: { rocketId: string; drive?: React.RefObject<RocketDrive> }): React.JSX.Element {
+/** `first` and `second` are mounted at the engines of each stage: the launch scene hangs its plumes there. */
+export function Rocket({ rocketId, drive, first: firstFlame, second: secondFlame }: { rocketId: string; drive?: React.RefObject<RocketDrive>; first?: React.ReactNode; second?: React.ReactNode }): React.JSX.Element {
   const s = rocketSpec(rocketId);
   const built = BUILT[rocketId] ?? BUILT['spacex-rideshare']!;
   const first = useRef<Group>(null);
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
-  const flame = useRef<Mesh>(null);
-  const mat = useMemo(plume, []);
-  useDispose(mat);
-  useFrame((st) => {
+  useFrame(() => {
     const d = drive?.current;
     if (!d) return;
     if (first.current) { first.current.position.y = -d.stage; first.current.rotation.x = Math.min(0.5, d.stage * 0.0016); first.current.visible = d.stage < 900; }
@@ -109,24 +91,14 @@ export function Rocket({ rocketId, drive }: { rocketId: string; drive?: React.Re
       g.rotation.z = -k * f * 1.5;
       g.visible = f < 1;
     }
-    if (flame.current) {
-      const upper = d.stage > 0;
-      const r = upper ? s.r * 0.6 : s.r * 0.92;
-      flame.current.visible = d.burn > 0.01;
-      flame.current.position.y = upper ? s.split - s.r * 1.35 : -s.r * 0.5;
-      flame.current.scale.set(r, s.r * (upper ? 16 : 19) * (0.6 + 0.4 * d.burn), r);
-    }
-    mat.uniforms.uT!.value = st.clock.elapsedTime;
-    mat.uniforms.uBurn!.value = d.burn;
-    mat.uniforms.uThin!.value = d.thin;
   });
   return (
     <group name="rocket">
-      <group ref={first}><Solids of={built.first()} /></group>
+      <group ref={first}><Solids of={built.first()} /><group position={[0, -s.r * 0.5, 0]}>{firstFlame}</group></group>
       <Solids of={built.second()} />
       <group ref={left} position={[0, s.fairing, 0]}><Solids of={built.half()} /></group>
       <group ref={right} position={[0, s.fairing, 0]}><group rotation-y={Math.PI}><Solids of={built.half()} /></group></group>
-      <mesh ref={flame} geometry={FLAME} material={mat} visible={false} frustumCulled={false} />
+      <group position={[0, s.split - s.r * 1.35, 0]}>{secondFlame}</group>
     </group>
   );
 }

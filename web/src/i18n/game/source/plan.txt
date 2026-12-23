@@ -1,0 +1,25 @@
+# Planning: orbit, rocket, date. Owner: Orbit (planning).
+plan.promise | The promise, on the 2019 forecast | الوعد حسب توقعات 2019
+plan.at_least | {days}+ | +{days}
+plan.days | days in orbit | يومًا في المدار
+plan.enough | Long enough. The mission needs {target:day}. | مدة كافية. تحتاج المهمة إلى {target:day}.
+plan.short | Too short. The mission needs {target:day}. | مدة قصيرة. تحتاج المهمة إلى {target:day}.
+plan.there | On this forecast it is still up on {date}. It would fall about {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويسقط نحو {end}.
+plan.not_there | On this plan it is not in orbit on {date}. | حسب هذه الخطة لا يكون في المدار يوم {date}.
+plan.forecast_2019 | The band is the Sun as forecast in 2019. Nobody has seen the real one yet. | الشريط هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
+plan.wall_2019 | On the wall: the real Sun on {date}. | على الجدار: الشمس الحقيقية يوم {date}.
+plan.wall_real | On the wall: the real Sun on {date}, which you have flown through. | على الجدار: الشمس الحقيقية يوم {date}، وقد حلّقت تحتها من قبل.
+plan.drawn | Heights on the table globe are drawn four times taller than life. | الارتفاعات على كرة الطاولة مرسومة أربعة أضعاف حقيقتها.
+orbit.altitude | Height | الارتفاع
+orbit.type | Path | المسار
+orbit.sso | Over the poles | فوق القطبين
+orbit.iss | 51.6° | ‎51.6°
+orbit.date | Launch month | شهر الإطلاق
+orbit.continue | Go to launch | إلى الإطلاق
+air.thicker | {x} times thicker than at 500 km | أكثف {x} مرة منه عند 500 كم
+air.thinner | {x} times thinner than at 500 km | أرقّ {x} مرة منه عند 500 كم
+air.same | About the same as at 500 km | مثل الهواء عند 500 كم تقريبًا
+rocket.electron | Small, and all yours. It goes where you ask. | صغير وكله لك، ويذهب حيث تطلب.
+rocket.spacex-rideshare | A shared seat on a big one. Cheaper, with fewer choices. | مقعد مشترك في صاروخ كبير. أرخص، وخياراته أقل.
+rocket.detail | {kg} kg, {lo} to {hi} km | {kg} كغ، من {lo} إلى {hi} كم
+disposal.years | {x:year} | {x:year}

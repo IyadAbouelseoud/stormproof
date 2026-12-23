@@ -13,7 +13,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-LIBRARY: dict = json.load(open(os.path.join(ROOT, "assets", "materials", "library.json"), encoding="utf8"))["materials"]
+LIBRARY: dict = {k: v for f in sorted(os.listdir(os.path.join(ROOT, "assets", "materials"))) if f.endswith(".json") for k, v in json.load(open(os.path.join(ROOT, "assets", "materials", f), encoding="utf8"))["materials"].items()}
 TEXTURES = os.path.join(ROOT, "web", "public", "textures")
 
 
