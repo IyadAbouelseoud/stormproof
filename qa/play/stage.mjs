@@ -119,7 +119,7 @@ if (!faults.size || !(await live('title-settings'))) {
   await p.waitForTimeout(1500); await look('debrief');
   if (await live('tab-pictures')) { await press('tab-pictures'); await p.waitForTimeout(500); await look('debrief-pictures'); await press('tab-storms'); await look('debrief-storms'); }
   mark('debrief');
-  if (o.again) { await press('fly-fix'); if (o.crew) { await p.getByTestId('handover-ok').waitFor(); await press('handover-ok'); } await p.getByTestId('plan-done').waitFor(); await p.waitForTimeout(1500); await look('again-plan'); }
+  if (o.again) { await press((await live('fly-fix')) ? 'fly-fix' : 'fly-again'); /* some flights have no single better change */ if (o.crew) { await p.getByTestId('handover-ok').waitFor(); await press('handover-ok'); } await p.getByTestId('plan-done').waitFor(); await p.waitForTimeout(1500); await look('again-plan'); }
 }
 if (o.crew && beforeLaunch > 5) fault(`${beforeLaunch} handovers before launch`);
 if (!o.crew && await p.locator('[data-testid=handover],[data-testid=vote],.sp-badge').count()) fault('crew parts mounted in solo');
