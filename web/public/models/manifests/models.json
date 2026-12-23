@@ -2115,6 +2115,251 @@
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
+          0.933,
+          1.3186,
+          0.8243
+        ],
+        "min": [
+          -0.7763,
+          -0.087,
+          -0.929
+        ],
+        "size": [
+          1.7093,
+          1.4056,
+          1.7533
+        ]
+      },
+      "bytes": 35468,
+      "bytesUncompressed": 84604,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/flora.glb",
+      "id": "launch-flora",
+      "nodes": [
+        "oats",
+        "oats_low",
+        "shrub",
+        "shrub_low",
+        "tuft",
+        "tuft_far",
+        "tuft_low"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/ground.py",
+      "sha256": "5a805d0fa14540af6897c835e9e00252f46272a510f0270f38ccc2c4b12d28ab",
+      "triangles": 1035
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          27,
+          20.2,
+          9.5
+        ],
+        "min": [
+          -12.73,
+          -0.125,
+          -17.5
+        ],
+        "size": [
+          39.73,
+          20.325,
+          27
+        ]
+      },
+      "bytes": 183568,
+      "bytesUncompressed": 521412,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/hall-outside.glb",
+      "id": "launch-hall-outside",
+      "nodes": [],
+      "provenance": "blender-script",
+      "script": "launch/hall_outside.py",
+      "sha256": "11e42852d5d1ff2414c14f2106f4e5f874e6d9b731845ee6cc110f7f94fe6237",
+      "triangles": 9416
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          826.5483,
+          5.3666,
+          4653.6924
+        ],
+        "min": [
+          -4419.0928,
+          -9.8066,
+          -4654.0928
+        ],
+        "size": [
+          5245.6411,
+          15.1732,
+          9307.7852
+        ]
+      },
+      "bytes": 757264,
+      "bytesUncompressed": 3086068,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/land.glb",
+      "id": "launch-land",
+      "nodes": [
+        "land_0_0",
+        "land_0_1",
+        "land_0_2",
+        "land_0_3",
+        "land_0_4",
+        "land_1_0",
+        "land_1_1",
+        "land_1_2",
+        "land_1_3",
+        "land_1_4",
+        "land_2_0",
+        "land_2_1",
+        "land_2_2",
+        "land_2_3",
+        "land_2_4",
+        "land_3_0",
+        "land_3_1",
+        "land_3_2",
+        "land_3_3",
+        "land_3_4",
+        "land_4_0",
+        "land_4_1",
+        "land_4_2",
+        "land_4_3",
+        "land_4_4",
+        "land_5_0",
+        "land_5_1",
+        "land_5_2",
+        "land_5_3",
+        "land_5_4"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/ground.py",
+      "sha256": "7db92751121b29fec68acead9c59430b0645f7add1a92b28e89a7c5a8685de31",
+      "triangles": 139459
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          812.1565,
+          5.0492,
+          5939.8086
+        ],
+        "min": [
+          -4310.061,
+          -9.0579,
+          -5937.8086
+        ],
+        "size": [
+          5122.2175,
+          14.1071,
+          11877.6172
+        ]
+      },
+      "bytes": 225448,
+      "bytesUncompressed": 847188,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/land-low.glb",
+      "id": "launch-land-low",
+      "nodes": [
+        "land_0_0",
+        "land_0_1",
+        "land_0_2",
+        "land_1_0",
+        "land_1_1",
+        "land_1_2",
+        "land_2_0",
+        "land_2_1",
+        "land_2_2",
+        "land_3_0",
+        "land_3_1",
+        "land_3_2"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/ground.py",
+      "sha256": "dd261d0e79bc7d49677798cafbb74ee19ee46c980d760ebdcdde990a84dc3d13",
+      "triangles": 36340
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          562,
+          101.2,
+          56.6783
+        ],
+        "min": [
+          438,
+          -4.5,
+          -52
+        ],
+        "size": [
+          124,
+          105.7,
+          108.6783
+        ]
+      },
+      "bytes": 1787252,
+      "bytesUncompressed": 5390652,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/pad-heavy.glb",
+      "id": "launch-pad-heavy",
+      "nodes": [
+        "arm_1",
+        "arm_2",
+        "strongback"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/pad.py",
+      "sha256": "5dc42babaad79e7d2ae60b689667b73467315b9f7edb2eab221d28c7cdf83670",
+      "triangles": 93216
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          562,
+          47.2,
+          52
+        ],
+        "min": [
+          438,
+          -4.5,
+          -52
+        ],
+        "size": [
+          124,
+          51.7,
+          104
+        ]
+      },
+      "bytes": 1400096,
+      "bytesUncompressed": 4166520,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/pad-light.glb",
+      "id": "launch-pad-light",
+      "nodes": [
+        "arm_1",
+        "strongback"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/pad.py",
+      "sha256": "72cb17f57a40afe8374e987fc9fe6720b0cc5c1f60f9290e0ceb88935dabb4c0",
+      "triangles": 77564
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
           2.616,
           70,
           2.6222
@@ -2130,8 +2375,8 @@
           5.2444
         ]
       },
-      "bytes": 1041848,
-      "bytesUncompressed": 2995300,
+      "bytes": 1063944,
+      "bytesUncompressed": 3061952,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-heavy.glb",
@@ -2146,15 +2391,15 @@
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "18514cb7d4e80c64c3a5a6f0563535f17cb6e6af7d49cfb8c0c6f5bfde7073e0",
-      "triangles": 63700
+      "sha256": "89ebf07cbe5a867d8e391842a29a6e6aa0ee60fbf4df1d36e1f50dc845a0ff09",
+      "triangles": 65412
     },
     {
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
           0.632,
-          18,
+          18.0043,
           0.6303
         ],
         "min": [
@@ -2164,12 +2409,12 @@
         ],
         "size": [
           1.264,
-          18.0011,
+          18.0054,
           1.4478
         ]
       },
-      "bytes": 692976,
-      "bytesUncompressed": 1899588,
+      "bytes": 711208,
+      "bytesUncompressed": 1953156,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-light.glb",
@@ -2184,8 +2429,8 @@
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "36387f698231a203ff91f3bee637f05da3f855c2633f5c4ec6055fdb70737540",
-      "triangles": 40796
+      "sha256": "efcd55dbaed392bc23d001f17fba55d497ec6daef768a36d7bf349e60234fca0",
+      "triangles": 42236
     },
     {
       "blenderVersion": "5.3.0",

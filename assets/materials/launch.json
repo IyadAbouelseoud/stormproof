@@ -2,8 +2,12 @@
   "_note": "Materials added by this lane. Same fields as library.json; names must be new.",
   "materials": {
     "land":           { "color": "#B4A88F", "metal": 0, "rough": 0.96, "set": "sand", "tile": 5.0, "use": "dunes; the shader lays asphalt, gravel and turf over it" },
+    "grass":          { "color": "#6E7350", "metal": 0, "rough": 0.9, "doubleSided": true, "use": "dune grass, sea oats, shrubs; the shader mixes green and straw by season" },
     "asphalt":        { "color": "#4B4C4E", "metal": 0, "rough": 0.86, "set": "asphalt", "tile": 5.0, "use": "crawlway and service road" },
     "pad_concrete":   { "color": "#8F8B82", "metal": 0, "rough": 0.84, "set": "padconcrete", "tile": 8.0, "use": "apron, trench, plinths" },
+    "pad_apron":      { "color": "#97938A", "metal": 0, "rough": 0.82, "set": "padconcrete", "tile": 8.0, "use": "the slabs; the shader adds joints, water, soot and tyre marks" },
+    "deck_grate":     { "color": "#3E4247", "metal": 0.6, "rough": 0.62, "set": "steel", "tile": 0.6, "use": "decks and treads of the tower" },
+    "beacon_off":     { "color": "#7A2320", "metal": 0, "rough": 0.5, "use": "valve wheels" },
     "pad_steel":      { "color": "#565C63", "metal": 0.35, "rough": 0.58, "set": "weathered", "tile": 6.0, "use": "service tower, mount" },
     "pad_navy":       { "color": "#2C3643", "metal": 0.2, "rough": 0.55, "set": "weathered", "tile": 6.0, "use": "strongback" },
     "pad_galv":       { "color": "#8C9298", "metal": 0.7, "rough": 0.52, "set": "steel", "tile": 1.2, "use": "masts, rails, gratings, cable trays" },
