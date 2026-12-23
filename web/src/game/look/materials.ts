@@ -148,7 +148,7 @@ const NORMAL = swapIn(ShaderChunk.normal_fragment_maps, /vec3 mapN = texture2D\(
   roughnessFactor = pow( clamp( pow4( roughnessFactor ) + 2.0 * lkVar, 0.0, 1.0 ), 0.25 );`);
 
 const ENV = swapIn(swapIn(ShaderChunk.envmap_physical_pars_fragment, 'vec4 envMapColor = textureLod( envMap, envMapRotation * worldNormal, ENVMAP_MAX_LOD );', `vec4 envMapColor = vec4( uGroups.x * textureLod( envMap, worldNormal, ENVMAP_MAX_LOD ).rgb
-        + ( uGroups.y * textureLod( uEnvLamp, worldNormal, ENVMAP_MAX_LOD ).rgb + uGroups.z * textureLod( uEnvWorkSoft, worldNormal, ENVMAP_MAX_LOD ).rgb ) * uProbe.w, 1.0 );`), 'vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );', `
+        + ( uGroups.y * textureLod( uEnvLamp, worldNormal, ENVMAP_MAX_LOD ).rgb + ( uGroups.z > 0.001 ? uGroups.z * textureLod( uEnvWorkSoft, worldNormal, ENVMAP_MAX_LOD ).rgb : vec3( 0.0 ) ) ) * uProbe.w, 1.0 );`), 'vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );', `
       #ifdef LK_BOX
         vec3 lkP = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
         vec3 lkT = max( ( uRoomMax - lkP ) / reflectVec, ( uRoomMin - lkP ) / reflectVec );
@@ -156,7 +156,7 @@ const ENV = swapIn(swapIn(ShaderChunk.envmap_physical_pars_fragment, 'vec4 envMa
       #endif
       float lkLod = roughnessToMip( roughness );
       vec4 envMapColor = vec4( uGroups.x * textureLod( envMap, reflectVec, lkLod ).rgb
-        + ( uGroups.y * textureLod( uEnvLamp, reflectVec, lkLod ).rgb + uGroups.z * textureLod( uEnvWork, reflectVec, lkLod ).rgb ) * uProbe.w, 1.0 );`);
+        + ( uGroups.y * textureLod( uEnvLamp, reflectVec, lkLod ).rgb + ( uGroups.z > 0.001 ? uGroups.z * textureLod( uEnvWork, reflectVec, lkLod ).rgb : vec3( 0.0 ) ) ) * uProbe.w, 1.0 );`);
 
 /**
  * Rooms have the panels' light in the bake, so panels (every spot after the first) must not light them twice:
@@ -167,7 +167,11 @@ const LIGHTS = (): string => {
   const at = c.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )');
   const end = c.indexOf('#if ( NUM_SUN_LIGHTS > 0 )', at);
   let spot = c.slice(at, end);
-  spot = swapIn(spot, /directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? (?:LK_SPOT_SHADOW|getShadow)\( spotShadowMap[\s\S]*? : 1\.0);/, `lkS = $1;
+  spot = swapIn(spot, /directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? (?:LK_SPOT_SHADOW|getShadow)\( spotShadowMap[\s\S]*? : 1\.0);/, `#if defined( LK_BOX ) && UNROLLED_LOOP_INDEX > 0
+			lkS = 1.0; // nothing that moves on the bench shades the hall
+		#else
+			lkS = $1;
+		#endif
 		directLight.color *= lkS;
 		#if defined( LK_LIGHT ) && UNROLLED_LOOP_INDEX > 0
 			lkWork = min( lkWork, mix( 1.0, lkS, 0.62 ) );

@@ -68,6 +68,14 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       composer.addPass(ao);
     }
     const bloom = level.bloom ? new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.6, luminanceSmoothing: 0.5, intensity: 0.4, radius: 0.72, levels: 6 }) : null;
+    if (bloom) {
+      // One not-a-number pixel would spread through the blur into a black square.
+      const m = bloom.luminanceMaterial;
+      const read = 'vec4 texel=texture2D(inputBuffer,vUv);';
+      if (!m.fragmentShader.includes(read)) console.warn('[look] the bloom shader has changed: its input is no longer guarded');
+      m.fragmentShader = m.fragmentShader.replace(read, `${read}if(any(isnan(texel))||any(isinf(texel)))texel=vec4(0.0);`);
+      m.needsUpdate = true;
+    }
     const grade = new GradeEffect();
     const finish = new EffectPass(camera, ...(bloom ? [bloom] : []), grade);
     composer.addPass(finish);
@@ -142,7 +150,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       S.target.position.copy(f);
       S.target.updateMatrixWorld();
       S.color.set(def.sun.color);
-      S.intensity = def.sun.intensity;
+      S.intensity = def.sun.intensity * look.sunGain;
       fitSun(S, half, level.shadow);
     }
     S.visible = Boolean(def.sun);

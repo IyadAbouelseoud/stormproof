@@ -77,6 +77,8 @@ interface Rig {
   /** Eased values, for scenes that follow the light (dust in the beam, a glowing filament). */
   now: { groups: Vector3; exposure: number };
   sunFrom: V3 | null;
+  /** Factor on the Sun of the dawn and space moods: 0 in the Earth's shadow. */
+  sunGain: number;
   /** Set by a scene while nothing in it moves: the bench shadows are kept instead of drawn again. */
   still: boolean;
   /** Candela and linear colour of the bench lamp and of one tent panel, from hall.json, as baked. */
@@ -94,6 +96,7 @@ export const look: Rig = {
   hideFromCapture: new Set(),
   now: { groups: new Vector3(1, 0, 0), exposure: MOODS.dark.exposure },
   sunFrom: null,
+  sunGain: 1,
   still: false,
   lampLight: { cd: 2.2, color: [1, 0.66, 0.36] },
   panelLight: { cd: 7.2, color: [1, 0.87, 0.71] },

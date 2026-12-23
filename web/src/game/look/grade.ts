@@ -36,7 +36,8 @@ float gradeHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( 
 void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {
   vec2 d = ( uv - 0.5 ) * vec2( min( aspect, 1.6 ), 1.0 );
   float v = 1.0 - uVignette * smoothstep( 0.12, 0.85, dot( d, d ) );
-  vec3 c = gradeAgx( max( inputColor.rgb, 0.0 ) * uBalance * uExposure * v );
+  vec3 light = any( isnan( inputColor.rgb ) ) ? vec3( 0.0 ) : max( inputColor.rgb, 0.0 );
+  vec3 c = gradeAgx( light * uBalance * uExposure * v );
   float n = gradeHash( uv * resolution + fract( time * 7.13 ) * 311.0 ) + gradeHash( uv * resolution + 71.7 + fract( time * 5.31 ) * 173.0 ) - 1.0;
   float l = dot( c, vec3( 0.3333 ) );
   c += n * uGrain * ( 0.35 + 0.65 * sqrt( l ) * ( 1.0 - l ) * 2.0 ) * max( sqrt( l ), 0.12 );

@@ -19,13 +19,13 @@ vec2 lkDisk( int i, int n, float phi ) {
 }
 float lkMetres( float d ) { return ${(SHADOW_NEAR * SHADOW_FAR).toFixed(4)} / ( ${SHADOW_FAR.toFixed(4)} - d * ${(SHADOW_FAR - SHADOW_NEAR).toFixed(4)} ); }
 float lkSpotShadow( sampler2D map, vec2 size, float intensity, float bias, float radius, vec4 coord ) {
+  float slope = fwidth( coord.w ) * 1.5; // for a spot, w is the distance along its axis
   coord.xyz /= coord.w;
   if ( coord.x <= 0.0 || coord.x >= 1.0 || coord.y <= 0.0 || coord.y >= 1.0 || coord.z >= 1.0 || coord.z <= 0.0 ) return 1.0;
   float zr = lkMetres( coord.z );
   float phi = lkNoise1( gl_FragCoord.xy ) * 6.2831853;
   float perUv = 1.0 / zr;                       // light size in map units at one metre, brought to the receiver
   float search = clamp( radius * perUv * 0.9, 1.5 / size.x, 0.09 );
-  float slope = fwidth( zr ) * 1.5;
   float sum = 0.0, hits = 0.0;
   const int SEARCH = ( LK_TAPS + 1 ) / 2 + 2;
   for ( int i = 0; i < SEARCH; i ++ ) {
