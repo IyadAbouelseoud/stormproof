@@ -52,7 +52,7 @@ function Poll(): React.JSX.Element {
   return (
     <Dock wide label={t('launch.title')}>
       <Panel label={t('launch.title')} title={t('launch.poll')} testId="poll">
-        <ul className="sp-poll">
+        <ul className="sp-poll" data-done={all || undefined}>
           {list.map((r) => {
             const said = given.includes(r.role);
             return (

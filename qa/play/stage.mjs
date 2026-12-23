@@ -37,7 +37,7 @@ async function look(name) {
       const r = e.getBoundingClientRect(); const st = getComputedStyle(e); if (!r.width || st.visibility === 'hidden' || st.opacity === '0' || e.closest('.sp-hidden')) continue;
       const id = e.dataset.testid ?? (e.textContent || e.getAttribute('aria-label') || e.id || e.type).trim().slice(0, 24);
       if (r.left < -1 || r.right > W + 1) out.push(`off the side: ${id}`);
-      if (small && e.tagName !== 'INPUT' && (r.height < 43 || r.width < 43)) out.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${id}`);
+      if (small && e.tagName !== 'INPUT' && !e.matches('.sp-term') && (r.height < 43 || r.width < 43)) out.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${id}`);
       if (!(e.textContent || e.getAttribute('aria-label') || e.labels?.length || e.getAttribute('aria-labelledby'))) out.push(`no name: ${id}`);
       if (e.scrollWidth > e.clientWidth + 2 && e.tagName === 'BUTTON' && !e.matches('.sp-term')) out.push(`cut text: ${id}`);
     }

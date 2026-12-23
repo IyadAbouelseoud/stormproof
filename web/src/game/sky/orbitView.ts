@@ -21,6 +21,7 @@ class OrbitView {
   /** 1 in sunlight, 0 in the Earth's shadow. */
   lit = 1;
   readonly view: EarthView = { altitudeKm: 500, lat: 0, lon: 0, heading: 0, sun: new Vector3(0.4, 0.5, -0.7), kp: 0 };
+  private noonAim: number | null = null;
   private aim: { u: number; node: number } | null = null;
 
   start(type: 'SSO' | 'ISS51.6', altitudeKm: number): void {
@@ -38,8 +39,11 @@ class OrbitView {
     this.aim = { u: near(this.u, u), node: near(this.node, node) };
     this.noon = near(this.noon, u + (night ? Math.PI : 0.45));
   }
-  free(): void { this.aim = null; }
+  free(): void { this.aim = null; this.noonAim = null; }
+  /** Bring the Sun up over the limb for a moment that has to be seen: 0 = overhead, 1.5 = just rising. */
+  sunrise(angle: number): void { this.noonAim = this.u + angle; }
   step(dt: number): void {
+    if (this.noonAim !== null) this.noon += Math.atan2(Math.sin(this.noonAim - this.noon), Math.cos(this.noonAim - this.noon)) * (1 - Math.exp(-1.6 * dt));
     if (this.aim) {
       const k = 1 - Math.exp(-2.2 * dt);
       this.u += (this.aim.u - this.u) * k;

@@ -72,6 +72,7 @@ function arrive(): void {
   const f = useMission.getState().flight!;
   if (stop.kind === 'end') {
     audio.music('end');
+    orbitView.sunrise(fell() ? 1.35 : 0.9);
     if (!fell()) { finish(); return; }
     useOps.setState({ mode: 'ending', fall: 0 });
     say('radio.falling', 'power-spacecraft');

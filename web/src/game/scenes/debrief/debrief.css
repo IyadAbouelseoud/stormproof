@@ -6,3 +6,6 @@
 .sp-stars { display: inline-flex; gap: 4px; } .sp-stars i { inline-size: 12px; block-size: 12px; rotate: 45deg; border: 1.5px solid var(--brass-lo); } .sp-stars i[data-on='true'] { background: var(--brass-hi); border-color: var(--brass-hi); }
 .sp-calls li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; } .sp-calls .sp-icon { color: var(--brass-hi); margin-block-start: 3px; } .sp-calls__votes { display: flex; flex-wrap: wrap; gap: 4px 12px; } .sp-calls__votes span { display: inline-flex; align-items: center; gap: 5px; }
 .sp-sheet .sp-actions, [data-testid='fix'] .sp-actions { align-items: stretch; }
+
+/* Phone: one column that scrolls as a whole; two squeezed panels would show nothing of the first. */
+@media (max-width: 760px) { .sp-dock:has([data-testid='fix']) { justify-content: flex-start; overflow: hidden auto; max-block-size: 60dvh; pointer-events: auto; overscroll-behavior: contain; } .sp-dock:has([data-testid='fix']) > * { flex: none; } .sp-dock:has([data-testid='fix']) .sp-panel__body { overflow: visible; mask-image: none; } }

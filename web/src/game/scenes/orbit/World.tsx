@@ -13,7 +13,7 @@ import { SpaceStage } from '../../sky/SpaceStage';
 import { stepFall, useOps } from './ops';
 
 /** Metres on screen for a gap in kilometres: near ones can be told apart, far ones stay in view. */
-export const gapDrawn = (km: number): number => Math.sign(km) * (0.12 + 1.9 * (1 - Math.exp(-Math.abs(km) / 70)));
+export const gapDrawn = (km: number): number => Math.sign(km) * (0.1 + 0.5 * (1 - Math.exp(-Math.abs(km) / 90)));
 
 export function World(): React.JSX.Element | null {
   const flight = useMission((s) => s.flight);
@@ -57,7 +57,7 @@ export function World(): React.JSX.Element | null {
       g.visible = gap !== null && Math.abs(gap) > 0.3;
       if (gap !== null) {
         const y = gapDrawn(gap);
-        g.position.set(damp(g.position.x, -0.25 - Math.abs(y) * 0.2, 2, dt), damp(g.position.y, y, 2, dt), damp(g.position.z, 0.35 + Math.abs(y) * 0.55, 2, dt));
+        g.position.set(damp(g.position.x, -0.5 - Math.abs(y) * 0.8, 2, dt), damp(g.position.y, y, 2, dt), damp(g.position.z, 0.3, 2, dt));
       }
       line.visible = g.visible && Math.abs(g.position.y) > 0.3;
       const p = line.geometry.getAttribute('position');
@@ -71,7 +71,7 @@ export function World(): React.JSX.Element | null {
     <>
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} />
       <group ref={ship}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.7 ? 'safe' : 'on'} heat={glow} /></group>
-      <group ref={ghost} position={[-0.3, 0.12, 0.4]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
+      <group ref={ghost} position={[-0.5, 0.1, 0.3]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
       <primitive object={line} frustumCulled={false} />
     </>
   );

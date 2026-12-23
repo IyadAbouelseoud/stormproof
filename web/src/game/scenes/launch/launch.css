@@ -8,3 +8,6 @@
 .sp-ascent__count { font: 500 calc(64px * var(--text-scale)) / 1 var(--mono); letter-spacing: -.04em; direction: ltr; text-align: start; }
 .sp-ascent__facts { display: grid; gap: 6px; font-size: calc(14px * var(--text-scale)); } .sp-ascent__facts > div { display: grid; grid-template-columns: 7em 1fr; gap: 10px; } .sp-ascent__facts dt { color: var(--bone-2); }
 @media (max-width: 760px) { .sp-ascent { inset-block-start: 74px; } .sp-ascent__facts > div:nth-child(n + 3) { display: none; } .sp-ascent__count { font-size: 44px; } .sp-poll li { grid-template-columns: auto minmax(0, 1fr); } .sp-poll__lamp, .sp-poll .sp-key { grid-column: 2; justify-self: start; } }
+
+/* Phone: once everybody has answered, the reasons fold away and the standing order comes into view. */
+@media (max-width: 760px) { .sp-poll[data-done] [data-verdict='go'] :is(.sp-poll__text, .sp-read__limit) { display: none; } .sp-poll[data-done] li { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: 5px; } .sp-poll[data-done] svg.sp-glyph { inline-size: 24px; block-size: 24px; } }

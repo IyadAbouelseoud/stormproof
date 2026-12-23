@@ -43,7 +43,8 @@ const room = once((b) => {
   // the table: brass rim, glass top, six legs
   const [tx, ty, tz] = ROOM.table;
   b.lathe('brass', [[0.93, -0.035], [1.0, -0.035], [1.01, 0], [1.0, 0.03], [0.965, 0.03], [0.96, 0.005], [0.93, 0.005]], [tx, ty, tz], 72);
-  b.cyl('glass_lens', 0.96, 0.96, 0.014, [tx, ty + 0.006, tz], undefined, 72);
+  // Dark satin glass: a clear one mirrored the bench lamp of the hall as a pale block.
+  b.cyl('anodised_black', 0.96, 0.96, 0.014, [tx, ty + 0.006, tz], undefined, 72);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + 0.3;
     b.bar('wood_dark', [tx + Math.cos(a) * 0.8, Y0, tz + Math.sin(a) * 0.8], [tx + Math.cos(a) * 0.86, ty - 0.03, tz + Math.sin(a) * 0.86], 0.07);
