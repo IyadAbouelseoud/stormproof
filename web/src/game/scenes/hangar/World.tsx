@@ -24,14 +24,14 @@ export function HangarWorld(): React.JSX.Element {
   useEffect(() => dressBench(built), [built]);
   const s = useCorner((c) => c.s);
   const here = useDirector((d) => d.scene === 'hangar' && !d.travelling);
-  const shot = s.seating ? 'seat' : s.power === 'off' ? 'build' : s.power === 'on' ? 'alive' : 'opening';
+  const shot = s.seating || s.securing ? 'seat' : s.power === 'off' ? 'build' : s.power === 'on' ? 'alive' : 'opening';
   useEffect(() => {
     if (!here) return;
     const calm = reducedMotion();
     if (shot === 'opening' || (shot === 'alive' && table.goal === null && Math.abs(Math.sin((table.angle - CELLS) / 2)) > 0.9)) { table.speed = 0; table.goal = CELLS; }
     const [pose, seconds] = { build: [BUILD, 1.8], seat: [SEAT, 1.3], opening: [OPENING, 2.6], alive: [ALIVE, 3] }[shot] as [CameraPose, number];
-    // After the latch the camera stays close until the screws are in.
-    const wait = shot === 'build' && useCorner.getState().s.note.kind === 'latched' && !calm ? 1500 : 0;
+    // The camera stays close until the light on the plate has turned green.
+    const wait = shot === 'build' && useCorner.getState().s.note.kind === 'home' && !calm ? 700 : 0;
     const id = setTimeout(() => { void camera.to(pose, { seconds: calm ? 0 : seconds }); }, wait);
     return () => clearTimeout(id);
   }, [shot, here]);

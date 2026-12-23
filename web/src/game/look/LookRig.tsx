@@ -151,7 +151,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const M = moon.current;
     if (M) {
       place(M, look.moon.from, look.aim);
-      M.intensity = site && mood !== 'dawn' && !R?.busy ? look.moon.cd * Math.min(1, 14 / look.now.exposure) : 0; // an eye used to the dark needs less
+      M.intensity = site && mood !== 'dawn' && !R?.busy ? look.moon.cd * Math.min(1, (2.5 / look.now.exposure) ** 1.3) : 0; // an eye used to the dark needs less
       M.color.setRGB(look.moon.color[0], look.moon.color[1], look.moon.color[2]);
     }
     U.uGlass.value.set(look.bulb[0], look.bulb[1], look.bulb[2], site && mood !== 'dawn' ? Math.min(1, 2.5 / look.now.exposure) : 0);
@@ -225,7 +225,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     }
 
     // ---- draw ----
-    U.uPeak.value = 2.6 / look.now.exposure;
+    // In the dark nothing but a light may be bright: a bevel's glint there would be a white crumb.
+    U.uPeak.value = mix(2.6, D.peak ?? 2.6) / look.now.exposure;
     room.current = to(room.current, def.room ?? 1, 0.9);
     U.uRoomWork.value = room.current;
     // Black until the room has been seen once: nothing may stand there without its reflections.

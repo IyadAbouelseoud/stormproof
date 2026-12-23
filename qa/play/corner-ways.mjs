@@ -29,7 +29,10 @@ const ways = {
     await p.getByTestId('pick-camera').focus(); await p.keyboard.press('Enter');
     await p.till('lifted', (s) => s.hand); await p.waitForTimeout(600);
     const f1 = await p.evaluate(() => document.activeElement?.dataset.testid);
-    await p.keyboard.press('Enter'); await p.till('fitted', (s) => s.fitted.includes('camera')); await p.waitForTimeout(300);
+    await p.keyboard.press('Enter'); await p.till('fitted', (s) => s.fitted.includes('camera'));
+    // Screws still going in: Enter must do nothing yet, and the keyboard must land on the button once they are home.
+    await p.keyboard.press('Enter'); if ((await p.s()).power !== 'off') throw new Error('power came on before the screws were home');
+    await p.till('home', (s) => !s.securing); await p.waitForTimeout(300);
     const f2 = await p.evaluate(() => document.activeElement?.dataset.testid);
     const a0 = await p.evaluate(async () => (await import('/src/game/scenes/hangar/Bench.tsx')).table.angle);
     await p.keyboard.press('ArrowRight'); await p.waitForTimeout(700);

@@ -246,7 +246,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         const d = w.a.set(x, 0, y).applyQuaternion(w.q).dot(w.b.copy(eye).sub(w.mount));
         if (d > best) { best = d; lampAt.set(x * 0.039, 0.0072, y * 0.039); }
       }
-      if (reducedMotion()) flash.current = 1;
+      if (reducedMotion()) { flash.current = 1; act({ do: 'home' }); }
       screws.t = reducedMotion() ? -1 : 0;
       screws.n = 0;
       settle.current.v = -0.085;
@@ -439,13 +439,13 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         n.position.y = (n.userData.y as number) + PROUD * (1 - k * k * (3 - 2 * k));
       }
       if (screws.t > 0.46 + screws.n * 0.27) { screws.n++; play('torque.click', 0.7); z.vt += screws.n % 2 ? 0.012 : -0.012; }
-      if (screws.n >= 4) { screws.t = -1; flash.current = 1; }
+      if (screws.n >= 4) { screws.t = -1; flash.current = 1; act({ do: 'home' }); }
     }
 
     // ---- the light on the plate ----
     flash.current = Math.max(0, flash.current - dt / 1.6);
     if (lamp.current && known) {
-      const busy = now.seating !== null || screws.t >= 0;
+      const busy = now.seating !== null || now.securing !== null;
       lamp.current.visible = fittedHere || busy;
       lamp.current.position.copy(w.mount).add(w.a.copy(lampAt).applyQuaternion(w.q));
       lamp.current.quaternion.copy(w.q);
@@ -501,7 +501,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         {/* Camera end up: gravity helps, and the lens is what you see. */}
         <group rotation-z={Math.PI}>
           <Satellite
-            formFactor={ff} parts={parts} drive={deploy} apart={LOOSE} power={s.power === 'off' ? 'off' : 'on'}
+            formFactor={ff} parts={parts} drive={deploy} apart={LOOSE} tapes={false} power={s.power === 'off' ? 'off' : 'on'}
             onNodes={(n) => {
               names.current = n;
               setReady(true);

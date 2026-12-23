@@ -244,9 +244,11 @@ export interface SatelliteExtra {
   drive?: { current: number };
   /** Slots whose part is shown, hidden or handled on its own (`shown_<slot>` in the nodes). The rest is gathered into few draws. */
   apart?: readonly PartSlot[];
+  /** Whether the tape antennas unroll with the wings. On a bench they would go into the fixture under them. */
+  tapes?: boolean;
 }
 
-export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes, drive, apart }: SatelliteProps & SatelliteExtra): React.JSX.Element {
+export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat = 0, open = false, ghost = false, onNodes, drive, apart, tapes = true }: SatelliteProps & SatelliteExtra): React.JSX.Element {
   const m = useLoaded(loadSatManifest, 'sat');
   const wanted = Object.entries(parts).filter((e): e is [PartSlot, string] => Boolean(e[1])).sort();
   const key = `${formFactor}|${wanted.map((e) => e[1]).join()}|${m ? 1 : 0}`;
@@ -389,7 +391,7 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
     for (const h of m.hinges) for (const n of [built.all.get(h.node), built.smallNodes?.get(h.node)]) {
       if (!n) continue;
       const late = h.node.includes('_nx_') || h.node.startsWith('antenna_2') ? 1 : 0;
-      const a = MathUtils.degToRad(h.stowed + (h.deployed - h.stowed) * hingeAt(out, h.from, h.to, late));
+      const a = MathUtils.degToRad(h.stowed + (h.deployed - h.stowed) * hingeAt(tapes || !h.node.startsWith('antenna') ? out : 0, h.from, h.to, late));
       n.quaternion.copy(rest(n).q).multiply(turn.setFromAxisAngle(axis.set(...h.axis), a));
     }
     // LEDs: steady when on, a slow single blink in safe mode.

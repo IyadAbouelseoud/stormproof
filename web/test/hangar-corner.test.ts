@@ -17,7 +17,11 @@ describe('the bench', () => {
     expect(canPower(s)).toBe(false);
     s = run(s, { do: 'seated' });
     expect(s.fitted).toEqual(['battery', 'radio', 'camera']);
-    expect(canPower(s)).toBe(true);
+    // Not complete while the screws still stand out.
+    expect([canPower(s), canUndo(s), nextStep(s)]).toEqual([false, false, 'wait']);
+    expect(run(s, { do: 'power' }, { do: 'undo' })).toBe(s);
+    s = run(s, { do: 'home' });
+    expect([canPower(s), nextStep(s), s.note.kind]).toEqual([true, 'power', 'home']);
     s = run(s, { do: 'power' }, { do: 'powered' }, { do: 'locked' });
     expect(s.power).toBe('on');
     expect(nextStep(s)).toBe('done');
@@ -37,17 +41,17 @@ describe('the bench', () => {
   });
   it('ignores what makes no sense: twice, too early, in the wrong order', () => {
     const s0 = fresh();
-    for (const a of [{ do: 'drop' }, { do: 'seated' }, { do: 'powered' }, { do: 'locked' }, { do: 'aim', mount: 'camera' }, { do: 'place', mount: 'camera' }] as Act[]) expect(corner(s0, a)).toBe(s0);
+    for (const a of [{ do: 'drop' }, { do: 'seated' }, { do: 'home' }, { do: 'powered' }, { do: 'locked' }, { do: 'aim', mount: 'camera' }, { do: 'place', mount: 'camera' }] as Act[]) expect(corner(s0, a)).toBe(s0);
     const seating = run(s0, { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'camera' });
     for (const a of [{ do: 'pick', slot: 'camera', by: 'tap' }, { do: 'undo' }, { do: 'power' }, { do: 'drop' }] as Act[]) expect(corner(seating, a)).toBe(seating);
     const early = run(s0, { do: 'power' });
     expect([early.power, early.note.kind]).toEqual(['off', 'power-early']);
-    const on = run(seating, { do: 'seated' }, { do: 'power' });
+    const on = run(seating, { do: 'seated' }, { do: 'home' }, { do: 'power' });
     expect(corner(on, { do: 'power' })).toBe(on);
     expect(corner(on, { do: 'pick', slot: 'camera', by: 'tap' })).toBe(on);
   });
   it('undo steps back one thing at a time and always reaches the tray', () => {
-    let s = run(fresh(), { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'camera' }, { do: 'seated' }, { do: 'power' }, { do: 'powered' }, { do: 'locked' });
+    let s = run(fresh(), { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'camera' }, { do: 'seated' }, { do: 'home' }, { do: 'power' }, { do: 'powered' }, { do: 'locked' });
     s = run(s, { do: 'undo' });
     expect([s.power, s.fitted.length]).toEqual(['off', 3]);
     s = run(s, { do: 'undo' });

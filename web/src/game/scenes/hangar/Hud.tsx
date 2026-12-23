@@ -14,7 +14,7 @@ import { LOOSE, act, useCorner } from './store';
 
 /** What the screen reader hears; the same words show under the picture for a moment when a part does not fit. */
 const useHeard = create<{ key: string; n: number }>(() => ({ key: '', n: 0 }));
-const SPOKEN = new Set(['lifted', 'returned', 'wrong', 'latched', 'removed', 'power-early', 'power', 'locked', 'power-off']);
+const SPOKEN = new Set(['lifted', 'returned', 'wrong', 'home', 'removed', 'power-early', 'power', 'locked', 'power-off']);
 
 export function HangarHud(): React.JSX.Element {
   const { t, num, lang } = useText();
@@ -26,7 +26,7 @@ export function HangarHud(): React.JSX.Element {
   const step = nextStep(s);
   const heard = useHeard();
   useEffect(() => {
-    if (s.note.n > 0 && SPOKEN.has(s.note.kind)) useHeard.setState({ key: `hangar.note.${s.note.kind}`, n: s.note.n });
+    if (s.note.n > 0 && SPOKEN.has(s.note.kind)) useHeard.setState({ key: `hangar.note.${s.note.kind === 'home' ? 'latched' : s.note.kind}`, n: s.note.n });
   }, [s.note]);
   // The button that was pressed goes away with its step: keep the keyboard on the next one.
   const box = useRef<HTMLDivElement>(null);

@@ -123,7 +123,16 @@ float lkAO = 1.0;
     vec3 b = uGlass.xyz - p;
     float along2 = max( dot( b, r ), 0.0 );
     float off = length( b - r * along2 ) / ( 0.10 + 0.16 * along2 );
-    return c * 0.055 * uGroups.x + vec3( 1.0, 0.72, 0.42 ) * exp( - off * off ) * 0.34 * uGroups.y * step( 1e-4, along2 );
+    // Looking down it shows the lit mat, then the floor of the hall going dark.
+    vec3 low = vec3( 0.0 );
+    if ( r.y < 0.0 ) {
+      vec3 q = p + r * ( ( 0.93 - p.y ) / min( r.y, -1e-3 ) );
+      vec2 e = abs( q.xz - vec2( -2.0, 0.0 ) ) - vec2( 1.0, 0.45 );
+      float on = 1.0 - smoothstep( -0.12, 0.25, max( e.x, e.y ) );
+      vec2 m = q.xz - vec2( -1.85, 0.1 );
+      low = mix( vec3( 0.030, 0.036, 0.046 ) * exp( - 0.35 * max( e.x, e.y ) ), vec3( 0.046, 0.062, 0.078 ) * ( 0.45 + exp( - dot( m, m ) * 3.0 ) ), on ) * 0.15 * uGroups.y * smoothstep( 0.0, 0.12, - r.y );
+    }
+    return low + c * 0.055 * uGroups.x + vec3( 1.0, 0.72, 0.42 ) * exp( - off * off ) * 0.34 * uGroups.y * step( 1e-4, along2 );
   }
 #endif
 float lkLum( vec3 c ) { return dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); }
@@ -165,10 +174,10 @@ const COLOR = /* glsl */ `
 #ifdef LK_CELL
   // Fingers every 1.6 mm, a busbar along the split and along the outer edge. The split is at v = 1.
   float lkV = abs( vUv.y - 1.0 ), lkPx = length( vec2( dFdx( vUv.x ), dFdy( vUv.x ) ) ), lkPy = length( vec2( dFdx( vUv.y ), dFdy( vUv.y ) ) );
-  float lkFinger = lkLine( ( fract( vUv.x / 0.0016 ) - 0.5 ) * 0.0016, 0.00011, lkPx ) * ( 1.0 - smoothstep( 0.0009, 0.0016, lkPx ) );
-  lkFinger = mix( 0.025, lkFinger, 1.0 - smoothstep( 0.0005, 0.0012, lkPx ) );
+  float lkFinger = lkLine( ( fract( vUv.x / 0.0016 ) - 0.5 ) * 0.0016, 0.00011, lkPx );
+  lkFinger = mix( 0.069, lkFinger, 1.0 - smoothstep( 0.00022, 0.00048, lkPx ) ); // their average, well before two pixels a line
   float lkBar = max( lkLine( lkV - 0.0021, 0.0011, lkPy ), lkLine( lkV - 0.0325, 0.0006, lkPy ) );
-  float lkMetal = max( lkFinger * 0.55, lkBar * 0.9 );
+  float lkMetal = max( lkFinger * 0.4, lkBar * 0.9 );
   diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.46, 0.55 ), lkMetal );
 #endif
 `;
@@ -220,10 +229,15 @@ const LIGHTS = (): string => {
 		#endif`);
   spot = swapIn(spot, /RE_Direct\( directLight, [^;]*;/, `#if ! defined( LK_LIGHT ) || UNROLLED_LOOP_INDEX == 0
 			lkSpec = reflectedLight.directSpecular;
+			lkRough = material.roughness;
+			#if UNROLLED_LOOP_INDEX == 3
+				material.roughness = max( lkRough, 0.62 ); // the cold edge: a soft rim, no glints on bevels
+			#endif
 			#ifdef USE_CLEARCOAT
 				lkCoat = clearcoatSpecularDirect;
 			#endif
 			$&
+			material.roughness = lkRough;
 			#if UNROLLED_LOOP_INDEX > 0 && UNROLLED_LOOP_INDEX < 3
 				// The captured room already shows the panels as they are, so their highlight comes from there.
 				reflectedLight.directSpecular = mix( reflectedLight.directSpecular, lkSpec, saturate( uGroups.z * 4.0 ) );
@@ -232,7 +246,7 @@ const LIGHTS = (): string => {
 				#endif
 			#endif
 		#endif`);
-  return `float lkWork = 1.0, lkS = 1.0;\nvec3 lkSpec, lkCoat = vec3( 0.0 );\n${c.slice(0, at)}${spot}${c.slice(end)}`;
+  return `float lkWork = 1.0, lkS = 1.0, lkRough = 0.0;\nvec3 lkSpec, lkCoat = vec3( 0.0 );\n${c.slice(0, at)}${spot}${c.slice(end)}`;
 };
 
 const MAPS = swapIn(swapIn(swapIn(ShaderChunk.lights_fragment_maps, /#ifdef USE_LIGHTMAP[\s\S]*?#endif/, `#ifdef USE_LIGHTMAP
@@ -270,6 +284,10 @@ const AO = `${ShaderChunk.aomap_fragment}
 #endif
 #ifdef LK_GLASS
   // Glass lets the room through but keeps all of its own reflection; it thickens at a glancing angle.
+  #ifdef LK_SHEET
+    // Dim warm light turns olive on the film; what the curtain gives back is a paler, narrower streak.
+    { float s = lkLum( reflectedLight.directSpecular + reflectedLight.indirectSpecular ); reflectedLight.directSpecular = vec3( 0.0 ); reflectedLight.indirectSpecular = vec3( 1.0, 0.86, 0.76 ) * min( s, 9.0 * s * s / ( 0.12 + s ) ) * 0.6; }
+  #endif
   float lkEdge = 1.0 - saturate( abs( dot( normalize( vNormal ), geometryViewDir ) ) );
   float lkBody = mix( diffuseColor.a, 1.0, 0.55 * lkEdge * lkEdge * lkEdge );
   float lkShine = saturate( lkLum( reflectedLight.directSpecular + reflectedLight.indirectSpecular ) );
@@ -354,6 +372,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
     if (d.set === 'paintworn') { m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   }
   if (glass) defines.LK_GLASS = 1;
+  if (name === 'vinyl_clear') defines.LK_SHEET = 1;
   if (d.emissive && d.group) defines.LK_GROUP = EMIT[d.group];
   else if (name === 'glass_frosted') defines.LK_GROUP = EMIT.night;
   if (v.ao) { m.vertexColors = true; defines.LK_AO = 1; }
