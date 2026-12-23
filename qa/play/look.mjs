@@ -1,35 +1,24 @@
-// Opens scenes alone and saves a picture of each: node qa/play/look.mjs "scene=title&lang=ar" ... [--size=390x844] [--wait=2500] [--port=3011]
-// Prints console errors, outside requests and the time to arrival for each.
-import { mkdirSync } from 'node:fs';
+// Quick looks at any scenes: node qa/play/look.mjs [--port 3000] [--size 1440x900] [--wait 6] name=hashquery ...
+// e.g. node qa/play/look.mjs title=scene=title hangar="scene=hangar&mission=angola". Captures go to qa/play/shots/lead/.
 import { createRequire } from 'node:module';
-const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
-const args = process.argv.slice(2);
-const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
-const [w, h] = opt('size', '1440x900').split('x').map(Number);
-const port = opt('port', '3011');
-const out = new URL('./shots/', import.meta.url);
-mkdirSync(out, { recursive: true });
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const { chromium } = createRequire(path.join(root, 'web/package.json'))('@playwright/test');
+const argv = process.argv.slice(2);
+const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : argv.splice(i, 2)[1]; };
+const port = opt('port', '3000'), [w, h] = opt('size', '1440x900').split('x').map(Number), wait = Number(opt('wait', '6'));
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11'] });
-const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, deviceScaleFactor: 1 });
-for (const hash of args.filter((a) => !a.startsWith('--'))) {
-  const page = await ctx.newPage();
-  const bad = [];
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') bad.push(m.text().slice(0, 260)); });
-  page.on('pageerror', (e) => bad.push(`! ${String(e.stack).slice(0, 500)}`));
-  page.on('request', (r) => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && !['localhost', '127.0.0.1'].includes(u.hostname)) bad.push(`OUTSIDE ${r.url()}`); });
-  const t0 = Date.now();
-  await page.goto(`http://localhost:${port}/#${hash}`);
-  if (hash !== 'kit' && !hash.startsWith('classic')) await page.waitForFunction(() => document.documentElement.dataset.arrived, null, { timeout: 45000 }).catch(() => bad.push('never arrived'));
-  const ms = Date.now() - t0;
-  await page.waitForTimeout(Number(opt('wait', '2500')));
-  for (const step of opt('do', '').split(';').filter(Boolean)) {
-    if (step.startsWith('wait:')) await page.waitForTimeout(Number(step.slice(5)));
-    else await page.locator(step).first().click({ timeout: 5000 }).catch((e) => bad.push(`click ${step}: ${String(e).slice(0, 120)}`));
-    await page.waitForTimeout(400);
-  }
-  const name = opt('name', hash.replace(/[^\w]+/g, '-')) + (w < 700 ? '-phone' : '');
-  await page.screenshot({ path: new URL(`${name}.png`, out).pathname.slice(1), fullPage: hash === 'kit' });
-  console.log(`${name}: ${ms} ms`, [...new Set(bad)].slice(0, 12));
+const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 600, isMobile: w < 600 });
+for (const a of argv) {
+  const i = a.indexOf('='), name = a.slice(0, i), hash = a.slice(i + 1);
+  const page = await ctx.newPage(); const errors = []; let external = 0;
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
+  page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.hostname !== 'localhost') external++; });
+  await page.goto(`http://localhost:${port}/#${hash}`); await page.waitForTimeout(wait * 1000);
+  await page.screenshot({ path: path.join(root, `qa/play/shots/lead/${name}-${w}.png`) });
+  console.log(name, 'errors', errors.length, errors[0] ?? '', 'external', external);
   await page.close();
 }
 await browser.close();
