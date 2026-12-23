@@ -7,9 +7,10 @@ import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BackSide, Color, DataTexture, Matrix4, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type Group, type Texture } from 'three';
 import { SKY } from '../../skyData';
 import { useDispose } from '../places/build';
+import { EARTH_R_KM, OUT_R, orbitView } from './orbitView';
 import { usePicture } from './textures';
 
-export const EARTH_R_KM = 6371;
+export { EARTH_R_KM };
 const RAD = Math.PI / 180;
 const blank = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 blank.needsUpdate = true;
@@ -128,11 +129,19 @@ export function Earth({ view, month }: { view: React.RefObject<EarthView>; month
     const g = group.current;
     const s = view.current;
     if (!g) return;
-    // Kilometres from the camera to the Earth's centre, placed round the camera.
-    g.position.set(camera.position.x * 0.999, camera.position.y * 0.999 - (EARTH_R_KM + s.altitudeKm), camera.position.z * 0.999);
-    g.quaternion.copy(overPlace(s.lat, s.lon, s.heading, q));
-    (ground.uniforms.uSun!.value as Vector3).copy(s.sun);
-    (air.uniforms.uSun!.value as Vector3).copy(s.sun);
+    const out = orbitView.from === 'outside';
+    if (out) {
+      g.position.set(0, 0, 0);
+      g.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), -orbitView.node);
+    } else {
+      // Kilometres from the camera to the Earth's centre, placed round the camera.
+      g.position.set(camera.position.x * 0.999, camera.position.y * 0.999 - (EARTH_R_KM + s.altitudeKm), camera.position.z * 0.999);
+      g.quaternion.copy(overPlace(s.lat, s.lon, s.heading, q));
+    }
+    g.scale.setScalar(out ? OUT_R / EARTH_R_KM : 1);
+    ground.depthWrite = ground.depthTest = out;
+    (ground.uniforms.uSun!.value as Vector3).copy(out ? orbitView.sunOut : s.sun);
+    (air.uniforms.uSun!.value as Vector3).copy(out ? orbitView.sunOut : s.sun);
     ground.uniforms.uKp!.value = s.kp;
     ground.uniforms.uT!.value = clock.elapsedTime;
   });
