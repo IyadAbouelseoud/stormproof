@@ -92,13 +92,13 @@ describe('director', () => {
 });
 
 describe('camera', () => {
-  it('can turn on the spot, and lands exactly on the pose', async () => {
+  it('takes a frame with negative time, can turn on the spot, and lands exactly on the pose', async () => {
     const cam = new PerspectiveCamera();
     const from = { position: [1, 2, 3], target: [0, 0, 0], fov: 40 } as const;
     const to = { ...from, target: [5, 1, 0] } as const;
     void camera.to(from as never, { seconds: 0 });
     const there = camera.to(to as never, { seconds: 1 });
-    for (let i = 0; i < 30; i++) camera.step(0.05, i * 0.05, cam, 16 / 9, { left: 0, right: 0, top: 0, bottom: 0 });
+    for (let i = 0; i < 31; i++) camera.step(i ? 0.05 : -0.02, i * 0.05, cam, 16 / 9, { left: 0, right: 0, top: 0, bottom: 0 });
     await there;
     expect(camera.position.toArray()).toEqual([1, 2, 3]);
     expect(camera.quaternion.toArray().every(Number.isFinite)).toBe(true);

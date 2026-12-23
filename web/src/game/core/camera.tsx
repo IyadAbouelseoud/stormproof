@@ -149,11 +149,10 @@ class CameraDirector implements Rig {
     let keep = this.pose.keep;
     const m = this.move;
     if (m) {
-      m.t = Math.min(1, m.t + dt / m.seconds);
+      // A frame can come with a small negative time (a late first frame): off the end of the path there is no point.
+      m.t = MathUtils.clamp(m.t + dt / m.seconds, 0, 1);
       const k = EASE[m.ease](m.t);
-      // A turn on the spot has a path without length, which three.js cannot divide.
-      if (m.curve.getLength() > 1e-5) m.curve.getPointAt(MathUtils.clamp(k, 0, 1), this.position);
-      else this.position.set(...m.pose.position);
+      m.curve.getPointAt(k, this.position);
       this.quaternion.slerpQuaternions(m.q0, m.q1, k);
       this.distance = MathUtils.lerp(m.d0, m.d1, k);
       fov = MathUtils.lerp(m.fov0, m.pose.fov, k);
