@@ -368,8 +368,9 @@ export function Satellite({ formFactor, parts, deploy = 0, power = 'off', heat =
   const lit = useRef(0);
   const wheel = useRef(0);
   const cover = useRef(open ? 1 : 0);
-  const base = useRef(new Map<Object3D, { p: Vector3; q: Quaternion }>());
-  useEffect(() => { base.current.clear(); }, [built]);
+  // The closed pose of every moving node, kept for as long as the node lives. Never clear it: on a slow page an effect runs
+  // after the first frame has moved the hinges, and the open pose would be taken for the closed one.
+  const base = useRef(new WeakMap<Object3D, { p: Vector3; q: Quaternion }>());
   useFrame((state, raw) => {
     if (!built || !m) return;
     const dt = Math.min(raw, 0.1);

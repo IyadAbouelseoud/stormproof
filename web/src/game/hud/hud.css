@@ -256,8 +256,9 @@ html[lang='ar'] .sp-sun figcaption, html[lang='ar'] .sp-chart figcaption { direc
 .kit-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; } .kit-head h1 { font: 800 44px/1 var(--display); margin-inline-end: auto; } .kit-cell { display: grid; gap: 14px; min-inline-size: 0; } .kit-cell--wide { grid-column: 1 / -1; } .kit-name { font: 500 13px/1 var(--mono); color: var(--bone-3); } .kit-badges { display: flex; flex-wrap: wrap; gap: 16px; } .kit-icons { display: flex; flex-wrap: wrap; gap: 12px; color: var(--brass-hi); } .kit-stage { position: relative; min-block-size: 190px; } .kit .sp-top { display: none; }
 body:has(.kit) .sp-game { position: fixed; }
 
-/* A panel that goes on below its edge fades there. */
-.sp-panel__body[data-more] { mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 6px)); }
+/* A panel that goes on below or above its edge fades there. */
+.sp-panel__body:is([data-more], [data-past]) { mask-image: linear-gradient(transparent, #000 var(--past, 0px), #000 calc(100% - var(--more, 0px)), transparent calc(100% - min(6px, var(--more, 0px)))); }
+.sp-panel__body[data-more] { --more: 54px; } .sp-panel__body[data-past] { --past: 28px; }
 .sp-panel__body:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -3px; }
 @media (max-width: 760px) { .sp-game[data-scene='launch'] .sp-subtitles { inset-block-start: 128px; } .sp-game[data-scene='orbit'] .sp-subtitles { inset-block-start: 258px; } .sp-game[data-scene='orbit']:has(.has-card) .sp-subtitles { inset-block-start: 170px; } html[lang='ar'] .sp-top__act { font-size: calc(17px * var(--text-scale)); } }
 @media (max-width: 760px) { .sp-names__role small { display: none; } .sp-names label { padding: 8px 10px; } [data-testid="setup"] .sp-sheet__body { padding-block-end: 0; } [data-testid="setup"] .sp-actions { position: sticky; inset-block-end: 0; padding-block: 10px 12px; background: #11161d; } }

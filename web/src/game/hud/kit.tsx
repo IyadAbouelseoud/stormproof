@@ -29,7 +29,7 @@ export interface PanelProps {
   children?: React.ReactNode;
   testId?: string;
 }
-/** Marks a panel whose text goes on below its edge, so it fades out there instead of being cut, and lets the keyboard scroll it. */
+/** Marks a panel whose text goes on below or above its edge, so it fades out there instead of being cut, and lets the keyboard scroll it. */
 function useMoreBelow(): React.RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,6 +38,7 @@ function useMoreBelow(): React.RefObject<HTMLDivElement | null> {
     const look = (): void => {
       const scrolls = e.scrollHeight > e.clientHeight + 4;
       e.toggleAttribute('data-more', scrolls && e.scrollTop + e.clientHeight < e.scrollHeight - 6);
+      e.toggleAttribute('data-past', scrolls && e.scrollTop > 6);
       if (scrolls) e.tabIndex = 0; else e.removeAttribute('tabindex');
     };
     const sizes = new ResizeObserver(look);
