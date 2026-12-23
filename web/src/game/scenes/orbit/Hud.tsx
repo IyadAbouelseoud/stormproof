@@ -14,7 +14,7 @@ import { lastDay, setStandingOrder, useGame } from '../../core/mission';
 import { useReducedMotion } from '../../core/settings';
 import { skyAt } from '../../core/sky';
 import { useText } from '../../core/text';
-import { Badge, Button, Choice, Dock, Foot, HudLayer, Icon, Panel, Prompt, Readout, Segmented, Switch, Tag, VotePanel, Warning, type Tone } from '../../hud';
+import { WhoseCall, Button, Choice, Dock, Foot, HudLayer, Icon, Panel, Prompt, Readout, Segmented, Switch, Tag, VotePanel, Warning, type Tone } from '../../hud';
 import { TURN_SECONDS } from '../../sky/orbitView';
 import { answerStorm, answerStrip, askCrew, carryOn, eventDay, finish, fly, homeSoFar, operations, orderNow, setEveryStorm, starsSoFar, stripNow, useOps, type Order, type StripShown } from './ops';
 import './orbit.css';
@@ -255,7 +255,7 @@ function FlightOptions(): React.JSX.Element {
     <details className="sp-orders sp-more">
       <summary>{t('storm.standing')}: {t(order === 'ride-out' ? 'storm.ride_out' : 'storm.safe_mode')}</summary>
       <Panel kind="glass">
-        <Badge role="systems-lead" size="s" />
+        <WhoseCall control="storm.standing" />
         <Segmented label={t('storm.standing')} value={order} onChange={setStandingOrder} testId="standing" options={[{ id: 'ride-out', text: t('storm.ride_out') }, { id: 'safe-mode', text: t('storm.safe_mode') }]} />
         <Switch label={t('ops.every_storm')} on={every} onChange={setEveryStorm} testId="every-storm" />
         <p className="sp-small">{t('ops.view_note', { s: TURN_SECONDS })}</p>

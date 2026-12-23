@@ -151,7 +151,9 @@ class CameraDirector implements Rig {
     if (m) {
       m.t = Math.min(1, m.t + dt / m.seconds);
       const k = EASE[m.ease](m.t);
-      m.curve.getPointAt(k, this.position);
+      // A turn on the spot has a path without length, which three.js cannot divide.
+      if (m.curve.getLength() > 1e-5) m.curve.getPointAt(MathUtils.clamp(k, 0, 1), this.position);
+      else this.position.set(...m.pose.position);
       this.quaternion.slerpQuaternions(m.q0, m.q1, k);
       this.distance = MathUtils.lerp(m.d0, m.d1, k);
       fov = MathUtils.lerp(m.fov0, m.pose.fov, k);

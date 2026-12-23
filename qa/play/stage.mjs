@@ -107,10 +107,10 @@ for (;;) {
     }
     try { await press(id); } catch (e) { if (await live(id)) { fault(`press ${id}: ${String(e).slice(0, 120)}`); missed++; } }
     mark(id); did = id;
-    if (id === 'start-clock' && !fast) { fast = true; await p.waitForTimeout(400); await look('flying'); if (await live('speed-8')) await press('speed-8'); }
+    if (id === 'start-clock') { await p.waitForTimeout(400); await look('flying'); }
     break;
   }
-  if (!did && !fast && await live('speed-8')) fast = true;
+  if (!did && !fast && await live('speed-8')) { fast = true; await press('speed-8'); }
   if (did) idle = Date.now(); else { if (o.film) for (const s of ['climb', 'space', 'staged', 'open']) if (await p.locator(`[data-beat=${s}]`).count()) await look(`ascent-${s}`); if (await live('print')) await look('print'); }
   if (missed > 2 || Date.now() - idle > 90000) { fault(`stuck: ${(await p.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.dataset.testid).join())).slice(0, 300)}`); await look('stuck'); break; }
   await p.waitForTimeout(did ? 250 : 120);
@@ -119,7 +119,7 @@ if (!faults.size || !(await live('title-settings'))) {
   await p.waitForTimeout(1500); await look('debrief');
   if (await live('tab-pictures')) { await press('tab-pictures'); await p.waitForTimeout(500); await look('debrief-pictures'); await press('tab-storms'); await look('debrief-storms'); }
   mark('debrief');
-  if (o.again) { await press('fly-fix'); await p.getByTestId('plan-done').waitFor(); await p.waitForTimeout(1500); await look('again-plan'); }
+  if (o.again) { await press('fly-fix'); if (o.crew) { await p.getByTestId('handover-ok').waitFor(); await press('handover-ok'); } await p.getByTestId('plan-done').waitFor(); await p.waitForTimeout(1500); await look('again-plan'); }
 }
 if (o.crew && beforeLaunch > 5) fault(`${beforeLaunch} handovers before launch`);
 if (!o.crew && await p.locator('[data-testid=handover],[data-testid=vote],.sp-badge').count()) fault('crew parts mounted in solo');

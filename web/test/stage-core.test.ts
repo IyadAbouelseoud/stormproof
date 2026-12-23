@@ -15,6 +15,8 @@ vi.mock('zustand', async (original) => {
 });
 
 import { flightClock, resetClock, tickClock, useClock } from '../src/game/core/clock';
+import { PerspectiveCamera } from 'three';
+import { camera } from '../src/game/core/camera';
 import { SCENE_IDS, type SceneModule } from '../src/game/core/contracts';
 import { STATIONS, crew, stationOf, useCrew } from '../src/game/core/crew';
 import { director, setLoader, travelPlan, useDirector } from '../src/game/core/director';
@@ -86,6 +88,20 @@ describe('director', () => {
     expect(first.seconds).toBeLessThanOrEqual(5);
     expect(first.via).toHaveLength(1);
     expect(travelPlan(a as never, b as never, 1).seconds).toBeLessThan(first.seconds);
+  });
+});
+
+describe('camera', () => {
+  it('can turn on the spot, and lands exactly on the pose', async () => {
+    const cam = new PerspectiveCamera();
+    const from = { position: [1, 2, 3], target: [0, 0, 0], fov: 40 } as const;
+    const to = { ...from, target: [5, 1, 0] } as const;
+    void camera.to(from as never, { seconds: 0 });
+    const there = camera.to(to as never, { seconds: 1 });
+    for (let i = 0; i < 30; i++) camera.step(0.05, i * 0.05, cam, 16 / 9, { left: 0, right: 0, top: 0, bottom: 0 });
+    await there;
+    expect(camera.position.toArray()).toEqual([1, 2, 3]);
+    expect(camera.quaternion.toArray().every(Number.isFinite)).toBe(true);
   });
 });
 
