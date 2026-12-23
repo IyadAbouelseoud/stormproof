@@ -1,4 +1,11 @@
 {
   "_note": "Materials added by this lane. Same fields as library.json; names must be new.",
-  "materials": {}
+  "materials": {
+    "titanium_dark": { "color": "#6E7075", "metal": 1, "rough": 0.52, "use": "wing hinges, flexures: darker and duller than aluminium, so an edge a pixel wide stays quiet" },
+    "radiator_white": { "color": "#DAD8D0", "metal": 0, "rough": 0.62, "set": "plastic", "tile": 0.16, "use": "white thermal paint on radiators" },
+    "osr_silver": { "color": "#C6CCD4", "metal": 1, "rough": 0.13, "use": "second-surface mirror tiles on a radiator" },
+    "mirror_glass": { "color": "#CBD0D8", "metal": 1, "rough": 0.05, "use": "telescope mirrors" },
+    "copper_coil": { "color": "#B9774E", "metal": 1, "rough": 0.38, "use": "windings, thermal straps, antenna feeds" },
+    "carbon_black": { "color": "#1B1D20", "metal": 0.15, "rough": 0.5, "set": "anodised", "tile": 0.05, "use": "carbon tubes and array backs" }
+  }
 }

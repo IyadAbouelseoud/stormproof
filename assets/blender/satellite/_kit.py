@@ -24,7 +24,6 @@ from common import out_dir, reset_scene, write_manifest_entry  # noqa: E402
 from materials import LIBRARY, ROOT, mat  # noqa: E402
 
 SHARP = math.cos(math.radians(35))
-SAT_JSON = os.path.join(ROOT, "web", "public", "models", "manifests", "sat.json")
 rng = np.random.default_rng(3)
 
 
@@ -468,7 +467,7 @@ def foil(w, h, seed=0, amp=1.0, cell=1.4, hold=1.6, anchors=None, outline=None, 
 _cache: dict = {}
 
 
-def screw_holes(P, r=1.9, n=14):
+def screw_holes(P, r=1.9, n=10):
     """Countersunk holes for csk(): a real gap round the head, so every screw has its dark ring."""
     return [(circle(r + 0.3, n, p), 0.42) for p in P]
 
@@ -506,12 +505,12 @@ def _hexhead(r, h, socket, n, ch):
     return _cache[key]
 
 
-def csk(p, d, r=1.9, sink=0.22, n=16):
+def csk(p, d, r=1.9, sink=0.22, n=10):
     """Flat-head hex screw sitting just below the surface at p, facing d, each turned to its own angle."""
     return put(_hexhead(r, 0.0, r * 0.5, n, 0.12), frame(np.asarray(p) - unit(d) * sink, d, turn=rng.uniform(0, 60)))
 
 
-def cap_screw(p, d, r=1.9, h=None, washer=True, n=18):
+def cap_screw(p, d, r=1.9, h=None, washer=True, n=12):
     """Socket-head cap screw standing on the surface, on a washer."""
     h = h or r * 1.05
     T = frame(p, d, turn=rng.uniform(0, 60))
@@ -646,17 +645,68 @@ def begin():
     rng = np.random.default_rng(3)
 
 
-def finish(file, about, slot=None, ao=True, tris_max=None, merge=None, **extra):
-    """Builds the Blender objects, bakes, exports sat/<file>.glb and writes this model's part of sat.json."""
+# shared small pieces ---------------------------------------------------
+def tag(node, T, x=0.0, y=0.0, w=26.0, h=10.0, seed=4):
+    """An etched plate with bars and lines instead of words, lying on T's xy."""
+    node.add("alu_machined", plate(rrect(w, h, 1, n=3), [], 0, 0.4, 0.12), T=T @ move(x, y))
+    g = np.random.default_rng(seed)
+    u, end = -w * 0.38, w * 0.36
+    while u < end:
+        b = g.uniform(0.35, 1.1)
+        node.add("anodised_black", slab((x + u + b / 2, y + h * 0.13, 0.42), (b, h * 0.4, 0.05)), T=T)
+        u += b + g.uniform(0.4, 0.9)
+    for k, f in enumerate((0.62, 0.44)):
+        node.add("anodised_black", slab((x - w * 0.38 + w * f / 2, y - h * 0.2 - k * 1.3, 0.42), (w * f, 0.45, 0.05)), T=T)
+
+
+def saddle(node, T, x, y, turn=0):
+    """A strain-relief clamp over the end of a wire run."""
+    M = T @ move(x, y) @ rot("z", turn)
+    node.add("alu_machined", rbox((0, 0, 1.75), (5.6, 3.3, 3.5), 0.7), rbox((0, 0, 0.4), (9.6, 3.3, 0.8), 0.2), T=M)
+    for s_ in (-1, 1):
+        node.add("alu_machined", csk(on(M, s_ * 3.8, 0, 0.8), T[:3, 2], 0.75, sink=-0.04, n=8))
+
+
+def wires(node, P, n, at=(), r=0.46, spread=0.0, plugged=False, step=3.2, mat_="wire_white"):
+    """A laced run with its ties, and a plug on its end."""
+    g, C, R = bundle(P, n, r, step=step, seg=5, spread=spread)
+    node.add(mat_, g)
+    for a in at:
+        node.add("lacing_cord", lacing(C, a, R))
+    if plugged:
+        node.add("chip_black", plug(C[-1], C[-1] - C[-3], max(5.0, n * 1.15)))
+
+
+def header(node, T, x, y, n, pitch=1.25, m="plastic_white", h=6.0):
+    """A board connector lying on T's xy, its open side facing +y, with n gold pins."""
+    w = n * pitch + 2.4
+    M = T @ move(x, y, h * 0.48) @ rot("x", -90)
+    node.add(m, plate(rrect(w, h * 0.86, 0.5, n=2), [rrect(w - 1.6, h * 0.6, 0.3, n=2)], 0, 6.0, 0.25), slab((0, 0, 1.2), (w - 1.4, h * 0.55, 2.0)), T=M)
+    for k in range(n):
+        node.add("gold_contact", slab(((k - (n - 1) / 2) * pitch, 0, 3.4), (0.45, 0.45, 3.2)), T=M)
+
+
+def coil(r, n, ln, w=0.34, seg=8, wire=4):
+    t = np.linspace(0, 2 * np.pi * n, int(seg * n))
+    return tube(np.stack([np.cos(t) * r, np.sin(t) * r, (t / t[-1] - 0.5) * ln], 1), w, wire)
+
+
+MERGE = {"lacing_cord": "wire_white", "solar_grid": "alu_machined"}
+IN_MM = 1000.0
+
+
+def finish(file, about, slot=None, ao=True, tris_max=None, merge=None, part=None, frame_ff=None, only_ff=None, **extra):
+    """Builds the Blender objects, bakes, exports sat/<file>.glb and writes this model's part of sat.json.
+    part = catalogue id (default: the file name) for parts, frame_ff = "6U" for a frame, only_ff = "1U" for a part made for one frame."""
     for n in Node.all:  # fewer draw calls: near-equal materials become one
-        for a, b in (merge or {}).items():
+        for a, b in {**MERGE, **(merge or {})}.items():
             if a in n.geo:
                 n.geo.setdefault(b, []).extend(n.geo.pop(a))
     for n in Node.all:
         _object(n)
     bpy.context.view_layer.update()
     if ao:
-        bake_ao()
+        bake_ao(samples=int(os.environ.get("SAT_AO", "40")))
     path = os.path.join(out_dir(), "sat", f"{file}.glb")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=False, export_extras=True, export_cameras=False,
@@ -666,7 +716,7 @@ def finish(file, about, slot=None, ao=True, tris_max=None, merge=None, **extra):
     draws = sum(len(n.geo) for n in Node.all)
     b = bounds(Node.all)
     nodes = [n.name for n in Node.all]
-    print(f"SAT {file}: {tris} tris, {draws} draws, size mm {[round(v * 1000, 1) for v in b['size']]}, {len(nodes)} nodes")
+    print(f"SAT {file}: {tris} tris, {draws} draws, x {b['min'][0]*1000:.1f}..{b['max'][0]*1000:.1f}  y {b['min'][1]*1000:.1f}..{b['max'][1]*1000:.1f}  z {b['min'][2]*1000:.1f}..{b['max'][2]*1000:.1f} mm")
     if os.environ.get("SAT_COUNT"):
         for n in Node.all:
             for m, gs in n.geo.items():
@@ -675,16 +725,9 @@ def finish(file, about, slot=None, ao=True, tris_max=None, merge=None, **extra):
                     print(f"SAT   {n.name} {m}: {sum(big)} in {len(gs)} pieces, largest {big[:5]}")
     if tris_max and tris > tris_max:
         raise RuntimeError(f"{file}: {tris} triangles, limit {tris_max}")
-    entry = {"file": f"models/sat/{file}.glb", **({"slot": slot} if slot else {}), "about": about, "triangles": tris, "drawCalls": draws,
-             "bounds": b, "nodeTriangles": {n.name: n.tris() for n in Node.all}, **extra}
-    doc = json.load(open(SAT_JSON, encoding="utf8")) if os.path.exists(SAT_JSON) else {}
-    from _layout import manifest_head
+    from _layout import record
 
-    parts = {**doc.get("parts", {}), file: entry}
-    doc = {**manifest_head(), "parts": dict(sorted(parts.items()))}
-    os.makedirs(os.path.dirname(SAT_JSON), exist_ok=True)
-    with open(SAT_JSON, "w", encoding="utf8", newline="\n") as fh:
-        fh.write(json.dumps(doc, indent=1) + "\n")
+    record(file=file, about=about, slot=slot, part=part or file, frame_ff=frame_ff, only_ff=only_ff, triangles=tris, draws=draws, bounds=b, nodes=nodes, **extra)
     return {"id": f"sat-{file}", "file": f"sat/{file}.glb", "compress": "meshopt", "nodes": nodes, "clips": [], "boundsM": b, "lane": "satellite"}
 
 

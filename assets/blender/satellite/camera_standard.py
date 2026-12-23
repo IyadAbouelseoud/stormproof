@@ -3,30 +3,19 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _kit import *  # noqa: F401,F403,E402
-from _layout import *  # noqa: F401,F403,E402
+from _optics import *  # noqa: F401,F403,E402
 
 begin()
 c = Node("camera_standard")
 add = c.add
 
 
-def ay(y):
-    return frame((0, y, 0), (0, 1, 0), (0, 0, 1))
-
-
-UP = ay(0)
-SEG = 84
-
-# --- flange with four corner tabs
-add("alu_machined", plate(round_poly(cut_square(83, 83, 5), 2.5), [circle(28, 48)] + [(circle(1.3, 12, (a * 37, b * 12)), 0.3) for a in (-1, 1) for b in (-1, 1)], 0, 2.2, 0.35, dens=7), T=UP)
-for i, (x, z) in enumerate([(-36.4, -36.4), (36.4, -36.4), (36.4, 36.4), (-36.4, 36.4)]):
-    add("alu_machined", plate(rrect(11, 11, 2.2), [circle(2.0, 16)], 2.0, 4.0, 0.4), T=frame((x, 0, z), (0, 1, 0)))
-    s = Node(f"screw_{i + 1}", c, move(x, 4.0, z))
-    s.add("steel_screw", cap_screw((0, 0, 0), (0, 1, 0), 2.7, 2.9, n=28), put(lathe([(0, -7), (1.2, -7), (1.5, -6.4), (1.5, 0.5)], 12, 0.2), UP))
+UP = UP_
+SEG = 52
+screws = flange(c, 28)
 
 # --- kapton collar round the barrel, pulled by the tabs
-add("kapton_gold", foil(70, 70, 41, 1.1, 1.0, hold=1.6, outline=[round_poly(cut_square(69, 69, 13), 3), circle(32.4, 72)],
+add("kapton_gold", foil(70, 70, 41, 1.1, 2.0, hold=1.6, outline=[round_poly(cut_square(69, 69, 13), 3), circle(32.4, 48)],
                        cap=lambda p: 0.25 + np.maximum(0, np.hypot(p[..., 0], p[..., 1]) - 33.4) * 0.7), T=ay(2.25))
 for a, (px, pz, t) in enumerate(((0, -33.4, 4), (32.8, 2, 93), (-3, 33.2, -3))):  # strips of tape hold its edge
     add("kapton_gold", foil(17, 7, 50 + a, 0.12, 1.6), T=frame((px, 2.75, pz), (0, 1, 0), (0, 0, 1), turn=t))
@@ -47,27 +36,22 @@ add("anodised_black", lathe([(24.6, 5.4), (24.6, 2.4), *inner, (18.4, y), (17.6,
 add("alu_machined", lathe([(24.62, 5.9), (23.4, 5.9), (23.0, 5.2)], SEG, 0.2), T=UP)  # bright retaining ring
 
 
-def dome(r, sag, n=12):
-    R = (r * r + sag * sag) / (2 * sag)
-    return [(r * math.cos(t), math.sqrt(R * R - (r * math.cos(t)) ** 2) - (R - sag)) for t in np.linspace(0, math.pi / 2, n)]
-
-
 add("glass_clear", lathe(dome(23.7, 3.6), SEG, 0), T=ay(3.4))
-add("glass_lens", lathe(dome(18.4, 4.2), 72, 0), T=ay(y + 0.6))
-add("alu_machined", lathe([(19.2, -0.2), (18.9, 0.6), (18.0, 0.6)], 72, 0.1), T=ay(y + 0.5))
+add("glass_lens", lathe(dome(18.4, 4.2), 48, 0), T=ay(y + 0.6))
+add("alu_machined", lathe([(19.2, -0.2), (18.9, 0.6), (18.0, 0.6)], 48, 0.1), T=ay(y + 0.5))
 
 # --- behind the flange: barrel, clamp, focus ring with its lock screws
 add("anodised_black", lathe([(24, -39), (28.6, -39), (28.6, -33.4), (29.6, -32.8), (29.6, -30.4), (28.2, -30), (28.2, -26.6), (28.2, -14), (29.8, -13), (29.8, -10.6),
                              (28.6, -10), (28.6, -6.4), (30.6, -5.2), (31.6, -3.0), (31.6, 0.1)], SEG, 0.3), T=UP)
-k = 72
+k = 48
 kn = np.array([(math.cos(t) * R, math.sin(t) * R) for i in range(k) for o, R in ((0, 31.2), (0.22, 32.0), (0.5, 32.0), (0.72, 31.2)) for t in [2 * math.pi * (i + o) / k]])
-add("anodised_black", plate(kn, [circle(28, 60)], -23.4, -16.4, 0.5), T=UP)
+add("anodised_black", plate(kn, [circle(28, 32)], -23.4, -16.4, 0.5), T=UP)
 for a in range(3):
     ang = math.radians(38 + 120 * a)
     d = np.array([math.cos(ang), 0, math.sin(ang)])
     add("alu_machined", cap_screw(d * 28.0 + (0, -28.2, 0), d, 1.5, 2.4, washer=False), cap_screw(d * 31.7 + (0, -19.9, 0), d, 1.3, 0.9, washer=False))
 # split clamp ring in bright metal with one pinch bolt
-t = np.linspace(math.radians(4), math.radians(356), 90)
+t = np.linspace(math.radians(4), math.radians(356), 48)
 cl = np.concatenate([np.stack([np.cos(t), np.sin(t)], 1) * 31.4, np.stack([np.cos(t), np.sin(t)], 1)[::-1] * 28.0])
 add("alu_machined", plate(cl, [], -12.8, -10.8, 0.3), T=UP)
 for s in (-1, 1):
@@ -84,27 +68,9 @@ for s in (-1, 1):
     for k in range(5):
         add("anodised_black", rbox((s * 32.1, -69.0 - k * 2.0, 0), (1.5, 0.9, 46), 0.25))
 
-rad = 5.0
-per = 4 * (B - 2 * rad) + 2 * math.pi * rad
-
-
-def wrap(p):
-    """Perimeter of the housing (x of the sheet) and height (y of the sheet) to a place on it."""
-    s = (p[..., 0] + per / 2) % per
-    st, ar = B - 2 * rad, math.pi / 2 * rad
-    side = np.minimum((s // (st + ar)).astype(int), 3)
-    t = s - side * (st + ar)
-    line = t < st
-    a = np.where(line, 0, (t - st) / rad)
-    x = np.where(line, t - st / 2, st / 2 + rad * np.sin(a))
-    zz = np.where(line, st / 2 + rad, st / 2 + rad * np.cos(a))
-    nx, nz = np.sin(a), np.cos(a)
-    cs, sn = np.cos(side * math.pi / 2), np.sin(side * math.pi / 2)
-    return np.stack([x * cs + zz * sn, p[..., 1], -x * sn + zz * cs], -1), np.stack([nx * cs + nz * sn, np.zeros_like(nx), -nx * sn + nz * cs], -1)
-
-
+per, wrap = box_wrap(B)
 ank = [(-per / 2 + (i + 0.5) * per / 4 + o, s * 12) for i in range(4) for o in (-27, 27) for s in (-1, 1)]
-add("kapton_gold", put(foil(per, 23, 47, 1.0, 1.35, hold=1.4, anchors=ank, surface=wrap, period=True, cap=lambda p: 1.75), move(0, -55, 0)))
+add("kapton_gold", put(foil(per, 23, 47, 1.0, 1.9, hold=1.4, anchors=ank, surface=wrap, period=True, cap=lambda p: 1.75), move(0, -55, 0)))
 for x0, seed in ((-70, 61), (14, 62)):  # tape over the edge of the sleeve
     add("kapton_gold", put(foil(20, 8, seed, 0.1, 1.6, surface=lambda p, x0=x0: wrap(p + (x0, 0))), move(0, -66.4, 0)))
 
@@ -137,4 +103,5 @@ add("wire_white", gp)
 add("wire_white", lacing(C, 0.45, R), lacing(C, 0.75, R))
 add("anodised_black", plug(C[-1], C[-1] - C[-3], 7.5, 4.0, 6.0))
 
-hand_over(finish("camera-standard", "optical module: lens with depth, focus ring, kapton, electronics housing", "camera", tris_max=80000, screws=["screw_1", "screw_2", "screw_3", "screw_4"]))
+hand_over(finish("camera-standard", "optical module: lens with depth, focus ring, kapton, electronics housing", "camera", tris_max=32000, screws=screws,
+                 why="a 47 mm lens with a focus ring and a blanket round its electronics: 10 m detail from 500 km"))
