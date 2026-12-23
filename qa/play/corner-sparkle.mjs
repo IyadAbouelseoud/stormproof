@@ -4,7 +4,7 @@ const { chromium } = createRequire(new URL('../../web/package.json', import.meta
 const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 await p.goto('http://localhost:3000/#scene=hangar&quality=high');
-await p.waitForFunction(() => window.__stage?.look.captured > 0 && window.__stage.look.now.groups.z > 0.65, null, { timeout: 60000 });
+await p.waitForFunction(() => window.__stage?.look.captured > 0 && window.__stage.look.now.groups.z > 0.2, null, { timeout: 60000 });
 await p.waitForTimeout(2500);
 const out = [];
 for (let i = 0; i < 8; i++) {
