@@ -27,6 +27,8 @@ if (o.film) {
 } else for (const x of o.at.split(',').map(Number)) {
   await p.evaluate(([a, l]) => { window.__launch.ascent.t = a - l; }, [x, Number(o.lead)]);
   await p.waitForFunction((a) => window.__launch.ascent.t >= a, x, { timeout: 30000, polling: 'raf' }).catch(() => bad.add(`never reached ${x}`));
+  if (x > 92) { await p.evaluate(() => { const a = window.__launch.ascent; if (!a.released) a.released = 0.001; }); await p.waitForTimeout(2500); }
+  if (o.info) console.log(x, JSON.stringify(await p.evaluate(() => { const { look, orbitView: v } = window.__launch; return { exposure: +look.exposure.toFixed(2), sunGain: +look.sunGain.toFixed(2), sun: look.sunFrom?.map((k) => +k.toFixed(2)), km: Math.round(v.view.altitudeKm) }; })));
   const s = await snap(String(x)); if (o.keep) writeFileSync(`${dir}/${o.out}-${x}.jpg`, s);
 }
 const cols = Number(o.cols) || (width < 700 ? 8 : 4); const s2 = await b.newPage({ viewport: { width: Number(o.wide ?? 1900), height: 600 } });

@@ -17,7 +17,7 @@ export const cloudSize = (s: RocketSpec): number => mix(0.42, 1, bigness(s));
 
 export const windowPose = (s: RocketSpec): CameraPose => ({ position: [7.9, 4.42, -12.1], target: [40, 4.6 + s.height * 0.034, -10.9], fov: s.height > 40 ? 17 : 11, look: { yaw: 0.02, pitch: 0.02 } });
 
-export type ShotId = 'road' | 'frost' | 'stand' | 'base' | 'under' | 'track' | 'down' | 'far' | 'nose' | 'coast';
+export type ShotId = 'road' | 'frost' | 'stand' | 'base' | 'under' | 'track' | 'veil' | 'far' | 'nose' | 'coast';
 export interface Shot { id: ShotId; pose: CameraPose; /** How much the hand on the camera is felt. */ hand: number }
 
 /** The long view down the road: one clear subject, the road close by, the sea far off. */
@@ -76,11 +76,16 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
     const high = mix(64, 190, b) * mix(1, 1.35, ss(t, BEATS.track, BEATS.down));
     return { id: 'track', hand: 1.6, pose: { position: from.toArray() as Vector3Tuple, target: at.toArray() as Vector3Tuple, fov: 2 * MathUtils.radToDeg(Math.atan(high / 2 / d)), keep: mix(10, 26, b), look: LOCK } };
   }
-  // Beside the rocket, looking back down the trail at the coast.
+  // Four kilometres back, everything in one picture: the dark land, the glow in the east, the trail, and the flame
+  // opening like a flower where the air ends.
+  const from = VEIL_FROM;
+  const d = PX - from[0];
+  const up = Math.atan2(seen, d);
   const k = ss(t, BEATS.down, BEATS.space);
-  const h = s.height;
-  return { id: 'down', hand: 0.5, pose: { position: [PX + e - h * mix(0.62, 0.95, k), PY + seen + h * mix(1.25, 1.5, k), PZ + h * mix(0.72, 1.05, k)], target: [PX + e + h * 0.05, PY + seen + h * mix(0.22, 0.10, k), PZ - h * 0.05], fov: 46, keep: h * 0.3, look: LOCK } };
+  const lift = Math.max(mix(0.26, 0.33, k), up - 0.33);
+  return { id: 'veil', hand: 0.5, pose: { position: from, target: [PX + e * 0.4, from[1] + Math.tan(lift) * d, PZ], fov: 46, keep: 260, look: LOCK } };
 }
+export const VEIL_FROM: Vector3Tuple = [PX - 4000, 9, PZ - 950];
 
 // ---- space ---------------------------------------------------------------------------------------
 /** The rocket's own axes in space: `axis` = the way it flies, `side` = the way a fairing half leaves. */
@@ -104,15 +109,19 @@ export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot
     const k = ss(t, BEATS.nose, BEATS.cutoff);
     const r = s.rf;
     const mid = at(mix(r * 0.55, 0.05, ss(t, BEATS.fairing + 0.6, BEATS.sunrise + 2.4)));
-    const d = mix(r * 5.6, Math.max(1.5, r * 1.15), sss(t, BEATS.fairing + 0.4, BEATS.sunrise + 3.6));
-    const p = mid.clone().addScaledVector(f.toSun, -d).add(new Vector3(0, d * mix(0.20, 0.12, k), 0));
-    const aim = mid.clone().addScaledVector(f.side, d * 0.06);
+    const d = mix(r * 5.6, Math.max(1.7, r * 1.3), sss(t, BEATS.fairing + 0.4, BEATS.sunrise + 3.6));
+    // She stands left of the middle and the Sun comes up clear of her, on the right.
+    const right = f.toSun.clone().cross(new Vector3(0, 1, 0)).normalize();
+    const off = 0.30 * ss(t, BEATS.fairing - 0.5, BEATS.sunrise);
+    const p = mid.clone().addScaledVector(f.toSun, -d).addScaledVector(right, d * off).add(new Vector3(0, d * mix(0.20, 0.10, k), 0));
+    const aim = mid.clone().addScaledVector(right, d * off * 0.55).add(new Vector3(0, d * 0.05, 0));
     return { id: 'nose', hand: 0.2, pose: { position: p.toArray() as Vector3Tuple, target: aim.toArray() as Vector3Tuple, fov: 42, keep: mix(r * 1.5, 0.42, ss(t, BEATS.fairing, BEATS.sunrise + 3)), look: LOCK } };
   }
   // The engine is off. She rides the stage in full light, and nothing moves.
   const k = ss(t, BEATS.cutoff, BEATS.release);
-  const side = f.side.clone().multiplyScalar(0.9).addScaledVector(f.toSun, 1.05).addScaledVector(f.axis, 0.55).normalize();
-  const p = side.multiplyScalar(mix(2.35, 1.75, k));
+  const over = f.side.clone().multiplyScalar(f.side.y < 0 ? -1 : 1);
+  const side = over.multiplyScalar(0.72).addScaledVector(f.toSun, 0.42).addScaledVector(f.axis, 0.30).normalize();
+  const p = side.multiplyScalar(mix(2.5, 1.9, k));
   return { id: 'coast', hand: 0.1, pose: { position: p.toArray() as Vector3Tuple, target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } } };
 }
 

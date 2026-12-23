@@ -25,7 +25,7 @@ function seeds(n: number, width: number, height: number, fill: (i: number, out: 
 const rand = (i: number, k: number): number => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 const iceVert = /* glsl */ `
-attribute vec4 aSeed; uniform float uAge, uR, uLow, uHigh, uSize; uniform vec3 uFireAt, uFire; varying float vLit; varying vec3 vFire;
+attribute vec4 aSeed; uniform float uAge, uR, uLow, uHigh, uSize; uniform vec3 uFireAt, uFire; varying float vLit, vId; varying vec2 vP; varying vec3 vFire;
 mat3 spin(vec3 a, float t){ float c = cos(t), s = sin(t), o = 1.0 - c; return mat3(o*a.x*a.x+c, o*a.x*a.y+a.z*s, o*a.x*a.z-a.y*s, o*a.x*a.y-a.z*s, o*a.y*a.y+c, o*a.y*a.z+a.x*s, o*a.x*a.z+a.y*s, o*a.y*a.z-a.x*s, o*a.z*a.z+c); }
 float up(float s){ s = max(s, 0.0); return ${CLIMB[0].toFixed(4)} * s * s + ${CLIMB[1].toFixed(4)} * s * s * s; }
 void main(){
@@ -37,13 +37,14 @@ void main(){
   float out_ = uR * 1.02 + (1.2 + 2.6 * aSeed.w) * (1.0 - exp(-max(t, 0.0) * 0.9)) * (0.4 + uSize);
   vec3 c = vec3(cos(ang) * out_, y, sin(ang) * out_) + vec3(-0.5, 0.0, 0.9) * max(t, 0.0);
   vec3 ax = normalize(vec3(aSeed.x - 0.5, aSeed.w - 0.4, aSeed.z - 0.5) + 0.01); mat3 m = spin(ax, aSeed.y * 40.0 + t * (3.0 + 7.0 * aSeed.w));
-  float s = uSize * (0.25 + 1.0 * aSeed.w * aSeed.w) * step(0.0, t) * step(-2.6, y);
+  vP = position.xy * 2.0; vId = aSeed.y * 40.0;
+  float s = uSize * (0.10 + 0.72 * pow(aSeed.w, 5.0)) * step(0.0, t) * step(-2.6, y);
   vec3 p = c + m * vec3(position.xy * s * vec2(1.0, 0.6 + 0.8 * aSeed.x), 0.0);
   vec3 n = m * vec3(0.0, 0.0, 1.0); vec3 d = uFireAt - p; float l2 = dot(d, d);
   vFire = uFire * (0.35 + 0.65 * abs(dot(n, d) / sqrt(l2 + 0.01))) / (l2 + 60.0); vLit = 0.6 + 0.4 * n.y;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
-const iceFrag = 'uniform vec3 uSky; varying float vLit; varying vec3 vFire; void main(){ gl_FragColor = vec4(min(uSky * vLit * 1.5 + vFire * 0.55, vec3(9.0)), 1.0); }';
+const iceFrag = 'uniform vec3 uSky; varying float vLit, vId; varying vec2 vP; varying vec3 vFire; void main(){ float a = atan(vP.y, vP.x); float e = 0.62 + 0.16 * sin(a * 2.0 + vId) + 0.13 * sin(a * 5.0 + vId * 2.3) + 0.08 * sin(a * 9.0 + vId * 4.1); if (length(vP) > e) discard; gl_FragColor = vec4(min(uSky * vLit * 1.5 + vFire * 0.55, vec3(9.0)), 1.0); }';
 
 const waterVert = /* glsl */ `
 attribute vec3 aAt, aDir; attribute vec4 aSeed; uniform float uTime, uOn; varying vec2 vUv; varying float vA; varying vec3 vP;
@@ -62,7 +63,7 @@ const waterFrag = 'uniform vec3 uSky, uFire, uFireAt; varying vec2 vUv; varying 
 
 /** Inside the pad's group: origin where the rocket stands. */
 export function Debris({ spec, size }: { spec: RocketSpec; size: number }): React.JSX.Element {
-  const ice = useMemo(() => seeds(260, 1, 1, (i, a) => a.push(rand(i, 1), rand(i, 2), rand(i, 3), rand(i, 4))), []);
+  const ice = useMemo(() => seeds(620, 1, 1, (i, a) => a.push(rand(i, 1), rand(i, 2), rand(i, 3), rand(i, 4))), []);
   const water = useMemo(() => {
     const heads = DELUGE.length, each = 26, at: number[] = [], dir: number[] = [];
     const g = seeds(heads * each, 2, 1, (i, a) => { const h = DELUGE[i % heads]!; at.push(...h.at); dir.push(...h.dir); a.push(rand(i, 5), rand(i, 6), rand(i, 7), rand(i, 8)); });

@@ -16,9 +16,10 @@ import { commitLaunch, setPhase, useGame } from '../../core/mission';
 import { reducedMotion, useGameSettings, useQualitySettings } from '../../core/settings';
 import { skyAt } from '../../core/sky';
 import { say } from '../../hud';
+import { earthshine } from '../../core/RoomLamps';
 import { look } from '../../look';
 import { PAD_TOP, usePad } from '../../places/PadExterior';
-import { Rocket, flameRadius, rocketSpec, stillRocket, type RocketSpec } from '../../places/Rocket';
+import { Rocket, flameRadius, rocketSpec, stillRocket, type RocketDrive, type RocketSpec } from '../../places/Rocket';
 import { SunWall } from '../../places/SunWall';
 import { Satellite } from '../../satellite/Satellite';
 import { useDawn } from '../../sky/Dawn';
@@ -26,7 +27,7 @@ import { EARTH_R_KM } from '../../sky/Earth';
 import { orbitView } from '../../sky/orbitView';
 import { SpaceStage } from '../../sky/SpaceStage';
 import { ORBIT_POSE } from '../orbit/pose';
-import { Breath, LastBlue } from './Air';
+import { Breath, FarLand, LastBlue } from './Air';
 import { Debris } from './Debris';
 import { Plume, flameLength } from './Plume';
 import { BEATS, RESUME, SHORT, advance, ascent, beatAt, burnAt, climb, countAt, eastAt, gapAt, leanAt, thinAt, useBeat } from './ascent';
@@ -39,7 +40,7 @@ import { SmokePass } from './volume';
 
 // For looking and measuring (qa/play/launch.mjs), never in the shipped game.
 if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __launch: {
-  ascent, BEATS,
+  ascent, BEATS, look, orbitView,
   setRocket: (rocketId: string) => useMission.setState((s) => ({ design: { ...s.design, rocketId } })),
   go: () => { commitLaunch(); setPhase('ascent'); },
 } });
@@ -80,7 +81,7 @@ function shakeAt(t: number, late: number, shot: Shot['id']): number {
   if (shot === 'under') return 0.80;
   if (shot === 'stand') return lerp(0.25, 0.56, smoothstep(t, BEATS.ignition + late, BEATS.liftoff + late)) * (1 - 0.35 * smoothstep(t, BEATS.under - 2, BEATS.under));
   if (shot === 'track') return 0.26;
-  if (shot === 'down') return 0.34;
+  if (shot === 'veil') return 0.05;
   return t < BEATS.engineOff ? 0.42 : t < BEATS.relight ? 0 : 0.16;
 }
 
@@ -224,9 +225,12 @@ export function World(): React.JSX.Element {
       const pad = usePad.getState();
       const arms = t > BEATS.wide - 3 ? 1 : 0;
       if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
-      const dawn = t < BEATS.wide ? 0.66 : t < BEATS.track + 3 ? 1 : 0;
+      const dawn = t < BEATS.wide ? 0.66 : t < BEATS.track + 3 ? 1 : 0.42;
+      // In the far view the flame is drawn as large as it looks to those who have seen one: kilometres of lit gas.
+      light.grow = t < BEATS.down ? 1 : lerp(5, 15, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
+      if (t >= BEATS.down) d.thin = lerp(0.55, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
       if (useDawn.getState().goal !== dawn) useDawn.setState({ goal: dawn });
-      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : lerp(0.72, 1.0, smoothstep(t, BEATS.track + 2, BEATS.space));
+      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.74 : 1.0;
       look.contact = t < BEATS.stand;
 
       // ---- flame, smoke and what they light
@@ -238,7 +242,7 @@ export function World(): React.JSX.Element {
       fire.trench.current = burn * low;
       if (nozzle.current) nozzle.current.position.set(e - 5 * size - 1, Math.max(1.5, y - tail * 0.30), 6 * size + 1);
       light.at.value.set(e, Math.max(GROUND - PY + 2, y - tail * 0.34), 0);
-      light.fire.value.set(1, 0.42, 0.13).multiplyScalar(4200 * strong * burn);
+      light.fire.value.set(1, 0.43, 0.085).multiplyScalar(1900 * strong * burn);
       if (p) {
         const lit = t >= BEATS.ignition;
         p.enabled = true;
@@ -247,9 +251,11 @@ export function World(): React.JSX.Element {
         p.u.uAge.value = Math.max(0, t - BEATS.ignition);
         p.u.uUp.value = Math.max(0, t - BEATS.liftoff);
         p.u.uTop.value = y;
+        // From four kilometres the trail is drawn as wide as the winds up there spread it.
+        p.u.uS.value = size * (t < BEATS.down ? 1 : 2.6);
         p.u.uTail.value = tail * 0.62;
         paintAir(p, burn, 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));
-        p.u.uMouth.value.set(1, 0.40, 0.11).multiplyScalar(3600 * strong * burn * low);
+        p.u.uMouth.value.set(1, 0.40, 0.07).multiplyScalar(2300 * strong * burn * low);
       }
 
       // ---- camera
@@ -270,6 +276,7 @@ export function World(): React.JSX.Element {
 
     // ---- space
     if (p) p.enabled = false;
+    light.grow = 1;
     openDoor(0);
     look.contact = t >= BEATS.cutoff;
     fire.main.current = 0;
@@ -279,10 +286,8 @@ export function World(): React.JSX.Element {
       // The Earth's edge first in the dark; the Sun is brought over it at its beat, whatever the height.
       const km = viewKm(t, design.orbit.altitudeKm);
       orbitView.view.altitudeKm = km;
-      const ahead = riseAngle(km) + lerp(0.10, -0.115, smoothstep(t, BEATS.sunrise - 1.2, BEATS.sunrise + 1.7)) - 0.42 * smoothstep(t, BEATS.sunrise + 3, BEATS.release);
+      const ahead = riseAngle(km) + lerp(lerp(0.085, 0.032, smoothstep(t, BEATS.space, BEATS.staging)), -0.115, smoothstep(t, BEATS.sunrise - 1.2, BEATS.sunrise + 3.2)) - 0.80 * smoothstep(t, BEATS.sunrise + 3, BEATS.release);
       orbitView.noon = orbitView.u + ahead;
-      // SpaceStage opens the eye in the dark; the flame of the first stage closes it again.
-      look.exposure *= lerp(1, 0.3, t < BEATS.staging ? d.burn : d.burn * 0.45);
       const shot = spaceShot(t, spec, FRAME, d.stage);
       if (t < BEATS.release) {
         aim(shot, t, calm);
@@ -344,6 +349,7 @@ export function World(): React.JSX.Element {
         <group ref={rocket} position={PAD_TOP}>{stack}</group>
         <group position={PAD_TOP}>
           <Debris spec={spec} size={size} />
+          <FarLand />
           <group ref={nozzle}><RoomLamp position={[0, 0, 0]} color="#FF8A3C" intensity={26000 * strong} distance={900} gain={fire.main} /></group>
           <RoomLamp position={[-3, 1.5, 30]} color="#FF7A2C" intensity={9000 * strong} distance={260} gain={fire.trench} />
         </group>
@@ -351,6 +357,7 @@ export function World(): React.JSX.Element {
       {sky && (
         <group visible={space === 'space'}>
           <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} waiting={space !== 'space'} />
+          <Eye drive={drive} />
           <LastBlue />
           <group ref={upper} position={FRAME.axis.clone().multiplyScalar(-(spec.fairing + 0.8))} quaternion={FRAME.turn}>
             {stack}
@@ -363,6 +370,21 @@ export function World(): React.JSX.Element {
       )}
     </>
   );
+}
+
+/** How far the eye is open in space. Stands after <SpaceStage>, which sets its own first: a dark-adapted eye for the
+ *  staging, half closed by a flame, caught by the Sun, then at rest. */
+function Eye({ drive }: { drive: React.RefObject<RocketDrive> }): null {
+  useFrame(() => {
+    const { t } = ascent;
+    if (t < BEATS.space || ascent.released > 0) return;
+    const dark = 1 - smoothstep(t, BEATS.sunrise - 0.2, BEATS.sunrise + 1.3);
+    const open = t < BEATS.staging ? lerp(5, 1.6, drive.current.burn) : lerp(5, 2.6, drive.current.burn);
+    const bright = lerp(0.62, 1, smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff + 0.5));
+    look.exposure = open * dark + bright * (1 - dark);
+    earthshine.value += 0.14 * dark;
+  });
+  return null;
 }
 
 /** Colours of the air round the smoke: cold from above, the east low down. `flood` is what the pad's lamps give the vapour. */

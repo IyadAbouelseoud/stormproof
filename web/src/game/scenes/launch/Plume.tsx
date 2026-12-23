@@ -7,16 +7,17 @@ import { AdditiveBlending, BackSide, CylinderGeometry, FrontSide, Matrix4, Shade
 import { useQualitySettings } from '../../core/settings';
 import { useDispose } from '../../places/build';
 import { flameRadius, type RocketDrive, type RocketSpec } from '../../places/Rocket';
+import { light } from './light';
 import { billow, flat } from './volume';
 
 /** Length of the flame in nozzle-group radii: the shader and the smoke below it agree on it. */
-export const flameLength = (thin: number, stage: 'first' | 'second'): number => (stage === 'first' ? 25 + 16 * thin : 26);
+export const flameLength = (thin: number, stage: 'first' | 'second'): number => (stage === 'first' ? 36 + 12 * thin : 30);
 
 // A unit tube, bent to the outline of the plume in the vertex shader.
 const TUBE = new CylinderGeometry(1, 1, 1, 28, 20, false).translate(0, -0.5, 0);
 const OUTLINE = /* glsl */ `
 uniform float uThin, uLen;
-float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.055 * y * (1.0 - v) + 6.5 * v * (1.0 - exp(-y * 0.42)) + (0.10 + 0.75 * v) * uThin * y; }`;
+float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.050 * y * (1.0 - v) + 6.5 * v * (1.0 - exp(-y * 0.42)) + (0.10 + 0.75 * v) * uThin * y; }`;
 const FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
 ${OUTLINE}
@@ -42,16 +43,19 @@ vec3 glow(vec3 p){
   float jets = 1.0;
   if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
     float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
-  vec3 hot = vec3(1.0, 0.80, 0.50), mid = vec3(1.0, 0.36, 0.085), low = vec3(0.80, 0.13, 0.02);
-  vec3 air = hot * neck * (5.4 * exp(-k * 3.0) + 0.5) * tail * jets + vec3(1.0, 0.86, 0.66) * diamond * 11.0;
-  air += mix(mid, low, sat(k * 0.75 + (x - 0.5) * 0.7 - n * 0.7)) * body * tail * (2.6 - 1.5 * k) * mix(jets, 1.0, 0.45);
-  air /= 1.0 + 0.055 * y;
+  vec3 hot = vec3(1.0, 0.74, 0.40), mid = vec3(1.0, 0.30, 0.045), low = vec3(0.85, 0.11, 0.010);
+  vec3 air = hot * neck * (7.5 * exp(-k * 3.6) + 0.9) * tail * jets + vec3(1.0, 0.86, 0.66) * diamond * 11.0;
+  air += mix(mid, low, sat(k * 0.75 + (x - 0.5) * 0.7 - n * 0.7)) * body * tail * (3.6 - 1.6 * k) * mix(jets, 1.0, 0.45);
+  air /= 1.0 + 0.040 * y;
   // ---- in thin air: the gas spreads at once, cools, and only its skin and heart are seen
   float sp = 1.0 / (1.0 + 0.30 * y * y * (0.25 + uThin));
-  float skin = exp(-pow((x - 0.80 - n * 0.12) / 0.20, 2.0)), fill = exp(-x * x * 2.6);
-  vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.55 + fill * 0.45) * (0.75 + 0.8 * n) * (0.030 + 0.55 * sp) * smoothstep(1.0, 0.15, k) * smoothstep(1.35, 0.9, x);
+  // Its own slow billows, as wide as the veil itself: fine noise on a skin seen from the side reads as hair.
+  float wn = n1(vec3(p.x, p.y * 0.8 + uT * 2.2, p.z) / (26.0 + 9.0 * uThin)) - 0.5; n = wn * 1.3;
+  float skin = exp(-pow((x - 0.74 - n * 0.22) / 0.27, 2.0)), fill = exp(-x * x * 2.2);
+  vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.40 + fill * 0.34) * (0.80 + 1.1 * n) * (0.016 + 0.42 * sp) * pow(smoothstep(1.0, 0.0, k), 1.4) * smoothstep(1.30, 0.70, x);
   veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
   veil += mid * (1.0 - uVac) * exp(-x * x * 5.0) * exp(-k * 5.0) * 0.32 * (0.8 + n);
+  veil *= smoothstep(0.0, 0.05 + 2.6 * x * x, y);
   return mix(air, veil, smoothstep(0.12, 0.85, uThin));
 }
 void main(){
@@ -110,6 +114,8 @@ export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second
     const on = (d.stage > 0) === (stage === 'second') && d.burn > 0.01;
     g.visible = on;
     if (!on) return;
+    const big = r * (stage === 'first' ? light.grow : 1);
+    if (g.scale.x !== big) g.scale.setScalar(big);
     g.updateWorldMatrix(true, false);
     inv.copy(g.matrixWorld).invert();
     (u.uEye!.value as Vector3).setFromMatrixPosition(st.camera.matrixWorld).applyMatrix4(inv);

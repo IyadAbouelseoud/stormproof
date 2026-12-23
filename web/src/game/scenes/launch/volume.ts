@@ -54,7 +54,7 @@ float cloudShape(vec3 p){
 // ---- dust: thin, fast, along the ground
 float dustShape(vec3 p){
   float r = length(p.xz * vec2(1.0, 0.82)), front = 14.0 + 150.0 * mix(uS, 1.0, 0.2) * (1.0 - exp(-uAge / 3.4));
-  float h = 1.2 + 3.6 * smoothstep(0.35, 0.95, r / front);
+  float h = 2.0 + 6.0 * smoothstep(0.30, 0.95, r / front);
   return min(h - (p.y - uGroundY), (front - r) * 0.35);
 }
 // ---- the trail
@@ -83,8 +83,8 @@ Hit smokeAt(vec3 p, bool fine){
   o.gap = -(s + amp);
   float ds = dustShape(p);
   if (ds > -2.0) {
-    float n = noise(vec3(p.xz - normalize(p.xz + 1e-3) * uAge * 5.0, p.y * 2.0 - uAge * 2.0).xzy / 34.0).r;
-    float dd = smoothstep(0.0, 2.2, ds + 3.0 * (n - 0.62)) * 0.085 * exp(-max(0.0, uAge - 5.0) / 9.0);
+    float n = noise(vec3(p.xz - normalize(p.xz + 1e-3) * uAge * 5.0, p.y * 1.4 - uAge * 2.0).xzy / 52.0).r;
+    float dd = smoothstep(-0.5, 5.0, ds + 4.5 * (n - 0.55)) * 0.075 * exp(-max(0.0, uAge - 5.0) / 9.0);
     o.dust = dd / (dd + o.dens + 1e-5); o.dens += dd;
   }
   o.gap = min(o.gap, -(ds + 2.0));
@@ -144,7 +144,8 @@ vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
   vec3 d = at - p; float l2 = dot(d, d); float l = sqrt(l2);
   vec3 L = light / (l2 + soft * soft);
   if (max(L.r, L.g) < 0.004) return vec3(0.0);
-  return L * shadow(p, d / l, min(h, l * 0.24));
+  float s = shadow(p, d / l, min(h, l * 0.24));
+  return L * s * mix(vec3(1.0, 0.72, 0.42), vec3(1.0), smoothstep(0.15, 0.95, s) * smoothstep(9.0 * soft, 1.5 * soft, l));
 }
 void main(){
   float z = texture2D(tDepth, vUv).r;
@@ -152,7 +153,8 @@ void main(){
   vec4 hit = uInvProj * vec4(vUv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); vec3 vh = hit.xyz / hit.w;
   float tmax = z >= 0.9999999 ? 1e5 : length(vh);
   vec3 ro = uCam - uBase, rd = normalize(mat3(uWorld) * normalize(vd));
-  float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  ivec2 px = ivec2(gl_FragCoord.xy) & 3; ivec2 px2 = px >> 1; px &= 1;
+  float ign = (float(((px.x ^ px.y) << 3) | (px.y << 2) | ((px2.x ^ px2.y) << 1) | px2.y) + 0.5) / 16.0;
   float t0 = 0.0, t1 = tmax;
 #ifdef VAPOUR
   { // a sphere round every vent's plume
@@ -201,7 +203,7 @@ void main(){
         float a = 1.0 - exp(-h.dens * dt);
         sum += T * a * light * tone; T *= 1.0 - a;
       } else if (h.gap > dt) dt = min(h.gap * 0.92 + base * 0.5, 80.0);
-      t += dt * (0.86 + 0.28 * ign);
+      t += dt;
     }
   }
   // Nothing leaves here as not-a-number: it would spread through the bloom.
