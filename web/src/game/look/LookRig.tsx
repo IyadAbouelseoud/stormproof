@@ -50,6 +50,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const built = useRef({ key: -1, busy: false, at: 0, first: 0 });
 
   useEffect(() => {
+    gl.debug.checkShaderErrors = import.meta.env.DEV; // asking the driver for its log makes every shader wait its turn
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = BasicShadowMap;
     gl.toneMapping = NoToneMapping;

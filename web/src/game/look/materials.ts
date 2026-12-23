@@ -5,7 +5,7 @@
 // UV1 in three groups; everything else is lit by the live lights and by the room captured at the bench.
 import {
   Color, DoubleSide, FrontSide, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NoColorSpace,
-  RepeatWrapping, ShaderChunk, Texture, TextureLoader, Vector3, type IUniform, type Material, type MeshPhysicalMaterialParameters, type Object3D,
+  RepeatWrapping, ShaderChunk, Texture, ImageBitmapLoader, Vector3, type IUniform, type Material, type MeshPhysicalMaterialParameters, type Object3D,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import library from '../../../../assets/materials/library.json';
@@ -37,15 +37,17 @@ const NORMAL_SCALE: Record<string, number> = { epoxy: 0.55, brushed: 0.55, machi
 const EMIT = { night: 0, lamp: 1, work: 2 } as const;
 
 // ---- textures ---------------------------------------------------------------------------------
-const loader = new TextureLoader();
+// Pictures are decoded away from the main thread: an <img> would be decoded at its first draw, all of them in one frame.
+const bitmap = (flip: boolean): ImageBitmapLoader => new ImageBitmapLoader().setOptions({ imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+const upright = bitmap(true);
+const asIs = bitmap(false);
 const images = new Map<string, { tex: Texture; ready: Promise<void> }>();
 function image(url: string): { tex: Texture; ready: Promise<void> } {
   let e = images.get(url);
   if (!e) {
-    let tex!: Texture;
-    const ready = new Promise<void>((res) => {
-      tex = loader.load(url, () => res(), undefined, () => { console.warn(`[look] texture missing: ${url}`); res(); });
-    });
+    const tex = new Texture();
+    tex.flipY = false; // the bitmap is turned already
+    const ready = upright.loadAsync(url).then((b) => { tex.image = b; tex.needsUpdate = true; }, () => { console.warn(`[look] texture missing: ${url}`); });
     tex.wrapS = tex.wrapT = RepeatWrapping;
     tex.colorSpace = NoColorSpace;
     tex.minFilter = LinearMipmapLinearFilter;
@@ -377,12 +379,14 @@ export function setMaterialQuality(q: Quality): void {
 
 /** Light maps are data: linear, no mipmaps, clamped. */
 export function loadLightMaps(id: string, url: (group: string) => string, range: { night: number; lamp: number; work: number }, box: boolean): Promise<LightMaps> {
-  const one = (g: string): Promise<Texture> => loader.loadAsync(url(g)).then((t) => {
+  const one = (g: string): Promise<Texture> => asIs.loadAsync(url(g)).then((b) => {
+    const t = new Texture(b);
     t.colorSpace = NoColorSpace;
     t.generateMipmaps = false;
     t.minFilter = t.magFilter = LinearFilter;
     t.flipY = false; // glTF UVs
     t.channel = 1;
+    t.needsUpdate = true;
     return t;
   });
   return Promise.all([one('night'), one('lamp'), one('work')]).then(([night, lamp, work]) => ({
