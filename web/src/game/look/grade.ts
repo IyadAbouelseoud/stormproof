@@ -36,7 +36,13 @@ float gradeHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( 
 void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {
   vec2 d = ( uv - 0.5 ) * vec2( min( aspect, 1.6 ), 1.0 );
   float v = 1.0 - uVignette * smoothstep( 0.12, 0.85, dot( d, d ) );
-  vec3 light = any( isnan( inputColor.rgb ) ) ? vec3( 0.0 ) : max( inputColor.rgb, 0.0 );
+  // A dot much brighter than all of its neighbours is a glint finer than a pixel: it would flicker, so it joins them.
+  vec3 raw = texture2D( inputBuffer, uv ).rgb;
+  const vec3 W = vec3( 0.2126, 0.7152, 0.0722 );
+  float now = dot( raw, W ), most = 0.0;
+  for ( int i = 0; i < 9; i ++ ) if ( i != 4 ) most = max( most, dot( texture2D( inputBuffer, uv + vec2( float( i % 3 ) - 1.0, float( i / 3 ) - 1.0 ) * texelSize ).rgb, W ) );
+  vec3 less = raw * ( 1.0 - min( 1.0, 1.15 * most / max( now, 1e-6 ) ) );
+  vec3 light = any( isnan( inputColor.rgb ) ) ? vec3( 0.0 ) : max( inputColor.rgb - less, 0.0 );
   vec3 c = gradeAgx( light * uBalance * uExposure * v );
   float n = gradeHash( uv * resolution + fract( time * 7.13 ) * 311.0 ) + gradeHash( uv * resolution + 71.7 + fract( time * 5.31 ) * 173.0 ) - 1.0;
   float l = dot( c, vec3( 0.3333 ) );
@@ -57,5 +63,7 @@ export class GradeEffect extends Effect {
   }
   /** White balance, as a camera would set it for the light of the room. */
   get balance(): Vector3 { return this.uniforms.get('uBalance')!.value as Vector3; }
+  /** Contrast and saturation of the film. */
+  get film(): Vector3 { return this.uniforms.get('uSaltPower')!.value as Vector3; }
   set exposure(v: number) { this.uniforms.get('uExposure')!.value = v; }
 }

@@ -16,8 +16,8 @@ import { Dust } from '../../look/Dust';
 import { look } from '../../look';
 import { hallNodes } from '../../places/Hall';
 import { PartObject, Satellite } from '../../satellite/Satellite';
-import { nextStep } from './corner';
-import { LOOSE, act, useCorner } from './store';
+import { nextStep, start, type Corner } from './corner';
+import { LOOSE, SLOTS, act, useCorner } from './store';
 
 const FIX = new Vector3(...SITE.fixture.center);
 /** Where the loose part lies if the hall has no tray for it. */
@@ -26,6 +26,8 @@ const TRAY = new Vector3(-1.62, 0.985, 0.16);
 const HOVER = 0.098;
 const LIFT = 0.1;
 const OPEN_SECONDS = 3.1;
+/** Seconds into part.latch at which it hits: it starts early so the hit lands as the part goes home. */
+const LATCH_HIT = 0.09;
 
 const play = (cue: string, gain = 1, at: Vector3 = FIX): void => audio.play(cue, { gain, at: at.toArray() });
 export const mayUse = (control: string): boolean => {
@@ -76,10 +78,14 @@ interface Hold {
   resting: boolean;
 }
 
-export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
+/** The title shows the satellite whole and asleep, whatever is still lying in the trays of the build. */
+const FINISHED: Corner = start([], SLOTS);
+
+export function BenchSet({ live, finished = false }: { live: boolean; finished?: boolean }): React.JSX.Element {
   const parts = useMission((s) => s.design.parts);
-  const ff = useMission((s) => s.design.formFactor);
-  const s = useCorner((c) => c.s);
+  const design = useMission((s) => s.design.formFactor);
+  const ff = finished ? '3U' : design;
+  const s = useCorner((c) => (finished ? FINISHED : c.s));
   // The part this bench is about: in the hand, on its way in, in the tray, or the last one fitted.
   const loose: PartSlot = s.seating ?? s.hand?.slot ?? s.tray[0] ?? s.fitted.at(-1) ?? 'camera';
   const me = useId();
@@ -254,7 +260,7 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
   useFrame((st, raw) => {
     if (!mine) return;
     const dt = Math.min(raw, 1 / 20);
-    const now = useCorner.getState().s;
+    const now = finished ? FINISHED : useCorner.getState().s;
     const calm = reducedMotion();
     const time = st.clock.elapsedTime;
 
@@ -332,7 +338,7 @@ export function BenchSet({ live }: { live: boolean }): React.JSX.Element {
       }
       if (t > T.resist) up = MathUtils.lerp(0.0014, 0, Math.min(1, (t - T.resist) / (T.snap - T.resist)));
       if (!seat.slid && t > T.align) { seat.slid = true; play('part.slide', 0.8); }
-      if (!seat.latched && t > T.resist - 0.05) { seat.latched = true; play('part.latch', 1); }
+      if (!seat.latched && t > T.snap - LATCH_HIT) { seat.latched = true; play('part.latch', 1); }
       w.goal.copy(w.mount).addScaledVector(w.out, up);
       const blend = calm ? 1 : MathUtils.smoothstep(t, 0, T.align + 0.1);
       hold.p.lerpVectors(seat.from, w.goal, blend);

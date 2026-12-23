@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import {
-  BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type PerspectiveCamera, type SpotLight,
+  BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type Mesh, type PerspectiveCamera, type SpotLight,
 } from 'three';
 import type { LightMood } from '../core/contracts';
 import { useSettings, type Quality } from '../state/settingsStore';
@@ -14,6 +14,7 @@ import { setMaterialQuality } from './materials';
 import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
+import { waiting } from './waiting';
 
 installShadows();
 
@@ -45,14 +46,19 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const shown = useRef(0);
   const room = useRef(1);
   const refl = useRef<Reflections | null>(null);
+  /** Shaders of everything on stage, built before they are drawn: for which set of meshes, whether it is going on, and since when. */
+  const built = useRef({ key: -1, busy: false, at: 0, first: 0 });
 
   useEffect(() => {
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = BasicShadowMap;
     gl.toneMapping = NoToneMapping;
     refl.current = new Reflections(gl);
+    scene.environment = refl.current.black;
+    built.current = { key: -1, busy: false, at: 0, first: 0 };
+    const done = waiting(gl.domElement);
     taken.current = 0; // after a context loss the room is taken again
-    return () => { refl.current?.dispose(); refl.current = null; scene.environment = null; };
+    return () => { done(); refl.current?.dispose(); refl.current = null; scene.environment = null; };
   }, [gl, scene]);
   useEffect(() => setMaterialQuality(quality), [quality]);
 
@@ -103,7 +109,11 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const snap = first.current;
     first.current = false;
     const to = (from: number, goal: number, s: number): number => (snap ? goal : ease(from, goal, s, dt));
-    g.x = to(g.x, def.groups[0], 1.0);
+    // While a scene holds the lamp down, the room is as dark as the dark mood says, by as much as the lamp is missing.
+    const D = MOODS.dark;
+    const dusk = look.lamp === null ? 0 : 1 - Math.min(1, look.lamp / 0.6);
+    const mix = (a: number, b: number): number => a + (b - a) * dusk;
+    g.x = look.lamp === null ? to(g.x, def.groups[0], 1.0) : mix(def.groups[0], D.groups[0]);
     g.y = look.lamp === null ? to(g.y, def.groups[1], 0.7) : look.lamp;
     g.z = to(g.z, def.groups[2], 0.9);
     // An eye closes down faster than it opens up.
@@ -133,7 +143,10 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const PANEL_CD = look.panelLight.cd;
     const site = !def.sun || mood === 'dawn';
     live(L, site ? LAMP_CD * g.y : 0, look.lampLight.color);
-    live(A, site ? PANEL_CD * g.z : 0, look.panelLight.color);
+    // Panel A is the moon while the panels are off.
+    const R = refl.current;
+    const moon = site && mood !== 'dawn' && !R?.busy ? look.moon.cd * Math.max(0, 1 - g.z * 10) : 0;
+    if (moon > 0) { place(A, look.moon.from, look.aim); live(A, moon, look.moon.color); } else live(A, site ? PANEL_CD * g.z : 0, look.panelLight.color);
     live(B, site ? PANEL_CD * g.z : 0, look.panelLight.color);
     fitSpot(L, 0.028, level.shadow);
     fitSpot(A, 0.22, Math.min(1024, level.shadow));
@@ -159,7 +172,26 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     // ---- reflections ----
     U.uPeak.value = 1e4;
     U.uRoomWork.value = 1;
-    const R = refl.current;
+    // Whatever is new on stage, and every new set of lights, needs shaders. They are built side by side in the driver
+    // while the last picture (or the black before the first) stands, instead of one by one in the middle of a frame.
+    let key = S.visible ? 0.5 : 0;
+    scene.traverse((o) => { if ((o as Mesh).isMesh) key += o.id * 1.618 + 1; });
+    const c = built.current;
+    if (!c.busy && key !== c.key) {
+      c.key = key;
+      const keep = gl.getRenderTarget();
+      const had = gl.info.programs?.length ?? 0;
+      gl.setRenderTarget(post.composer.inputBuffer); // shaders differ between a target and the screen
+      const job = gl.compileAsync(scene, camera);
+      gl.setRenderTarget(keep);
+      c.busy = (gl.info.programs?.length ?? 0) > had;
+      c.at = performance.now();
+      void job.catch(() => undefined).then(() => { c.busy = false; });
+    }
+    if (c.busy && performance.now() - c.at < 8000) return;
+    // Scenes without the hall have nobody to say that the room is in: they wait a moment and go on.
+    c.first ||= performance.now();
+    if (site && look.captured === 0 && look.captureWanted < 2 && performance.now() - c.first < 1500) return;
     if (R) {
       if (look.captureWanted !== taken.current && !R.busy && site) { taken.current = look.captureWanted; R.start(); }
       if (R.busy && site) {
@@ -185,15 +217,19 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     }
 
     // ---- draw ----
-    U.uPeak.value = 3.2 / look.now.exposure;
+    U.uPeak.value = 2.6 / look.now.exposure;
     room.current = to(room.current, def.room ?? 1, 0.9);
     U.uRoomWork.value = room.current;
     // Black until the room has been seen once: nothing may stand there without its reflections.
     shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + dt / 0.5) : 0;
     post.grade.exposure = look.now.exposure * shown.current * shown.current;
     const b = def.balance ?? ONE;
+    const db = D.balance ?? ONE;
     const w = post.grade.balance;
-    w.set(to(w.x, b[0], 0.9), to(w.y, b[1], 0.9), to(w.z, b[2], 0.9));
+    w.set(to(w.x, mix(b[0], db[0]), 0.5), to(w.y, mix(b[1], db[1]), 0.5), to(w.z, mix(b[2], db[2]), 0.5));
+    const film = post.grade.film;
+    film.y = to(film.y, mix(def.contrast ?? 1.18, D.contrast ?? 1.18), 0.5);
+    film.z = to(film.z, mix(def.saturation ?? 1.16, D.saturation ?? 1.16), 0.5);
     if (post.bloom) {
       post.bloom.intensity = def.bloom;
       // The threshold is a brightness on film, so it moves with the exposure.

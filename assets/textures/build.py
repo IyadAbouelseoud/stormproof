@@ -290,16 +290,18 @@ def epoxy(f: Field):
 
 def paint(f: Field):
     peel, cloud = f.noise(24, 150, 0.7), f.noise(1, 8, 1.2)
-    chips = rise(f.noise(5, 130, 1.15), 2.45, 2.6)
+    # Knocks come in a few clusters, not evenly: a wall of single specks reads as confetti.
+    knocked = rise(f.noise(1, 5, 0.6), 1.35, 1.9)
+    chips = rise(f.noise(5, 130, 1.15), 2.3, 2.6) * knocked
     halo = rise(gaussian_filter(chips, 5, mode="wrap"), 0.02, 0.5)
     runs = rise(f.noise(5, 260, 0.8, sy=0.05), 0.2, 2.2) * rise(f.noise(1, 6, 1.0), -0.6, 1.4)
     scr = f.marks(f.scratch(34, (0.02, 0.22), (0.5, 1.2), (0.15, 0.9)))
     grime = rise(f.noise(1, 24, 1.2), 0.2, 2.6)
     c = tint(0.5 + 0.02 * cloud, (grime * 0.30, (0.37, 0.35, 0.32)), (runs * 0.42, (0.33, 0.30, 0.26)),
-             (scr * 0.35, (0.70, 0.70, 0.70)), (halo * 0.30, (0.36, 0.29, 0.22)), (chips * 0.85, (0.30, 0.21, 0.15)))
+             (scr * 0.35, (0.70, 0.70, 0.70)), (halo * 0.22, (0.36, 0.29, 0.22)), (chips * 0.6, (0.30, 0.21, 0.15)))
     r = 0.5 + 0.07 * cloud + 0.10 * grime + 0.08 * runs + 0.24 * chips + 0.02 * peel - 0.05 * scr
     edge = gaussian_filter(chips, 0.8, mode="wrap")
-    return c, normal(peel * 0.5 - edge * 3.2 - scr * 0.6, 0.20), r
+    return c, normal(peel * 0.5 - edge * 2.0 - scr * 0.6, 0.20), r
 
 
 def paintworn(f: Field):

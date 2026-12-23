@@ -1,4 +1,6 @@
 {
+  "hangar.wait.files": "Opening the hangar: {n} of {of} files",
+  "hangar.wait.light": "Setting the light",
   "hangar.panel": "Work bench",
   "hangar.step.pick.label": "One part left",
   "hangar.step.pick.title": "{part}",

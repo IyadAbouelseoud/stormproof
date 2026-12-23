@@ -8,13 +8,32 @@ const only = (o.only ?? 'title,hangar').split(',');
 const link = `${o.link ? `&${o.link}` : ''}&quality=${o.q ?? 'high'}`;
 const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: w < 700 });
+// Counts what the page puts in textures and render targets, in bytes on the card (estimated from size and format).
+await p.addInitScript(() => {
+  const G = WebGL2RenderingContext.prototype; const size = new Map(); const bound = {}; let rb = null, unit = 0;
+  const B = { 0x8058: 4, 0x8C43: 4, 0x8C3A: 4, 0x8C3D: 4, 0x881A: 8, 0x8814: 16, 0x81A6: 4, 0x88F0: 4, 0x8CAC: 4, 0x8CAD: 8, 0x81A5: 2, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8 };
+  const wrap = (n, f) => { const o = G[n]; G[n] = function (...a) { const r = o.apply(this, a); try { f.call(this, ...a); } catch { /* only counting */ } return r; }; };
+  const add = (t, lv, fmt, w, h, d = 1) => { if (!t) return; const m = size.get(t) ?? new Map(); m.set(lv, w * h * d * (B[fmt] ?? 4)); size.set(t, m); };
+  const face = (t) => (t >= 0x8515 && t <= 0x851A ? 0x8513 : t);
+  wrap('activeTexture', (u) => { unit = u; });
+  wrap('bindTexture', (t, x) => { bound[`${unit}:${face(t)}`] = x; });
+  const cur = (t) => bound[`${unit}:${face(t)}`];
+  wrap('texStorage2D', (t, lv, f, w, h) => { let n = 0; for (let i = 0; i < lv; i++) n += Math.max(1, w >> i) * Math.max(1, h >> i); add(cur(t), 's', f, n, t === 0x8513 ? 6 : 1); });
+  wrap('texImage2D', (t, lv, f, ...r) => { if (r.length >= 6) add(cur(t), `${t}:${lv}`, f, r[0], r[1]); else add(cur(t), `${t}:${lv}`, f, r[2].width, r[2].height); });
+  wrap('deleteTexture', (x) => size.delete(x));
+  wrap('bindRenderbuffer', (t, x) => { rb = x; });
+  wrap('renderbufferStorage', (t, f, w, h) => add(rb, 0, f, w, h));
+  wrap('renderbufferStorageMultisample', (t, n, f, w, h) => add(rb, 0, f, w, h, Math.max(1, n)));
+  wrap('deleteRenderbuffer', (x) => size.delete(x));
+  window.__texMB = () => { let n = 0; for (const m of size.values()) for (const v of m.values()) n += v; return Math.round(n / 1048576); };
+});
 const seen = new Set();
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) { const t = `${m.text()} ${m.location().url}`.slice(0, 500); if (!seen.has(t)) { seen.add(t); console.log(m.type(), t); } } });
 p.on('pageerror', (e) => console.log('pageerror', String(e.stack).slice(0, 600)));
 const shot = (n) => p.screenshot({ path: `qa/play/shots/corner/${tag}${n}.jpg`, quality: 88, type: 'jpeg' });
 const measure = async (name) => console.log(name, await p.evaluate(() => new Promise((res) => {
   const { gl } = window.__three; const t = []; let last = performance.now(); gl.info.autoReset = false; let c = 0, n = 0;
-  const f = () => { const x = performance.now(); t.push(x - last); last = x; c = gl.info.render.calls; n = gl.info.render.triangles; gl.info.reset(); if (t.length < 120) requestAnimationFrame(f); else { t.sort((a, z) => a - z); const e = gl.getContext().getExtension('WEBGL_debug_renderer_info'); res(`${gl.getContext().getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 45)} p50 ${t[60].toFixed(1)} p95 ${t[114].toFixed(1)} calls ${c} tris ${n} tex ${gl.info.memory.textures} buf ${gl.domElement.width}x${gl.domElement.height}`); } };
+  const f = () => { const x = performance.now(); t.push(x - last); last = x; c = gl.info.render.calls; n = gl.info.render.triangles; gl.info.reset(); if (t.length < 120) requestAnimationFrame(f); else { t.sort((a, z) => a - z); const e = gl.getContext().getExtension('WEBGL_debug_renderer_info'); res(`${gl.getContext().getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 45)} p50 ${t[60].toFixed(1)} p95 ${t[114].toFixed(1)} calls ${c} tris ${n} tex ${gl.info.memory.textures} ${window.__texMB()} MB buf ${gl.domElement.width}x${gl.domElement.height}`); } };
   requestAnimationFrame(f);
 })));
 const state = () => p.evaluate(async () => { const l = (await import('/src/game/look/state.ts')).look; return JSON.stringify({ corner: (await import('/src/game/scenes/hangar/store.ts')).useCorner.getState().s, now: l.now, lamp: l.lamp, exp: l.exposure, cap: l.captured, bulb: l.bulb, aim: l.aim, cd: l.lampLight, pd: l.panelLight, panels: l.panels }); });

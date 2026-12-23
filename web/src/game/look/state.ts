@@ -38,13 +38,17 @@ export interface MoodDef {
   sun?: { color: string; intensity: number; from: [number, number, number]; size: number };
   sky?: { zenith: string; horizon: string; ground: string; intensity: number; glow?: string };
   bloom: number;
+  /** Colour strength and contrast of the film. Defaults 1.16 and 1.18. */
+  saturation?: number;
+  contrast?: number;
 }
 
 /** Hall numbers are tuned on the bench; pad and orbit are honest defaults the later lanes can start from. */
 export const MOODS: Record<LightMood, MoodDef> = {
-  dark: { groups: [1, 0, 0], exposure: 11, bloom: 0.25 },
-  lamp: { groups: [2.2, 1, 0], exposure: 2.5, bloom: 0.45, balance: [0.95, 1, 1.12] },
-  work: { groups: [1.5, 1.35, 0.7], room: 0.45, exposure: 2.1, bloom: 0.34, balance: [0.94, 1, 1.18] },
+  // Moonlight: the eye sees little colour in it, and the shadows are black.
+  dark: { groups: [1, 0, 0], exposure: 24, bloom: 0.25, balance: [1.25, 1, 0.8], saturation: 0.55, contrast: 1.4 },
+  lamp: { groups: [1.1, 1, 0], exposure: 2.5, bloom: 0.45, balance: [0.95, 1, 1.12] },
+  work: { groups: [0.8, 1.35, 0.7], room: 0.45, exposure: 2.1, bloom: 0.34, balance: [0.94, 1, 1.18] },
   control: { groups: [1, 0.6, 0], exposure: 2.4, bloom: 0.35 },
   dawn: {
     groups: [1, 0.3, 0], exposure: 1.25, bloom: 0.35,
@@ -84,6 +88,8 @@ interface Rig {
   /** Candela and linear colour of the bench lamp and of one tent panel, from hall.json, as baked. */
   lampLight: { cd: number; color: V3 };
   panelLight: { cd: number; color: V3 };
+  /** Moonlight from a high window behind the bench: a thin cold edge on what stands there. Candela; gone under the panels. */
+  moon: { cd: number; from: V3; color: V3 };
 }
 export const look: Rig = {
   lamp: null,
@@ -100,5 +106,6 @@ export const look: Rig = {
   still: false,
   lampLight: { cd: 2.2, color: [1, 0.66, 0.36] },
   panelLight: { cd: 7.2, color: [1, 0.87, 0.71] },
+  moon: { cd: 6, from: [-0.35, 2.3, -1.5], color: [0.78, 0.89, 1] },
 };
 export const captureRoom = (): void => { look.captureWanted++; };

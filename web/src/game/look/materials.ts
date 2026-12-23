@@ -21,15 +21,19 @@ const LIB: Record<string, Entry> = { ...(library.materials as unknown as Record<
 // In the hall's light a silicon cell at its measured albedo is a black tile; the blue people know is the thin-film
 // reflection, which needs a metal's tinted highlight.
 // The curtain is there to catch glints, not to hang as fog in front of the hall.
-LIB.vinyl_clear = { ...LIB.vinyl_clear!, color: '#9AA4A8', opacity: 0.05 };
+LIB.vinyl_clear = { ...LIB.vinyl_clear!, color: '#9AA4A8', opacity: 0.05, rough: 0.2 };
+// Seen through a barrel, coated glass is dark with one clean reflection, not milky.
+LIB.glass_clear = { ...LIB.glass_clear!, color: '#20262C', opacity: 0.06 };
 LIB.solar_cell = { ...LIB.solar_cell!, color: '#17275E', metal: 0.55, rough: 0.3 };
+// Aluminised film: a mirror under amber. The library's half-metal reads as orange paint in warm light.
+LIB.kapton_gold = { ...LIB.kapton_gold!, color: '#E3AE42', metal: 1, rough: 0.17 };
 export const MATERIAL_NAMES: readonly string[] = Object.keys(LIB);
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
 /** Sets that cover many square metres: mixed from shifted copies so no patch is ever seen twice in a row. */
 const LARGE = new Set(['epoxy', 'paint', 'concrete', 'sand', 'laminate', 'carpet']);
 const NO_ROUGH = new Set(['foam', 'cork', 'sand', 'carpet']);
-const NORMAL_SCALE: Record<string, number> = { epoxy: 0.55, brushed: 0.55, machined: 0.6, kapton: 1.15, vinyl: 1.0, anodised: 0.5, laminate: 0.45 };
+const NORMAL_SCALE: Record<string, number> = { epoxy: 0.55, brushed: 0.55, machined: 0.6, kapton: 1.15, vinyl: 0.5, anodised: 0.5, laminate: 0.45 };
 const EMIT = { night: 0, lamp: 1, work: 2 } as const;
 
 // ---- textures ---------------------------------------------------------------------------------
@@ -145,7 +149,12 @@ float roughnessFactor = roughness;
 const NORMAL = swapIn(ShaderChunk.normal_fragment_maps, /vec3 mapN = texture2D\( normalMap, vNormalMapUv \)\.xyz \* 2\.0 - 1\.0;/, `vec3 mapN = lkTex( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
   float lkLen = clamp( length( mapN ), 0.3, 1.0 );
   float lkVar = max( ( 1.0 - lkLen ) / lkLen - 0.012, 0.0 ) * normalScale.x * normalScale.x;
-  roughnessFactor = pow( clamp( pow4( roughnessFactor ) + 2.0 * lkVar, 0.0, 1.0 ), 0.25 );`);
+  roughnessFactor = pow( clamp( pow4( roughnessFactor ) + 2.0 * lkVar, 0.0, 1.0 ), 0.25 );`) + /* glsl */ `
+#ifdef LK_FINE
+  // Edges and screw heads shrink below a pixel with distance; what they would sparkle becomes a soft sheen.
+  roughnessFactor = max( roughnessFactor, LK_FINE * smoothstep( 0.00025, 0.0011, length( fwidth( vViewPosition ) ) ) );
+#endif
+`;
 
 const ENV = swapIn(swapIn(ShaderChunk.envmap_physical_pars_fragment, 'vec4 envMapColor = textureLod( envMap, envMapRotation * worldNormal, ENVMAP_MAX_LOD );', `vec4 envMapColor = vec4( uGroups.x * textureLod( envMap, worldNormal, ENVMAP_MAX_LOD ).rgb
         + ( uGroups.y * textureLod( uEnvLamp, worldNormal, ENVMAP_MAX_LOD ).rgb + ( uGroups.z > 0.001 ? uGroups.z * textureLod( uEnvWorkSoft, worldNormal, ENVMAP_MAX_LOD ).rgb : vec3( 0.0 ) ) ) * uProbe.w, 1.0 );`), 'vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );', `
@@ -313,6 +322,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
     if (v.light.box) defines.LK_BOX = 1;
   }
   if (v.heat) defines.LK_HEAT = 1;
+  if (!v.light && !glass) defines.LK_FINE = name === 'kapton_gold' ? '0.27' : name === 'alu_brushed' ? '0.45' : d.metal && d.metal > 0.5 ? '0.5' : '0.3';
   m.defines = defines;
   m.onBeforeCompile = (s) => patch(s, v);
   m.customProgramCacheKey = () => `lk:${v.ao ? 1 : 0}${v.light ? 1 : 0}${v.heat ? 1 : 0}`;

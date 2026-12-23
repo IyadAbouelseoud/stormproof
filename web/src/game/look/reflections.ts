@@ -25,11 +25,22 @@ export class Reflections {
   private skyKey = '';
   readonly room: Partial<RoomProbe> = {};
   sky: Texture | null = null;
+  /** Stands in for the room until it has been seen. Same size as the real ones, so shaders are built once. */
+  readonly black: Texture;
+  private blackTarget: WebGLRenderTarget;
 
   constructor(private gl: WebGLRenderer, size = 256) {
     this.pmrem = new PMREMGenerator(gl);
     this.cube = new WebGLCubeRenderTarget(size, { type: HalfFloatType, generateMipmaps: true });
     this.cam = new CubeCamera(0.24, 60, this.cube);
+    const color = new Color();
+    const alpha = gl.getClearAlpha();
+    gl.getClearColor(color);
+    gl.setClearColor(0x000000, 1);
+    this.cube.clear(gl, true, true, false);
+    gl.setClearColor(color, alpha);
+    this.blackTarget = this.pmrem.fromCubemap(this.cube.texture);
+    this.black = this.blackTarget.texture;
   }
   start(): void { this.next = 0; }
   get busy(): boolean { return this.next < SHOTS.length; }
@@ -47,7 +58,7 @@ export class Reflections {
     U.uGroups.value.set(...shot.groups);
     U.uGlow.value.set(...shot.glow);
     U.uProbe.value.w = 0;
-    scene.environment = null;
+    scene.environment = this.black;
     this.gl.autoClear = true;
     const back = lit(shot.groups);
     this.cam.position.set(U.uProbe.value.x, U.uProbe.value.y, U.uProbe.value.z);
@@ -102,6 +113,7 @@ export class Reflections {
 
   dispose(): void {
     for (const t of Object.values(this.targets)) t?.dispose();
+    this.blackTarget.dispose();
     this.cube.dispose();
     this.pmrem.dispose();
     U.uEnvLamp.value = U.uEnvWork.value = U.uEnvWorkSoft.value = null;

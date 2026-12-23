@@ -8,7 +8,7 @@ const faults = [];
 async function open(link, opts = {}) {
   const c = await b.newContext({ viewport: { width: 900, height: 620 }, ...opts });
   const p = await c.newPage();
-  p.on('pageerror', (e) => faults.push(String(e).slice(0, 200)));
+  p.on('pageerror', (e) => faults.push(String(e.stack).slice(0, 900)));
   await p.goto(`http://localhost:3000/#scene=hangar&quality=low&${link}`);
   p.s = () => p.evaluate(async () => (await import('/src/game/scenes/hangar/store.ts')).useCorner.getState().s);
   p.till = async (what, f, ms = 25000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await p.s().catch(() => null); if (s && f(s)) return s; await p.waitForTimeout(40); } throw new Error(`${what}: ${JSON.stringify(s)}`); };

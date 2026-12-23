@@ -1,4 +1,6 @@
 {
+  "hangar.wait.files": "نفتح الحظيرة: {n} من {of} ملفًا",
+  "hangar.wait.light": "نضبط الإضاءة",
   "hangar.panel": "طاولة العمل",
   "hangar.step.pick.label": "بقي مكوّن واحد",
   "hangar.step.pick.title": "{part}",

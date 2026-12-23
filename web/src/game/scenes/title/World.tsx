@@ -10,7 +10,7 @@ import { BenchSet } from '../hangar/Bench';
 import { dressBench } from '../hangar/store';
 
 /** Seconds of darkness once the room is there, before the switch. */
-const DARK = 1.3;
+const DARK = 1.2;
 /** The lamp comes on once per visit; later the title is simply lit. */
 let lit = false;
 
@@ -24,7 +24,8 @@ export function filament(t: number): number {
 export function TitleWorld(): React.JSX.Element {
   const built = useGame((s) => s.built);
   useEffect(() => dressBench(built), [built]);
-  const t = useRef(0);
+  /** Clock time at which the room could first be seen. Not a sum of frames: a slow machine gets its lamp just as soon. */
+  const from = useRef(0);
   const clicked = useRef(false);
   const hum = useRef<(() => void) | null>(null);
   useEffect(() => {
@@ -35,14 +36,14 @@ export function TitleWorld(): React.JSX.Element {
     const h = hum;
     return () => { look.lamp = null; look.exposure = 1; h.current?.(); h.current = null; };
   }, []);
-  useFrame((_, dt) => {
+  useFrame(() => {
     if (lit) {
       hum.current ??= audio.loop('lamp.hum', { at: look.bulb, gain: 0.25, fade: 2 });
       return;
     }
     if (!hallReady.bench || look.captured === 0) return;
-    t.current += Math.min(dt, 0.05);
-    const on = t.current - DARK;
+    from.current ||= performance.now();
+    const on = (performance.now() - from.current) / 1000 - DARK;
     if (on < 0) return;
     if (!clicked.current) {
       clicked.current = true;
@@ -53,5 +54,5 @@ export function TitleWorld(): React.JSX.Element {
     look.lamp = filament(on - 0.05);
     if (on > 2) { lit = true; look.lamp = null; }
   });
-  return <BenchSet live={false} />;
+  return <BenchSet live={false} finished />;
 }
