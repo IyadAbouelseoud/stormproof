@@ -63,6 +63,8 @@ class CameraDirector implements Rig {
   readonly position = new Vector3(3, 2, 5);
   readonly quaternion = facing(new Vector3(3, 2, 5), new Vector3(0, 1, 0));
   distance = 6;
+  /** Axes the poses are given in, when the subject travels through the scene (the orbit seen from outside). */
+  frame: { p: Vector3; q: Quaternion } | null = null;
 
   get moving(): boolean { return this.move !== null; }
 
@@ -176,6 +178,7 @@ class CameraDirector implements Rig {
       p.add(new Vector3(n(3), n(4), 0).multiplyScalar(a * 0.012 * Math.min(this.distance, 20)).applyQuaternion(q));
       this.trauma = Math.max(0, this.trauma - dt * 0.9);
     }
+    if (this.frame) { p.applyQuaternion(this.frame.q).add(this.frame.p); q.premultiply(this.frame.q); }
     cam.fov = f.fov;
     cam.near = MathUtils.clamp(this.distance * 0.02, 0.015, 2);
     cam.far = 60000;

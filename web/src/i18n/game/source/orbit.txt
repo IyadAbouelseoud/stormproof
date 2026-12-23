@@ -1,7 +1,6 @@
 ops.ready_title | It is yours now | القمر بين يديك
 ops.back_title | It is still up there | ما زال هناك
 ops.back_body | You left on day {day}. The clock waited. | غادرت في اليوم {day}، وانتظرتك الساعة.
-ops.ghost_is | The pale one flies where the 2019 forecast said you would be. Watch the gap. | القمر الباهت يحلّق حيث توقّعت حسابات 2019 أن تكون. راقب المسافة بينكما.
 ops.start | Start the clock | شغّل الساعة
 ops.play | Run the clock | شغّل الساعة
 ops.pause | Stop the clock | أوقف الساعة
@@ -9,15 +8,12 @@ ops.carry_on | Carry on | تابع
 ops.speed | Speed | السرعة
 ops.rate | {x} d/s | {x} يوم/ث
 ops.day | Day {day} | اليوم {day}
-ops.home | Strips home: {n} | أشرطة وصلت: {n}
 ops.home_of | {n} strips, {stars} of {max} stars | الأشرطة {n}، والنجوم {stars} من {max}
 ops.no_reading | Not recorded | غير مرصود
 ops.track | Day {day}. The forecast promised {plan:day}. | اليوم {day}. وعدت التوقعات بـ{plan:day}.
 ops.promised | Promised: {days:day} | الموعود: {days:day}
 ops.promised_least | Promised: at least {days:day} | الموعود: {days:day} على الأقل
 ops.every_storm | Stop at every strong storm | توقف عند كل عاصفة قوية
-ops.view_note | One turn round the Earth is shown in {s} seconds. The gap to the pale satellite is not to scale. | تُعرض الدورة حول الأرض في {s} ثانية. والمسافة إلى القمر الباهت ليست بمقياسها الحقيقي.
-cadet.ops.view_note | The gap to the pale satellite is drawn smaller than it is. | المسافة إلى القمر الباهت مرسومة أصغر من حقيقتها.
 height.fine | {x} km up, as planned | على ارتفاع {x} كم كما خُطط
 height.lower | {x} km up, lower than planned | على ارتفاع {x} كم، أدنى من الخطة
 height.higher | {x} km up, higher than planned | على ارتفاع {x} كم، أعلى من الخطة
@@ -41,8 +37,6 @@ note.contact | Counted pass by pass. The build gauge uses a simple average. | م
 term.orbits | Turns round the Earth | الدورات حول الأرض
 order.n | Photo order {n} of {of} | طلب التصوير {n} من {of}
 order.flood | The flood | الفيضان
-order.home | Order complete: {n} of {of} strips | اكتمل الطلب: {n} من {of} أشرطة
-order.picture | The same place, seen by NASA on {date}. | المكان نفسه كما رصدته NASA في {date}.
 order.stars | Stars: {n} | النجوم: {n}
 strip.due | To be taken | لم يُلتقط بعد
 strip.on-board | On board | على متن القمر
@@ -51,16 +45,11 @@ strip.lost | Lost in a storm | فُقد في عاصفة
 strip.missed | Missed | فات
 strip.never | Not reached | لم نصل إليه
 strip.taken | Strip {n} of {of} is on board | الشريط {n} من {of} على متن القمر
-strip.ask | Strips on board: {board}. The next pass is in {days:day}. | الأشرطة على متن القمر: {board}. المرور التالي بعد {days:day}.
-strip.ask_last | Strips on board: {board}. There is no pass left to wait for in this order. | الأشرطة على متن القمر: {board}. لا مرور آخر ننتظره في هذا الطلب.
 strip.choose | Hold or send? | انتظار أم إرسال؟
 strip.send | Send now | أرسل الآن
-strip.send_body | Safe on the ground today, and the order closes with what it has. | تصل إلى الأرض اليوم، ويُغلق الطلب بما فيه.
 strip.hold | Hold for the next one | انتظر الشريط التالي
-strip.hold_body | Fill the order. A storm on the way can wipe everything on board. | أكمل الطلب. لكن عاصفة في الطريق قد تمحو كل ما على متن القمر.
 storm.standing | If a storm hits | إذا ضربت عاصفة
 storm.standing_why | The satellite follows this order when nothing is at stake. When a photo is at risk, you will be asked. | يتبع القمر هذا الأمر حين لا يكون هناك ما يُخسر. وإن تعرّضت صورة للخطر سنسألك.
-storm.title | A storm from the Sun | عاصفة من الشمس
 storm.kp | Kp {kp} | Kp {kp}
 storm.stake_both | Strips on board: {n}. And today there is a pass over the target. | الأشرطة على متن القمر: {n}. واليوم يمر القمر فوق الهدف.
 storm.stake_board | Strips on board: {n}. They could be lost. | الأشرطة على متن القمر: {n}. وقد تُفقد.
@@ -68,41 +57,122 @@ storm.stake_pass | Today there is a pass over the target. | اليوم يمر ا
 storm.stake_none | Nothing on board to lose. | لا شيء على متن القمر لنخسره.
 storm.choose | What do we do? | ماذا نفعل؟
 storm.ride_out | Keep working | واصل العمل
-storm.ride_out_desc | Take today's photo. A {pct}% chance that the computer resets and the memory is wiped. | التقط صورة اليوم. احتمال {pct}٪ أن يُعاد تشغيل الحاسوب وتُمحى الذاكرة.
 storm.safe_mode | Safe mode | الوضع الآمن
-storm.safe_mode_desc | Shut down for the day. The strips are safe. No photo today. | أطفئ القمر لهذا اليوم. الأشرطة في أمان، ولا صورة اليوم.
 storm.ride | Keep working | واصل
 storm.safe | Safe mode | آمن
 storm.was_safe | Safe through the storm | مرت العاصفة بسلام
-storm.was_safe.body | It slept through it. The strips are still on board. | نام القمر حتى مرت. الأشرطة ما زالت على متنه.
 storm.was_fine | It held | صمد القمر
 storm.was_fine.body | Nothing broke, and the work went on. | لم يتعطل شيء واستمر العمل.
 storm.was_reset | The computer reset | أُعيد تشغيل الحاسوب
 storm.was_reset.body | It came back. There was nothing in memory to lose. | عاد إلى العمل، ولم يكن في الذاكرة ما يُفقد.
 storm.was_reset_lost | The computer reset. Strips lost: {n} | أُعيد تشغيل الحاسوب. الأشرطة المفقودة: {n}
 storm.was_reset_lost.body | It came back, but the memory was wiped. | عاد إلى العمل، لكن الذاكرة مُحيت.
-storm.sinks | Altitude {a} km on the day, {b} km two days later. | الارتفاع {a} كم في ذلك اليوم، و{b} كم بعد يومين.
-storm.passing | Storm, Kp {kp}. | عاصفة، Kp {kp}.
 storm.passing_safe | Safe mode, by your order. | الوضع الآمن حسب أمرك.
 storm.passing_ride | It kept working, by your order. | واصل العمل حسب أمرك.
 storm.passing_reset | The computer reset. Nothing was on board. | أُعيد تشغيل الحاسوب، ولم يكن على متنه شيء.
 flood.day | It is raining on Jeddah | المطر يهطل على جدة
-flood.day_body | You are up there on the day. The first pass over the city comes next. | أنت هناك في هذا اليوم. المرور الأول فوق المدينة هو التالي.
 flood.day_none | You are up there on the day, but no pass over the city came in time. | أنت هناك في هذا اليوم، لكن لم يأتِ مرور فوق المدينة في الوقت المناسب.
 flood.seen | A useful picture | صورة مفيدة
 flood.not_seen | Nothing to see | لا شيء يُرى
-flood.rain_alt | Satellite rain map of the Jeddah coast, {date} | خريطة أمطار بالأقمار الصناعية لساحل جدة، {date}
 flood.photo_alt | NASA satellite picture of the Jeddah coast, {date} | صورة من أقمار NASA لساحل جدة، {date}
-flood.rain_caption | Rain measured from space, {date}. | الأمطار كما قيست من الفضاء، {date}.
-flood.photo_caption | What NASA's own satellite saw on {date}. | ما رصده قمر NASA نفسه في {date}.
-flood.radar_note | A radar picture would go here. We have no real one of that day to show. | هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم.
-end.falling | It is coming down. | إنه يسقط.
 end.fell | It is gone | انتهت الرحلة
 end.fell_body | It burned up in the air after {days:day}. | احترق في الهواء بعد {days:day}.
 end.record | The record ends here | هنا ينتهي السجل
 end.alive_body | Day {days}, and it is still up. NASA's forecast says it falls about {date}. | اليوم {days} وما زال في المدار. تقول توقعات NASA إنه سيسقط نحو {date}.
 end.long_body | Day {days}, and it is still up. The forecast gives it at least {years:year}. | اليوم {days} وما زال في المدار. تمنحه التوقعات {years:year} على الأقل.
 end.debrief | See what happened | انظر ماذا حدث
-radio.sending | Sending to the ground. | نرسل إلى الأرض.
-radio.holding | Holding for the next pass. | ننتظر المرور التالي.
-radio.falling | The air is getting thick. It is heating up. | الهواء يزداد كثافة، والحرارة ترتفع.
+ops.home | Strips home: {n} | أشرطة وصلت: {n}
+ops.more | More readings | قراءات أخرى
+ops.ghost_is | The pale satellite flies where the 2019 forecast said you would be. Keep an eye on it. | القمر الباهت يحلّق حيث توقّعت حسابات 2019 أن تكون. راقبه.
+ops.view_note | One turn round the Earth is shown in {s} seconds or less. From outside, the satellite is drawn far larger than life. The gap to the forecast is never to scale: read the number. | تُعرض الدورة حول الأرض في {s} ثانية أو أقل. ومن الخارج يُرسم القمر أكبر بكثير من حقيقته. والمسافة إلى التوقعات ليست بمقياسها أبدًا: اقرأ الرقم.
+cadet.ops.view_note | The gap to the pale satellite is not drawn to scale. | المسافة إلى القمر الباهت ليست مرسومة بمقياسها.
+view.label | Ways to look | طرق النظر
+view.near | Beside the satellite | بجانب القمر
+view.outside | The orbit from outside | المدار من الخارج
+view.down | Straight down | إلى الأسفل مباشرة
+gap.label_below | below the forecast | أدنى من التوقعات
+gap.label_above | above the forecast | أعلى من التوقعات
+gap.not_scale | Gap not to scale | المسافة ليست بمقياسها
+sun.now | The Sun | الشمس
+sun.predicted | Forecast Sun | شمس متوقعة
+sun.today | Seen today | رُصدت اليوم
+sun.age | {days:day} old | قبل {days:day}
+sun.title | The Sun, as NASA saw it | الشمس كما رصدتها NASA
+sun.alt | NASA picture of the Sun, {date} | صورة من NASA للشمس، {date}
+sun.how | Seen in ultraviolet light. The bright patches are strong magnetic fields. Storms start there. | صورة بالأشعة فوق البنفسجية. البقع الساطعة مجالات مغناطيسية قوية، ومنها تبدأ العواصف.
+sun.forecast_why | No measurements from here on. The readings are NASA's forecast, and this is the last picture. | لا قياسات بعد هذا اليوم. القراءات من توقعات NASA، وهذه آخر صورة.
+finder.strip | Photo order {order}, strip {n} of {of} | طلب التصوير {order}، الشريط {n} من {of}
+finder.flood | A pass over Jeddah | مرور فوق جدة
+finder.coming | The target is coming over the horizon. | الهدف يظهر فوق الأفق.
+finder.frame | The ground moves at its true speed. | الأرض تتحرك بسرعتها الحقيقية.
+finder.radar | The radar is ready. It works through cloud and at night. | الرادار جاهز. يعمل عبر السحب وفي الليل.
+finder.centre | Dead centre. | في المنتصف تمامًا.
+finder.taken | Got it. | تم الالتقاط.
+finder.itself | The satellite took it by itself. | التقطه القمر بنفسه.
+finder.take | Take the strip | التقط الشريط
+finder.press | Take it when the target is in the frame. | التقطه حين يدخل الهدف الإطار.
+finder.press.touch | Tap when the target is in the frame. | المس الزر حين يدخل الهدف الإطار.
+finder.press.keyboard | Press Space when the target is in the frame. | اضغط المسافة حين يدخل الهدف الإطار.
+finder.no_hurry | No hurry. It holds on the target. | لا داعي للعجلة. القمر ثابت على الهدف.
+finder.picture | The ground here: NASA picture from {date}. | الأرض هنا: صورة من NASA بتاريخ {date}.
+finder.picture_radar | For finding your way: NASA camera picture from {date}. Radar draws its own. | لتحديد المكان: صورة كاميرا من NASA بتاريخ {date}. الرادار يرسم صورته الخاصة.
+order.full | All {of} strips home | وصلت الأشرطة الـ{of} كلها
+order.part | {n} of {of} strips home | وصل {n} من {of} أشرطة
+order.none | Nothing came home from this order | لم يصل شيء من هذا الطلب
+order.storm_cost | The storm of {date} cost strips: {n}. | أشرطة ضاعت بسبب عاصفة {date}: {n}.
+order.picture | Shown with NASA's picture of this place from {date}. | معروض بصورة NASA لهذا المكان بتاريخ {date}.
+strip.ask | Two strips to go. The next pass is in {days:day}. | بقي شريطان. المرور التالي بعد {days:day}.
+strip.ask_one | One strip to go, and the photo is whole. The next pass is in {days:day}. | بقي شريط واحد وتكتمل الصورة. المرور التالي بعد {days:day}.
+strip.ask_last | No pass left in this order. Send what you have: {board}. | لا مرور آخر في هذا الطلب. أرسل ما لديك: {board}.
+strip.send_body | On the ground today. The order closes, holes and all. | يصل إلى الأرض اليوم، ويُغلق الطلب بما فيه من نقص.
+strip.hold_body | Keep going for the whole photo. Until then a storm can wipe what is on board. | واصل حتى تكتمل الصورة. وحتى ذلك الحين قد تمحو عاصفة ما على متن القمر.
+storm.title | Geomagnetic storm | عاصفة جيومغناطيسية
+cadet.storm.title | A storm in Earth's magnetic field | عاصفة في المجال المغناطيسي للأرض
+storm.ride_out_desc | Stay switched on. A {pct}% chance that the computer resets and wipes the memory. | يبقى القمر يعمل. احتمال {pct}٪ أن يُعاد تشغيل الحاسوب وتُمحى الذاكرة.
+storm.ride_out_pass | Take today's strip. A {pct}% chance that the computer resets and wipes the memory. | التقط شريط اليوم. احتمال {pct}٪ أن يُعاد تشغيل الحاسوب وتُمحى الذاكرة.
+storm.safe_mode_desc | Shut down for the day. What is on board is safe. | أطفئ القمر لهذا اليوم. ما على متنه في أمان.
+storm.safe_mode_pass | Shut down for the day. What is on board is safe. Today's strip is gone for good. | أطفئ القمر لهذا اليوم. ما على متنه في أمان، لكن شريط اليوم يضيع نهائيًا.
+storm.was_safe.body | It slept through it. What was on board is still there. | نام القمر حتى مرت. وما كان على متنه ما زال موجودًا.
+storm.was_safe.body_none | It slept through it and is back at work. | نام القمر حتى مرت، ثم عاد إلى العمل.
+storm.bill_days | Work lost | أيام العمل المفقودة
+storm.bill_day_off | One day | يوم واحد
+storm.bill_none | None | لا شيء
+storm.bill_strips | Strips lost | الأشرطة المفقودة
+storm.bill_wiped | {n}, wiped | {n}، مُحيت
+storm.bill_missed | 1, not taken | 1، لم يُلتقط
+storm.bill_height | Altitude, two days on | الارتفاع بعد يومين
+storm.sinks | −{x} km | −{x} كم
+storm.passing | Geomagnetic storm, Kp {kp}. | عاصفة جيومغناطيسية، Kp {kp}.
+cadet.storm.passing | A storm in Earth's magnetic field. | عاصفة في المجال المغناطيسي للأرض.
+flood.countdown | {days:day} | {days:day}
+flood.countdown_to | to {date} | حتى {date}
+flood.rain_caption | NASA's rain estimate, {date}. Black means none. | تقدير NASA للأمطار، {date}. الأسود يعني لا مطر.
+flood.photo_caption | What NASA's Terra satellite saw on {date}. | ما رصده القمر Terra التابع لـNASA في {date}.
+flood.photo_radar | What a camera saw that day: NASA's Terra, {date}. | ما رأته الكاميرا في ذلك اليوم: القمر Terra التابع لـNASA، {date}.
+flood.radar_note | The radar picture would go here. We have no real one of that day, so we show none. | هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم، لذلك لا نعرض أي صورة.
+flood.day_body | You are up there on the day. Your first pass over the city comes next. | أنت هناك في هذا اليوم. مرورك الأول فوق المدينة هو التالي.
+end.still_up | The measurements stop here. The satellite does not. | تتوقف القياسات هنا، أما القمر فلا.
+end.call_1 | {x} km. Still sending. | {x} كم. ما زلت أرسل.
+end.call_2 | The panels are shaking. Temperature is up on every side. | الألواح تهتز. الحرارة ترتفع من كل جانب.
+end.call_3 | One wing is gone. Battery is holding. I can still hear y | فقدت جناحًا. البطارية صامدة. ما زلت أسمع صو
+end.no_signal | No signal | لا إشارة
+radio.sending | Sending it down now. | نرسلها إلى الأرض الآن.
+radio.holding | Holding. It stays on board until the next pass. | ننتظر. تبقى على متن القمر حتى المرور التالي.
+radio.falling | It is getting thick down here. The frame is warming up. | الهواء يزداد كثافة، والهيكل بدأ يسخن.
+radio.record_ends | That was the last measured day. From here the Sun is a forecast. | كان ذلك آخر يوم مقيس. من هنا الشمس مجرد توقعات.
+radio.storm | Kp {kp} and climb... losing y... say again, we are los... | المؤشر Kp {kp} ويرتف... أفقد الإشا... أعد، نحن نفق...
+cadet.radio.storm | Big storm coming thr... losing y... say again, we are los... | عاصفة قوية تصل الآ... أفقد الإشا... أعد، نحن نفق...
+radio.riding | Staying on. Hold tight. | نبقى في العمل. تماسكوا.
+radio.going_safe | Going to safe mode. Back in a day. | ننتقل إلى الوضع الآمن. نعود بعد يوم.
+ev.gap | We are {x} km below the line the forecast drew. | نحن أدنى من خط التوقعات بـ{x} كم.
+ev.gap_over | We are {x} km above the line the forecast drew. The Sun has been kind so far. | نحن أعلى من خط التوقعات بـ{x} كم. الشمس رحيمة بنا حتى الآن.
+ev.height | Passing {x} km on the way down. | نمر بارتفاع {x} كم في طريق الهبوط.
+ev.sun_high | Strongest Sun since we launched. F10.7 is {x}. | أقوى نشاط للشمس منذ الإطلاق. F10.7 يساوي {x}.
+cadet.ev.sun_high | The Sun is the busiest it has been since we launched. | الشمس في أقصى نشاط لها منذ الإطلاق.
+ev.year | {years:year} in orbit today. | مرّت {years:year} في المدار اليوم.
+ev.turns | About {n} turns round the Earth so far. | نحو {n} دورة حول الأرض حتى الآن.
+ev.promise | Today is the day the forecast said we would fall. Still here. | اليوم هو الموعد الذي توقعوا فيه سقوطنا. وما زلنا هنا.
+ev.order | New photo order: {n} of {of}. Three strips again. | طلب تصوير جديد: {n} من {of}. ثلاثة أشرطة مرة أخرى.
+ev.sun | New picture of the Sun is in. F10.7 is {x}. | وصلت صورة جديدة للشمس. F10.7 يساوي {x}.
+cadet.ev.sun | A new picture of the Sun is in. Have a look. | وصلت صورة جديدة للشمس. ألقِ نظرة.
+ev.quiet | All quiet. Altitude {x} km. | كل شيء هادئ. الارتفاع {x} كم.

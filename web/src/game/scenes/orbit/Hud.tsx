@@ -1,6 +1,6 @@
-// Mission control over the picture. Cadet: the day, the height, the pictures. Engineer: the telemetry.
+// Mission control over the picture. Cadet: the day, the height, the photo being filled, the Sun. Engineer: the telemetry.
 // Along the bottom, time. When something needs the player, one card with the choice and what hangs on it.
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { CONSTANTS, orbitPhysics } from '../../../engineAdapter';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
@@ -8,7 +8,7 @@ import { BASE_RATE, SPEEDS, flightClock, useClock } from '../../core/clock';
 import type { StormPolicy, StripAction } from '../../core/contracts';
 import { useCrew } from '../../core/crew';
 import { director, useDirector } from '../../core/director';
-import { floodPicture, pictureFor, rainOn } from '../../core/dressing';
+import { dressingOf, floodPicture, orderPicture } from '../../core/dressing';
 import { useKeys } from '../../core/input';
 import { lastDay, setStandingOrder, useGame } from '../../core/mission';
 import { useReducedMotion } from '../../core/settings';
@@ -16,62 +16,72 @@ import { skyAt } from '../../core/sky';
 import { useText } from '../../core/text';
 import { WhoseCall, Button, Choice, Dock, Foot, HudLayer, Icon, Panel, Prompt, Readout, Segmented, Switch, Tag, VotePanel, Warning, type Tone } from '../../hud';
 import { TURN_SECONDS } from '../../sky/orbitView';
-import { answerStorm, answerStrip, askCrew, carryOn, eventDay, finish, fly, homeSoFar, operations, orderNow, setEveryStorm, starsSoFar, stripNow, useOps, type Order, type StripShown } from './ops';
+import { answerStorm, answerStrip, askCrew, carryOn, daysToEvent, eventDay, faster, fell, finish, fly, homeSoFar, operations, orderNow, passOf, setEveryStorm, starsSoFar, stormCost, stripNow, stripOf, useOps, FALL_SECONDS } from './ops';
+import { Finder, GapLabel, Photo, RainHours, SunButton, ViewKeys, site } from './parts';
+import { useViews, viewFor } from './views';
 import './orbit.css';
-
-const STRIP_ICON: Record<StripShown, string> = { due: 'clock', 'on-board': 'hold', home: 'ok', lost: 'fail', missed: 'close', never: 'close' };
-function Strips({ order, day, asking }: { order: Order; day: number; asking: string | null }): React.JSX.Element {
-  const { t } = useText();
-  const o = operations()!;
-  return (
-    <ul className="sp-strips">
-      {order.strips.map((s) => {
-        const st = stripNow(s, day, o, asking);
-        return <li key={s.id} data-state={st}><Icon name={STRIP_ICON[st]} size={16} /><span>{t(`strip.${st}`)}</span></li>;
-      })}
-    </ul>
-  );
-}
 
 function Telemetry(): React.JSX.Element {
   const tx = useText();
   const { t, num, cadet } = tx;
   const day = useClock((s) => Math.floor(s.day));
   const flight = useMission((s) => s.flight)!;
-  const { mode, stop } = useOps();
   const s = useMemo(() => skyAt(flight, day), [flight, day]);
   const o = operations();
   const gap = s.ghostAltitudeKm === null ? null : s.ghostAltitudeKm - s.altitudeKm;
-  const state = s.altitudeKm < 250 ? 'danger' : gap !== null && gap > 4 ? 'lower' : gap !== null && gap < -4 ? 'higher' : 'fine';
+  const state = s.altitudeKm < 250 ? 'danger' : gap !== null && gap > 8 ? 'lower' : gap !== null && gap < -8 ? 'higher' : 'fine';
   const tone: Tone = state === 'danger' ? 'bad' : state === 'lower' ? 'warn' : 'plain';
-  const asking = stop?.kind === 'storm' && mode === 'stopped' ? stop.id : null;
   const order = o && orderNow(o, day);
   const d = flight.truth.timeline[Math.min(day, flight.truth.timeline.length - 1)]!;
+  const left = daysToEvent(day);
   return (
     <div className="sp-tele">
       <Panel kind="glass" testId="telemetry">
         <p className="sp-tele__day"><span className="sp-num">{t('ops.day', { day: num(day) })}</span> <small>{tx.date(s.date)}</small></p>
         <Readout id="height" value={`${num(s.altitudeKm, cadet ? 0 : 1)} ${t('unit.km')}`} plain={t(`height.${state}`, { x: num(s.altitudeKm) })} tone={tone} testId="height" />
-        {gap !== null && Math.abs(gap) > 1 && <Readout id="gap" value={`${gap > 0 ? '−' : '+'}${num(Math.abs(gap), cadet ? 0 : 1)} ${t('unit.km')}`} plain={t(gap > 0 ? 'gap.below' : 'gap.above', { x: num(Math.abs(gap)) })} tone="forecast" />}
-        {o && <Readout id="pictures" value={t('ops.home_of', { n: num(homeSoFar(o, day)), stars: num(starsSoFar(o, day)), max: num(o.totals.maxStars) })} plain={t('ops.home', { n: num(homeSoFar(o, day)) })} testId="pictures" />}
+        {left !== null && <p className="sp-tele__count" data-testid="countdown"><b className="sp-num">{t('flood.countdown', { days: num(left) })}</b> <span>{t('flood.countdown_to', { date: tx.date(dressingOf(flight.design.scenarioId).eventDate!) })}</span></p>}
         {!cadet && (
           <>
+            {gap !== null && <Readout id="gap" value={`${gap > 0 ? '−' : '+'}${num(Math.abs(gap), 1)} ${t('unit.km')}`} tone="forecast" />}
+            {o && <Readout id="pictures" value={t('ops.home_of', { n: num(homeSoFar(o, day)), stars: num(starsSoFar(o, day)), max: num(o.totals.maxStars) })} testId="pictures" />}
             <Readout id="density" value={`×${num(s.densityRatio, 2)}`} />
             <Readout id="f107" value={s.f107 === null ? t('ops.no_reading') : num(s.f107)} tag={s.forecast ? 'forecast' : undefined} />
             <Readout id="kp" value={s.kp === null ? t('ops.no_reading') : num(s.kp, 1)} tone={(s.kp ?? 0) >= 7 ? 'sun' : 'plain'} />
-            <Readout id="memory" value={`${num(d.dataStoredMB)} MB`} />
-            {o && <Readout id="contact" value={`${num(o.contactCheck.propagatedMinPerDay, 1)} ${t('unit.min/day')}`} />}
-            <Readout id="orbits" value={num((day * 1440) / orbitPhysics(flight.design).periodMin)} />
+            <details className="sp-more"><summary>{t('ops.more')}</summary>
+              <Readout id="memory" value={`${num(d.dataStoredMB)} MB`} />
+              {o && <Readout id="contact" value={`${num(o.contactCheck.propagatedMinPerDay, 1)} ${t('unit.min/day')}`} />}
+              <Readout id="orbits" value={num((day * 1440) / orbitPhysics(flight.design).periodMin)} />
+            </details>
           </>
         )}
       </Panel>
       {order && (
         <Panel kind="glass" className="sp-tele__order" testId="order">
-          <p className="sp-tele__line">{t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o!.orders.length) })}</p>
-          <Strips order={order} day={day} asking={asking} />
+          <p className="sp-tele__line"><span>{t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o!.orders.length) })}</span>{cadet && <small data-testid="pictures"><Icon name="ok" size={14} /> {t('ops.home', { n: num(homeSoFar(o!, day)) })}</small>}</p>
+          <Photo order={order} day={day} size="s" />
         </Panel>
       )}
     </div>
+  );
+}
+
+/** Right side: the Sun of the day, the three views, and the orders for storms. */
+function Side(): React.JSX.Element {
+  const day = useClock((s) => Math.floor(s.day));
+  const flight = useMission((s) => s.flight)!;
+  const { mode, stop, beat } = useOps();
+  const views = useViews();
+  const s = useMemo(() => skyAt(flight, day), [flight, day]);
+  const gap = s.ghostAltitudeKm === null ? 0 : s.ghostAltitudeKm - s.altitudeKm;
+  return (
+    <>
+      <div className="sp-side">
+        <SunButton date={s.date} forecast={s.forecast} />
+        {mode !== 'over' && mode !== 'ending' && <ViewKeys />}
+        {mode === 'flying' && <FlightOptions />}
+      </div>
+      {viewFor(mode, beat, stop?.kind, views) === 'outside' && <GapLabel km={gap} />}
+    </>
   );
 }
 
@@ -88,44 +98,45 @@ function TimeBar(): React.JSX.Element {
   const span = Math.max(plan, day + 30);
   const can = mode === 'flying' || mode === 'ready';
   const press = (): void => { if (mode === 'ready') fly(); else if (can) { audio.play('ui.tick'); flightClock.toggle(); } };
-  useKeys({
-    ' ': press,
-    '+': () => flightClock.setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed as 1) + 1)]!),
-    '-': () => flightClock.setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(speed as 1) - 1)]!),
-  }, { active: can });
+  useKeys({ ' ': press, '+': () => faster(1), '=': () => faster(1), '-': () => faster(-1) }, { active: can });
   return (
     <div className="sp-time" data-testid="time">
       <button type="button" className="sp-round sp-time__play" disabled={!can} aria-label={t(playing ? 'ops.pause' : 'ops.play')} onClick={press} data-testid="play"><Icon name={playing ? 'pause' : 'play'} size={24} /></button>
       <div className="sp-time__track" role="img" aria-label={t('ops.track', { day: num(day), plan: num(plan) })}>
         <span className="sp-time__done" style={{ inlineSize: `${(day / span) * 100}%` }} />
-        {o?.orders.map((x) => <span key={x.id} className="sp-time__order" data-done={x.opensDay <= day} style={{ insetInlineStart: `${(x.opensDay / span) * 100}%` }} />)}
+        {o?.orders.map((x) => <span key={x.id} className="sp-time__order" data-kind={x.kind} data-done={x.opensDay <= day} style={{ insetInlineStart: `${(x.opensDay / span) * 100}%` }} />)}
         <span className="sp-time__promise" style={{ insetInlineStart: `${(plan / span) * 100}%` }} />
         <span className="sp-time__label">{t(flight.plan.planVsTruth.planIsLowerBound ? 'ops.promised_least' : 'ops.promised', { days: num(plan) })}</span>
       </div>
-      <Segmented hideLabel label={t('ops.speed')} value={String(speed)} onChange={(v) => flightClock.setSpeed(Number(v))} testId="speed" options={SPEEDS.map((x) => ({ id: String(x), text: tx.cadet ? `×${num(x, 2)}` : t('ops.rate', { x: num(x * BASE_RATE) }) }))} />
+      <Segmented hideLabel label={t('ops.speed')} value={String(speed)} onChange={(v) => flightClock.setSpeed(Number(v))} testId="speed" options={SPEEDS.map((x) => ({ id: String(x), text: tx.cadet ? `×${num(x, 2)}` : t('ops.rate', { x: num(x * BASE_RATE, 1) }) }))} />
     </div>
   );
 }
 
+// ---- cards ------------------------------------------------------------------------------------
 function StripCard(): React.JSX.Element | null {
   const tx = useText();
   const { t, num } = tx;
   const { stop } = useOps();
+  const flight = useMission((s) => s.flight)!;
+  const found = stripOf(stop?.id);
+  if (!found || !stop) return null;
   const o = operations()!;
-  const order = o.orders.find((x) => x.strips.some((s) => s.id === stop?.id));
-  const strip = order?.strips.find((s) => s.id === stop?.id);
-  if (!order || !strip || !stop) return null;
+  const { order, strip } = found;
   const next = order.strips[strip.n];
   const wait = next?.day !== null && next?.day !== undefined && next.day > stop.day ? next.day - stop.day : null;
   const board = order.strips.filter((s) => stripNow(s, stop.day, o, null) === 'on-board').length;
+  const left = order.strips.length - board;
+  const pic = orderPicture(flight.design.scenarioId, order.opensDate);
   return (
     <Panel label={t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o.orders.length) })} title={t('strip.taken', { n: num(strip.n), of: num(order.strips.length) })} testId="strip-card">
-      <Strips order={order} day={stop.day} asking={null} />
-      <p>{wait !== null ? t('strip.ask', { days: num(wait), board: num(board) }) : t('strip.ask_last', { board: num(board) })}</p>
+      <Photo order={order} day={stop.day} size="l" fresh={strip.id} />
+      <p>{wait === null ? t('strip.ask_last', { board: num(board) }) : t(left === 1 ? 'strip.ask_one' : 'strip.ask', { days: num(wait), left: num(left) })}</p>
       <Choice label={t('strip.choose')} onPick={(id) => answerStrip(id as StripAction)} options={[
         { id: 'send', control: 'strip.send', icon: 'send', title: t('strip.send'), body: t('strip.send_body', { board: num(board) }), testId: 'strip-send' },
-        { id: 'hold', control: 'strip.hold', icon: 'hold', title: t('strip.hold'), body: t('strip.hold_body', { next: num(board + 1) }), testId: 'strip-hold' },
+        { id: 'hold', control: 'strip.hold', icon: 'hold', title: t('strip.hold'), body: t('strip.hold_body', { board: num(board) }), testId: 'strip-hold' },
       ]} />
+      {pic && <p className="sp-small sp-credit">{t('order.picture', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></p>}
     </Panel>
   );
 }
@@ -133,34 +144,42 @@ function StripCard(): React.JSX.Element | null {
 function StormCard(): React.JSX.Element | null {
   const tx = useText();
   const { t, num } = tx;
-  const { stop, mode } = useOps();
+  const { stop, mode, beat } = useOps();
   const team = useMission((s) => s.teamMode);
   const vote = useCrew((s) => s.vote);
   const flight = useMission((s) => s.flight)!;
   const storm = operations()!.storms.find((s) => s.id === stop?.id);
-  useEffect(() => { if (team && stop?.kind === 'storm' && mode === 'stopped' && !useCrew.getState().vote) askCrew(stop.id); }, [team, stop, mode]);
-  if (!storm) return null;
-  const at = t(storm.stripsAtRisk.length ? (storm.passAtStake ? 'storm.stake_both' : 'storm.stake_board') : storm.passAtStake ? 'storm.stake_pass' : 'storm.stake_none', { n: num(storm.stripsAtRisk.length) });
-  const label = `${tx.date(storm.date)} · ${t('storm.kp', { kp: num(storm.kp) })}`;
+  useEffect(() => { if (team && stop?.kind === 'storm' && beat === 'ask' && !useCrew.getState().vote) askCrew(stop.id); }, [team, stop, beat]);
+  if (!storm || !stop) return null;
+  const label = `${tx.date(storm.date)} · ${t('storm.kp', { kp: num(storm.kp, 1) })}`;
   if (mode === 'answer') {
     const key = storm.policy === 'safe-mode' ? 'storm.was_safe' : storm.reset ? (storm.stripsLost.length ? 'storm.was_reset_lost' : 'storm.was_reset') : 'storm.was_fine';
+    const safe = storm.policy === 'safe-mode';
+    const t0 = flight.truth.timeline, a = t0[storm.day]!.altitudeKm, b = t0[Math.min(storm.day + 2, t0.length - 1)]!.altitudeKm;
     return (
       <>
         <Panel label={label} title={t(key, { n: num(storm.stripsLost.length) })} testId="storm-answer">
-          <p>{t(`${key}.body`)}</p>
-          {!tx.cadet && <p className="sp-read__note">{t('storm.sinks', { a: num(flight.truth.timeline[storm.day]!.altitudeKm, 2), b: num(flight.truth.timeline[Math.min(storm.day + 2, flight.truth.timeline.length - 1)]!.altitudeKm, 2) })}</p>}
+          <p>{t(safe && !storm.stripsAtRisk.length ? 'storm.was_safe.body_none' : `${key}.body`)}</p>
+          <dl className="sp-bill">
+            <div data-bad={safe}><dt>{t('storm.bill_days')}</dt><dd>{safe ? t('storm.bill_day_off') : t('storm.bill_none')}</dd></div>
+            <div data-bad={storm.stripsLost.length > 0 || (safe && Boolean(storm.passAtStake))}><dt>{t('storm.bill_strips')}</dt><dd>{storm.stripsLost.length ? t('storm.bill_wiped', { n: num(storm.stripsLost.length) }) : safe && storm.passAtStake ? t('storm.bill_missed') : t('storm.bill_none')}</dd></div>
+            {!tx.cadet && <div><dt>{t('storm.bill_height')}</dt><dd>{t('storm.sinks', { x: num(Math.max(0, a - b), 2) })}</dd></div>}
+          </dl>
         </Panel>
         <div className="sp-actions sp-actions--dock"><Button look="primary" data-autofocus onClick={carryOn} testId="carry-on">{t('ops.carry_on')}</Button></div>
       </>
     );
   }
+  const found = storm.stripsAtRisk.length ? stripOf(storm.stripsAtRisk[0]) : null;
+  const at = t(storm.stripsAtRisk.length ? (storm.passAtStake ? 'storm.stake_both' : 'storm.stake_board') : storm.passAtStake ? 'storm.stake_pass' : 'storm.stake_none', { n: num(storm.stripsAtRisk.length) });
   return (
     <Panel label={label} title={t('storm.title')} tone="sun" testId="storm-card">
+      {found && <Photo order={found.order} day={storm.day} />}
       <Warning level="danger" title={at} live={false} />
       {team && vote ? <VotePanel /> : !team && (
         <Choice label={t('storm.choose')} onPick={(id) => void answerStorm(id as StormPolicy)} options={[
-          { id: 'ride-out', control: 'storm.vote', icon: 'picture', title: t('storm.ride_out'), body: t('storm.ride_out_desc', { pct: num(CONSTANTS.resetChancePct) }), testId: 'storm-ride' },
-          { id: 'safe-mode', control: 'storm.vote', icon: 'shield', title: t('storm.safe_mode'), body: t('storm.safe_mode_desc'), testId: 'storm-safe' },
+          { id: 'ride-out', control: 'storm.vote', icon: 'storm', title: t('storm.ride_out'), body: t(storm.passAtStake ? 'storm.ride_out_pass' : 'storm.ride_out_desc', { pct: num(CONSTANTS.resetChancePct) }), testId: 'storm-ride' },
+          { id: 'safe-mode', control: 'storm.vote', icon: 'shield', title: t('storm.safe_mode'), body: t(storm.passAtStake ? 'storm.safe_mode_pass' : 'storm.safe_mode_desc'), testId: 'storm-safe' },
         ]} />
       )}
       <Tag kind="balanced" />
@@ -176,17 +195,19 @@ function FloodCard(): React.JSX.Element | null {
   const replay = flight.truth.eventReplay;
   if (!stop) return null;
   const eventOnly = stop.kind === 'event';
-  const pass = eventOnly ? null : operations()!.passes.find((p) => p.id === stop.id);
+  const pass = eventOnly ? null : passOf(stop);
   const look = pass && replay?.looks.filter((l) => l.date === pass.date)[operations()!.passes.filter((p) => p.source === 'event' && p.date === pass.date).findIndex((p) => p.id === pass.id)];
   const date = pass?.date ?? replay?.date ?? '';
   // Radar has no real picture to show, and we say so instead of drawing one.
-  const pic = eventOnly ? rainOn(flight.design.scenarioId, date) : look?.camera === 'radar' ? null : floodPicture(flight.design.scenarioId, date);
+  const pic = eventOnly ? null : floodPicture(flight.design.scenarioId, date);
+  const radar = look?.camera === 'radar';
   return (
     <>
       <Panel label={tx.date(date)} title={eventOnly ? t('flood.day') : t(look?.usable ? 'flood.seen' : 'flood.not_seen')} testId="flood-card">
-        {pic && <figure className="sp-photo"><img src={import.meta.env.BASE_URL + pic.src} alt={t(eventOnly ? 'flood.rain_alt' : 'flood.photo_alt', { date: tx.date(pic.date) })} /><figcaption>{t(eventOnly ? 'flood.rain_caption' : 'flood.photo_caption', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></figcaption></figure>}
+        {eventOnly && <RainHours />}
+        {pic && <figure className="sp-photo"><img src={site(pic.src)} alt={t('flood.photo_alt', { date: tx.date(pic.date) })} /><figcaption>{t(radar ? 'flood.photo_radar' : 'flood.photo_caption', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></figcaption></figure>}
         <p>{eventOnly ? t(replay?.looks.length ? 'flood.day_body' : 'flood.day_none') : look ? tx.msg(look.why) : pass ? tx.msg(pass.why) : ''}</p>
-        {look?.camera === 'radar' && <p className="sp-read__note">{t('flood.radar_note')}</p>}
+        {radar && <p className="sp-read__note">{t('flood.radar_note')}</p>}
       </Panel>
       <div className="sp-actions sp-actions--dock"><Button look="primary" data-autofocus control="flood.look" onClick={carryOn} testId="carry-on">{t('ops.carry_on')}</Button></div>
     </>
@@ -204,7 +225,7 @@ function ReadyCard(): React.JSX.Element {
     <>
       <Panel label={t('act.orbit')} title={t(day > 0 ? 'ops.back_title' : 'ops.ready_title')} testId="ready-card">
         <p>{t(day > 0 ? 'ops.back_body' : `mission.${id}.orders`, { day: num(day), n: num(o?.orders.length ?? 0), e: num(e ?? 0) })}</p>
-        {day === 0 && <p className="sp-small">{t('ops.ghost_is')}</p>}
+        {day === 0 && <p className="sp-small sp-lapis">{t('ops.ghost_is')}</p>}
       </Panel>
       <div className="sp-actions sp-actions--dock"><Button look="primary" icon="play" data-autofocus onClick={fly} testId="start-clock">{t(day > 0 ? 'ops.play' : 'ops.start')}</Button></div>
     </>
@@ -215,34 +236,62 @@ function EndCard(): React.JSX.Element {
   const { t, num } = tx;
   const f = useMission((s) => s.flight)!;
   const out = f.truth.outcome;
-  const fell = out.kind === 'reentered';
+  const gone = out.kind === 'reentered';
   return (
     <>
-      <Panel label={tx.date(f.truth.timeline[lastDay()]!.date)} title={t(fell ? 'end.fell' : 'end.record')} testId="end-card">
-        <p>{fell ? t('end.fell_body', { days: num(f.truth.lifetimeDays) }) : out.kind === 'alive' ? t('end.alive_body', { days: num(lastDay()), date: tx.date(out.predictedReentry) }) : t('end.long_body', { days: num(lastDay()), years: num(out.minYears, 1) })}</p>
-        {!fell && <Tag kind="forecast" />}
+      <Panel label={tx.date(f.truth.timeline[lastDay()]!.date)} title={t(gone ? 'end.fell' : 'end.record')} testId="end-card">
+        <p>{gone ? t('end.fell_body', { days: num(f.truth.lifetimeDays) }) : out.kind === 'alive' ? t('end.alive_body', { days: num(lastDay()), date: tx.date(out.predictedReentry) }) : t('end.long_body', { days: num(lastDay()), years: num(out.minYears, 1) })}</p>
+        {!gone && <Tag kind="forecast" />}
       </Panel>
       <div className="sp-actions sp-actions--dock"><Button look="primary" icon="arrow" data-autofocus onClick={() => void director.go('debrief')} testId="to-debrief">{t('end.debrief')}</Button></div>
     </>
   );
 }
 
+// ---- the last words ---------------------------------------------------------------------------
+/** Typed as it comes in, and cut in the middle of a word. Then nothing. */
+function LastWords(): React.JSX.Element {
+  const tx = useText();
+  const { t, num, lang } = tx;
+  const at = useOps((s) => s.fall) / FALL_SECONDS;
+  const flight = useMission((s) => s.flight)!;
+  const tl = flight.truth.timeline;
+  const lines: [number, string][] = [
+    [0.14, t('end.call_1', { x: num(tl[Math.max(0, tl.length - 3)]!.altitudeKm) })],
+    [0.36, t('end.call_2')],
+    [0.58, t('end.call_3')],
+  ];
+  const now = lines.filter(([from]) => at >= from).pop();
+  const lost = at > 0.8;
+  if (!now) return <p className="sp-lastwords" />;
+  const [from, words] = now;
+  const n = Math.floor((at - from) * FALL_SECONDS * (lang === 'ar' ? 13 : 16));
+  return <p className="sp-lastwords" data-lost={lost || undefined}><Icon name={lost ? 'mute' : 'sound'} size={18} /><span aria-hidden="true">{lost ? t('end.no_signal') : words.slice(0, n)}</span><span className="sp-hidden" aria-live="polite">{lost ? t('end.no_signal') : words}</span></p>;
+}
+
 function PassingNote(): React.JSX.Element | null {
   const tx = useText();
   const { t, num } = tx;
   const p = useOps((s) => s.passing);
+  const day = useClock((s) => Math.floor(s.day));
   const flight = useMission((s) => s.flight)!;
   if (!p) return null;
   if (p.kind === 'storm' && p.storm) {
-    return <div className="sp-pass sp-pass--storm" role="status"><Icon name="storm" size={22} /><p><b>{t('storm.passing', { kp: num(p.storm.kp) })}</b> {t(p.storm.policy === 'safe-mode' ? 'storm.passing_safe' : p.storm.reset ? 'storm.passing_reset' : 'storm.passing_ride')}</p></div>;
+    return <div className="sp-pass sp-pass--storm" role="status"><Icon name="storm" size={22} /><p><b>{t('storm.passing', { kp: num(p.storm.kp, 1) })}</b> {t(p.storm.policy === 'safe-mode' ? 'storm.passing_safe' : p.storm.reset ? 'storm.passing_reset' : 'storm.passing_ride')}</p></div>;
   }
-  if (!p.order) return null;
-  const last = p.order.strips.reduce((a, s) => (s.date && s.date > a ? s.date : a), '');
-  const pic = last ? pictureFor(flight.design.scenarioId, last) : null;
+  const o = operations();
+  const order = o?.orders.find((x) => x.id === p.order?.id);
+  if (!order || !o) return null;
+  const pic = orderPicture(flight.design.scenarioId, order.opensDate);
+  const cost = stormCost(o, order, day);
   return (
     <figure className="sp-pass sp-print" role="status" data-testid="print">
-      {pic && <img src={import.meta.env.BASE_URL + pic.src} alt="" />}
-      <figcaption><b>{t('order.home', { n: num(p.order.stripsHome), of: num(p.order.strips.length) })}</b>{pic && <span>{t('order.picture', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></span>}</figcaption>
+      <Photo order={order} day={day} size="m" />
+      <figcaption>
+        <b>{t(order.stripsHome === order.strips.length ? 'order.full' : order.stripsHome ? 'order.part' : 'order.none', { n: num(order.stripsHome), of: num(order.strips.length) })}</b>
+        {cost.dates.length > 0 && <span className="sp-print__cost"><Icon name="storm" size={16} /> {t('order.storm_cost', { date: tx.date(cost.dates[0]!), n: num(cost.lost + cost.missed) })}</span>}
+        {pic && order.stripsHome > 0 && <span>{t('order.picture', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></span>}
+      </figcaption>
     </figure>
   );
 }
@@ -257,6 +306,7 @@ function FlightOptions(): React.JSX.Element {
       <Panel kind="glass">
         <WhoseCall control="storm.standing" />
         <Segmented label={t('storm.standing')} value={order} onChange={setStandingOrder} testId="standing" options={[{ id: 'ride-out', text: t('storm.ride_out') }, { id: 'safe-mode', text: t('storm.safe_mode') }]} />
+        <p className="sp-small">{t('storm.standing_why')}</p>
         <Switch label={t('ops.every_storm')} on={every} onChange={setEveryStorm} testId="every-storm" />
         <p className="sp-small">{t('ops.view_note', { s: TURN_SECONDS })}</p>
       </Panel>
@@ -264,23 +314,43 @@ function FlightOptions(): React.JSX.Element {
   );
 }
 
+/** A card takes the keyboard when it asks for something, and gives it back to where it was when it has its answer. */
+function useCardFocus(card: string | null): void {
+  const before = useRef<{ el: HTMLElement; id: string | null } | null>(null);
+  useEffect(() => {
+    if (card) {
+      const el = document.activeElement as HTMLElement | null;
+      if (el && el !== document.body && !el.closest('.sp-dock, .sp-finder')) before.current = { el, id: el.id || null };
+      document.querySelector<HTMLElement>('.sp-dock [data-autofocus], .sp-dock .sp-opt, .sp-dock .sp-vote button')?.focus({ preventScroll: true });
+      return;
+    }
+    const was = before.current;
+    before.current = null;
+    if (was?.el.isConnected && document.activeElement === document.body) was.el.focus({ preventScroll: true });
+  }, [card]);
+}
+
 export function Hud(): React.JSX.Element | null {
   const { t } = useText();
   const flight = useMission((s) => s.flight);
-  const { mode, stop } = useOps();
+  const { mode, stop, beat } = useOps();
   const calm = useReducedMotion();
   const travelling = useDirector((s) => s.travelling);
-  useEffect(() => { document.querySelector<HTMLElement>('.sp-dock [data-autofocus], .sp-dock .sp-opt')?.focus({ preventScroll: true }); }, [mode, stop]);
+  const asks = beat === 'ask' || beat === 'told' || beat === 'rain';
+  const kind = mode === 'ready' ? 'ready' : mode === 'over' ? 'over' : (mode === 'stopped' || mode === 'answer') && stop && asks ? stop.kind : null;
+  useCardFocus(kind && !travelling ? `${kind}:${stop?.id ?? ''}:${beat ?? ''}` : null);
   if (!flight || !operations()) return null;
-  const card = mode === 'ready' ? <ReadyCard /> : mode === 'over' ? <EndCard /> : mode === 'answer' ? <StormCard /> : mode === 'stopped' && stop ? (stop.kind === 'storm' ? <StormCard /> : stop.kind === 'strip' ? <StripCard /> : <FloodCard />) : null;
+  const card = kind === 'ready' ? <ReadyCard /> : kind === 'over' ? <EndCard /> : kind === 'storm' ? <StormCard /> : kind === 'strip' ? <StripCard /> : kind ? <FloodCard /> : null;
+  const finder = beat === 'coming' || beat === 'framing' || beat === 'shutter';
   return (
-    <HudLayer className={`sp-orbit${card ? ' has-card' : ''}`}>
+    <HudLayer className={`sp-orbit${card ? ' has-card' : ''}${finder && beat !== 'coming' ? ' is-framing' : ''}${mode === 'ending' ? ' is-ending' : ''}`}>
       <Telemetry />
-      {mode === 'flying' && <FlightOptions />}
+      <Side />
       <PassingNote />
+      <Finder />
       {card && !travelling && <Dock label={t('act.orbit')}>{card}</Dock>}
       {mode === 'ending' ? (
-        <Foot><Prompt k="end.falling" /><Button look="quiet" onClick={finish} testId="skip-fall">{t(calm ? 'ops.carry_on' : 'common.skip')}</Button></Foot>
+        <Foot>{fell() ? <LastWords /> : <Prompt k="end.still_up" />}<Button look="quiet" onClick={finish} testId="skip-fall">{t(calm ? 'ops.carry_on' : 'common.skip')}</Button></Foot>
       ) : mode !== 'over' && <TimeBar />}
     </HudLayer>
   );

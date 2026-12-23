@@ -434,3 +434,21 @@ export function fixtureMission(to: SceneId, scenarioId: string, opts: { challeng
     if (to === 'debrief') { resetClock(lastDay()); endFlight(); } else resetClock(Math.min(opts.day ?? 0, lastDay()));
   }
 }
+
+/** For play-throughs by script, never in the shipped game: fly a mission code from its first day in orbit. */
+if (import.meta.env?.DEV || import.meta.env?.VITE_QA) {
+  if (typeof window !== 'undefined') Object.assign(window, { __flight: {
+    game: useGame, mission: useMission, clock: useClock, lastDay, nextMoment,
+    fly: (code: string, day = 0): boolean => {
+      const d = decodeMission(code);
+      if (!d) return false;
+      fixtureMission('briefing', d.scenarioId);
+      useMission.getState().loadDesign({ ...d, mode: 'truth' });
+      commitLaunch();
+      setPhase('orbit');
+      resetClock(Math.min(day, lastDay()));
+      void director.replace('orbit', 'cut');
+      return true;
+    },
+  } });
+}

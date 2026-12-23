@@ -12,6 +12,8 @@ function placeSound(audio: Mixer, key: string): void {
   for (const l of on.loops) l();
   on = { key, loops: (HERE[key] ?? []).filter((c) => audio.has(c)).map((c) => audio.loop(c, { fade: 1.2 })) };
 }
+/** The beds stop, for a silence that is part of the scene. The next change of scene brings them back. */
+export const hushPlace = (audio: Mixer): void => placeSound(audio, '');
 /** Follows the director. `mood` tells the pad from the control room and space from both. */
 export function startPlaces(audio: Mixer): () => void {
   const see = (): void => { const d = useDirector.getState(); placeSound(audio, d.space === 'space' ? 'orbit' : d.mood === 'dawn' ? 'pad' : d.scene ?? ''); };

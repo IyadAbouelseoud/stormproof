@@ -1,0 +1,192 @@
+{
+ "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's AI-generated delivery, edited. 48 kHz.",
+ "files": [
+  {
+   "file": "flight-breakup.mp3",
+   "cue": "flight.breakup",
+   "seconds": 4.2,
+   "channels": 1,
+   "loop": false,
+   "lufs": -18.0,
+   "peakDb": -10.4,
+   "bytes": 42500,
+   "made": "assets/audio/flight.py: the storm reaches the link: the carrier warbles, drops out, comes back thin, is eaten by noise"
+  },
+  {
+   "file": "flight-crackle-1.mp3",
+   "cue": "flight.crackle",
+   "seconds": 2.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -16.5,
+   "peakDb": -8.7,
+   "bytes": 24500,
+   "made": "assets/audio/flight.py: a storm passing by: one wave of noise over the link"
+  },
+  {
+   "file": "flight-crackle-2.mp3",
+   "cue": "flight.crackle",
+   "seconds": 2.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -16.2,
+   "peakDb": -9.1,
+   "bytes": 24500,
+   "made": "assets/audio/flight.py: a storm passing by: one wave of noise over the link"
+  },
+  {
+   "file": "flight-downlink.mp3",
+   "cue": "flight.downlink",
+   "seconds": 2.0,
+   "channels": 1,
+   "loop": false,
+   "lufs": -16.2,
+   "peakDb": -10.4,
+   "bytes": 20660,
+   "made": "assets/audio/flight.py: the strip going down to the ground: carrier up, a burst of data, a clean end"
+  },
+  {
+   "file": "flight-fall.mp3",
+   "cue": "flight.fall",
+   "seconds": 21.0,
+   "channels": 1,
+   "loop": false,
+   "lufs": -18.9,
+   "peakDb": -4.5,
+   "bytes": 294692,
+   "made": "assets/audio/flight.py: the last 21 seconds: thin air on the panels, a shudder that grows, two wings going, the carrier fading and cut in mid tone, then nothing"
+  },
+  {
+   "file": "flight-hold.mp3",
+   "cue": "flight.hold",
+   "seconds": 0.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -31.0,
+   "peakDb": -8.4,
+   "bytes": 5540,
+   "made": "assets/audio/flight.py: kept on board: a drawer going home"
+  },
+  {
+   "file": "flight-lock.mp3",
+   "cue": "flight.lock",
+   "seconds": 0.6,
+   "channels": 1,
+   "loop": false,
+   "lufs": -32.8,
+   "peakDb": -10.5,
+   "bytes": 6500,
+   "made": "assets/audio/flight.py: the cover over the lens swings aside and meets its stop"
+  },
+  {
+   "file": "flight-print-1.mp3",
+   "cue": "flight.print",
+   "seconds": 0.55,
+   "channels": 1,
+   "loop": false,
+   "lufs": -31.2,
+   "peakDb": -8.7,
+   "bytes": 6020,
+   "made": "assets/audio/flight.py: a print laid on the desk in the control room"
+  },
+  {
+   "file": "flight-print-2.mp3",
+   "cue": "flight.print",
+   "seconds": 0.55,
+   "channels": 1,
+   "loop": false,
+   "lufs": -30.1,
+   "peakDb": -10.3,
+   "bytes": 6020,
+   "made": "assets/audio/flight.py: a print laid on the desk in the control room"
+  },
+  {
+   "file": "flight-readout.mp3",
+   "cue": "flight.readout",
+   "seconds": 1.55,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.3,
+   "peakDb": -13.3,
+   "bytes": 16100,
+   "made": "assets/audio/flight.py: the strip is read out of the sensor line by line into memory: small steady relay-like ticks"
+  },
+  {
+   "file": "flight-reset.mp3",
+   "cue": "flight.reset",
+   "seconds": 3.3,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.6,
+   "peakDb": -5.4,
+   "bytes": 40340,
+   "made": "assets/audio/flight.py: the computer falls over: everything drops out, a silence, one relay, then it counts itself back up"
+  },
+  {
+   "file": "flight-ride.mp3",
+   "cue": "flight.ride",
+   "seconds": 2.2,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.0,
+   "peakDb": -7.6,
+   "bytes": 27092,
+   "made": "assets/audio/flight.py: keep working: a guarded switch thrown, the wheels take load"
+  },
+  {
+   "file": "flight-safe.mp3",
+   "cue": "flight.safe",
+   "seconds": 3.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -27.6,
+   "peakDb": -6.5,
+   "bytes": 41492,
+   "made": "assets/audio/flight.py: safe mode: relays drop one bank after another, the wheels run down, only a slow tick is left"
+  },
+  {
+   "file": "flight-shutter-1.mp3",
+   "cue": "flight.shutter",
+   "seconds": 0.42,
+   "channels": 1,
+   "loop": false,
+   "lufs": -27.0,
+   "peakDb": -4.5,
+   "bytes": 6740,
+   "made": "assets/audio/flight.py: two spring blades across the lens and back, felt through the frame"
+  },
+  {
+   "file": "flight-shutter-2.mp3",
+   "cue": "flight.shutter",
+   "seconds": 0.42,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.4,
+   "peakDb": -4.4,
+   "bytes": 6740,
+   "made": "assets/audio/flight.py: two spring blades across the lens and back, felt through the frame"
+  },
+  {
+   "file": "flight-slew.mp3",
+   "cue": "flight.slew",
+   "seconds": 3.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -22.5,
+   "peakDb": -10.4,
+   "bytes": 34580,
+   "made": "assets/audio/flight.py: reaction wheels speed up, hold and slow down: she turns the camera to the ground"
+  },
+  {
+   "file": "flight-storm.mp3",
+   "cue": "flight.storm",
+   "seconds": 12.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -29.3,
+   "peakDb": -20.1,
+   "bytes": 120500,
+   "made": "assets/audio/flight.py: the link in the storm: noise that comes in waves, sweeps of falling whistles, almost no carrier"
+  }
+ ]
+}
