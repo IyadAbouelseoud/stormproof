@@ -149,9 +149,9 @@ class CameraDirector implements Rig {
     let keep = this.pose.keep;
     const m = this.move;
     if (m) {
-      // A frame can come with a small negative time (a late first frame): off the end of the path there is no point.
+      // A late first frame can carry a small negative time, and an ease can round past 1. Off the ends of the path three.js throws.
       m.t = MathUtils.clamp(m.t + dt / m.seconds, 0, 1);
-      const k = EASE[m.ease](m.t);
+      const k = MathUtils.clamp(EASE[m.ease](m.t), 0, 1);
       m.curve.getPointAt(k, this.position);
       this.quaternion.slerpQuaternions(m.q0, m.q1, k);
       this.distance = MathUtils.lerp(m.d0, m.d1, k);

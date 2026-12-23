@@ -261,3 +261,4 @@ body:has(.kit) .sp-game { position: fixed; }
 .sp-panel__body:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -3px; }
 @media (max-width: 760px) { .sp-game[data-scene='launch'] .sp-subtitles { inset-block-start: 128px; } .sp-game[data-scene='orbit'] .sp-subtitles { inset-block-start: 258px; } .sp-game[data-scene='orbit']:has(.has-card) .sp-subtitles { inset-block-start: 170px; } html[lang='ar'] .sp-top__act { font-size: calc(17px * var(--text-scale)); } }
 @media (max-width: 760px) { .sp-names__role small { display: none; } .sp-names label { padding: 8px 10px; } [data-testid="setup"] .sp-sheet__body { padding-block-end: 0; } [data-testid="setup"] .sp-actions { position: sticky; inset-block-end: 0; padding-block: 10px 12px; background: #11161d; } }
+@media (max-width: 760px) { .sp-vote li button { min-inline-size: 62px; justify-content: center; } .sp-dock:has(.sp-vote) { max-block-size: 66dvh; } }
