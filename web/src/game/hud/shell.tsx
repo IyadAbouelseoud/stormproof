@@ -252,7 +252,7 @@ function Keys(): React.JSX.Element {
 }
 function Credits(): React.JSX.Element {
   const { t } = useText();
-  const pics = [...SKY.sun.slice(0, 1), ...SKY.earthDay.slice(0, 1), SKY.earthNight, SKY.earthClouds, SKY.earthRelief, SKY.stars, ...Object.values(SKY.target).flatMap((x) => x.slice(0, 1))];
+  const pics = [...SKY.sun, ...SKY.earthDay, SKY.earthNight, SKY.earthClouds, SKY.earthRelief, SKY.earthWater, SKY.stars, SKY.milkyWay, SKY.starList, ...Object.values(SKY.target).flat()];
   const lines = [...new Set(pics.flatMap((p) => (p ? [p.credit] : [])))];
   return (
     <Sheet title={t('menu.credits')} onClose={closeOverlay} testId="credits">

@@ -24,5 +24,5 @@ export function Stars({ turn, brightness = 1 }: { turn?: React.RefObject<Quatern
     if (turn?.current) mesh.current?.quaternion.copy(turn.current);
   });
   if (!tex) return null;
-  return <mesh ref={mesh} material={mat} scale={[-20000, 20000, 20000]} frustumCulled={false} renderOrder={-99}><sphereGeometry args={[1, 48, 24]} /></mesh>;
+  return <mesh ref={mesh} material={mat} scale={[20000, 20000, -20000]} frustumCulled={false} renderOrder={-99}><sphereGeometry args={[1, 48, 24]} /></mesh>;
 }

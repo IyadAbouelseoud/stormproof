@@ -1,7 +1,11 @@
 // The control room (SITE.controlRoom): upstairs on the hall's north side. South window into the hall, east
 // window to the pad, a round glass table that shows the Earth, three desks, the Lead's lectern, the wall
 // screen with the Sun, and the black box wall. Blockout at true size; the Story lane builds the real one.
-import React from 'react';
+import React, { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { DoubleSide, type Mesh } from 'three';
+import { RoomLamp } from '../core/RoomLamps';
+import { useDirector } from '../core/director';
 import { Solids, once } from './build';
 
 /** Points other scenes compose with, in site metres. */
@@ -83,16 +87,28 @@ const room = once((b) => {
   for (const x of [-1.3, 1.3]) b.box('brass', [0.7, 0.05, 0.07], [w.center[0] + x, 5.2, w.center[2] + 0.24]).box('light_lamp', [0.62, 0.012, 0.04], [w.center[0] + x, 5.172, w.center[2] + 0.24]).bar('brass', [w.center[0] + x, 5.21, w.center[2]], [w.center[0] + x, 5.21, w.center[2] + 0.24], 0.018);
 });
 
+/** The walls do not cast shadows, so the bench lamp of the hall shone straight through them onto the glass table. */
+function LampBlock(): React.JSX.Element {
+  const ref = useRef<Mesh>(null);
+  // Not at dawn: then the low Sun has to come in through the window.
+  useFrame(() => { if (ref.current) ref.current.visible = useDirector.getState().scene !== 'launch'; });
+  return (
+    <mesh ref={ref} position={[(X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2]} castShadow>
+      <boxGeometry args={[X1 - X0 + 0.1, Y1 - Y0 + 0.1, Z1 - Z0 + 0.1]} />
+      <meshBasicMaterial colorWrite={false} depthWrite={false} side={DoubleSide} />
+    </mesh>
+  );
+}
+
 export function ControlRoom(): React.JSX.Element {
   return (
     <group name="control_room">
       <Solids of={room()} cast={false} />
+      <LampBlock />
       {/* The lamps on the desks, the picture lights and the table's own glow. */}
-      <pointLight position={[2.7, 3.95, -9.55]} color="#FFC58F" intensity={0.55} distance={5} decay={2} />
-      <pointLight position={[3.95, 3.95, -14.4]} color="#FFC58F" intensity={0.55} distance={5} decay={2} />
-      <pointLight position={[10.35, 3.95, -11.45]} color="#FFC58F" intensity={0.55} distance={5} decay={2} />
-      <pointLight position={[6.4, 5.1, -14.4]} color="#FFD2A0" intensity={0.8} distance={5} decay={2} />
-      <pointLight position={[6.5, 4.25, -11.5]} color="#9DB4E8" intensity={0.7} distance={6} decay={2} />
+      <RoomLamp position={[2.7, 3.95, -9.55]} color="#FFC58F" intensity={0.55} distance={5} />
+      <RoomLamp position={[4.6, 4.5, -14.3]} color="#FFC890" intensity={0.8} distance={5} />
+      <RoomLamp position={[6.5, 4.25, -11.5]} color="#9DB4E8" intensity={0.7} distance={6} />
     </group>
   );
 }

@@ -7,7 +7,7 @@ for (const f of fs.readdirSync(`${root}source`).filter((x) => x.endsWith('.txt')
     if (!line.trim() || line.startsWith('#')) return;
     const p = line.split(' | ').map((x) => x.trim());
     if (p.length !== 3 || p[0] in en) { console.log(f, i + 1, 'bad line', p[0]); process.exitCode = 1; return; }
-    const slots = (s) => [...s.matchAll(/\{\w+\}/g)].map((x) => x[0]).sort().join();
+    const slots = (s) => [...s.matchAll(/\{(\w+)(?::\w+)?\}/g)].map((x) => x[1]).sort().join();
     if (slots(p[1]) !== slots(p[2])) { console.log(f, i + 1, 'values differ', p[0]); process.exitCode = 1; }
     en[p[0]] = p[1]; ar[p[0]] = p[2];
   });

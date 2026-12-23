@@ -3,6 +3,7 @@
 // The rocket is placed by the scene (scenes/launch), at PAD_TOP.
 import React, { useMemo } from 'react';
 import { BufferAttribute, PlaneGeometry, type Vector3Tuple } from 'three';
+import { RoomLamp } from '../core/RoomLamps';
 import { SITE } from '../core/contracts';
 import { sharedMaterial } from '../look';
 import { Dawn } from '../sky/Dawn';
@@ -81,8 +82,8 @@ export function PadExterior(): React.JSX.Element {
       <mesh geometry={ground} material={sharedMaterial('sand')} receiveShadow />
       <mesh position={[SHORE + 6900, -1.1, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[14200, 24000]} /><meshStandardMaterial color="#16222e" roughness={0.32} metalness={0.05} /></mesh>
       <Solids of={hard()} />
-      <pointLight position={[PX - 46, 13, 0]} color="#FFF3E2" intensity={2600} distance={160} decay={2} />
-      <pointLight position={[PX + 16, 13, 40]} color="#FFF3E2" intensity={2200} distance={160} decay={2} />
+      <RoomLamp position={[PX - 46, 13, 0]} color="#FFF3E2" intensity={2600} distance={160} />
+      <RoomLamp position={[PX + 16, 13, 40]} color="#FFF3E2" intensity={2200} distance={160} />
     </group>
   );
 }

@@ -8,7 +8,7 @@ import { BASE_RATE, SPEEDS, flightClock, useClock } from '../../core/clock';
 import type { StormPolicy, StripAction } from '../../core/contracts';
 import { useCrew } from '../../core/crew';
 import { director, useDirector } from '../../core/director';
-import { dressingOf } from '../../core/dressing';
+import { floodPicture, pictureFor, rainOn } from '../../core/dressing';
 import { useKeys } from '../../core/input';
 import { lastDay, setStandingOrder, useGame } from '../../core/mission';
 import { useReducedMotion } from '../../core/settings';
@@ -174,14 +174,13 @@ function FloodCard(): React.JSX.Element | null {
   const { stop } = useOps();
   const flight = useMission((s) => s.flight)!;
   const replay = flight.truth.eventReplay;
-  const pics = dressingOf(flight.design.scenarioId).targetImages;
   if (!stop) return null;
   const eventOnly = stop.kind === 'event';
   const pass = eventOnly ? null : operations()!.passes.find((p) => p.id === stop.id);
   const look = pass && replay?.looks.filter((l) => l.date === pass.date)[operations()!.passes.filter((p) => p.source === 'event' && p.date === pass.date).findIndex((p) => p.id === pass.id)];
   const date = pass?.date ?? replay?.date ?? '';
   // Radar has no real picture to show, and we say so instead of drawing one.
-  const pic = eventOnly ? pics.filter((p) => p.kind === 'rain' && p.date.slice(0, 10) === date).at(-1) : look?.camera === 'radar' ? undefined : pics.find((p) => p.kind === 'optical' && p.date === date);
+  const pic = eventOnly ? rainOn(flight.design.scenarioId, date) : look?.camera === 'radar' ? null : floodPicture(flight.design.scenarioId, date);
   return (
     <>
       <Panel label={tx.date(date)} title={eventOnly ? t('flood.day') : t(look?.usable ? 'flood.seen' : 'flood.not_seen')} testId="flood-card">
@@ -239,8 +238,7 @@ function PassingNote(): React.JSX.Element | null {
   }
   if (!p.order) return null;
   const last = p.order.strips.reduce((a, s) => (s.date && s.date > a ? s.date : a), '');
-  const pics = dressingOf(flight.design.scenarioId).targetImages.filter((x) => x.kind === 'optical');
-  const pic = pics.length ? pics.reduce((a, b) => (Math.abs(Date.parse(b.date) - Date.parse(last)) < Math.abs(Date.parse(a.date) - Date.parse(last)) ? b : a)) : null;
+  const pic = last ? pictureFor(flight.design.scenarioId, last) : null;
   return (
     <figure className="sp-pass sp-print" role="status" data-testid="print">
       {pic && <img src={import.meta.env.BASE_URL + pic.src} alt="" />}

@@ -9,7 +9,7 @@ launch.blocked | No-go. Fix this first. | توقف. أصلح هذا أولًا.
 launch.back_plan | Back to the orbit | عُد إلى المدار
 launch.back_bench | Back to the bench | عُد إلى طاولة العمل
 launch.date_label | Launch day | يوم الإطلاق
-launch.slipped | It slipped {months} months. You asked for {planned}. | تأخر {months} شهرًا. كان الموعد المطلوب {planned}.
+launch.slipped | It slipped {months:month}. You asked for {planned}. | تأخر {months:month}. كان الموعد المطلوب {planned}.
 launch.on_time | On the day you asked for. | في اليوم الذي طلبته.
 launch.slip_why | Small satellites wait for a seat, and rockets run late. Every month brings a different Sun. | تنتظر الأقمار الصغيرة مقعدًا، والصواريخ تتأخر. ولكل شهر شمس مختلفة.
 launch.locked | The design is locked. | التصميم مقفل.
@@ -46,7 +46,7 @@ go.power-spacecraft.go | Power is good, with {margin} to spare. | الطاقة �
 go.power-spacecraft.risk | Power is tight: {margin} to spare, {need} is wise. | الطاقة محدودة: الفائض {margin}، والأفضل {need}.
 go.power-spacecraft.hold | The satellite cannot run like this. | لا يستطيع القمر العمل هكذا.
 go.orbit-comms.go | {mass} kg on a rocket that lifts {cap} kg. {km} km is within reach. | ‏{mass} كغ على صاروخ يحمل {cap} كغ. والارتفاع {km} كم في متناوله.
-go.orbit-comms.risk | We can reach {km} km, but it would stay up {years} years. | نصل إلى {km} كم، لكنه سيبقى {years} سنة.
+go.orbit-comms.risk | We can reach {km} km, but it would stay up {years:year}. | نصل إلى {km} كم، لكنه سيبقى {years:year}.
 go.orbit-comms.hold | This rocket cannot take us there. | لا يستطيع هذا الصاروخ إيصالنا.
 go.systems-lead.go | {cost} of {budget}. We can pay for it. | ‏{cost} من {budget}. نستطيع تحمل التكلفة.
 go.systems-lead.risk | {cost} is over the {budget} we have. | ‏{cost} أكثر من ميزانيتنا {budget}.

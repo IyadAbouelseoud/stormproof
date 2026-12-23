@@ -29,8 +29,31 @@ export interface PanelProps {
   children?: React.ReactNode;
   testId?: string;
 }
+/** Marks a panel whose text goes on below its edge, so it fades out there instead of being cut, and lets the keyboard scroll it. */
+function useMoreBelow(): React.RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const e = ref.current;
+    if (!e) return undefined;
+    const look = (): void => {
+      const scrolls = e.scrollHeight > e.clientHeight + 4;
+      e.toggleAttribute('data-more', scrolls && e.scrollTop + e.clientHeight < e.scrollHeight - 6);
+      if (scrolls) e.tabIndex = 0; else e.removeAttribute('tabindex');
+    };
+    const sizes = new ResizeObserver(look);
+    sizes.observe(e);
+    const watch = (): void => { for (const c of e.children) sizes.observe(c); look(); };
+    const kids = new MutationObserver(watch);
+    kids.observe(e, { childList: true });
+    e.addEventListener('scroll', look, { passive: true });
+    watch();
+    return () => { sizes.disconnect(); kids.disconnect(); e.removeEventListener('scroll', look); };
+  }, []);
+  return ref;
+}
 export function Panel({ label, title, tone = 'brass', aside, kind = 'plate', className, children, testId }: PanelProps): React.JSX.Element {
   const id = useId();
+  const body = useMoreBelow();
   return (
     <section className={cx('sp-panel', `sp-panel--${kind}`, `sp-panel--${tone}`, className)} aria-labelledby={label || title ? id : undefined} data-testid={testId}>
       {(label || aside) && (
@@ -40,7 +63,7 @@ export function Panel({ label, title, tone = 'brass', aside, kind = 'plate', cla
         </header>
       )}
       {title && <h2 className="sp-panel__title" id={id} tabIndex={-1}>{title}</h2>}
-      <div className="sp-panel__body">{children}</div>
+      <div className="sp-panel__body" ref={body}>{children}</div>
     </section>
   );
 }

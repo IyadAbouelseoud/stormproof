@@ -29,7 +29,22 @@ for (const [path, dict] of Object.entries(FILES)) {
 }
 
 const reported = new Set<string>();
-const fill = (s: string, p?: Params): string => (p ? s.replace(/\{(\w+)\}/g, (all, k: string) => (p[k] === undefined ? all : String(p[k]))) : s);
+/** Counted words: `{days:day}` writes the number with the right form of the word. Order: one, two, few, many, other. */
+const COUNTED: Record<string, Record<Language, [string, string, string, string, string]>> = {
+  day: { en: ['# day', '# days', '# days', '# days', '# days'], ar: ['يوم واحد', 'يومين', '# أيام', '# يومًا', '# يوم'] },
+  month: { en: ['# month', '# months', '# months', '# months', '# months'], ar: ['شهرًا واحدًا', 'شهرين', '# أشهر', '# شهرًا', '# شهر'] },
+  year: { en: ['# year', '# years', '# years', '# years', '# years'], ar: ['سنة واحدة', 'سنتين', '# سنوات', '# سنة', '# سنة'] },
+  more_point: { en: ['# more point', '# more points', '# more points', '# more points', '# more points'], ar: ['نقطة واحدة', 'نقطتين', '# نقاط', '# نقطة', '# نقطة'] },
+};
+const RULES: Record<Language, Intl.PluralRules> = { en: new Intl.PluralRules('en'), ar: new Intl.PluralRules('ar') };
+const FORMS = ['one', 'two', 'few', 'many', 'other'];
+function counted(lang: Language, word: string, v: string | number): string {
+  const n = typeof v === 'number' ? v : Number(v.replace(/[^\d.]/g, ''));
+  const forms = COUNTED[word]?.[lang];
+  const i = FORMS.indexOf(RULES[lang].select(n));
+  return forms ? forms[i < 0 ? 4 : i]!.replace('#', String(v)) : String(v);
+}
+const fill = (lang: Language, s: string, p?: Params): string => (p ? s.replace(/\{(\w+)(?::(\w+))?\}/g, (all, k: string, word?: string) => (p[k] === undefined ? all : word ? counted(lang, word, p[k]) : String(p[k]))) : s);
 
 export function lookup(lang: Language, mode: Presentation, key: string, params?: Params): string {
   const one = (k: string): string | undefined => DICT[lang][k] ?? DICT.en[k];
@@ -41,7 +56,7 @@ export function lookup(lang: Language, mode: Presentation, key: string, params?:
     }
     return key;
   }
-  return fill(s, params);
+  return fill(lang, s, params);
 }
 export const hasKey = (key: string): boolean => DICT.en[key] !== undefined;
 
@@ -67,7 +82,7 @@ export function makeText(lang: Language, mode: Presentation): Text {
       if (hasKey(m.key)) return lookup(lang, mode, m.key, m.params);
       const tpl = lang === 'ar' ? messageTemplate(m.key, 'ar') : undefined;
       const viaOld = translateMsg(lang, m);
-      return viaOld === m.en && tpl && ![...tpl.matchAll(/\{(\w+)\}/g)].some((x) => m.params[x[1]!] === undefined) ? fill(tpl, m.params) : viaOld;
+      return viaOld === m.en && tpl && ![...tpl.matchAll(/\{(\w+)\}/g)].some((x) => m.params[x[1]!] === undefined) ? fill(lang, tpl, m.params) : viaOld;
     },
     num: (v, f = 0) => fmtNum(lang, v, f),
     date: (d) => fmtDate(lang, d),

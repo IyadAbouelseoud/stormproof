@@ -63,8 +63,9 @@ function surface(depth: boolean): ShaderMaterial {
         vec3 h = normalize(v + s);
         vec3 lit = mix(base * 1.15, vec3(0.92, 0.95, 1.0), cloud * 0.92) * mix(max(mu, 0.0) * 1.55 + 0.02, 1.0, uFlat);
         lit += vec3(1.0, 0.86, 0.68) * pow(max(dot(n, h), 0.0), 140.0) * sea * (1.0 - cloud) * 1.3 * (1.0 - uFlat);
-        lit *= mix(vec3(1.0), vec3(1.25, 0.78, 0.52), smoothstep(0.24, 0.0, mu) * (1.0 - uFlat));
-        vec3 dark = pow(texture2D(uNight, vUv).rgb, vec3(1.15)) * vec3(1.7, 1.35, 0.95) * (1.0 - cloud * 0.75) + base * 0.006;
+        lit *= mix(vec3(1.0), vec3(1.12, 0.86, 0.7), smoothstep(0.1, 0.0, mu) * (1.0 - uFlat));
+        vec3 lamps = texture2D(uNight, vUv).rgb; // the map has dim blue land under the lamps: take it away
+        vec3 dark = vec3(pow(max(lamps.r - lamps.b, 0.0), 0.9)) * vec3(2.6, 1.9, 1.15) * (1.0 - cloud * 0.75) + base * 0.006;
         vec3 c = mix(dark, lit, day);
         // The aurora oval comes towards the equator as the magnetic storm index rises (docs/ART.md). Tilted dipole, drawn, not measured.
         vec3 pole = normalize(vec3(0.0455, 0.9872, 0.1522));
@@ -89,8 +90,9 @@ function shell(depthTest: boolean): ShaderMaterial {
     fragmentShader: `uniform vec3 uSun, uAir; uniform float uThick, uFlat, uGain; varying vec3 vN, vW;
       void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float k = -dot(n, v); // 0 at the outer edge
         float mu = dot(n, normalize(uSun)); float day = mix(smoothstep(-0.28, 0.2, mu), 0.8, uFlat);
-        vec3 c = mix(vec3(1.0, 0.5, 0.26), uAir, smoothstep(-0.12, 0.22, mu + uFlat));
-        gl_FragColor = vec4(c * pow(clamp(k * uThick, 0.0, 1.0), 2.0) * day * 1.5 * uGain, 1.0); }`,
+        float blue = smoothstep(-0.12, 0.0, mu + uFlat); // warm only right at the line between day and night, and lower down
+        vec3 c = mix(vec3(0.75, 0.38, 0.22), uAir, blue);
+        gl_FragColor = vec4(c * pow(clamp(k * uThick, 0.0, 1.0), mix(6.0, 2.6, blue)) * day * 1.5 * uGain, 1.0); }`,
   });
 }
 function useMaps(m: ShaderMaterial, month: number, full: boolean): void {
@@ -134,7 +136,7 @@ export function Earth({ view, month }: { view: React.RefObject<EarthView>; month
     ground.uniforms.uKp!.value = s.kp;
     ground.uniforms.uT!.value = clock.elapsedTime;
   });
-  const top = 1 + 75 / EARTH_R_KM;
+  const top = 1 + 62 / EARTH_R_KM;
   air.uniforms.uThick!.value = 1 / Math.sqrt(1 - 1 / (top * top));
   return (
     <group ref={group} name="earth">

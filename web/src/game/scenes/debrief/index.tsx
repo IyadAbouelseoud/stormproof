@@ -6,7 +6,7 @@ import { useMission } from '../../../store';
 import type { SceneModule } from '../../core/contracts';
 import { ROLES } from '../../core/crew';
 import { director } from '../../core/director';
-import { dressingOf } from '../../core/dressing';
+import { dressingOf, pictureFor } from '../../core/dressing';
 import { challengeResult, flyAgain, lastDay, slipMonths, suggestion, useGame, type Suggestion } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, Dock, GoalGauges, HeightChart, HudLayer, Icon, Panel, Readout, Segmented, StationGlyph, SunStrip, Tag, Warning } from '../../hud';
@@ -67,8 +67,7 @@ function Hud(): React.JSX.Element | null {
   const slip = slipMonths(flight);
   const storms = o?.storms.filter((s) => s.day <= end) ?? [];
   const calls = storms.filter((s) => s.stops || s.decided);
-  const pics = dressingOf(flight.design.scenarioId).targetImages.filter((p) => p.kind === 'optical');
-  const nearest = (d: string): (typeof pics)[number] | null => (pics.length ? pics.reduce((a, b) => (Math.abs(Date.parse(b.date) - Date.parse(d)) < Math.abs(Date.parse(a.date) - Date.parse(d)) ? b : a)) : null);
+  const near = (d: string): ReturnType<typeof pictureFor> => pictureFor(flight.design.scenarioId, d);
   const marks = [...storms.map((s) => ({ day: s.day, kind: 'storm' as const })), ...(o?.orders.flatMap((x) => x.strips.flatMap((s) => (s.homeDay !== null ? [{ day: s.homeDay, kind: 'picture' as const }] : []))) ?? [])];
   const fixText = fix && t(`fix.${fix.kind}`, { km: num(fix.design.orbit.altitudeKm), date: tx.date(fix.design.launchDate) });
   return (
@@ -104,7 +103,7 @@ function Hud(): React.JSX.Element | null {
               <p>{t('debrief.stars', { stars: num(o.totals.stars), max: num(o.totals.maxStars), home: num(o.totals.stripsHome), lost: num(o.totals.stripsLost) })}</p>
               <ul className="sp-orders-list">
                 {o.orders.map((x) => {
-                  const p = x.stripsHome ? nearest(x.strips.find((s) => s.homeDay !== null)?.date ?? x.opensDate) : null;
+                  const p = x.stripsHome ? near(x.strips.find((s) => s.homeDay !== null)?.date ?? x.opensDate) : null;
                   return (
                     <li key={x.id} data-status={x.status}>
                       {p ? <img src={import.meta.env.BASE_URL + p.src} alt="" loading="lazy" /> : <span className="sp-orders-list__none"><Icon name="close" /></span>}
@@ -114,7 +113,7 @@ function Hud(): React.JSX.Element | null {
                   );
                 })}
               </ul>
-              {pics[0] && <p className="sp-read__note">{t('debrief.pictures_note')} <bdi>{pics[0].credit}</bdi></p>}
+              {near(r.timeline[0]!.date) && <p className="sp-read__note">{t('debrief.pictures_note')} <bdi>{near(r.timeline[0]!.date)!.credit}</bdi></p>}
               <Tag kind="balanced" />
             </>
           )}

@@ -138,7 +138,7 @@ export interface MissionDressing {
   scenarioId: string;
   /** Set dressing ids for the board, the desk and the wall. */
   props: string[];
-  targetImages: { src: string; date: ISODate; kind: 'optical' | 'rain'; credit: string }[];
+  targetImages: { src: string; date: ISODate; kind: 'optical' | 'rain'; credit: string; place?: 'target' | 'river' | 'flood' | 'region' }[];
   /** Extra radio lines (text keys). */
   voice: string[];
 }

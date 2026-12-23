@@ -31,8 +31,8 @@ brief.change_mission | Choose another | اختر غيرها
 plan.promise | The promise, on the 2019 forecast | الوعد حسب توقعات 2019
 plan.at_least | {days}+ | +{days}
 plan.days | days in orbit | يومًا في المدار
-plan.enough | Long enough. The mission needs {target} days. | مدة كافية. تحتاج المهمة إلى {target} يومًا.
-plan.short | Too short. The mission needs {target} days. | مدة قصيرة. تحتاج المهمة إلى {target} يومًا.
+plan.enough | Long enough. The mission needs {target:day}. | مدة كافية. تحتاج المهمة إلى {target:day}.
+plan.short | Too short. The mission needs {target:day}. | مدة قصيرة. تحتاج المهمة إلى {target:day}.
 plan.there | On this forecast it is still up on {date}. It would fall about {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويسقط نحو {end}.
 plan.not_there | On this plan it is not in orbit on {date}. | حسب هذه الخطة لا يكون في المدار يوم {date}.
 plan.forecast_2019 | The band is the Sun as forecast in 2019. Nobody has seen the real one yet. | الشريط هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
@@ -51,7 +51,7 @@ air.same | About the same as at 500 km | مثل الهواء عند 500 كم ت�
 rocket.electron | Small, and all yours. It goes where you ask. | صغير وكله لك، ويذهب حيث تطلب.
 rocket.spacex-rideshare | A shared seat on a big one. Cheaper, with fewer choices. | مقعد مشترك في صاروخ كبير. أرخص، وخياراته أقل.
 rocket.detail | {kg} kg, {lo} to {hi} km | {kg} كغ، من {lo} إلى {hi} كم
-disposal.years | {x} years | {x} سنة
+disposal.years | {x:year} | {x:year}
 check.mass | Too heavy for the frame | أثقل مما يحتمله الهيكل
 check.volume | Too much for the frame | أكبر من سعة الهيكل
 check.power | Not enough power | الطاقة غير كافية
@@ -63,10 +63,10 @@ check.rocket-capacity | Too heavy for this rocket | أثقل مما يحمله �
 check.rocket-orbit | This rocket does not go there | هذا الصاروخ لا يصل إلى هناك
 check.launch-window | This rocket does not fly in that month | هذا الصاروخ لا ينطلق في ذلك الشهر
 check.disposal | It stays up too long after the mission | يبقى في المدار أطول مما ينبغي بعد المهمة
-debrief.line_fell | Promised {plan} days. Flew {days}. | الموعود {plan} يومًا، والفعلي {days}.
-debrief.line_alive | Promised {plan} days. {days} so far, and still up. | الموعود {plan} يومًا. مضى {days} وما زال في المدار.
-debrief.sun_took | The real Sun took {days} days. | أخذت الشمس الحقيقية {days} يومًا.
-debrief.sun_gave | The real Sun gave {days} more days. | منحت الشمس الحقيقية {days} يومًا إضافيًا.
+debrief.line_fell | Promised {plan:day}. Flew {days}. | الموعود {plan:day}، والفعلي {days}.
+debrief.line_alive | Promised {plan:day}. {days} so far, and still up. | الموعود {plan:day}. مضى {days} وما زال في المدار.
+debrief.sun_took | The real Sun took {days:day}. | أخذت الشمس الحقيقية {days:day}.
+debrief.sun_gave | The real Sun gave {days:day} more. | منحت الشمس الحقيقية {days:day} أكثر.
 debrief.sun_even | The real Sun kept the promise. | أوفت الشمس الحقيقية بالوعد.
 debrief.by_forecast | The rest of this flight is NASA's forecast. | ما تبقى من هذه الرحلة من توقعات NASA.
 debrief.challenge_won | Challenge met | تحقق التحدي
@@ -76,7 +76,7 @@ debrief.pictures | Photos | الصور
 debrief.storms | Storms | العواصف
 story.sun | The real Sun was stronger than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية أقوى من التوقعات، فكان الهواء هناك أكثف {x} مرة مما خُطط له.
 story.sun_kind | The real Sun was kinder than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية ألطف من التوقعات، فبلغت كثافة الهواء هناك {x} من المخطط.
-story.slip | The launch came {months} months late, into a different Sun. | تأخر الإطلاق {months} شهرًا، فواجه القمر شمسًا مختلفة.
+story.slip | The launch came {months:month} late, into a different Sun. | تأخر الإطلاق {months:month}، فواجه القمر شمسًا مختلفة.
 story.goals | It did {met} of its {of} jobs, and won {stars} of {max} stars. | أنجز {met} من مهامه الـ{of}، ونال {stars} من {max} نجمة.
 debrief.sources | Recorded F10.7 and Kp: OMNI, GFZ. Forecasts: NASA MSFC. Air: NRLMSIS 2.1. | قيم F10.7 وKp المرصودة: OMNI وGFZ. التوقعات: NASA MSFC. الهواء: NRLMSIS 2.1.
 debrief.stars | {stars} of {max} stars. {home} strips came home, {lost} were lost. | {stars} من {max} نجمة. وصل {home} من الأشرطة وفُقد {lost}.
@@ -96,16 +96,16 @@ fix.working | Flying the alternatives… | نجرّب البدائل…
 fix.none | No single change does better. Try a different build. | لا يوجد تعديل واحد أفضل. جرّب بناءً مختلفًا.
 fix.alt_up | Fly higher, at {km} km. | حلّق أعلى، عند {km} كم.
 fix.alt_down | Fly lower, at {km} km. | حلّق أدنى، عند {km} كم.
-fix.pointing | Point it better. | حسّن توجيه القمر.
+fix.pointing | Fit the better pointing part. | ركّب جزء التوجيه الأفضل.
 fix.launch | Launch in another month, on {date}. | أطلق في شهر آخر، يوم {date}.
-fix.gain | Worth {n} more points on the real Sun. | يضيف {n} نقطة تحت الشمس الحقيقية.
+fix.gain | Worth {n:more_point} on the real Sun. | يضيف {n:more_point} تحت الشمس الحقيقية.
 fix.fly | Fly it | أطلقه
 box.title | What you have flown | ما أطلقته
 box.empty | Nothing here yet | لا شيء هنا بعد
 box.body | Every flight stays on this wall, with the promise in blue and what happened in black. | تبقى كل رحلة على هذا الجدار: الوعد بالأزرق وما حدث بالأسود.
 box.empty_body | Every flight leaves a card on this wall. The first one is yours to make. | تترك كل رحلة بطاقة على هذا الجدار، والأولى بانتظارك.
-box.months | {n} months | {n} شهرًا
-box.days | {n} days | {n} يومًا
+box.months | {n:month} | {n:month}
+box.days | {n:day} | {n:day}
 box.stars | {n} of {max} stars | {n} من {max} نجمة
 box.crew | Crew: {names} | الطاقم: {names}
 box.fly | Fly this again | أطلقه مجددًا

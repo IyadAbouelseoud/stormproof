@@ -6,5 +6,5 @@ const hall = { file: 'audio/music/hall.mp3', loop: true };
 export const MUSIC: Partial<Record<MusicState, { file: string; gain?: number; loop?: boolean }>> = {
   hall,
   plan: { ...hall, gain: 0.8 },
-  launch: { file: 'audio/music/launch.mp3', loop: true },
+  launch: { file: 'audio/music/launch.mp3', loop: false },
 };

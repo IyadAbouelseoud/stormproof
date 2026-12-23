@@ -3,13 +3,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import type { Group } from 'three';
+import { RoomLamp } from '../../core/RoomLamps';
 import { ALL_CHALLENGES, JEDDAH_CHALLENGES, type Challenge } from '../../../challenges';
 import { SCENARIO_IDS } from '../../../engineAdapter';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
 import { camera, damp } from '../../core/camera';
 import { SITE, type SceneModule } from '../../core/contracts';
-import { dressingOf } from '../../core/dressing';
+import { dressingOf, pictureFor } from '../../core/dressing';
 import { acceptMission, challengeById, hasFlown, pickMission, promiseOf, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, Dock, GoalList, HudLayer, Icon, Panel, WhoseCall } from '../../hud';
@@ -29,7 +30,7 @@ const CARDS: CardSpec[] = [
 function Card({ c, on }: { c: CardSpec; on: boolean }): React.JSX.Element {
   const ref = useRef<Group>(null);
   const [near, setNear] = useState(false);
-  const pic = usePicture(dressingOf(c.scenarioId).targetImages.find((p) => p.kind === 'optical')?.src);
+  const pic = usePicture(pictureFor(c.scenarioId, dressingOf(c.scenarioId).eventDate ?? '2019-08-15')?.src);
   useFrame((_, dt) => {
     const g = ref.current;
     if (!g) return;
@@ -75,9 +76,9 @@ function World(): React.JSX.Element {
       {/* the picture lamp over the board */}
       <mesh position={[0, 0.86, 0.3]} material={sharedMaterial('brass')}><boxGeometry args={[1.5, 0.05, 0.09]} /></mesh>
       <mesh position={[0, 0.832, 0.3]} material={sharedMaterial('light_lamp')}><boxGeometry args={[1.42, 0.008, 0.05]} /></mesh>
-      <pointLight position={[-0.6, 0.72, 0.5]} color="#FFD2A0" intensity={0.95} distance={4} decay={2} />
-      <pointLight position={[0.7, 0.72, 0.5]} color="#FFD2A0" intensity={0.95} distance={4} decay={2} />
-      <pointLight position={[on ? on.at[0] : 0, (on ? on.at[1] : 0) + 0.2, 0.75]} color="#FFE2BF" intensity={on ? 0.8 : 0} distance={1.6} decay={2} />
+      <RoomLamp position={[-0.6, 0.72, 0.5]} color="#FFD2A0" intensity={0.95} distance={4} />
+      <RoomLamp position={[0.7, 0.72, 0.5]} color="#FFD2A0" intensity={0.95} distance={4} />
+      <RoomLamp position={[on ? on.at[0] : 0, (on ? on.at[1] : 0) + 0.2, 0.75]} color="#FFE2BF" intensity={on ? 0.8 : 0} distance={1.6} />
     </group>
   );
 }

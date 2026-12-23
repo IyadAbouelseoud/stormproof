@@ -86,7 +86,9 @@ export function HeightChart({ truth, plan, day, marks = [] }: { truth: SimResult
   const tx = useText();
   const cut = Math.min(truth.timeline.length - 1, Math.round(day));
   const span = Math.max(cut, Math.min(plan.timeline.length, cut * 1.45), 60);
-  const top = Math.max(truth.timeline[0]!.altitudeKm, plan.timeline[0]!.altitudeKm) + 15;
+  const start = Math.max(truth.timeline[0]!.altitudeKm, plan.timeline[0]!.altitudeKm);
+  // Room above the curves for the label and the storm marks.
+  const top = start + (start - 100) * 0.26;
   const px = (d: number): number => (d / span) * 300;
   const py = (km: number): number => 100 - ((km - 100) / (top - 100)) * 96;
   const path = (r: Pick<SimResult, 'timeline'>, last: number): string => {
@@ -105,7 +107,7 @@ export function HeightChart({ truth, plan, day, marks = [] }: { truth: SimResult
         <path d={path(truth, cut)} className="sp-chart__real" />
         {marks.filter((m) => m.day <= cut).map((m, i) => <line key={i} x1={px(m.day)} x2={px(m.day)} y1={m.kind === 'storm' ? 0 : 92} y2={m.kind === 'storm' ? 8 : 100} className={`sp-chart__${m.kind}`} />)}
       </svg>
-      <span className="sp-chart__top sp-num">{tx.num(top - 15)} {tx.t('unit.km')}</span>
+      <span className="sp-chart__top sp-num">{tx.num(start)} {tx.t('unit.km')}</span>
       <figcaption><span className="sp-key-dot sp-key-dot--plan">{tx.t('chart.promised')}</span><span className="sp-key-dot sp-key-dot--bone">{tx.t('chart.flown')}</span></figcaption>
     </figure>
   );

@@ -10,6 +10,7 @@ import { tickClock } from './clock';
 import { Contained } from './Contained';
 import { useDirector } from './director';
 import { GameCanvas } from './GameCanvas';
+import { RoomLamps } from './RoomLamps';
 import { SiteStage } from './SiteStage';
 import { useText } from './text';
 
@@ -35,6 +36,7 @@ export function Stage({ onLeave }: { onLeave: () => void }): React.JSX.Element {
     <GameCanvas live label={t('stage.canvas')} className="sp-stage" role="group" onFallback={onLeave} lostText={{ body: t('error.lost'), restore: t('error.restore'), leave: t('error.classic') }}>
       <color attach="background" args={['#05070a']} />
       <Heartbeat />
+      <RoomLamps />
       <LookRig mood={mood} />
       <SiteStage />
       {ids.map((id) => {

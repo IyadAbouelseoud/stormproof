@@ -12,9 +12,9 @@ ops.day | Day {day} | اليوم {day}
 ops.home | Strips home: {n} | أشرطة وصلت: {n}
 ops.home_of | {n} strips, {stars} of {max} stars | الأشرطة {n}، والنجوم {stars} من {max}
 ops.no_reading | Not recorded | غير مرصود
-ops.track | Day {day}. The forecast promised {plan} days. | اليوم {day}. وعدت التوقعات بـ{plan} يومًا.
-ops.promised | Promised: {days} days | الموعود: {days} يومًا
-ops.promised_least | Promised: at least {days} days | الموعود: {days} يومًا على الأقل
+ops.track | Day {day}. The forecast promised {plan:day}. | اليوم {day}. وعدت التوقعات بـ{plan:day}.
+ops.promised | Promised: {days:day} | الموعود: {days:day}
+ops.promised_least | Promised: at least {days:day} | الموعود: {days:day} على الأقل
 ops.every_storm | Stop at every strong storm | توقف عند كل عاصفة قوية
 ops.view_note | One turn round the Earth is shown in {s} seconds. The gap to the pale satellite is not to scale. | تُعرض الدورة حول الأرض في {s} ثانية. والمسافة إلى القمر الباهت ليست بمقياسها الحقيقي.
 cadet.ops.view_note | The gap to the pale satellite is drawn smaller than it is. | المسافة إلى القمر الباهت مرسومة أصغر من حقيقتها.
@@ -51,7 +51,7 @@ strip.lost | Lost in a storm | فُقد في عاصفة
 strip.missed | Missed | فات
 strip.never | Not reached | لم نصل إليه
 strip.taken | Strip {n} of {of} is on board | الشريط {n} من {of} على متن القمر
-strip.ask | Strips on board: {board}. The next pass is in {days} days. | الأشرطة على متن القمر: {board}. المرور التالي بعد {days} يومًا.
+strip.ask | Strips on board: {board}. The next pass is in {days:day}. | الأشرطة على متن القمر: {board}. المرور التالي بعد {days:day}.
 strip.ask_last | Strips on board: {board}. There is no pass left to wait for in this order. | الأشرطة على متن القمر: {board}. لا مرور آخر ننتظره في هذا الطلب.
 strip.choose | Hold or send? | انتظار أم إرسال؟
 strip.send | Send now | أرسل الآن
@@ -98,10 +98,10 @@ flood.photo_caption | What NASA's own satellite saw on {date}. | ما رصده �
 flood.radar_note | A radar picture would go here. We have no real one of that day to show. | هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم.
 end.falling | It is coming down. | إنه يسقط.
 end.fell | It is gone | انتهت الرحلة
-end.fell_body | It burned up in the air after {days} days. | احترق في الهواء بعد {days} يومًا.
+end.fell_body | It burned up in the air after {days:day}. | احترق في الهواء بعد {days:day}.
 end.record | The record ends here | هنا ينتهي السجل
 end.alive_body | Day {days}, and it is still up. NASA's forecast says it falls about {date}. | اليوم {days} وما زال في المدار. تقول توقعات NASA إنه سيسقط نحو {date}.
-end.long_body | Day {days}, and it is still up. The forecast gives it at least {years} years. | اليوم {days} وما زال في المدار. تمنحه التوقعات {years} سنة على الأقل.
+end.long_body | Day {days}, and it is still up. The forecast gives it at least {years:year}. | اليوم {days} وما زال في المدار. تمنحه التوقعات {years:year} على الأقل.
 end.debrief | See what happened | انظر ماذا حدث
 radio.sending | Sending to the ground. | نرسل إلى الأرض.
 radio.holding | Holding for the next pass. | ننتظر المرور التالي.
