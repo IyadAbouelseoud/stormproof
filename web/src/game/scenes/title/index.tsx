@@ -2,12 +2,13 @@
 import React from 'react';
 import { useMission } from '../../../store';
 import type { CameraPose, SceneModule } from '../../core/contracts';
-import { director } from '../../core/director';
+import { director, numbersIn } from '../../core/director';
 import { resumeMission, useGame } from '../../core/mission';
 import { text, useText } from '../../core/text';
 import { Button, HudLayer, askSetup, openOverlay } from '../../hud';
 import { preloadHall } from '../../places/Hall';
 import { TitleWorld } from './World';
+export { lampOn } from './World';
 import './title.css';
 
 function Hud(): React.JSX.Element {
@@ -21,7 +22,7 @@ function Hud(): React.JSX.Element {
         <h1 tabIndex={-1} lang="en" dir="ltr">STORM<br />PROOF</h1>
         <p className="sp-title__line">{t('title.line')}</p>
         <div className="sp-title__keys">
-          {resume && <Button look="primary" data-autofocus icon="arrow" onClick={() => { const to = resumeMission(); if (to) void director.go(to); }} testId="continue">{t('title.continue')}</Button>}
+          {resume && <Button look="primary" data-autofocus icon="arrow" onClick={() => { void numbersIn().then((ok) => { const to = ok && resumeMission(); if (to) void director.go(to); }); }} testId="continue">{t('title.continue')}</Button>}
           <Button look={resume ? 'key' : 'primary'} data-autofocus={!resume || undefined} onClick={start} testId="start">{t(resume ? 'title.new' : 'title.start')}</Button>
           <Button look="quiet" onClick={() => openOverlay('settings')} testId="title-settings">{t('menu.settings')}</Button>
         </div>

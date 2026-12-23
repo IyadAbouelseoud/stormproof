@@ -1,7 +1,8 @@
 // What the player downloads, scene by scene, against docs/ART.md "Budgets": the title within 10 MB, each further scene within 25 MB.
 //   pnpm --filter @stormproof/web build && node web/scripts/byte-budget.mjs [dist folder] [--list]
 // Serves the build itself, opens the scenes in the order they are played and counts every file once, for the first scene that
-// asks for it (a scene also fetches what the next one needs, and that counts for it). Text files count gzipped, as a host sends
+// asks for it (a scene also fetches what the next one needs, and that counts for it). For the title only what it needs until its lamp is
+// on counts (the picture is complete and Start works); what it fetches after that (the engine's tables, the far end of the hall) counts for the briefing. Text files count gzipped, as a host sends
 // them. Exit 1 when over budget or when anything is asked for from another host.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -24,6 +25,10 @@ const size = (path) => { const f = join(dist, path === '/' ? 'index.html' : path
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--mute-audio'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.addInitScript(() => {
+  performance.setResourceTimingBufferSize(2000);
+  new MutationObserver(() => { if (document.documentElement.dataset.lamp) window.__arrived ??= performance.now(); }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-lamp'] });
+});
 const seen = new Map(); const outside = new Set(); let scene = 'title';
 page.on('request', (q) => {
   const u = new URL(q.url());
@@ -36,7 +41,12 @@ for (scene of ['title', 'briefing', 'hangar', 'planning', 'launch', 'orbit', 'de
   await page.goto('about:blank');
   await page.goto(`${base}/#scene=${scene}&quality=high`);
   await page.waitForFunction((s) => document.documentElement.dataset.arrived === s, scene, { timeout: 60000 });
+  if (scene === 'title') await page.waitForFunction(() => document.documentElement.dataset.lamp === 'on', null, { timeout: 60000 });
   await page.waitForLoadState('networkidle'); await page.waitForTimeout(3000); await page.waitForLoadState('networkidle');
+  if (scene === 'title') {
+    const later = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.startTime > window.__arrived).map((e) => new URL(e.name).pathname));
+    for (const p of later) { const v = seen.get(p); if (v) v.scene = 'briefing'; }
+  }
   const mine = [...seen].filter(([, v]) => v.scene === scene); const sum = mine.reduce((a, [, v]) => a + v.bytes, 0); const limit = (scene === 'title' ? 10 : 25) * MB;
   if (sum > limit) bad = true;
   console.log(`${sum > limit ? 'OVER' : 'ok  '} ${scene.padEnd(9)} ${(sum / MB).toFixed(1).padStart(5)} of ${limit / MB} MB in ${mine.length} files`);

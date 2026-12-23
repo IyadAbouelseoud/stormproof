@@ -1,7 +1,9 @@
 // The integration hall in SITE coordinates: four world-placed models with baked light (hall.json), assembled here.
 // Until the files are in, or if they fail, a plain room of the same size stands in.
 import React, { useEffect, useMemo } from 'react';
-import { MathUtils, type Group, type Mesh, type Object3D } from 'three';
+import { create } from 'zustand';
+import { useFrame } from '@react-three/fiber';
+import { MathUtils, Vector3, type Group, type Mesh, type Object3D } from 'three';
 import { SITE } from '../core/contracts';
 import { applySharedMaterials, captureRoom, loadLightMaps, look, sharedMaterial, type LightMaps } from '../look';
 import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
@@ -16,6 +18,13 @@ interface Light { candela: number; colorLinear: [number, number, number] }
 
 const FILES = ['bench', 'room', 'door', 'props'] as const;
 type FileId = (typeof FILES)[number];
+/** The far end of the hall: fetched once the lamp is on over the bench, so the first picture comes sooner. */
+const LATE: readonly FileId[] = ['props'];
+const useLate = create<{ on: boolean }>(() => ({ on: false }));
+export const fillHall = (): void => { if (!useLate.getState().on) useLate.setState({ on: true }); };
+/** Its shadows are already in the room's own light, so its light may rise out of the dark, as an eye gets used to it. */
+const RISE = 1.6;
+const rise: { t: number; range: Vector3 | null; full: Vector3 } = { t: 0, range: null, full: new Vector3() };
 /** Shared by the scenes that move things on the bench. */
 export const hallNodes = new Map<string, Object3D>();
 let arrived: (() => void)[] = [];
@@ -31,6 +40,11 @@ async function buildFile(id: FileId, man: HallManifest): Promise<Built> {
   const a = man.light?.[atlasId];
   let light: LightMaps | undefined;
   if (a) light = await maps(atlasId, a).catch(() => undefined);
+  if (light && LATE.includes(id) && !rise.range) {
+    rise.range = light.range; // the materials hold this very vector
+    rise.full.copy(light.range);
+    if (hallReady.bench) { light.range.set(0, 0, 0); rise.t = RISE; } // the room is already on screen
+  }
   applySharedMaterials(root, { light });
   // Only what stands near the bench is worth a live shadow; the bake has the rest.
   shadows(root, id === 'bench' ? (m: Mesh) => !/vinyl_clear|light_|glass|led_/.test(matName(m)) : false);
@@ -50,7 +64,7 @@ function maps(id: string, a: Atlas): Promise<LightMaps> {
 }
 export const loadHall = (): Promise<HallManifest> => loadJson<HallManifest>('models/manifests/hall.json');
 /** Everything the first frame can see, so nothing pops in. */
-export const preloadHall = (): Promise<void> => loadHall().then((m) => Promise.all(FILES.map((f) => buildFile(f, m)))).then(() => undefined);
+export const preloadHall = (): Promise<void> => loadHall().then((m) => Promise.all(FILES.filter((f) => useLate.getState().on || !LATE.includes(f)).map((f) => buildFile(f, m)))).then(() => undefined);
 
 /** Point at arc length s along the door's track, with the tangent's angle from straight up. */
 function onTrack(track: [number, number][], s: number): { x: number; y: number; a: number } {
@@ -67,7 +81,11 @@ function onTrack(track: [number, number][], s: number): { x: number; y: number; 
 
 export function Hall({ door = 0 }: HallProps): React.JSX.Element {
   const man = useLoaded(loadHall, 'hall');
-  const one = (id: FileId): Built | null => useLoaded(() => (man ? buildFile(id, man) : new Promise<Built>(() => undefined)), `${id}:${man ? 1 : 0}`);
+  const late = useLate((s) => s.on);
+  const one = (id: FileId): Built | null => {
+    const go = Boolean(man) && (late || !LATE.includes(id));
+    return useLoaded(() => (go ? buildFile(id, man!) : new Promise<Built>(() => undefined)), `${id}:${go ? 1 : 0}`);
+  };
   const bench = one('bench');
   const room = one('room');
   const shut = one('door');
@@ -97,6 +115,12 @@ export function Hall({ door = 0 }: HallProps): React.JSX.Element {
     arrived = [];
     return () => { hallReady.bench = false; hallNodes.clear(); };
   }, [bench, man]);
+  useFrame((_, dt) => {
+    if (rise.t <= 0 || !props) return;
+    rise.t = Math.max(0, rise.t - Math.min(dt, 0.05));
+    rise.range?.copy(rise.full).multiplyScalar(MathUtils.smoothstep(RISE - rise.t, 0, RISE));
+    if (rise.t === 0) captureRoom();
+  });
   // Every arrival changes what the bench reflects.
   useEffect(() => { captureRoom(); }, [bench, room, shut, props]);
 

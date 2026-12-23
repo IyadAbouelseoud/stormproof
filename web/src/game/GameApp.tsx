@@ -5,7 +5,7 @@ import './hud/hud.css';
 import { loadEngine, useEngineStatus } from '../engineAdapter';
 import { useMission } from '../store';
 import { startAudio, audio } from './audio';
-import { useDirector, director, onScene, setBackRule, startHistory } from './core/director';
+import { useDirector, director, onScene, setBackRule, setGate, setResting, startHistory } from './core/director';
 import { startInput, focusables } from './core/input';
 import { enteredScene, fixtureMission, startMission } from './core/mission';
 import { parseRoute, type DeepLink } from './core/route';
@@ -34,15 +34,37 @@ function boot(link: DeepLink | null): Promise<boolean> {
       const music = useDirector.getState().mods[id]?.music;
       if (music) audio.music(music);
       document.documentElement.dataset.arrived = id;
+      if (id !== 'title') void import('./places/Hall').then((m) => m.fillHall());
     });
-    await Promise.all([loadEngine(), document.fonts?.load("800 80px 'Big Shoulders Display'").catch(() => undefined)]);
-    // Never show stand-in numbers as if they were real.
-    if (useEngineStatus.getState().status !== 'ready') return false;
-    useMission.getState().refresh();
+    const font = document.fonts?.load("800 80px 'Big Shoulders Display'").catch(() => undefined);
+    const numbers = async (): Promise<boolean> => {
+      await loadEngine();
+      // Never show stand-in numbers as if they were real.
+      if (useEngineStatus.getState().status !== 'ready') return false;
+      useMission.getState().refresh();
+      return true;
+    };
+    if (link && link.scene !== 'title') {
+      await font;
+      if (!(await numbers())) return false;
+      startMission({ fixture: true });
+      fixtureMission(link.scene, link.mission, { challenge: link.challenge, crew: link.crew, day: link.day, flown: link.flown });
+      void director.replace(link.scene, 'cut');
+      return true;
+    }
+    // The title is only the bench, the satellite and the save. The engine's tables and the far end of the hall follow
+    // once the lamp is on, or at once when the player is quicker than that.
+    let asked: Promise<boolean> | undefined;
+    const ask = (): Promise<boolean> => (asked ??= numbers());
+    setGate(ask);
+    const lamp = import('./scenes/title').then((m) => m.lampOn);
+    setResting(lamp);
+    await font;
     startMission({ fixture: Boolean(link) });
-    if (link) fixtureMission(link.scene, link.mission, { challenge: link.challenge, crew: link.crew, day: link.day, flown: link.flown });
-    void director.replace(link?.scene ?? 'title', 'cut');
-    return true;
+    void director.replace('title', 'cut');
+    await lamp;
+    void import('./places/Hall').then((m) => m.fillHall());
+    return ask();
   })();
   return booted;
 }

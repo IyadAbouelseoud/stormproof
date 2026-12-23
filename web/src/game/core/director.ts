@@ -98,6 +98,16 @@ export function setBackRule(rule: BackRule, refused: () => void): void {
   onBackRefused = refused;
 }
 
+/** The title needs no engine. Every other scene waits here until the numbers are in. */
+let gate: () => Promise<boolean> = () => Promise.resolve(true);
+export const setGate = (p: () => Promise<boolean>): void => { gate = p; };
+
+/** True once the engine's numbers are in; asks for them if nobody has. */
+export const numbersIn = (): Promise<boolean> => gate();
+/** The title fetches for the next scenes only once its own picture is complete. */
+let resting: Promise<void> = Promise.resolve();
+export const setResting = (p: Promise<void>): void => { resting = p; };
+
 let queue: Promise<void> = Promise.resolve();
 let wanted: SceneId | null = null;
 const listeners = new Set<(id: SceneId) => void>();
@@ -107,6 +117,8 @@ async function travel(to: SceneId, how: Travel | undefined, history: 'push' | 'r
   if (wanted !== to) return; // a newer order replaced this one while it waited
   const before = useDirector.getState();
   if (before.scene === to) return;
+  if (to !== 'title' && !(await gate())) return; // no numbers: the page says so itself
+  if (wanted !== to) return;
   let mod: SceneModule;
   try {
     mod = await preload(to);
@@ -151,7 +163,7 @@ async function travel(to: SceneId, how: Travel | undefined, history: 'push' | 'r
   }
   for (const fn of [...listeners]) fn(to);
   const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : (f: () => void) => setTimeout(f, 400);
-  idle(() => { for (const n of mod.next ?? []) void preload(n).catch(() => undefined); });
+  void (to === 'title' ? resting : Promise.resolve()).then(() => idle(() => { for (const n of mod.next ?? []) void preload(n).catch(() => undefined); }));
 }
 
 function order(to: SceneId, how?: Travel, history: 'push' | 'replace' | 'none' = 'push'): Promise<void> {

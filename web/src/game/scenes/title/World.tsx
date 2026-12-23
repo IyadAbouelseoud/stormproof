@@ -6,6 +6,8 @@ import { reducedMotion } from '../../core/settings';
 import { useGame } from '../../core/mission';
 import { MOODS, look } from '../../look';
 import { hallReady } from '../../places/Hall';
+import { preloadSatellite } from '../../satellite/Satellite';
+import { useMission } from '../../../store';
 import { BenchSet } from '../hangar/Bench';
 import { dressBench } from '../hangar/store';
 
@@ -13,6 +15,10 @@ import { dressBench } from '../hangar/store';
 const DARK = 1.2;
 /** The lamp comes on once per visit; later the title is simply lit. */
 let lit = false;
+/** Resolves when the title's picture is complete: whatever only later scenes need waits for this. */
+let lampIsOn: () => void = () => undefined;
+export const lampOn = new Promise<void>((r) => { lampIsOn = r; });
+void lampOn.then(() => { document.documentElement.dataset.lamp = 'on'; });
 
 /** A cold filament draws hard, overshoots a little and settles. 0..1 over about a second. */
 export function filament(t: number): number {
@@ -27,6 +33,9 @@ export function TitleWorld(): React.JSX.Element {
   /** Clock time at which the room could first be seen. Not a sum of frames: a slow machine gets its lamp just as soon. */
   const from = useRef(0);
   const clicked = useRef(false);
+  /** The satellite's files are in: the lamp never comes on over an empty turntable. */
+  const whole = useRef(false);
+  useEffect(() => { void preloadSatellite(useMission.getState().design.parts).catch(() => undefined).then(() => { whole.current = true; }); }, []);
   const hum = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!lit && !reducedMotion()) {
@@ -38,15 +47,17 @@ export function TitleWorld(): React.JSX.Element {
   }, []);
   useFrame(() => {
     if (lit) {
+      lampIsOn();
       hum.current ??= audio.loop('lamp.hum', { at: look.bulb, gain: 0.25, fade: 2 });
       return;
     }
-    if (!hallReady.bench || look.captured === 0) return;
+    if (!hallReady.bench || !whole.current || look.captured === 0) return;
     from.current ||= performance.now();
     const on = (performance.now() - from.current) / 1000 - DARK;
     if (on < 0) return;
     if (!clicked.current) {
       clicked.current = true;
+      lampIsOn();
       audio.play('lamp.switch', { at: look.bulb });
       audio.play('lamp.warm', { at: look.bulb, gain: 0.7 });
       look.exposure = 1;
