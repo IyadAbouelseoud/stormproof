@@ -14,6 +14,7 @@
     "beacon_red":     { "color": "#2A0A0A", "metal": 0, "rough": 0.4, "emissive": "#FF2B2B", "emissiveIntensity": 14, "use": "obstruction lights" },
     "hull_white":     { "color": "#DDDBD4", "metal": 0, "rough": 0.44, "clearcoat": 0.25, "clearcoatRough": 0.35, "set": "hull", "tile": 3.6, "use": "heavy rocket" },
     "hull_carbon":    { "color": "#1D1F22", "metal": 0.1, "rough": 0.42, "clearcoat": 0.4, "clearcoatRough": 0.28, "set": "carbon", "tile": 1.2, "use": "light rocket, interstage" },
+    "foam_quilt":     { "color": "#B9B6AB", "metal": 0, "rough": 0.9, "set": "plastic", "tile": 0.8, "use": "acoustic lining inside the fairing" },
     "engine_metal":   { "color": "#8A8178", "metal": 1, "rough": 0.38, "set": "steel", "tile": 0.5, "use": "nozzles, plumbing" },
     "engine_dark":    { "color": "#2B2826", "metal": 0.8, "rough": 0.55, "set": "steel", "tile": 0.4, "use": "inside of nozzles, heat shield, vacuum nozzle" },
     "engine_copper":  { "color": "#A8664A", "metal": 1, "rough": 0.34, "set": "steel", "tile": 0.4, "use": "chambers" }

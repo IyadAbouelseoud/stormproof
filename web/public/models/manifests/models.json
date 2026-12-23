@@ -2115,6 +2115,82 @@
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
+          2.616,
+          70,
+          2.6222
+        ],
+        "min": [
+          -2.616,
+          -0.0078,
+          -2.6222
+        ],
+        "size": [
+          5.232,
+          70.0078,
+          5.2444
+        ]
+      },
+      "bytes": 1041848,
+      "bytesUncompressed": 2995300,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/rocket-heavy.glb",
+      "id": "launch-rocket-heavy",
+      "nodes": [
+        "dispenser_door",
+        "engine",
+        "first",
+        "half_l",
+        "half_r",
+        "second"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/rockets.py",
+      "sha256": "18514cb7d4e80c64c3a5a6f0563535f17cb6e6af7d49cfb8c0c6f5bfde7073e0",
+      "triangles": 63700
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          0.632,
+          18,
+          0.6303
+        ],
+        "min": [
+          -0.632,
+          -0.0011,
+          -0.8175
+        ],
+        "size": [
+          1.264,
+          18.0011,
+          1.4478
+        ]
+      },
+      "bytes": 692976,
+      "bytesUncompressed": 1899588,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/rocket-light.glb",
+      "id": "launch-rocket-light",
+      "nodes": [
+        "dispenser_door",
+        "engine",
+        "first",
+        "half_l",
+        "half_r",
+        "second"
+      ],
+      "provenance": "blender-script",
+      "script": "launch/rockets.py",
+      "sha256": "36387f698231a203ff91f3bee637f05da3f855c2633f5c4ec6055fdb70737540",
+      "triangles": 40796
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
           0.0335,
           0.0527,
           0.0396
