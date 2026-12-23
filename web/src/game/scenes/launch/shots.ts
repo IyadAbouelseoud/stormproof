@@ -1,0 +1,123 @@
+// Where the camera stands through the launch, as pure functions of time. A new id is a cut; the World holds the
+// camera on the pose every frame. Positions are site metres on the ground and metres from the satellite in space.
+import { MathUtils, Vector3, type Vector3Tuple } from 'three';
+import type { CameraPose } from '../../core/contracts';
+import { PAD_TOP } from '../../places/PadExterior';
+import type { RocketSpec } from '../../places/Rocket';
+import { BEATS, eastAt } from './ascent';
+
+const [PX, PY, PZ] = PAD_TOP;
+const mix = MathUtils.lerp;
+const ss = MathUtils.smoothstep;
+const sss = MathUtils.smootherstep;
+/** 0 = the light rocket, 1 = the big one. */
+export const bigness = (s: RocketSpec): number => MathUtils.clamp((s.height - 18) / 52, 0, 1);
+/** Size of the flame's cloud. */
+export const cloudSize = (s: RocketSpec): number => mix(0.42, 1, bigness(s));
+
+export const windowPose = (s: RocketSpec): CameraPose => ({ position: [7.9, 4.42, -12.1], target: [40, 4.6 + s.height * 0.034, -10.9], fov: s.height > 40 ? 17 : 11, look: { yaw: 0.02, pitch: 0.02 } });
+
+export type ShotId = 'road' | 'frost' | 'stand' | 'base' | 'under' | 'track' | 'down' | 'far' | 'nose' | 'coast';
+export interface Shot { id: ShotId; pose: CameraPose; /** How much the hand on the camera is felt. */ hand: number }
+
+/** The long view down the road: one clear subject, the road close by, the sea far off. */
+export function standPose(s: RocketSpec, up = 0): CameraPose {
+  const b = bigness(s);
+  const x = PX - mix(215, 345, b);
+  const d = PX - x;
+  const high = mix(34, 92, b); // metres of picture height at the pad
+  const wide = 1 + 0.9 * ss(up, 0, 90 * mix(0.6, 1, b));
+  return { position: [x, 2.6, 1.2], target: [PX, PY + mix(9.5, 30, b) + up, PZ + mix(3, 7, b)], fov: 2 * MathUtils.radToDeg(Math.atan((high * wide) / 2 / d)), keep: mix(9, 22, b), look: { yaw: 0.03, pitch: 0.02 } };
+}
+
+const LOCK = { yaw: 0, pitch: 0 };
+/** Poses on the site. `seen` is the height the operator has caught up with, in metres over the mount. */
+export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean, calm: boolean): Shot {
+  const b = bigness(s);
+  const e = eastAt(seen);
+  if (t < BEATS.frost && !short) {
+    // One move: the door rolls up, out through it, down the road to the long view.
+    const k = sss(t, BEATS.road - 1.6, BEATS.frost - 0.6);
+    const creep = ss(t, 0, BEATS.road) * 1.6;
+    const end = standPose(s);
+    const go = k ** 1.5;
+    const p: Vector3Tuple = [mix(4.6 + creep, end.position[0], go), mix(1.7, end.position[1], go), mix(0.55, end.position[2], go)];
+    const aim = new Vector3(PX, mix(PY + s.height * 0.32 + 4, end.target[1], k), mix(-2, end.target[2], k)).sub(new Vector3(...p)).normalize();
+    const reach = mix(12, PX - end.position[0], go);
+    return { id: 'road', hand: 1, pose: { position: p, target: [p[0] + aim.x * reach, p[1] + aim.y * reach, p[2] + aim.z * reach], fov: mix(38, end.fov, ss(k, 0.25, 1)), keep: mix(1.4, end.keep!, go), look: LOCK } };
+  }
+  if (t < BEATS.wide && !short) {
+    // The hull, breathing.
+    const k = ss(t, BEATS.frost, BEATS.wide + 1);
+    const y = PY + mix(s.vents[0]!.at[1] * 1.02, s.vents[0]!.at[1] * 0.90, k);
+    const d = mix(30, 88, b);
+    return { id: 'frost', hand: 1, pose: { position: [PX - d * 0.80, PY + mix(1.4, 6, b), PZ + d * 0.62], target: [PX - s.r * 1.5, y, PZ + s.r], fov: mix(15, 14.5, b), keep: s.r * 2.6, look: LOCK } };
+  }
+  if (t >= BEATS.base && t < BEATS.stand && !calm && !short) {
+    const k = ss(t, BEATS.base, BEATS.stand);
+    const d = mix(17, 30, b);
+    return { id: 'base', hand: 0.7, pose: { position: [PX - d * 0.86, PY + mix(-0.9, 0.2, b), PZ + d * 0.60 - k * 1.2], target: [PX, PY + mix(1.0, 2.6, b), PZ + 0.8], fov: mix(26, 27, b), keep: mix(2.4, 5, b), look: LOCK } };
+  }
+  if (t < BEATS.under || calm) {
+    // The calm version keeps this view for the whole climb and tilts after the rocket.
+    const p = standPose(s, seen);
+    return { id: 'stand', hand: 1, pose: { ...p, target: [PX + e, p.target[1], p.target[2]], fov: Math.min(p.fov, calm ? 26 : 40) } };
+  }
+  if (t < BEATS.track) {
+    const k = ss(t, BEATS.under, BEATS.track);
+    const d = mix(52, 92, b);
+    return { id: 'under', hand: 1.3, pose: { position: [PX - d * 0.62, PY + mix(3, 8, b), PZ - d * 0.78], target: [PX + e, PY + seen - mix(3, 9, b), PZ], fov: mix(mix(34, 42, b), mix(20, 30, b), k), keep: mix(4, 8, b), look: LOCK } };
+  }
+  if (t < BEATS.down) {
+    // From the dunes a kilometre up the coast, on a very long lens. The flame leads the eye up; the trail hangs below.
+    const from = new Vector3(PX - 560, 9, PZ - 1050);
+    const at = new Vector3(PX + e, PY + seen - mix(8, 22, b), PZ);
+    const d = from.distanceTo(at);
+    const high = mix(64, 190, b) * mix(1, 1.35, ss(t, BEATS.track, BEATS.down));
+    return { id: 'track', hand: 1.6, pose: { position: from.toArray() as Vector3Tuple, target: at.toArray() as Vector3Tuple, fov: 2 * MathUtils.radToDeg(Math.atan(high / 2 / d)), keep: mix(10, 26, b), look: LOCK } };
+  }
+  // Beside the rocket, looking back down the trail at the coast.
+  const k = ss(t, BEATS.down, BEATS.space);
+  const h = s.height;
+  return { id: 'down', hand: 0.5, pose: { position: [PX + e - h * mix(0.62, 0.95, k), PY + seen + h * mix(1.25, 1.5, k), PZ + h * mix(0.72, 1.05, k)], target: [PX + e + h * 0.05, PY + seen + h * mix(0.22, 0.10, k), PZ - h * 0.05], fov: 46, keep: h * 0.3, look: LOCK } };
+}
+
+// ---- space ---------------------------------------------------------------------------------------
+/** The rocket's own axes in space: `axis` = the way it flies, `side` = the way a fairing half leaves. */
+export interface Frame { axis: Vector3; side: Vector3; toSun: Vector3 }
+/** On the first half of the space part the stack is seen whole; the satellite is the origin. */
+export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot {
+  const h = s.height;
+  const at = (m: number): Vector3 => f.axis.clone().multiplyScalar(m);
+  const nose = s.fairing + 0.8; // how far the satellite sits above the base
+  const flat = f.toSun.clone().setY(0).normalize();
+  if (t < BEATS.nose) {
+    // Low behind the stack, looking along the way the Sun will come: the edge of the Earth lies across the picture.
+    const k = ss(t, BEATS.space, BEATS.staging + 0.4);
+    const j = ss(t, BEATS.staging, BEATS.nose);
+    const mid = at(s.split - nose - h * 0.10 + mix(0, h * 0.16, j) - Math.min(gap, 60) * 0.10);
+    const p = mid.clone().addScaledVector(flat, -h * mix(1.30, 0.98, k)).add(new Vector3(0, h * mix(0.30, 0.17, k), 0)).addScaledVector(f.side, h * 0.10 * j);
+    return { id: 'far', hand: 0.25, pose: { position: p.toArray() as Vector3Tuple, target: mid.toArray() as Vector3Tuple, fov: 44, keep: h * 0.30, look: LOCK } };
+  }
+  if (t < BEATS.cutoff) {
+    // The nose against the edge of the Earth. The halves leave like a curtain and the Sun comes up behind her.
+    const k = ss(t, BEATS.nose, BEATS.cutoff);
+    const r = s.rf;
+    const mid = at(mix(r * 0.55, 0.05, ss(t, BEATS.fairing + 0.6, BEATS.sunrise + 2.4)));
+    const d = mix(r * 5.6, Math.max(1.5, r * 1.15), sss(t, BEATS.fairing + 0.4, BEATS.sunrise + 3.6));
+    const p = mid.clone().addScaledVector(f.toSun, -d).add(new Vector3(0, d * mix(0.20, 0.12, k), 0));
+    const aim = mid.clone().addScaledVector(f.side, d * 0.06);
+    return { id: 'nose', hand: 0.2, pose: { position: p.toArray() as Vector3Tuple, target: aim.toArray() as Vector3Tuple, fov: 42, keep: mix(r * 1.5, 0.42, ss(t, BEATS.fairing, BEATS.sunrise + 3)), look: LOCK } };
+  }
+  // The engine is off. She rides the stage in full light, and nothing moves.
+  const k = ss(t, BEATS.cutoff, BEATS.release);
+  const side = f.side.clone().multiplyScalar(0.9).addScaledVector(f.toSun, 1.05).addScaledVector(f.axis, 0.55).normalize();
+  const p = side.multiplyScalar(mix(2.35, 1.75, k));
+  return { id: 'coast', hand: 0.1, pose: { position: p.toArray() as Vector3Tuple, target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } } };
+}
+
+/** A steady hand, not a machine: slow wander in degrees of the lens, so that it reads the same at any focal length. */
+export function sway(time: number, fov: number, hand: number): [number, number] {
+  const a = (fov * hand * 0.011 * Math.PI) / 180;
+  return [a * (Math.sin(time * 0.71) + 0.55 * Math.sin(time * 1.63 + 1.1) + 0.22 * Math.sin(time * 3.9 + 0.4)), a * (Math.sin(time * 0.83 + 2.0) + 0.5 * Math.sin(time * 1.91 + 0.3) + 0.22 * Math.sin(time * 4.3))];
+}

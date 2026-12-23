@@ -3,13 +3,13 @@ launch.poll | Go or no-go | انطلاق أم توقف
 launch.standing_by | Standing by | في الانتظار
 launch.answer | Answer | أجب
 launch.start_poll | Ask the stations | اسأل المحطات
-launch.commit | Commit to launch | اعتمد الإطلاق
-launch.commit_note | After this the design is locked. Only the real Sun decides. | بعد هذا يُقفل التصميم، والقرار للشمس الحقيقية وحدها.
-launch.blocked | No-go. Fix this first. | توقف. أصلح هذا أولًا.
+launch.commit | Hold to launch | اضغط مطوّلًا للإطلاق
+launch.hold_how | Keep it pressed. After this nothing can be taken back. | أبقِ الضغط. بعد هذا لا رجوع.
+launch.blocked | No-go. We stop here. | توقف. لن نطلق الآن.
 launch.back_plan | Back to the orbit | عُد إلى المدار
 launch.back_bench | Back to the bench | عُد إلى طاولة العمل
 launch.date_label | Launch day | يوم الإطلاق
-launch.slipped | It slipped {months:month}. You asked for {planned}. | تأخر {months:month}. كان الموعد المطلوب {planned}.
+launch.slipped | It slipped {months:month}. | تأخر الإطلاق {months:month}.
 launch.on_time | On the day you asked for. | في اليوم الذي طلبته.
 launch.slip_why | Small satellites wait for a seat, and rockets run late. Every month brings a different Sun. | تنتظر الأقمار الصغيرة مقعدًا، والصواريخ تتأخر. ولكل شهر شمس مختلفة.
 launch.locked | The design is locked. | التصميم مقفل.
@@ -32,6 +32,30 @@ launch.fairing | Fairing away. There is the Sun. | انفصل غطاء الحم�
 launch.separation | It is free. | انفصل القمر.
 launch.panels | Both wings locked. | ثُبّت الجناحان.
 launch.signal | We have a signal. | التقطنا الإشارة.
+launch.hold_more | Not yet. Keep it pressed until the bar is full. | ليس بعد. أبقِ الضغط حتى يمتلئ الشريط.
+launch.tap_how | One tap. After this nothing can be taken back. | ضغطة واحدة. بعد هذا لا رجوع.
+launch.all_go | All stations are go | كل المحطات جاهزة
+launch.next | Next: the storm order | التالي: أمر العواصف
+launch.final_go | Final go | القرار الأخير
+launch.lead_last | Answers last | يجيب أخيرًا
+launch.read_again | Read the answers again | اقرأ الإجابات من جديد
+launch.blocked_why | The rocket stays on the pad. Fix this and ask again. | يبقى الصاروخ على المنصة. أصلح هذا ثم اسأل من جديد.
+launch.planned | Planned for {planned} | الموعد المخطط {planned}
+launch.sun_on | The Sun on {date} | الشمس في {date}
+launch.sun_near | Nearest picture we have, {date} | أقرب صورة لدينا، {date}
+launch.sun_alt | The Sun as NASA saw it on {date} | الشمس كما صورتها ناسا في {date}
+launch.sun_credit | NASA/SDO, extreme ultraviolet | ‏NASA/SDO، الأشعة فوق البنفسجية القصوى
+launch.event_day | The flood: {date} | السيل: {date}
+launch.event_left | {days:day} left to be up there | بقي {days:day} لنكون في المدار
+launch.event_past | It came {days:day} before this launch | جاء قبل هذا الإطلاق بـ {days:day}
+launch.event_missed | You will be too late for the flood. | ستصل بعد فوات السيل.
+launch.event_missed_why | The satellite can still watch the city recover. It cannot see that day. | يستطيع القمر أن يراقب تعافي المدينة، لكنه لن يرى ذلك اليوم.
+radio.water | Water is on. | فُتحت المياه.
+radio.tower | Clear of the tower. | تجاوز البرج.
+radio.course | On course. | على المسار.
+radio.thin | The air is getting thin. Look how the flame spreads. | الهواء يخف. انظر كيف يتسع اللهب.
+radio.engine_off | First engines off. | توقفت محركات المرحلة الأولى.
+radio.relight | Second engine is lit. | اشتعل محرك المرحلة الثانية.
 radio.locked | Design locked. Send it to the calendar. | أُقفل التصميم. إلى جدول الإطلاق.
 radio.range | Pad is clear. Sea is clear. | المنصة خالية والبحر خالٍ.
 radio.count | Ten seconds. | عشر ثوانٍ.

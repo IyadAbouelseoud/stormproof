@@ -1,161 +1,382 @@
-// Launch in 3D: the control room and its window, the pad at dawn, the climb, then space. The camera follows
-// a list of shots; the player does the last two things by hand.
+// Launch in 3D: the control room and its window, the hall door, the pad at dawn, the climb, then space. Everything is a
+// function of ascent.t (ascent.ts); this file carries it to the camera (shots.ts), the flame, the smoke, the light and
+// the sound (sound.ts). The player does the last two things by hand.
 import React, { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Group, MathUtils, Quaternion, Vector3 } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Group, MathUtils, Matrix4, Quaternion, Vector3, type PerspectiveCamera, type Vector3Tuple } from 'three';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
-import { camera } from '../../core/camera';
+import { RoomLamp } from '../../core/RoomLamps';
+import { openDoor } from '../../core/SiteStage';
+import { camera, damp } from '../../core/camera';
 import { flightClock } from '../../core/clock';
-import type { CameraPose } from '../../core/contracts';
+import type { RoleId } from '../../core/contracts';
 import { director, useDirector } from '../../core/director';
-import { setPhase, useGame } from '../../core/mission';
-import { reducedMotion } from '../../core/settings';
+import { commitLaunch, setPhase, useGame } from '../../core/mission';
+import { reducedMotion, useGameSettings, useQualitySettings } from '../../core/settings';
 import { skyAt } from '../../core/sky';
 import { say } from '../../hud';
-import { PAD_TOP } from '../../places/PadExterior';
-import { Rocket, rocketSpec, stillRocket, type RocketSpec } from '../../places/Rocket';
+import { look } from '../../look';
+import { PAD_TOP, usePad } from '../../places/PadExterior';
+import { Rocket, flameRadius, rocketSpec, stillRocket, type RocketSpec } from '../../places/Rocket';
 import { SunWall } from '../../places/SunWall';
 import { Satellite } from '../../satellite/Satellite';
 import { useDawn } from '../../sky/Dawn';
+import { EARTH_R_KM } from '../../sky/Earth';
 import { orbitView } from '../../sky/orbitView';
-import { look } from '../../look';
 import { SpaceStage } from '../../sky/SpaceStage';
 import { ORBIT_POSE } from '../orbit/pose';
-import { Plume } from './Plume';
-import { BEATS, SHORT, ascent, beatAt, climb, countAt, useBeat } from './ascent';
+import { Breath, LastBlue } from './Air';
+import { Debris } from './Debris';
+import { Plume, flameLength } from './Plume';
+import { BEATS, RESUME, SHORT, advance, ascent, beatAt, burnAt, climb, countAt, eastAt, gapAt, leanAt, thinAt, useBeat } from './ascent';
 import { useCalendar } from './calendar';
+import { useHold } from './hold';
+import { light } from './light';
+import { bigness, cloudSize, siteShot, spaceShot, standPose, sway, windowPose, type Frame, type Shot } from './shots';
+import { LaunchSound } from './sound';
+import { SmokePass } from './volume';
 
+// For looking and measuring (qa/play/launch.mjs), never in the shipped game.
+if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __launch: {
+  ascent, BEATS,
+  setRocket: (rocketId: string) => useMission.setState((s) => ({ design: { ...s.design, rocketId } })),
+  go: () => { commitLaunch(); setPhase('ascent'); },
+} });
 const [PX, PY, PZ] = PAD_TOP;
-/** The rocket leans over as it goes round the Earth. */
-const LEAN = -1.05;
-const tilt = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), LEAN);
-/** A point on the rocket's axis, metres from the satellite, in the scene. */
-const along = (m: number): [number, number, number] => new Vector3(0, m, 0).applyQuaternion(tilt).toArray() as [number, number, number];
-const add = (a: readonly number[], b: readonly number[]): [number, number, number] => [a[0]! + b[0]!, a[1]! + b[1]!, a[2]! + b[2]!];
+const GROUND = 0.3;
+const { smoothstep, clamp, lerp } = MathUtils;
 
-export const windowPose = (s: RocketSpec): CameraPose => ({ position: [7.9, 4.42, -12.1], target: [40, 4.6 + s.height * 0.034, -10.9], fov: s.height > 40 ? 17 : 11, look: { yaw: 0.02, pitch: 0.02 } });
-const padPose = (s: RocketSpec): CameraPose => ({ position: [PX - 1.5 * s.height - 16, 2.4, PZ + 1.25 * s.height + 14], target: [PX + 2, PY + s.height * 0.52, PZ], fov: 40, look: { yaw: 0.05, pitch: 0.03 } });
+/** The Sun's angle ahead along the orbit at which it stands on the edge of the Earth. The orbit's tilt to it: 38 degrees. */
+const TILT = (38 * Math.PI) / 180;
+const riseAngle = (km: number): number => Math.acos(clamp(-Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + km)) ** 2) / Math.cos(TILT), -1, 1));
+/** Height of the picture's Earth below, km. Drawn, not told: nothing on screen gives it as a number. */
+const viewKm = (t: number, goal: number): number => lerp(78, goal, smoothstep(t, BEATS.space, BEATS.release) ** 1.6);
+
+/** How the stack lies in space: it crosses the picture from left to right, climbing, with the coming Sun behind it. */
+function stackFrame(): Frame & { turn: Quaternion } {
+  const a = riseAngle(230);
+  const toSun = new Vector3(Math.sin(TILT), Math.cos(TILT) * Math.cos(a), -Math.cos(TILT) * Math.sin(a)).normalize();
+  const flat = toSun.clone().setY(0).normalize();
+  const right = flat.clone().cross(new Vector3(0, 1, 0));
+  const axis = right.multiplyScalar(0.80).addScaledVector(new Vector3(0, 1, 0), 0.50).addScaledVector(flat, 0.22).normalize();
+  const side = axis.clone().cross(toSun).normalize();
+  return { axis, side, toSun, turn: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(side, axis, side.clone().cross(axis))) };
+}
+const FRAME = stackFrame();
+const IDENTITY = new Quaternion();
+
+/** Calls on the loop, in order. */
+const CALLS: readonly [number, string, RoleId | 'ground'][] = [
+  [BEATS.range, 'radio.range', 'ground'], [BEATS.count, 'radio.count', 'systems-lead'], [BEATS.deluge + 0.3, 'radio.water', 'power-spacecraft'],
+  [BEATS.ignition + 0.15, 'launch.ignition', 'ground'], [BEATS.liftoff + 0.5, 'launch.liftoff', 'orbit-comms'], [BEATS.under + 1.2, 'radio.tower', 'ground'],
+  [BEATS.track + 4.5, 'radio.course', 'orbit-comms'], [BEATS.down + 1.4, 'radio.thin', 'science'], [BEATS.engineOff + 0.4, 'radio.engine_off', 'power-spacecraft'],
+  [BEATS.staging + 1.3, 'launch.stage', 'power-spacecraft'], [BEATS.relight + 1.1, 'radio.relight', 'ground'], [BEATS.sunrise + 0.9, 'launch.fairing', 'science'], [BEATS.cutoff + 0.8, 'radio.cutoff', 'ground'],
+];
+
+/** How hard the ground shakes where the camera stands, 0..1. */
+function shakeAt(t: number, late: number, shot: Shot['id']): number {
+  if (t < BEATS.ignition + late || t >= BEATS.cutoff) return 0;
+  if (shot === 'under') return 0.80;
+  if (shot === 'stand') return lerp(0.25, 0.56, smoothstep(t, BEATS.ignition + late, BEATS.liftoff + late)) * (1 - 0.35 * smoothstep(t, BEATS.under - 2, BEATS.under));
+  if (shot === 'track') return 0.26;
+  if (shot === 'down') return 0.34;
+  return t < BEATS.engineOff ? 0.42 : t < BEATS.relight ? 0 : 0.16;
+}
+
+function useSmoke(on: boolean, spec: RocketSpec): React.RefObject<SmokePass | null> {
+  const gl = useThree((s) => s.gl);
+  const view = useThree((s) => s.camera) as PerspectiveCamera;
+  const quality = useQualitySettings((s) => s.quality);
+  const pass = useRef<SmokePass | null>(null);
+  useEffect(() => {
+    if (!on) return undefined;
+    const p = new SmokePass(view);
+    p.enabled = false;
+    pass.current = p;
+    look.extra = p;
+    void p.warm(gl);
+    return () => { pass.current = null; if (look.extra === p) look.extra = null; setTimeout(() => p.dispose(), 100); };
+  }, [on, gl, view]);
+  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.5 : quality === 'medium' ? 0.34 : 0.25, quality === 'high' ? 84 : quality === 'medium' ? 56 : 40); }, [quality, on, gl, view]);
+  useEffect(() => {
+    const p = pass.current;
+    if (!p) return;
+    p.u.uBase.value.set(...PAD_TOP);
+    p.u.uGroundY.value = GROUND - PY;
+    p.u.uS.value = cloudSize(spec);
+    p.u.uMouthAt.value.set(0, -2.2, 24);
+    const k = lerp(0.75, 2.1, bigness(spec));
+    const v = [...spec.vents.map((x) => ({ at: x.at, dir: x.dir, w: 1 })), { at: [-spec.r * 1.2, 0.4, spec.r] as Vector3Tuple, dir: [-0.7, -0.1, 0.7] as Vector3Tuple, w: 1.25 }].slice(0, 4);
+    v.forEach((x, i) => { p.u.uVents.value[i]!.set(...x.at, x.w); p.u.uVentDir.value[i]!.set(...x.dir).normalize(); });
+    p.u.uVentSize.value = k;
+  }, [spec, on, gl, view]);
+  return pass;
+}
 
 export function World(): React.JSX.Element {
   const design = useMission((s) => s.design);
   const flight = useMission((s) => s.flight);
   const phase = useGame((s) => s.phase);
   const space = useDirector((s) => s.space);
+  const flashes = useGameSettings((s) => s.flashes);
+  const canvas = useThree((s) => s.gl.domElement);
   const spec = rocketSpec(design.rocketId);
+  const size = cloudSize(spec);
   const drive = useRef(stillRocket());
   const rocket = useRef<Group>(null);
   const upper = useRef<Group>(null);
   const sat = useRef<Group>(null);
+  const nozzle = useRef<Group>(null);
   const deploy = useRef(0);
   const shown = useCalendar((s) => s.date) ?? design.launchDate;
   const flying = phase === 'ascent' || phase === 'release' || phase === 'wings';
   const sky = useMemo(() => (flight ? skyAt(flight, 0) : null), [flight]);
+  const smoke = useSmoke(space === 'site', spec);
   const done = useRef(new Set<string>());
+  const sound = useRef<LaunchSound | null>(null);
+  const fire = useMemo(() => ({ main: { current: 0 }, trench: { current: 0 }, second: { current: 0 } }), []);
+  const hand = useRef({ shot: '' as string, seen: 0, speed: 0, last: 0 });
+  const metres = PX - standPose(spec).position[0];
+
+  useEffect(() => () => { sound.current?.quiet(); look.exposure = 1; look.contact = true; usePad.setState({ season: null, arms: 0, strongback: 0, floods: 1 }); openDoor(0); }, []);
+  useEffect(() => {
+    const lost = (): void => sound.current?.quiet();
+    canvas.addEventListener('webglcontextlost', lost);
+    return () => canvas.removeEventListener('webglcontextlost', lost);
+  }, [canvas]);
 
   // Join the sequence where the saved phase says.
+  const was = useRef(phase);
   useEffect(() => {
+    const came = was.current;
+    was.current = phase;
+    if (flying && !sound.current) { sound.current = new LaunchSound(metres, reducedMotion()); sound.current.ready(); }
+    if (phase === 'commit') { const s = new LaunchSound(metres, reducedMotion()); s.ready(); }
     if (phase === 'ascent' && ascent.t === 0) {
-      ascent.short = useGame.getState().past.length > 0;
-      if (ascent.short || reducedMotion()) ascent.t = SHORT.from;
+      const calm = reducedMotion();
+      ascent.short = useGame.getState().past.length > 0 || calm;
+      // A flight that was cut off by a reload starts again at the count.
+      ascent.t = ascent.short ? SHORT.from : came === 'ascent' ? RESUME : 0.001;
       Object.assign(ascent, { released: 0, wings: 0 });
       done.current.clear();
-      orbitView.start(design.orbit.type, design.orbit.altitudeKm);
-      orbitView.u = orbitView.noon - 1.25;
-      useDawn.setState({ goal: 0.62 });
-      director.stage({ mood: 'dawn' });
-      void camera.to(padPose(spec), { seconds: ascent.short ? 2.5 : 6.5, via: [[60, 9, -12], [PX - 190, 14, 60]] });
-      audio.music('launch');
     }
     if ((phase === 'release' || phase === 'wings') && ascent.t < BEATS.release) {
       ascent.t = BEATS.release;
       ascent.released = phase === 'wings' ? 1 : 0;
-      orbitView.start(design.orbit.type, design.orbit.altitudeKm);
     }
-    if (phase === 'release' && beatAt(ascent) === 'release') useBeat.setState({ beat: 'release' });
-  }, [phase, design, spec]);
-  useEffect(() => () => { Object.assign(ascent, { t: 0, released: 0, wings: 0 }); useBeat.setState({ beat: 'dawn', count: 10 }); }, []);
+    if (flying) {
+      orbitView.start(design.orbit.type, design.orbit.altitudeKm);
+      orbitView.free();
+      if (ascent.t < BEATS.space) { director.stage({ mood: 'dawn', space: 'site' }); audio.music('none'); }
+      const b = beatAt(ascent);
+      if (useBeat.getState().beat !== b) useBeat.setState({ beat: b });
+    }
+  }, [phase, design, spec, flying, metres]);
   // Before dawn the eye is used to the dark room; outside it settles again.
-  useEffect(() => { look.exposure = flying ? 1 : 1.45; return () => { look.exposure = 1; }; }, [flying]);
-  // Leaving the ground for good: once, whichever way we got here.
+  useEffect(() => { if (!flying) look.exposure = 1.45; }, [flying]);
   const once = (id: string, f: () => void): void => { if (!done.current.has(id)) { done.current.add(id); f(); } };
 
-  useFrame((_, raw) => {
-    if (!flying || flightClock.held) return;
+  useFrame((st, raw) => {
+    const p = smoke.current;
+    if (!flying) {
+      // Waiting: only the vapour at the hull moves, far off in the window. Holding the key leans in towards it.
+      if (p) { p.enabled = space === 'site'; p.kind = 'vapour'; p.u.uTime.value = st.clock.elapsedTime % 600; paintAir(p, 0, 1); }
+      const k = useHold.getState().k;
+      const w = windowPose(spec);
+      if (!camera.moving && k > 0) camera.hold({ ...w, fov: w.fov * (1 - 0.2 * k) });
+      return;
+    }
+    const held = flightClock.held;
+    if (held) { sound.current?.quiet(); return; }
     const dt = Math.min(raw, 0.1);
     const a = ascent;
-    if (a.t < BEATS.release) a.t = Math.min(BEATS.release, a.t + dt * (a.short ? SHORT.rate : 1));
-    if (a.released > 0 && a.released < 1) a.released = Math.min(1, a.released + dt / 5);
-    if (a.wings > 0 && a.wings < 1) a.wings = Math.min(1, a.wings + dt / 6.5);
+    const calm = reducedMotion();
+    const before = a.t;
+    advance(a, dt);
     const { t } = a;
     const beat = beatAt(a);
     const b = useBeat.getState();
     if (b.beat !== beat || (beat === 'count' && b.count !== countAt(t))) useBeat.setState({ beat, count: countAt(t) });
-    const d = drive.current;
+    sound.current?.at(t);
+    // A call is made when its moment passes; after a skip only the one that belongs to now.
+    for (const [at, key, from] of CALLS) if (before < at && t >= at && t - at < 1) { audio.play('radio.open', { gain: 0.5 }); say(key, from); }
+    if (t >= BEATS.fairing - 54 && t < BEATS.release) once('music', () => audio.music('launch'));
 
-    if (t < BEATS.space) {
+    const d = drive.current;
+    const late = metres / 343;
+    d.burn = burnAt(t, !flashes);
+    d.thin = thinAt(t);
+    d.stage = gapAt(t);
+    d.fairing = clamp((t - BEATS.fairing) / 6, 0, 1);
+    d.frost = 1 - 0.85 * smoothstep(t, BEATS.ignition, BEATS.track);
+    d.gimbal = t > BEATS.liftoff && t < BEATS.engineOff ? 0.25 + 0.2 * Math.sin(t * 1.3) : 0;
+    const flicker = 1 + 0.05 * Math.sin(t * 13.1) + 0.035 * Math.sin(t * 21.7 + 1);
+    const wantSpace = t >= BEATS.space;
+    if (wantSpace !== (space === 'space')) director.stage(wantSpace ? { space: 'space', mood: 'space' } : { space: 'site', mood: 'dawn' });
+
+    if (!wantSpace) {
       const y = climb(t);
-      d.burn = MathUtils.smoothstep(t, BEATS.ignition, BEATS.ignition + 1.6);
-      d.thin = MathUtils.smoothstep(t, BEATS.liftoff + 6, BEATS.space);
-      if (rocket.current) { rocket.current.position.set(PX, PY + y, PZ); rocket.current.rotation.z = -MathUtils.smoothstep(t, BEATS.liftoff + 5, BEATS.space + 8) * 0.35; }
-      if (t > BEATS.range) once('range', () => say('radio.range', 'ground'));
-      if (t > BEATS.count) once('count', () => { say('radio.count', 'systems-lead'); useDawn.setState({ goal: 1 }); });
-      if (t > BEATS.ignition) { once('ignition', () => say('launch.ignition', 'ground')); camera.shake(dt * 1.5); }
-      if (t > BEATS.liftoff) {
-        once('liftoff', () => say('launch.liftoff', 'orbit-comms'));
-        const p = padPose(spec);
-        camera.hold({ ...p, target: [p.target[0], p.target[1] + y * 0.985, p.target[2]], fov: MathUtils.lerp(40, 20, MathUtils.smoothstep(t, BEATS.liftoff + 3, BEATS.space)) });
-        if (t > BEATS.space - 5) useDawn.setState({ goal: 0 });
+      const e = eastAt(y);
+      if (rocket.current) { rocket.current.position.set(PX + e, PY + y, PZ); rocket.current.rotation.z = -leanAt(y); }
+      // The site gets ready: door, arms, strongback, light in the east.
+      openDoor(t > BEATS.door && t < BEATS.wide ? 1 : 0);
+      const pad = usePad.getState();
+      const arms = t > BEATS.wide - 3 ? 1 : 0;
+      if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
+      const dawn = t < BEATS.wide ? 0.66 : t < BEATS.track + 3 ? 1 : 0;
+      if (useDawn.getState().goal !== dawn) useDawn.setState({ goal: dawn });
+      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : lerp(0.72, 1.0, smoothstep(t, BEATS.track + 2, BEATS.space));
+      look.contact = t < BEATS.stand;
+
+      // ---- flame, smoke and what they light
+      const burn = d.burn * flicker;
+      const tail = flameLength(d.thin, 'first') * flameRadius(spec, 'first');
+      const low = 1 - smoothstep(y, 0, 60 * lerp(0.6, 1, size)); // the trench is on fire while the flame reaches into it
+      const strong = lerp(0.42, 1, size);
+      fire.main.current = burn;
+      fire.trench.current = burn * low;
+      if (nozzle.current) nozzle.current.position.set(e - 5 * size - 1, Math.max(1.5, y - tail * 0.30), 6 * size + 1);
+      light.at.value.set(e, Math.max(GROUND - PY + 2, y - tail * 0.34), 0);
+      light.fire.value.set(1, 0.42, 0.13).multiplyScalar(4200 * strong * burn);
+      if (p) {
+        const lit = t >= BEATS.ignition;
+        p.enabled = true;
+        p.kind = lit ? 'smoke' : 'vapour';
+        p.u.uTime.value = t;
+        p.u.uAge.value = Math.max(0, t - BEATS.ignition);
+        p.u.uUp.value = Math.max(0, t - BEATS.liftoff);
+        p.u.uTop.value = y;
+        p.u.uTail.value = tail * 0.62;
+        paintAir(p, burn, 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));
+        p.u.uMouth.value.set(1, 0.40, 0.11).multiplyScalar(3600 * strong * burn * low);
       }
+
+      // ---- camera
+      const h = hand.current;
+      // The operator follows a little late and catches up: a spring on the rocket's height.
+      if (t - before > 0.5 || h.last > t) { h.seen = y; h.speed = 0; } else {
+        const w = calm ? 5 : 3.4;
+        h.speed += (w * w * (y - h.seen) - 2 * w * 0.86 * (h.speed - (climb(t + 0.01) - climb(t)) / 0.01 * 0.86)) * dt;
+        h.seen += h.speed * dt;
+      }
+      h.last = t;
+      const shot = siteShot(t, spec, h.seen, a.short, calm);
+      aim(shot, t, calm);
+      const s = shakeAt(t, late, shot.id);
+      if (s > camera.trauma) camera.shake(s - camera.trauma);
       return;
     }
-    once('space', () => {
-      director.stage({ space: 'space', mood: 'space' });
-      const at = along(spec.split - spec.fairing - 0.8);
-      if (t < BEATS.fairing) void camera.to({ position: add(at, [spec.height * 0.62, spec.height * 0.1, -spec.height * 0.72]), target: at, fov: 40, look: { yaw: 0.4, pitch: 0.2 } }, { seconds: 0 });
-    });
-    d.thin = 1;
-    d.burn = t < BEATS.staging ? 1 : t < BEATS.staging + 1.6 ? 0 : t < BEATS.cutoff ? 0.8 : 0;
-    d.stage = t < BEATS.staging ? 0 : 1 + (t - BEATS.staging) * 3 + (t - BEATS.staging) ** 2 * 1.7;
-    d.fairing = MathUtils.clamp((t - BEATS.fairing) / 5, 0, 1);
-    if (t > BEATS.staging && t < BEATS.fairing) {
-      once('staging', () => camera.shake(0.35));
-      // The call comes when the gap can be seen.
-      if (t > BEATS.staging + 1.3) once('staged', () => say('launch.stage', 'power-spacecraft'));
-    }
-    if (t > BEATS.fairing - 3.2) once('nose', () => { void camera.to({ position: add(along(spec.rf), [spec.rf * 4.2, spec.rf * 1.8, -spec.rf * 5]), target: along(spec.rf * 0.6), fov: 42, look: { yaw: 0.5, pitch: 0.3 } }, { seconds: t < BEATS.fairing ? 2.6 : 0 }); });
-    if (t > BEATS.fairing) once('fairing', () => { say('launch.fairing', 'science'); camera.shake(0.25); });
-    if (t > BEATS.cutoff) once('cutoff', () => { say('radio.cutoff', 'ground'); void camera.to({ position: [1.3, 0.5, -1.5], target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } }, { seconds: t < BEATS.release ? 3.4 : 0 }); });
+
+    // ---- space
+    if (p) p.enabled = false;
+    openDoor(0);
+    look.contact = t >= BEATS.cutoff;
+    fire.main.current = 0;
+    fire.trench.current = 0;
+    fire.second.current = d.burn * flicker * (t < BEATS.staging ? 1 : 0.25);
+    if (a.released === 0) {
+      // The Earth's edge first in the dark; the Sun is brought over it at its beat, whatever the height.
+      const km = viewKm(t, design.orbit.altitudeKm);
+      orbitView.view.altitudeKm = km;
+      const ahead = riseAngle(km) + lerp(0.10, -0.115, smoothstep(t, BEATS.sunrise - 1.2, BEATS.sunrise + 1.7)) - 0.42 * smoothstep(t, BEATS.sunrise + 3, BEATS.release);
+      orbitView.noon = orbitView.u + ahead;
+      // SpaceStage opens the eye in the dark; the flame of the first stage closes it again.
+      look.exposure *= lerp(1, 0.3, t < BEATS.staging ? d.burn : d.burn * 0.45);
+      const shot = spaceShot(t, spec, FRAME, d.stage);
+      if (t < BEATS.release) {
+        aim(shot, t, calm);
+        const s = shakeAt(t, late, shot.id);
+        if (s > camera.trauma) camera.shake(s - camera.trauma);
+      } else once('rest', () => { void camera.to(shot.pose, { seconds: 0 }); });
+    } else orbitView.view.altitudeKm = design.orbit.altitudeKm;
+    if (t > BEATS.staging) once('staging', () => camera.shake(0.5));
+    if (t > BEATS.fairing) once('fairing', () => camera.shake(0.4));
     if (t >= BEATS.release && phase === 'ascent') once('release', () => setPhase('release'));
 
     // The satellite lets go, drifts clear, and stands up over the Earth.
     const r = MathUtils.smootherstep(a.released, 0, 1);
-    if (sat.current) sat.current.quaternion.copy(tilt).slerp(new Quaternion(), r);
+    if (sat.current) sat.current.quaternion.copy(FRAME.turn).slerp(IDENTITY, r);
     if (upper.current) {
-      const back = along(-(spec.fairing + 0.8) - 14 * a.released * a.released - (phase === 'wings' ? 200 * a.wings : 0));
-      upper.current.position.set(back[0], back[1] - 4 * a.released ** 2, back[2] + 6 * a.released ** 2);
+      const back = -(spec.fairing + 0.8) - 1.1 * a.released - 13 * a.released * a.released - (phase === 'wings' ? 220 * a.wings : 0);
+      upper.current.position.copy(FRAME.axis).multiplyScalar(back).add(new Vector3(0, -4 * a.released ** 2, 0)).addScaledVector(FRAME.toSun, -5 * a.released ** 2);
       upper.current.visible = a.wings < 0.7;
     }
-    if (a.released > 0) once('let-go', () => { audio.play('wing.release'); say('launch.separation', 'orbit-comms'); void camera.to(ORBIT_POSE, { seconds: 4.8 }); });
-    if (a.wings > 0) once('wings', () => { audio.play('wing.release'); audio.play('wing.swing'); });
-    deploy.current = MathUtils.clamp(a.wings / 0.85, 0, 1);
+    if (a.released > 0) once('let-go', () => { audio.play('launch.release'); say('launch.separation', 'orbit-comms'); void camera.to(ORBIT_POSE, { seconds: 5 }); });
+    if (a.wings > 0) once('wings', () => { audio.play('wing.release'); audio.play('wing.swing'); void camera.to(ORBIT_POSE, { seconds: 0 }); });
+    deploy.current = clamp(a.wings / 0.85, 0, 1);
     if (a.wings >= 0.85) once('lock', () => { audio.play('wing.lock'); say('launch.panels', 'power-spacecraft'); });
-    if (a.wings >= 1) once('signal', () => { audio.play('radio.open'); say('launch.signal', 'ground'); });
+    if (a.wings >= 1) once('signal', () => { audio.play('launch.signal'); say('launch.signal', 'ground'); });
   });
 
+  /** Holds the camera on a shot; a new shot is a cut. */
+  function aim(shot: Shot, t: number, calm: boolean): void {
+    const h = hand.current;
+    const { pose } = shot;
+    if (!calm && shot.hand > 0) {
+      const [x, y] = sway(t, pose.fov, shot.hand);
+      const from = new Vector3(...pose.position);
+      const to = new Vector3(...pose.target).sub(from);
+      const len = to.length();
+      const right = to.clone().normalize().cross(new Vector3(0, 1, 0)).normalize();
+      pose.target = [pose.target[0] + right.x * x * len, pose.target[1] + y * len, pose.target[2] + right.z * x * len];
+    }
+    if (h.shot !== shot.id) {
+      const first = h.shot === '' && shot.id === 'road';
+      h.shot = shot.id;
+      // From the control room down to the door is a cut on the sound of its motor.
+      void camera.to(pose, { seconds: first ? 0 : 0 });
+    } else camera.hold(pose);
+  }
+
+  const stack = (
+    <Rocket
+      rocketId={design.rocketId} drive={drive}
+      first={<Plume stage="first" spec={spec} drive={drive} ground={space === 'site' ? GROUND : undefined} />}
+      second={<Plume stage="second" spec={spec} drive={drive} />}
+    />
+  );
+  const strong = lerp(0.4, 1, size);
   return (
     <>
       <group visible={space === 'site'}>
         <SunWall date={shown} />
-        <group ref={rocket} position={PAD_TOP}><Rocket rocketId={design.rocketId} drive={drive} first={<Plume stage="first" spec={spec} drive={drive} />} second={<Plume stage="second" spec={spec} drive={drive} />} /></group>
+        <group ref={rocket} position={PAD_TOP}>{stack}</group>
+        <group position={PAD_TOP}>
+          <Debris spec={spec} size={size} />
+          <group ref={nozzle}><RoomLamp position={[0, 0, 0]} color="#FF8A3C" intensity={26000 * strong} distance={900} gain={fire.main} /></group>
+          <RoomLamp position={[-3, 1.5, 30]} color="#FF7A2C" intensity={9000 * strong} distance={260} gain={fire.trench} />
+        </group>
       </group>
       {sky && (
         <group visible={space === 'space'}>
           <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} waiting={space !== 'space'} />
-          <group ref={upper} position={along(-(spec.fairing + 0.8))} quaternion={tilt}><Rocket rocketId={design.rocketId} drive={drive} first={<Plume stage="first" spec={spec} drive={drive} />} second={<Plume stage="second" spec={spec} drive={drive} />} /></group>
-          <group ref={sat} quaternion={tilt}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
+          <LastBlue />
+          <group ref={upper} position={FRAME.axis.clone().multiplyScalar(-(spec.fairing + 0.8))} quaternion={FRAME.turn}>
+            {stack}
+            <group position={[-spec.r * 5, -spec.r * 2, 0]}><RoomLamp position={[0, 0, 0]} color="#FFC79A" intensity={2600 * strong} distance={260} gain={fire.second} /></group>
+            <Breath at={[0, spec.split, 0]} size={spec.r * 2.4} since={() => ascent.t - BEATS.staging} lit={() => 0.35} />
+            <Breath at={[0, spec.fairing + spec.rf, 0]} size={spec.rf * 1.3} since={() => ascent.t - BEATS.fairing} lit={() => 0.3} />
+          </group>
+          <group ref={sat} quaternion={FRAME.turn}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
         </group>
       )}
     </>
   );
 }
+
+/** Colours of the air round the smoke: cold from above, the east low down. `flood` is what the pad's lamps give the vapour. */
+function paintAir(p: SmokePass, burn: number, vent: number): void {
+  const k = useDawn.getState().goal;
+  const { u } = p;
+  dawnNow = damp(dawnNow, k, 0.35, 1 / 60);
+  u.uSky.value.setRGB(0.085, 0.135, 0.235).multiplyScalar(0.45 + 0.75 * dawnNow);
+  u.uLow.value.setRGB(0.07, 0.072, 0.085).multiplyScalar(0.4 + 0.7 * dawnNow);
+  u.uEast.value.setRGB(0.50, 0.335, 0.235).multiplyScalar(0.15 + 0.85 * dawnNow);
+  light.sky.value.copy(u.uSky.value);
+  u.uVent.value = vent;
+  if (p.kind === 'vapour') u.uFire.value.set(0.30, 0.28, 0.25);
+  else { u.uFire.value.copy(light.fire.value); u.uFireAt.value.copy(light.at.value); }
+  void burn;
+}
+let dawnNow = 0.45;

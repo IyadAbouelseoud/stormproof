@@ -1,43 +1,136 @@
-// The flame of whichever engine is running. Hangs in <Rocket first second>; origin at the nozzle exits, gas along -y.
-import React, { useMemo, useRef } from 'react';
+// The flame of whichever engine is running, marched as a glowing volume round its own axis. Hangs in
+// <Rocket first second>; origin at the nozzle exits, gas along -y. One value, the outside pressure (`thin`), takes it
+// from the pad to vacuum: a tight white jet with shock diamonds and a torn orange edge, then a wide pale veil.
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, Color, CylinderGeometry, DoubleSide, ShaderMaterial, type Mesh } from 'three';
+import { AdditiveBlending, BackSide, CylinderGeometry, FrontSide, Matrix4, ShaderMaterial, Vector3, Vector4, type Group, type IUniform } from 'three';
+import { useQualitySettings } from '../../core/settings';
 import { useDispose } from '../../places/build';
 import { flameRadius, type RocketDrive, type RocketSpec } from '../../places/Rocket';
+import { billow, flat } from './volume';
 
-const FLAME = new CylinderGeometry(0.98, 0.5, 1, 40, 24, true).translate(0, -0.5, 0);
-function plume(): ShaderMaterial {
+/** Length of the flame in nozzle-group radii: the shader and the smoke below it agree on it. */
+export const flameLength = (thin: number, stage: 'first' | 'second'): number => (stage === 'first' ? 25 + 16 * thin : 26);
+
+// A unit tube, bent to the outline of the plume in the vertex shader.
+const TUBE = new CylinderGeometry(1, 1, 1, 28, 20, false).translate(0, -0.5, 0);
+const OUTLINE = /* glsl */ `
+uniform float uThin, uLen;
+float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.055 * y * (1.0 - v) + 6.5 * v * (1.0 - exp(-y * 0.42)) + (0.10 + 0.75 * v) * uThin * y; }`;
+const FRAG = /* glsl */ `
+precision highp float; precision highp sampler3D;
+${OUTLINE}
+uniform sampler3D uNoise; uniform float uT, uBurn, uR, uSteps, uCut, uRing, uNr, uVac; uniform vec3 uEye; uniform vec4 uGround;
+varying vec3 vP;
+float sat(float x){ return clamp(x, 0.0, 1.0); }
+float n1(vec3 q){ return textureLod(uNoise, q, 0.0).r; }
+// Light given off per nozzle radius of depth, y = distance down the jet, r = distance from its axis.
+vec3 glow(vec3 p){
+  float y = -p.y; if (y < 0.0 || y > uLen) return vec3(0.0);
+  float r = length(p.xz), e = edgeAt(y), k = y / uLen, v = uThin * uThin;
+  float x = r / e;
+  if (x > 1.5) return vec3(0.0);
+  vec3 flow = vec3(p.x, p.y * 0.30 + uT * 9.0, p.z) / (3.4 + 0.55 * e);
+  float n = n1(flow) - 0.5, m = textureLod(uNoise, flow * 2.7 + 0.2, 0.0).g - 0.5;
+  // ---- in air
+  float ragged = x + (n * 0.62 + m * 0.30) * smoothstep(0.0, 7.0, y) * (0.5 + 0.8 * k);
+  float body = smoothstep(1.02, 0.42, ragged);
+  float tail = smoothstep(1.0, 0.25, k + n * 0.5 * k);
+  float wave = 3.1 + 1.6 * uThin, ph = fract(y / wave) - 0.5, die = exp(-y / 12.0) * (1.0 - smoothstep(0.1, 0.5, uThin));
+  float diamond = exp(-ph * ph * 46.0) * exp(-pow(r / 0.34, 2.0)) * die * smoothstep(0.7, 1.6, y);
+  float neck = exp(-pow(r / (0.62 + 0.10 * cos(6.283 * y / wave) * die + 0.022 * y), 2.0) * 1.5);
+  float jets = 1.0;
+  if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
+    float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
+  vec3 hot = vec3(1.0, 0.80, 0.50), mid = vec3(1.0, 0.36, 0.085), low = vec3(0.80, 0.13, 0.02);
+  vec3 air = hot * neck * (5.4 * exp(-k * 3.0) + 0.5) * tail * jets + vec3(1.0, 0.86, 0.66) * diamond * 11.0;
+  air += mix(mid, low, sat(k * 0.75 + (x - 0.5) * 0.7 - n * 0.7)) * body * tail * (2.6 - 1.5 * k) * mix(jets, 1.0, 0.45);
+  air /= 1.0 + 0.055 * y;
+  // ---- in thin air: the gas spreads at once, cools, and only its skin and heart are seen
+  float sp = 1.0 / (1.0 + 0.30 * y * y * (0.25 + uThin));
+  float skin = exp(-pow((x - 0.80 - n * 0.12) / 0.20, 2.0)), fill = exp(-x * x * 2.6);
+  vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.55 + fill * 0.45) * (0.75 + 0.8 * n) * (0.030 + 0.55 * sp) * smoothstep(1.0, 0.15, k) * smoothstep(1.35, 0.9, x);
+  veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
+  veil += mid * (1.0 - uVac) * exp(-x * x * 5.0) * exp(-k * 5.0) * 0.32 * (0.8 + n);
+  return mix(air, veil, smoothstep(0.12, 0.85, uThin));
+}
+void main(){
+  vec3 rd = normalize(vP - uEye), ro = uEye;
+  // Nearest point of the ray to the axis: the light is gathered round it.
+  float dv = rd.y, den = max(1.0 - dv * dv, 1e-3); float s = (dv * ro.y - dot(ro, rd)) / den; s = clamp(s, -1e4, 1e4);
+  float y = clamp(-(ro.y + rd.y * s), 0.0, uLen), sn = sqrt(den);
+  float R = 1.45 * edgeAt(clamp(y + 1.45 * edgeAt(y) * abs(dv) / sn, 0.0, uLen));
+  float half_ = R / max(sn, 0.12), a = s - half_, b = s + half_;
+  if (abs(dv) > 1e-3) { float ta = (0.3 - ro.y) / rd.y, tb = (-uLen - ro.y) / rd.y; a = max(a, min(ta, tb)); b = min(b, max(ta, tb)); }
+  a = max(a, 0.0);
+  if (uCut > 0.5) { float g = dot(uGround.xyz, rd); if (abs(g) > 1e-4) { float tg = -(dot(uGround.xyz, ro) + uGround.w) / g; if (tg > 0.0 && g < 0.0) b = min(b, tg); } }
+  if (b <= a) discard;
+  float dt = (b - a) / uSteps; float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) );
+  vec3 c = vec3(0.0); float t = a + dt * ign;
+  for (int i = 0; i < 40; i++) { if (float(i) >= uSteps) break; c += glow(ro + rd * t); t += dt; }
+  c *= dt * uBurn * (0.97 + 0.03 * sin(uT * 23.0));
+  // The heart of a flame hides what is behind it and does not add up without end.
+  c = c / (1.0 + max(c.r, max(c.g, c.b)) * 0.030);
+  gl_FragColor = vec4(any(isnan(c)) ? vec3(0.0) : c, 1.0);
+}`;
+
+type Uniforms = Record<string, IUniform>;
+function make(u: Uniforms, side: typeof FrontSide | typeof BackSide): ShaderMaterial {
   return new ShaderMaterial({
-    transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
-    uniforms: { uT: { value: 0 }, uBurn: { value: 0 }, uThin: { value: 0 }, uHot: { value: new Color('#FFF2DC') }, uSol: { value: new Color('#FF5A1F') } },
-    vertexShader: `uniform float uThin; varying float vY; varying vec3 vN, vV;
-      void main(){ vY = clamp(1.0 - uv.y, 0.0, 1.0); vec3 p = position; float w = 1.0 + pow(vY, 0.75) * uThin * 6.0; p.xz *= w; vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }`,
-    fragmentShader: `uniform float uT, uBurn, uThin; uniform vec3 uHot, uSol; varying float vY; varying vec3 vN, vV;
-      void main(){ float y = clamp(vY, 0.0, 1.0); // edge samples reach past the ends, and pow of a negative is not a number
-        float core = pow(abs(dot(normalize(vN), normalize(vV))) + 1e-4, 1.0 + 1.5 * y + 1.6 * uThin);
-        float diamonds = 0.82 + 0.18 * sin(vY * 58.0 - uT * 3.0) * (1.0 - uThin) * (1.0 - y);
-        float flick = 0.95 + 0.05 * sin(uT * 37.0 + vY * 9.0);
-        float fall = pow(1.0 - y, mix(1.3, 2.6, uThin));
-        // In vacuum the gas spreads at once: a pale veil, and only a small bright core at the bell.
-        vec3 c = mix(mix(uSol, vec3(0.66, 0.64, 0.72), uThin), uHot, clamp(fall * core * 1.25, 0.0, 1.0));
-        gl_FragColor = vec4(c * core * fall * diamonds * flick * uBurn * (mix(9.0, 0.3, uThin) + uThin * 7.0 * exp(-y * 34.0)), 1.0); }`,
+    transparent: true, depthWrite: false, side, blending: AdditiveBlending, uniforms: u,
+    vertexShader: `${OUTLINE} varying vec3 vP; void main(){ vec3 p = position; float y = -p.y * uLen; p.xz *= 1.5 * edgeAt(y); p.y = 0.25 - y; vP = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: FRAG,
   });
 }
 
-export function Plume({ stage, spec, drive }: { stage: 'first' | 'second'; spec: RocketSpec; drive: React.RefObject<RocketDrive> }): React.JSX.Element {
-  const mesh = useRef<Mesh>(null);
-  const mat = useMemo(plume, []);
-  useDispose(mat);
+export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second'; spec: RocketSpec; drive: React.RefObject<RocketDrive>; ground?: number }): React.JSX.Element {
+  const group = useRef<Group>(null);
+  const steps = useQualitySettings((s) => (s.quality === 'high' ? 30 : s.quality === 'medium' ? 20 : 14));
+  const r = flameRadius(spec, stage);
+  const u = useMemo<Uniforms>(() => {
+    const n = spec.nozzles[stage];
+    return {
+      uNoise: { value: flat }, uT: { value: 0 }, uBurn: { value: 0 }, uThin: { value: 0 }, uLen: { value: 25 }, uR: { value: r }, uSteps: { value: 24 }, uCut: { value: 0 }, uVac: { value: 0 },
+      uRing: { value: n.length > 1 ? Math.hypot(n[1]![0], n[1]![1]) / r : 0 }, uNr: { value: n[0]![2] / r }, uEye: { value: new Vector3() }, uGround: { value: new Vector4(0, 1, 0, 0) },
+    };
+  }, [spec, stage, r]);
+  // Near the ground the near side of the flame is drawn, so that concrete in front of its far side does not hide it.
+  // Higher up nothing stands in the way and the camera may be inside the veil: the far side.
+  const near = useMemo(() => make(u, FrontSide), [u]);
+  const far = useMemo(() => make(u, BackSide), [u]);
+  useDispose(near);
+  useDispose(far);
+  useEffect(() => { let on = true; void billow().then((t) => { if (on) u.uNoise!.value = t; }, () => undefined); return () => { on = false; }; }, [u]);
+  const inv = useMemo(() => new Matrix4(), []);
+  const up = useMemo(() => new Vector3(), []);
   useFrame((st) => {
+    const g = group.current;
+    if (!g) return;
     const d = drive.current;
     const on = (d.stage > 0) === (stage === 'second') && d.burn > 0.01;
-    if (!mesh.current) return;
-    mesh.current.visible = on;
-    const r = flameRadius(spec, stage);
-    mesh.current.scale.set(r, spec.r * (stage === 'second' ? 16 : 19) * (0.6 + 0.4 * d.burn), r);
-    mat.uniforms.uT!.value = st.clock.elapsedTime;
-    mat.uniforms.uBurn!.value = d.burn;
-    mat.uniforms.uThin!.value = d.thin;
+    g.visible = on;
+    if (!on) return;
+    g.updateWorldMatrix(true, false);
+    inv.copy(g.matrixWorld).invert();
+    (u.uEye!.value as Vector3).setFromMatrixPosition(st.camera.matrixWorld).applyMatrix4(inv);
+    u.uT!.value = st.clock.elapsedTime % 1000;
+    u.uBurn!.value = d.burn;
+    u.uThin!.value = d.thin;
+    u.uVac!.value = stage === 'second' ? 1 : 0;
+    u.uLen!.value = flameLength(d.thin, stage);
+    u.uSteps!.value = steps;
+    // The concrete as a plane in the flame's own axes (its scale is the same every way).
+    const at = up.setFromMatrixPosition(g.matrixWorld).y;
+    const low = ground !== undefined && at - ground < 80;
+    u.uCut!.value = low ? 1 : 0;
+    if (low) { const e = g.matrixWorld.elements; (u.uGround!.value as Vector4).set(e[1]! / r, e[5]! / r, e[9]! / r, (at - ground) / r); }
+    g.children[0]!.visible = low;
+    g.children[1]!.visible = !low;
   });
-  return <mesh ref={mesh} geometry={FLAME} material={mat} visible={false} frustumCulled={false} />;
+  return (
+    <group ref={group} scale={r} visible={false}>
+      <mesh geometry={TUBE} material={near} frustumCulled={false} renderOrder={5} />
+      <mesh geometry={TUBE} material={far} frustumCulled={false} renderOrder={5} />
+    </group>
+  );
 }

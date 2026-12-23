@@ -2,7 +2,7 @@
 // and draws the frame. Scenes never touch any of it: they name a mood, or take the lamp by hand (look.lamp).
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset } from 'postprocessing';
+import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset, type Pass } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import {
   BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type Mesh, type PerspectiveCamera, type SpotLight,
@@ -47,6 +47,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const shown = useRef(0);
   const room = useRef(1);
   const refl = useRef<Reflections | null>(null);
+  const extra = useRef<{ pass: Pass | null; of: EffectComposer | null }>({ pass: null, of: null });
   /** Shaders of everything on stage, built before they are drawn: for which set of meshes, whether it is going on, and since when. */
   const built = useRef({ key: -1, busy: false, at: 0, first: 0 });
 
@@ -93,7 +94,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   }, [gl, scene, camera, level]);
   // For the capture scripts, in development only.
   useEffect(() => { if (import.meta.env.DEV) Object.assign(window, { __three: { gl, get } }); }, [gl, get]);
-  useEffect(() => () => post.composer.dispose(), [post]);
+  useEffect(() => () => { if (look.extra && post.composer.passes.includes(look.extra)) post.composer.removePass(look.extra); post.composer.dispose(); }, [post]);
   useEffect(() => { post.composer.setSize(size.width, size.height); }, [post, size, dpr]);
 
   const tmp = useMemo(() => new Vector3(), []);
@@ -245,6 +246,13 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       post.bloom.luminanceMaterial.threshold = 1.7 / look.now.exposure;
       post.bloom.luminanceMaterial.smoothing = 0.8 / look.now.exposure;
     }
+    // A scene's own pass goes in behind the contact shadows and before bloom.
+    if (extra.current.pass !== look.extra || extra.current.of !== post.composer) {
+      if (extra.current.pass && extra.current.of === post.composer) post.composer.removePass(extra.current.pass);
+      if (look.extra) post.composer.addPass(look.extra, post.composer.passes.indexOf(post.finish));
+      extra.current = { pass: look.extra, of: post.composer };
+    }
+    if (post.ao) post.ao.enabled = look.contact;
     post.composer.render(dt);
   }, 1);
 
