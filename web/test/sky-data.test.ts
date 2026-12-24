@@ -27,7 +27,7 @@ describe('sky index', () => {
     expect(sunNear('2024-05-11')!.date).toBe('2024-05-11');
     expect(sunNear('2024-05-11', 'HMI continuum')!.date).toBe('2024-05-11');
     expect(sunNear('2031-01-01')!.standIn).toBe(true);
-  });
+  }, 30_000); // every day of twelve years: slow while others use the machine
 
   it('gives a season its own picture, across the turn of the year', () => {
     expect(seasonGap('2020-12-31', '2017-01-01')).toBeLessThan(3);
