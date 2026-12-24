@@ -61,7 +61,7 @@ export function FarLand(): React.JSX.Element {
       const col = new Color(c);
       for (let i = 0; i <= 160; i++) {
         const a = (i / 160 - 0.5) * 2.4, s = a * (9 + r * 3) + r * 5.1;
-        const y = 6.2 + 0.016 * far + (high - 5) * 0.16 + high * (0.16 * Math.sin(s) + 0.1 * Math.sin(s * 2.3 + 1.3) + 0.05 * Math.sin(s * 5.1 + r));
+        const y = 6.2 + 0.016 * far + (high - 5) * 0.16 + Math.min(high, 0.4 + far * 0.022) * (0.16 * Math.sin(s) + 0.1 * Math.sin(s * 2.3 + 1.3) + 0.05 * Math.sin(s * 5.1 + r));
         for (const [yy, dim] of [[y, 1], [-40 - far * 0.05, 0.6]] as const) { at.push(VEIL_FROM[0] - PAD_TOP[0] + Math.cos(a) * far, yy, VEIL_FROM[2] - PAD_TOP[2] + Math.sin(a) * far); tint.push(col.r * dim, col.g * dim, col.b * dim); }
         if (i < 160) { const n = r * 322 + i * 2; idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
       }

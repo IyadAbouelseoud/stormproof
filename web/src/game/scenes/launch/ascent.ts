@@ -89,7 +89,7 @@ const smooth = (x: number, a: number, b: number): number => { const k = Math.min
 export const thinAt = (t: number): number => (t < BEATS.space ? 0.62 * smooth(t, BEATS.track + 1, BEATS.space) : Math.min(1, 0.62 + 0.38 * smooth(t, BEATS.space, BEATS.engineOff)));
 /** Thrust of whichever engine is running, 0..1. `gentle` = without a sudden flash. */
 export function burnAt(t: number, gentle = false): number {
-  if (t < BEATS.space || t < BEATS.engineOff) return smooth(t, BEATS.ignition, BEATS.ignition + (gentle ? 2.4 : 0.55)) * (0.72 + 0.28 * smooth(t, BEATS.ignition + 0.8, BEATS.liftoff - 0.2)) * (1 - smooth(t, BEATS.engineOff - 0.25, BEATS.engineOff));
+  if (t < BEATS.engineOff) return smooth(t, BEATS.ignition, BEATS.ignition + (gentle ? 2.4 : 0.55)) * (0.72 + 0.28 * smooth(t, BEATS.ignition + 0.8, BEATS.liftoff - 0.2)) * (1 - smooth(t, BEATS.engineOff - 0.25, BEATS.engineOff));
   return smooth(t, BEATS.relight, BEATS.relight + 0.9) * (1 - smooth(t, BEATS.cutoff - 0.2, BEATS.cutoff));
 }
 /** Metres the first stage has fallen behind. */

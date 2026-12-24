@@ -48,6 +48,11 @@ let tabs = 0;
 const live = (id) => p.evaluate((q) => { const e = document.querySelector(`[data-testid="${q}"]`); if (!e) return false; const c = e.matches('label') ? e.querySelector('input') : e; const r = e.getBoundingClientRect(); return Boolean(r.width) && !c?.disabled; }, id);
 async function press(id) {
   const l = p.getByTestId(id).first();
+  // A key that has to be held: mouse and finger alike, by what the browser sends for them.
+  const held = await l.getAttribute('data-hold') === 'hold';
+  if (held && o.input !== 'keyboard') { await l.scrollIntoViewIfNeeded(); const r = await l.boundingBox(); const at = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; const cdp = touch && await p.context().newCDPSession(p);
+    if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); else { await p.mouse.move(at.x, at.y); await p.mouse.down(); }
+    await p.waitForTimeout(2300); return touch ? cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : p.mouse.up(); }
   if (o.input === 'mouse') return l.click();
   if (touch) return l.tap();
   // Keyboard: walk with Tab from where the focus is, as a player would.
@@ -62,7 +67,7 @@ async function press(id) {
   for (let i = 0; i < 60; i++) {
     if (await here()) {
       if (await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle === 'none' && s.boxShadow === 'none'; })) fault(`no visible focus on ${id}`);
-      return p.keyboard.press('Enter');
+      return p.keyboard.press('Enter', held ? { delay: 2300 } : undefined);
     }
     await p.keyboard.press('Tab'); tabs++;
   }

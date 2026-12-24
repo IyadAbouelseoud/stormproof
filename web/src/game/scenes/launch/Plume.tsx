@@ -16,8 +16,8 @@ export const flameLength = (thin: number, stage: 'first' | 'second'): number => 
 // A unit tube, bent to the outline of the plume in the vertex shader.
 const TUBE = new CylinderGeometry(1, 1, 1, 28, 20, false).translate(0, -0.5, 0);
 const OUTLINE = /* glsl */ `
-uniform float uThin, uLen;
-float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.075 * y * (1.0 - v) + 7.5 * v * (1.0 - exp(-y * 0.24)) + (0.10 + 0.75 * v) * uThin * y; }`;
+uniform float uThin, uLen, uOpen;
+float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.075 * y * (1.0 - v) + mix(9.5, 7.0, uOpen) * v * (1.0 - exp(-y * mix(0.10, 0.36, uOpen))) + (0.10 + 0.75 * v) * uThin * y; }`;
 const FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
 ${OUTLINE}
@@ -98,7 +98,7 @@ export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second
   const u = useMemo<Uniforms>(() => {
     const n = spec.nozzles[stage];
     return {
-      uNoise: { value: flat }, uT: { value: 0 }, uBurn: { value: 0 }, uThin: { value: 0 }, uLen: { value: 25 }, uR: { value: r }, uSteps: { value: 24 }, uCut: { value: 0 }, uVac: { value: 0 },
+      uNoise: { value: flat }, uT: { value: 0 }, uBurn: { value: 0 }, uThin: { value: 0 }, uLen: { value: 25 }, uOpen: { value: 1 }, uR: { value: r }, uSteps: { value: 24 }, uCut: { value: 0 }, uVac: { value: 0 },
       uRing: { value: n.length > 1 ? Math.hypot(n[1]![0], n[1]![1]) / r : 0 }, uNr: { value: n[0]![2] / r }, uEye: { value: new Vector3() }, uGround: { value: new Vector4(0, 1, 0, 0) },
     };
   }, [spec, stage, r]);
@@ -125,6 +125,7 @@ export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second
     (u.uEye!.value as Vector3).setFromMatrixPosition(st.camera.matrixWorld).applyMatrix4(inv);
     u.uT!.value = st.clock.elapsedTime % 1000;
     u.uBurn!.value = d.burn;
+    u.uOpen!.value = light.grow > 1 ? 0 : 1; // from below and far off it reads as a bell
     u.uThin!.value = d.thin;
     u.uVac!.value = stage === 'second' ? 1 : 0;
     u.uLen!.value = flameLength(d.thin, stage);

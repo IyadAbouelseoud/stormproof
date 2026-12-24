@@ -385,7 +385,7 @@ function Eye({ drive }: { drive: React.RefObject<RocketDrive> }): null {
     if (t < BEATS.space || ascent.released > 0) return;
     const dark = 1 - smoothstep(t, BEATS.sunrise - 0.2, BEATS.sunrise + 1.3);
     const open = t < BEATS.staging ? lerp(5, 1.6, drive.current.burn) : lerp(5, 2.6, drive.current.burn);
-    const bright = lerp(0.62, 1, smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff + 0.5));
+    const bright = lerp(0.46, 1, smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff + 0.5));
     look.exposure = open * dark + bright * (1 - dark);
     earthshine.value += 0.075 * dark;
   });

@@ -98,7 +98,7 @@ Hit smokeAt(vec3 p, bool fine){
     float yy = clamp(y, 0.0, end), age = max(0.0, uUp - whenAt(yy)) + 0.15;
     float r = trailR(age), at = length(p.xz - axisAt(yy, age));
     float s2 = min(r - at, min(end - y, y + 4.0) * 0.6);
-    float am = r * 0.62;
+    float am = r * mix(0.30, 0.62, smoothstep(0.5, 7.0, age));
     if (s2 > -am) {
       vec3 q = vec3((p.xz - axisAt(yy, age)) / (r * 5.4), (y + age * 1.5) / (26.0 * uS + 5.5 * r)).xzy;
       float n = noise(q).r; float d = s2 + am * (n - 0.60) * 1.6;
