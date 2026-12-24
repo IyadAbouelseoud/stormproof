@@ -76,7 +76,7 @@ if (o.input === 'keyboard') await p.keyboard.press('Tab');
 const ORDER = [
   'handover-ok', 'setup-done', `pick-${o.mission}`, 'accept', 'pick-camera', 'place-camera', 'power-on', 'build-done', 'plan-done',
   'go-science', 'go-power-spacecraft', 'go-orbit-comms', 'go-systems-lead', 'poll-start', 'commit', 'rollout', ...(o.film ? [] : ['skip']), 'release', 'wings', 'enter-orbit',
-  'start-clock', 'vote', `strip-${o.strip}`, `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
+  'start-clock', 'vote', 'strip-take', `strip-${o.strip}`, `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
 ];
 let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let missed = 0; let idle = Date.now(); let setup = false; let day = '';
 await press('start');
@@ -97,8 +97,8 @@ for (;;) {
     await look(id);
     if (id === 'handover-ok') { handovers++; if (!committed) beforeLaunch++; }
     if (id === 'commit') committed = true;
-    if (/^(strip|storm)-/.test(id)) stops++;
-    if (/^(strip|storm)-|carry-on/.test(id) && o.reload && !reloaded && stops >= 3) {
+    if (/^(strip-[sh]|storm-)/.test(id)) stops++;
+    if (/^(strip-[sh]|storm-)|carry-on/.test(id) && o.reload && !reloaded && stops >= 3) {
       reloaded = true; fast = false; day = await p.locator('.sp-tele__day').innerText();
       await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.arrived === 'title', null, { timeout: 60000 }); await look('title-continue');
       if (o.input === 'keyboard') await p.keyboard.press('Tab');

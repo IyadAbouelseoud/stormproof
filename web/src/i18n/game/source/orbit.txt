@@ -146,7 +146,7 @@ storm.passing | Geomagnetic storm, Kp {kp}. | عاصفة جيومغناطيسي�
 cadet.storm.passing | A storm in Earth's magnetic field. | عاصفة في المجال المغناطيسي للأرض.
 flood.countdown | {days:day} | {days:day}
 flood.countdown_to | to {date} | حتى {date}
-flood.rain_caption | NASA's rain estimate, {date}. Black means none. | تقدير NASA للأمطار، {date}. الأسود يعني لا مطر.
+flood.rain_caption | NASA's rain estimate, {date}. No colour means no rain. | تقدير NASA للأمطار، {date}. حيث لا لون لا مطر.
 flood.photo_caption | What NASA's Terra satellite saw on {date}. | ما رصده القمر Terra التابع لـNASA في {date}.
 flood.photo_radar | What a camera saw that day: NASA's Terra, {date}. | ما رأته الكاميرا في ذلك اليوم: القمر Terra التابع لـNASA، {date}.
 flood.radar_note | The radar picture would go here. We have no real one of that day, so we show none. | هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم، لذلك لا نعرض أي صورة.

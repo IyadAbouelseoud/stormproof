@@ -20,7 +20,7 @@ import { SpaceStage } from '../../sky/SpaceStage';
 import { loadPicture, usePicture } from '../../sky/textures';
 import { GroundPatch } from './GroundPatch';
 import { PathLine, ringPoints } from './lines';
-import { beatClock, BEATS, operations, passOf, stepOps, stripOf, useOps, waits } from './ops';
+import { beatClock, BEATS, fell, operations, passOf, stepOps, stripOf, useOps, waits } from './ops';
 import { sunUpTo } from './sun';
 import { GROUND_SPEED, track } from './track';
 import { COMING, LAST, LEAVE, ORBIT, OUTSIDE, SHIP_OUT, STORM, lens, useViews, viewFor, type View } from './views';
@@ -36,6 +36,8 @@ export const RAIN_SECONDS = 0.85;
 export const rainAt = (t: number, n: number): number => Math.max(0, Math.min(n - 1, Math.floor((t - 1.6) / RAIN_SECONDS)));
 
 const Y = new Vector3(0, 1, 0);
+/** Where the forecast's satellite flies while there is no gap, metres from ours. */
+const GHOST = [-1.3, 0, 0.62] as const;
 const frame = { p: new Vector3(), q: new Quaternion() };
 const up = new Vector3(), ahead = new Vector3(), right = new Vector3(), tmp = new Vector3();
 const basis = new Matrix4();
@@ -77,11 +79,11 @@ function wakeMaterial(): ShaderMaterial {
         float streak = n( vec2( a * 4.0, vP.z * 1.3 - uT * 6.0 ) ) * 0.55 + n( vec2( a * 15.0, vP.z * 3.4 - uT * 14.0 ) ) * 0.45;
         streak = smoothstep( 0.3, 0.95, streak );
         float face = abs( dot( normalize( vN ), normalize( vV ) ) ); // soft at the edge: hot air has no skin
-        float soft = smoothstep( 0.0, 0.85, face );
-        float cap = exp( - back * 13.0 ) * smoothstep( 0.0, 0.5, face );
+        float soft = face * face * face;
+        float cap = exp( - back * 9.0 ) * soft;
         float tail = pow( 1.0 - back, 2.2 ) * ( 0.10 + streak ) * soft * smoothstep( 0.0, 0.12, back );
         vec3 c = mix( vec3( 1.0, 0.20, 0.035 ), vec3( 1.0, 0.66, 0.34 ), clamp( cap * 1.6 + tail * 0.5, 0.0, 1.0 ) );
-        float body = cap * 0.55 + tail * 0.62;
+        float body = cap * 0.7 + tail * 0.8;
         gl_FragColor = vec4( c * body * uHot * 1.5, 1.0 ); }`,
   });
 }
@@ -104,6 +106,9 @@ export function World(): React.JSX.Element | null {
   /** Starlight in the Earth's shadow, and the aurora's own light from below. */
   const night = useRef(0);
   const green = useRef(0);
+  /** In the last minutes: what is left of the daylight, and the light of the air itself. */
+  const last = useRef(0);
+  const flame = useRef(0);
   const pale = useRef<{ of: number; list: Color[] }>({ of: -1, list: [] });
   const outK = useRef(0);
   const restSince = useRef(0);
@@ -200,7 +205,7 @@ export function World(): React.JSX.Element | null {
     // ---- where she is ----
     if (track.following && s.stop && s.stop.kind !== 'storm' && s.stop.kind !== 'event') {
       const rest = -BEATS.centreAt * GROUND_SPEED;
-      if (s.beat === 'coming') { const x = Math.min(1, beatClock.t / beatClock.coming); track.offset = rest - 0.36 * (1 - x) ** 2; }
+      if (s.beat === 'coming') { const x = Math.min(1, beatClock.t / beatClock.coming); track.offset = rest - 0.09 - 0.28 * (1 - x) ** 2; }
       else if (s.beat === 'framing') track.offset = (Math.min(beatClock.t, waits() ? BEATS.centreAt : 99) - BEATS.centreAt) * GROUND_SPEED;
     }
     track.step(dt, flightClock.playing && s.mode === 'flying' ? 0.05 + 0.028 * useClock.getState().speed : 0);
@@ -211,10 +216,15 @@ export function World(): React.JSX.Element | null {
     kpNow.current = damp(kpNow.current, kpStorm ?? Math.min(now.kp ?? 0, 5), kpStorm ? 1.4 : 0.8, dt);
     v.kp = kpNow.current;
     night.current = orbitView.from === 'outside' ? 0 : 1 - orbitView.lit;
+    last.current = s.mode === 'ending' && fell() ? 1 : 0;
     green.current = orbitView.from === 'outside' || v.sun.y > 0 ? 0 : MathUtils.smoothstep(v.kp, 6, 9);
 
     // ---- her own movements ----
-    heat.current = MathUtils.smoothstep(k, 0.22, 0.8) * 0.62;
+    // The hours after the call. Riding it out she is knocked about; in safe mode she turns her edge to it and goes dark.
+    const answered = s.mode === 'answer' ? storms?.find((x) => x.id === s.stop?.id)?.policy : undefined;
+    const hit = answered === 'ride-out' && s.beat === 'through' ? Math.sin(Math.min(1, beatClock.t / BEATS.through) * Math.PI) : 0;
+    if (hit) camera.shake(dt * 1.1 * hit);
+    heat.current = MathUtils.smoothstep(k, 0.22, 0.8) * 0.46;
     if (Math.abs(glow - heat.current) > 0.03) setGlow(heat.current);
     if (k > 0.3 && k < 0.95) camera.shake(dt * 1.25 * k);
     const t = clock.elapsedTime;
@@ -229,8 +239,8 @@ export function World(): React.JSX.Element | null {
       g.scale.setScalar(big);
       const aim = s.beat === 'coming' || s.beat === 'framing' ? lean(-track.offset, now.altitudeKm) : 0;
       const tumble = Math.max(0, k - 0.5);
-      tilt.rotation.x = damp(tilt.rotation.x, aim + Math.sin(t * 0.21) * 0.012 + tumble * tumble * 14, s.beat ? 3.2 : 1.6, dt);
-      tilt.rotation.y = Math.sin(t * 0.13) * 0.02 + tumble * 1.2;
+      tilt.rotation.x = damp(tilt.rotation.x, aim + Math.sin(t * 0.21) * 0.012 + hit * 0.05 * Math.sin(t * 5.3) + tumble * tumble * 14, s.beat ? 3.2 : 1.6, dt);
+      tilt.rotation.y = damp(tilt.rotation.y, Math.sin(t * 0.13) * 0.02 + tumble * 1.2 + (answered === 'safe-mode' ? 0.95 : 0) + hit * 0.06 * Math.sin(t * 3.7), 1.8, dt);
       tilt.rotation.z = Math.sin(t * 0.17) * 0.01 + tumble * tumble * 7;
       g.visible = k < 0.99 && !(from === 'down');
     }
@@ -244,6 +254,7 @@ export function World(): React.JSX.Element | null {
       const hot = MathUtils.smoothstep(k, 0.34, 0.78) * (1 - MathUtils.smoothstep(k, 0.9, 1));
       wake.uniforms.uT!.value = t;
       wake.uniforms.uHot!.value = hot;
+      flame.current = hot * (0.86 + 0.14 * Math.sin(t * 7.1) * Math.sin(t * 4.3));
       wakeMesh.current.visible = hot > 0.004;
       wakeMesh.current.scale.set(0.4, 0.34, 1.0 + hot * 2.4);
       wakeMesh.current.position.set(0, 0, 0.72 + hot * 2.2);
@@ -251,7 +262,7 @@ export function World(): React.JSX.Element | null {
 
     // ---- the forecast's satellite and the two paths ----
     const gap = now.ghostAltitudeKm === null || k > 0.02 ? null : now.ghostAltitudeKm - now.altitudeKm;
-    const seen = gap !== null && from !== 'down';
+    const seen = gap !== null && from !== 'down' && !(s.stop?.kind === 'storm' && s.mode !== 'flying');
     const h = ghost.current;
     const L = lines;
     L.nearPlan.visible = !out && seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
@@ -281,7 +292,10 @@ export function World(): React.JSX.Element | null {
           L.plan.scale.setScalar(OUT_R * (1 + (now.altitudeKm + km) / EARTH_R_KM));
         } else {
           const y = gapNear(gap), far = Math.abs(y);
-          h.position.set(damp(Math.abs(h.position.x) > 6 ? -1.1 : h.position.x, -1.1 - far * 0.3, 2, dt), damp(Math.abs(h.position.y) > 5 ? 0 : h.position.y, y + Math.sign(y) * 0.1, 2, dt), damp(Math.abs(h.position.z) > 9 ? 2.1 : h.position.z, 2.1 + far * 1.1, 2, dt));
+          // Placed so that it crosses clear sky, up and back from her, and never passes under a panel.
+          if (h.scale.x !== 1 || h.position.length() > 5) h.position.set(GHOST[0], GHOST[1], GHOST[2]);
+          const [dx, dy, dz] = [GHOST[0] - far * 0.32, GHOST[1] + y * 0.34, GHOST[2] + far * 0.86];
+          h.position.set(damp(h.position.x, dx, 2, dt), damp(h.position.y, dy, 2, dt), damp(h.position.z, dz, 2, dt));
           h.quaternion.identity();
           h.scale.setScalar(1);
           L.nearPlan.position.set(h.position.x, h.position.y, 0);
@@ -298,12 +312,12 @@ export function World(): React.JSX.Element | null {
         label.style.transform = `translate(${((tmp.x + 1) / 2) * size.width + 40}px, ${((1 - tmp.y) / 2) * size.height - 14}px)`;
       }
     }
-    if (mark.current) mark.current.visible = s.beat === 'coming' || out;
+    if (mark.current) mark.current.visible = s.beat === 'coming' || s.beat === 'rain' || out;
 
     // ---- a camera that is never quite still ----
     if (from === 'near' && want === 'near' && shot === 'near' && !camera.moving && !reducedMotion()) {
       if (restSince.current < 0) restSince.current = t;
-      const a = Math.sin((t - restSince.current) * 0.045) * 0.42;
+      const a = Math.sin((t - restSince.current) * 0.05) * 0.17;
       const rise = Math.sin((t - restSince.current) * 0.031) * 0.12;
       const p = new Vector3(...ORBIT.position).applyAxisAngle(Y, a);
       camera.hold({ ...ORBIT, position: [p.x, p.y + rise, p.z] });
@@ -326,14 +340,16 @@ export function World(): React.JSX.Element | null {
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={image} from={from} />
       <group ref={ship}>
         <group ref={shipTurn}>
-          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.55 ? 'off' : glow > 0.32 || asleep ? 'safe' : 'on'} heat={glow}
+          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.4 ? 'off' : glow > 0.24 || asleep ? 'safe' : 'on'} heat={glow}
             onNodes={(n) => { wings.current = ['wing_px', 'wing_nx'].map((w) => n.get(w)).filter((x): x is Object3D => Boolean(x)).map((x) => ({ o: x, x: x.position.x, y: x.position.y, z: x.position.z })); }} />
         </group>
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
+        <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={1.7} distance={9} gain={last} />
+        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={3.4} distance={7} gain={flame} />
         <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={2.6} distance={9} gain={green} />
       </group>
-      <group ref={ghost} position={[-1.1, 0.1, 2.1]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
+      <group ref={ghost} position={[GHOST[0], GHOST[1], GHOST[2]]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
       {Object.entries(lines).map(([name, l]) => <primitive key={name} object={l} dispose={null} />)}
       <group ref={mark} visible={false}><GroundMark lat={look.lat} lon={look.lon} size={0.05}>{brackets.map((b, i) => <primitive key={i} object={b} />)}</GroundMark></group>
     </>

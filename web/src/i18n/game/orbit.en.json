@@ -147,7 +147,7 @@
   "cadet.storm.passing": "A storm in Earth's magnetic field.",
   "flood.countdown": "{days:day}",
   "flood.countdown_to": "to {date}",
-  "flood.rain_caption": "NASA's rain estimate, {date}. Black means none.",
+  "flood.rain_caption": "NASA's rain estimate, {date}. No colour means no rain.",
   "flood.photo_caption": "What NASA's Terra satellite saw on {date}.",
   "flood.photo_radar": "What a camera saw that day: NASA's Terra, {date}.",
   "flood.radar_note": "The radar picture would go here. We have no real one of that day, so we show none.",

@@ -49,7 +49,7 @@ export const REST_SECONDS = 9;
 /** Nothing moves and nothing is heard for this long before a word is said about it. */
 export const HUSH_SECONDS = 3.4;
 /** Seconds of each beat. The first pass of a flight takes its time; later ones are quick. */
-export const BEATS = { coming: 2.7, comingFirst: 5, framing: 9, centreAt: 3.4, shutter: 1.7, alert: 3.6, through: 3.6 } as const;
+export const BEATS = { coming: 2.7, comingFirst: 5, comingLater: 1.9, framing: 9, centreAt: 3.4, shutter: 1.7, alert: 3.6, through: 3.6 } as const;
 /** Seconds into the present beat. Read every frame, so it is not in the store. */
 export const beatClock = { t: 0, coming: BEATS.comingFirst as number };
 
@@ -127,7 +127,7 @@ function arrive(): void {
   if (stop.kind === 'end') {
     audio.music('end');
     lookAway();
-    track.sunrise(fell() ? 1.86 : 1.42);
+    track.sunrise(fell() ? -1.73 : 1.42);
     useOps.setState({ mode: 'ending', fall: 0 });
     if (fell()) { say('radio.falling', 'power-spacecraft'); audio.play('flight.fall'); }
     else say('radio.record_ends', 'science');
@@ -148,8 +148,8 @@ function arrive(): void {
   }
   if (stop.kind === 'event') { track.above(look.lat, look.lon); beat('rain'); audio.play('radio.open'); return; }
   // A pass: she turns towards the place while it comes over the horizon.
-  const taken = operations()!.orders.some((x) => x.strips.some((s) => s.decided));
-  beatClock.coming = reducedMotion() ? 0.9 : stop.kind === 'flood-look' ? 4 : taken ? BEATS.coming : BEATS.comingFirst;
+  const taken = operations()!.orders.reduce((n, x) => n + x.strips.filter((s) => s.decided).length, 0);
+  beatClock.coming = reducedMotion() ? 0.9 : stop.kind === 'flood-look' ? 4 : taken > 3 ? BEATS.comingLater : taken ? BEATS.coming : BEATS.comingFirst;
   track.pass(look.lat, look.lon, passOf(stop)?.daylight === false);
   audio.play('flight.slew');
   beat('coming');
@@ -304,6 +304,8 @@ export function stripNow(s: Strip, day: number, o: OperationsResult, asking: str
 /** The strip the player is looking for or being asked about is not there until the shutter has closed. */
 export function stripShown(s: Strip, day: number, o: OperationsResult, st: Pick<OpsState, 'stop' | 'mode' | 'beat'>): StripShown {
   const { stop, mode, beat: b } = st;
+  // The flood: what the pass saw is told after the pass, never while it rains or while she looks.
+  if ((stop?.kind === 'event' || (stop?.kind === 'flood-look' && b !== 'told')) && s.day === stop.day) return 'due';
   if (stop?.id === s.id && (mode === 'flying' || b === 'coming' || b === 'framing')) return 'due';
   return stripNow(s, day, o, stop?.kind === 'storm' && b !== 'told' ? stop.id : null);
 }

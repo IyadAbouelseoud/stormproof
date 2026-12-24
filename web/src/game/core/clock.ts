@@ -2,8 +2,8 @@
 import { create } from 'zustand';
 import type { FlightClock } from './contracts';
 
-/** Days per second at 1x, and the steps the player can pick. game-balanced: a three-year flight at 1x is about four minutes of flying, and five to eight with the stops. */
-export const BASE_RATE = 6;
+/** Days per second at 1x, and the steps the player can pick. game-balanced: a three-year flight at 1x is about three minutes of flying, and five to eight with the stops. */
+export const BASE_RATE = 8;
 export const SPEEDS = [0.25, 1, 3, 8] as const;
 
 interface ClockState {

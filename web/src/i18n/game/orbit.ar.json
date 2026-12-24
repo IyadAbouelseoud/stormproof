@@ -147,7 +147,7 @@
   "cadet.storm.passing": "عاصفة في المجال المغناطيسي للأرض.",
   "flood.countdown": "{days:day}",
   "flood.countdown_to": "حتى {date}",
-  "flood.rain_caption": "تقدير NASA للأمطار، {date}. الأسود يعني لا مطر.",
+  "flood.rain_caption": "تقدير NASA للأمطار، {date}. حيث لا لون لا مطر.",
   "flood.photo_caption": "ما رصده القمر Terra التابع لـNASA في {date}.",
   "flood.photo_radar": "ما رأته الكاميرا في ذلك اليوم: القمر Terra التابع لـNASA، {date}.",
   "flood.radar_note": "هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم، لذلك لا نعرض أي صورة.",
