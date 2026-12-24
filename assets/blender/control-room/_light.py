@@ -35,25 +35,36 @@ def area(name, pos, aim, color, radiance, w, h):
     return light("AREA", name, pos, color, aim, shape="RECTANGLE", size=w, size_y=h, energy=radiance * math.pi * w * h)
 
 
+GROUPS = {"night": ("sky", "hall"), "lamp": ("desk", "picture"), "work": ("earth", "sun")}
+
+
+def names(groups):
+    return {n for g in groups for n in GROUPS.get(g, (g,))}
+
+
 def lights_for(groups):
-    out = []
-    if "night" in groups:
-        z0, z1, y0, y1 = room.EAST
+    """Light objects of the named lights or groups."""
+    on, out = names(groups), []
+    z0, z1, y0, y1 = room.EAST
+    if "sky" in on:
         y, z = (y0 + y1) / 2, (z0 + z1) / 2
         out.append(area("sky", (room.X1 + 0.215, y, z), (0, y - 1.2, z), DAWN, SKY, z1 - z0, y1 - y0))
+    if "hall" in on:
         x0, x1, a, b = room.SOUTH
         out.append(area("hall", ((x0 + x1) / 2, (a + b) / 2, room.Z1 + 0.26), ((x0 + x1) / 2, (a + b) / 2 + 1.0, -14), HALLW, UP, x1 - x0, b - a))
-    if "lamp" in groups:
+    if "desk" in on:
         for i, (p, _d) in enumerate(room.LAMPS):
             out.append(light("POINT", f"lamp{i}", p, K2900, energy=LAMP_CD * 4 * math.pi, shadow_soft_size=0.024))
+    if "picture" in on:
         for i, (x, y, z) in enumerate(room.PICTURE_LAMPS):
             o = light("AREA", f"picture{i}", (x, y, z), K2900, (x, y - 0.9, z - 0.40), shape="RECTANGLE", size=0.72, size_y=0.022, energy=PICTURE_W)
             o.rotation_euler = (math.radians(24), 0, 0)              # -Z down, leaning to the wall
             out.append(o)
-    if "work" in groups:
+    if "earth" in on:
         r = 0.32
         gx, gy, gz = room.GLOBE
-        out.append(light("POINT", "earth", (gx, gy, gz), EARTHC, energy=EARTH * 4 * math.pi * math.pi * r * r, shadow_soft_size=r))
+        out.append(light("POINT", "earth", (gx, gy + 0.13, gz), EARTHC, energy=EARTH * 4 * math.pi * math.pi * r * r, shadow_soft_size=r))
+    if "sun" in on:
         (cx, cy, cz), s = room.SUN
         out.append(area("sun", (cx + 0.05, cy, cz), (cx + 3, cy, cz), SUNC, SUN, s, s))
     return out
@@ -61,6 +72,7 @@ def lights_for(groups):
 
 def glow(groups):
     """Radiance of what shines by itself."""
-    n, w = "night" in groups, "work" in groups
-    return {"led_green": ((0.1, 1.0, 0.25), 1.5 * n), "led_amber": ((1.0, 0.45, 0.05), 1.5 * n), "led_blue": ((0.3, 0.6, 1.0), 2.0 * w),
-            "well_light": (EARTHC, WELL * 6 * w), "monitor_pic": (SCREENC, MON * w), "bulb_desk": (K2900, 0)}
+    on = names(groups)
+    n, e, w = "hall" in on, "earth" in on, "sun" in on
+    return {"led_green": ((0.1, 1.0, 0.25), 1.5 * n), "led_amber": ((1.0, 0.45, 0.05), 1.5 * n), "led_blue": ((0.3, 0.6, 1.0), 2.0 * e),
+            "well_light": (EARTHC, WELL * 6 * e), "monitor_pic": (SCREENC, MON * w), "bulb_desk": (K2900, 0)}

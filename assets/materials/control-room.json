@@ -8,6 +8,7 @@
     "console_cream": {"color": "#C4B99E", "metal": 0, "rough": 0.5, "set": "plastic", "tile": 0.3, "use": "switch panels"},
     "vinyl_navy": {"color": "#1D2432", "metal": 0, "rough": 0.46, "set": "rubber", "tile": 0.3, "use": "chair seats"},
     "bronze_dark": {"color": "#7A5D36", "metal": 1, "rough": 0.44, "set": "brushed", "tile": 0.3, "use": "table frame"},
+    "cork_board":         { "color": "#A5835A", "metal": 0, "rough": 0.95, "set": "cork", "tile": 0.6, "use": "wall of past flights: paler than the briefing board, faded by years of lamps" },
     "sheet": {"color": "#FFFFFF", "metal": 0, "rough": 0.86, "doubleSided": true, "set": "sheets", "tile": 1, "use": "everything printed; UV0 is 0..1 on the page"},
     "glass_table": {"color": "#0A0F14", "metal": 0, "rough": 0.07, "opacity": 0.42, "use": "smoked glass of the Earth table"},
     "glass_pane": {"color": "#141A20", "metal": 0, "rough": 0.04, "opacity": 0.03, "use": "windows, screen covers, jars"},

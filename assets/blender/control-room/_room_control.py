@@ -291,8 +291,8 @@ def table(g):
             r1 = 0.445 if k % 6 == 0 else 0.425
             y = -0.1700 if k % 6 else -0.166
             g.beam((math.cos(a) * 0.402, -0.1712, math.sin(a) * 0.402), (math.cos(a) * r1, y, math.sin(a) * r1), rect(0.002, 0.0008), mat=BRASS, caps=(False, False))
-        g.lathe([(0.125, -0.172), (0.125, -0.150), (0.118, -0.144), (0.100, -0.144), (0.094, -0.150)], 48, mat=BRASS)
-        g.lathe([(0.094, -0.152), (0.088, -0.138), (0.070, -0.124), (0.040, -0.114), (0, -0.110)], 40, mat="glass_lens")
+        g.lathe([(0.130, -0.172), (0.130, -0.156), (0.124, -0.148), (0.108, -0.146), (0.100, -0.138), (0.060, -0.126), (0.034, -0.108), (0.024, -0.080), (0.020, -0.030),
+                 (0.024, -0.022), (0.030, -0.016), (0.030, -0.008), (0.024, -0.002), (0.018, 0.010), (0.016, 0.052), (0.022, 0.062), (0.026, 0.070), (0.026, 0.078), (0.018, 0.084), (0, 0.084)], 48, mat=BRASS)
         for k in range(3):                                         # the three projectors that hold the picture up
             a = 2 * math.pi * k / 3 + 0.5
             c = V(math.cos(a) * 0.30, -0.172, math.sin(a) * 0.30)
@@ -321,23 +321,22 @@ def table(g):
         def on(deg, r, yaw=0.0):
             a = math.radians(deg)
             return T(math.cos(a) * r, 0.0025, math.sin(a) * r) @ R("y", yaw)
-        with g.at(on(97, 0.755, -12), d=140):
-            P.paper(g, "plot", 0.40, 0.30, (0, 0, 0), 0, 0.010, seed=4)
+        # the front third stays clear: planning lays its track of the Sun there (SEAT in scenes/planning/SunTrack.tsx) and the rocket models
+        with g.at(on(136, 0.77, 40)):
+            P.mug(g)
+        with g.at(on(163, 0.755, 70), d=140):
+            P.paper(g, "plot", 0.36, 0.27, (0, 0, 0), 0, 0.010, seed=4)
             with g.at(T(0.05, 0.002, -0.02) @ R("y", 40)):
                 P.dividers(g, 26)
             P.pencil(g, (-0.12, 0.0055, 0.10), (-0.02, 0.0055, 0.06))
-        with g.at(on(128, 0.76, 35)):
-            P.mug(g)
-        with g.at(on(62, 0.76, 150)):
-            P.headset(g)
-        with g.at(on(-62, 0.77, 25), d=130):
-            P.clipboard(g, (0, 0, 0), 0)
-        with g.at(on(-120, 0.76, -30), d=130):
+        with g.at(on(222, 0.76, 200), d=130):
             P.paper(g, "strip", 0.34, 0.125, (0, 0, 0), 0, 0.02, seed=9)
-            with g.at(T(0.22, 0, 0.03)):
-                P.pens(g)
-        with g.at(on(182, 0.77, 90), d=130):
-            P.paper(g, "graph", 0.28, 0.21, (0, 0, 0), 6, 0.012, seed=2)
+        with g.at(on(248, 0.77, 25), d=130):
+            P.clipboard(g, (0, 0, 0), 0)
+        with g.at(on(278, 0.78)):
+            P.pens(g)
+        with g.at(on(311, 0.76, 60)):
+            P.headset(g)
     g.empty("table_earth", GLOBE)
     g.empty("table_top", TABLE)
 
@@ -368,7 +367,7 @@ def sun_wall(g):
 def flights_wall(g):
     (cx, cy, cz), (w, h) = CORK
     with g.at(T(cx, cy, cz), d=95):
-        g.quad((-w / 2, -h / 2, -0.012), (w, 0, 0), (0, h, 0), mat="cork")
+        g.quad((-w / 2, -h / 2, -0.012), (w, 0, 0), (0, h, 0), mat="cork_board")
         g.box((0, 0, -0.058), (w, h, 0.08), 0, mat=BLACK)
         for s in (-1, 1):
             g.box((s * (w / 2 + 0.018), 0, -0.020), (0.052, h + 0.088, 0.080), 0.008, mat=WOOD)
@@ -383,6 +382,16 @@ def flights_wall(g):
             x, y = r.uniform(-w / 2 + 0.05, w / 2 - 0.05), r.choice([-0.66, -0.70, 0.62, 0.67]) + r.uniform(-0.02, 0.02)
             with g.at(T(x, y, -0.012) @ R("x", 90)):
                 g.lathe([(0.0032, 0), (0.0030, 0.007), (0.0052, 0.009), (0.0050, 0.0115), (0, 0.012)], 8, mat=str(r.choice([BRASS, SCREW, NAVY])))
+    with g.at(T(cx, cy, cz - 0.0115), d=120):                      # what the crew before left along the foot of the board
+        for k, (n, x, y, w_, h_, a) in enumerate((("strip", -1.98, -0.60, 0.44, 0.16, -2.0), ("sticky_a", -1.60, -0.585, 0.08, 0.08, 5.0), ("log_b", -1.36, -0.585, 0.17, 0.215, 1.5),
+                                                  ("meter", -1.10, -0.61, 0.16, 0.096, -3.0), ("coast", -0.80, -0.592, 0.205, 0.205, 2.2), ("sticky_b", -0.60, -0.625, 0.08, 0.08, -8.0),
+                                                  ("graph", -0.28, -0.595, 0.26, 0.195, -1.0), ("schematic", 0.13, -0.595, 0.235, 0.205, 1.8), ("sticky_a", 0.345, -0.56, 0.08, 0.08, 4.0),
+                                                  ("strip", 0.68, -0.615, 0.40, 0.145, 1.2), ("check", 1.05, -0.585, 0.16, 0.21, -2.4), ("plot", 1.42, -0.592, 0.27, 0.203, 0.8),
+                                                  ("log", 1.78, -0.585, 0.165, 0.215, 2.6), ("sticky_b", 1.99, -0.60, 0.08, 0.08, -5.0))):
+            with g.at(T(x, y, 0.0006 * (k % 3)) @ R("z", a)):
+                P.pinned(g, n, w_, h_, curl=0.010 if h_ > 0.1 else 0.006, pins=((0, 0.42),) if w_ < 0.3 else ((-0.46, 0.40), (0.46, 0.38)), seed=k)
+        P.lead(g, (-0.80, -0.49, 0.010), (-0.55, -0.515, 0.012), (-0.28, -0.50, 0.010), r=0.0011, mat="lacing_cord")
+        P.lead(g, (0.13, -0.50, 0.010), (0.42, -0.53, 0.012), (0.68, -0.545, 0.010), r=0.0011, mat="lacing_cord")
     g.empty("wall_flights", CORK[0])
     for i, c in enumerate(CARDS):
         g.empty(f"cards_{i:02d}", c)
@@ -673,7 +682,7 @@ def dress_angola(g):
             with g.at(T(0.02, -0.33, 0)):
                 P.pinned(g, "log_b", 0.22, 0.28, curl=0.022, seed=3)
         tx, ty, tz = TABLE
-        with g.at(T(tx + 0.66, ty + 0.0028, tz + 0.36) @ R("y", 48), d=130):
+        with g.at(T(tx - 0.765, ty + 0.0028, tz - 0.10) @ R("y", 86), d=130):
             P.paper(g, "log", 0.21, 0.28, (0, 0, 0), 0, 0.012, seed=5)
             p = np.stack([0.05 * np.cos(np.linspace(0, 3.4, 16)), 0.007 + 0 * np.linspace(0, 1, 16), 0.05 * np.sin(np.linspace(0, 3.4, 16))], 1)
             g.tube(p, 0.0062 * (0.4 + 0.6 * np.sin(np.pi * np.linspace(0.05, 0.95, 16)) ** 0.4), 8, mat=WOOD)
@@ -713,7 +722,7 @@ def dress_jeddah(g):
             with g.at(T(0, 0, 0.0055)):
                 P.pinned(g, "calendar", 0.35, 0.394, curl=0.016, pins=((0, 0.485),))
         tx, ty, tz = TABLE
-        with g.at(T(tx + 0.66, ty + 0.0028, tz + 0.36) @ R("y", 48), d=130):
+        with g.at(T(tx - 0.765, ty + 0.0028, tz - 0.10) @ R("y", 86), d=130):
             P.paper(g, "tide", 0.34, 0.1275, (0, 0, 0), 0, 0.012, seed=5)
             P.pencil(g, (-0.08, 0.0055, 0.03), (0.02, 0.0055, -0.02), NAVY)
 
