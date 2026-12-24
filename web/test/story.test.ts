@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { MissionDesign, SimResult } from '../src/engineAdapter';
 import { adviceNow, blindOverEvent } from '../src/game/scenes/debrief/change';
 import { awards, calls } from '../src/game/scenes/debrief/crewtalk';
+import { SEATS, people } from '../src/game/core/crew';
 import { realEngine } from './helpers/engine';
 
 let e: Awaited<ReturnType<typeof realEngine>>;
@@ -58,4 +59,18 @@ describe('who called what', () => {
     expect(new Set(a.map((x) => x.award)).size).toBeGreaterThan(2);
   });
   it('says nothing about people who never voted', () => { expect(awards([])).toEqual([]); });
+});
+
+describe('seats', () => {
+  it('gives every station to exactly one person, whatever the size of the crew', () => {
+    for (const n of [2, 3, 4] as const) {
+      expect(SEATS[n].flat().sort()).toEqual([...SEATS[4].flat()].sort());
+      const names = Object.fromEntries(SEATS[n].flatMap((roles, i) => roles.map((r) => [r, `P${i}`])));
+      expect(people(names)).toHaveLength(n);
+    }
+  });
+  it('reads the same name twice as one person, and no name as somebody of their own', () => {
+    expect(people({ 'systems-lead': 'Sara', 'orbit-comms': ' sara ' })).toHaveLength(3);
+    expect(people({})).toHaveLength(4);
+  });
 });

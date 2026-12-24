@@ -5,7 +5,7 @@ import React, { useEffect, useLayoutEffect, useMemo } from 'react';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
 import type { RoleId, SceneModule } from '../../core/contracts';
-import { ROLES } from '../../core/crew';
+import { people } from '../../core/crew';
 import { useDirector, director } from '../../core/director';
 import { floodPicture } from '../../core/dressing';
 import { challengeResult, flyAgain, lastDay, slipMonths, useGame } from '../../core/mission';
@@ -257,8 +257,9 @@ function CrewSheet(): React.JSX.Element {
     <Sheet id="crew" layout={L} testId="crew-sheet">
       <h3>{t('crew.called')}</h3>
       <ul className="sp-awards">
-        {ROLES.map((r) => {
-          const v = verdicts.find((x) => x.role === r);
+        {people(names).map((mine) => {
+          const r = mine[0]!;
+          const v = verdicts.find((x) => mine.includes(x.role));
           return <li key={r}><StationGlyph role={r} size={30} /><p><b>{who(r)}</b>{v ? `${t(`award.${v.award}`)} ${t('award.count', { right: num(v.right), of: num(v.of) })}` : did[r]}</p></li>;
         })}
       </ul>
