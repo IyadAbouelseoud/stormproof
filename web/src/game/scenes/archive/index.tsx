@@ -1,6 +1,8 @@
 // The black box: the wall of the control room. Every flight a sheet with two lines, the promise in blue and what
 // happened in black; beside them one sheet with what this crew has learned. Any flight can be flown again or shared.
 import React, { useEffect, useMemo, useState } from 'react';
+import { CatmullRomCurve3, MeshStandardMaterial, SphereGeometry, TubeGeometry, Vector3 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { create } from 'zustand';
 import { audio } from '../../audio';
 import type { SceneModule } from '../../core/contracts';
@@ -9,6 +11,7 @@ import { flyAgain, livedMonths, openCode, pastResult, promiseOf, shareCode, useG
 import { useText } from '../../core/text';
 import { Button, HeightChart, HudLayer, SunStrip } from '../../hud';
 import { BoardFoot, Paper, PaperSync, Sheet, poseOn, scaleOf, useBoardView, usePapers, useRoom, type Rect } from '../../hud/paper';
+import { sharedMaterial } from '../../look';
 import { loadControlRoom, ROOM } from '../../places/ControlRoom';
 import { flownDays, lessons, stormDays } from './knows';
 import { HANG, K, L, OnWall, W, WALL } from './wall';
@@ -19,16 +22,42 @@ const STEP = 0.74;
 const MOST = 10;
 /** `page`: on a small window 0 is what the crew knows, then one flight each; on a wide one a stretch of the wall. */
 const useWall = create<{ page: number; on: string | null }>(() => ({ page: 0, on: null }));
-const newest = (past: PastFlight[]): PastFlight[] => [...past].reverse().slice(0, MOST);
+/** The first four hang in the order they were flown, each in the place kept for it; a fuller wall starts with the newest. */
+const KEPT = 4;
+const hung = (past: PastFlight[]): PastFlight[] => (past.length <= KEPT ? past : [...past].reverse().slice(0, MOST));
+const waiting = (past: PastFlight[]): number[] => (isNarrow() ? [] : Array.from({ length: Math.max(0, KEPT - past.length) }, (_, i) => past.length + i));
+const FREE_H = 230;
 const patchOf = (p: PastFlight): string | null => (pastResult(p).score.requirements.every((r) => r.met) ? p.design.scenarioId : null);
 const x0 = (i: number): number => (i - 2.5) * STEP;
 const isNarrow = (): boolean => scaleOf({ x: 0, y: 0, w: 2.9, h: 1.42 }) * K < 0.8;
+
+const cord = (pts: Vector3[], r = 0.0021): TubeGeometry => new TubeGeometry(new CatmullRomCurve3(pts), Math.max(8, pts.length * 5), r, 6);
+/** A place kept for a flight that has not been flown: white cord round four pins. */
+function FreePlace({ at }: { at: [number, number] }): React.JSX.Element {
+  const g = useMemo(() => {
+    const w = W / 2 - 0.02;
+    const h = FREE_H * K;
+    const c: [number, number][] = [[-w, -0.014], [w, -0.02], [w - 0.006, -h], [-w + 0.004, -h + 0.008]];
+    const sides = c.map(([x, y], i) => { const [u, v] = c[(i + 1) % 4]!; return cord([new Vector3(x, y, 0.007), new Vector3((x + u) / 2, (y + v) / 2 - (i % 2 ? 0 : 0.004), 0.004), new Vector3(u, v, 0.007)]); });
+    const heads = c.map(([x, y]) => new SphereGeometry(0.0062, 14, 10).translate(x, y, 0.009));
+    return { sides: mergeGeometries(sides)!, heads: mergeGeometries(heads)! };
+  }, []);
+  useEffect(() => () => { g.sides.dispose(); g.heads.dispose(); }, [g]);
+  return <group position={[at[0], at[1], 0.003]}><mesh geometry={g.sides} material={CORD} /><mesh geometry={g.heads} material={sharedMaterial('brass')} /></group>;
+}
+function Thread({ pins }: { pins: [number, number][] }): React.JSX.Element {
+  const g = useMemo(() => mergeGeometries(pins.slice(1).map((b, i) => { const a = pins[i]!; return cord([0, 0.25, 0.5, 0.75, 1].map((t) => new Vector3(a[0] + (b[0] - a[0]) * t, a[1] - 0.014 + (b[1] - a[1]) * t - 0.05 * 4 * t * (1 - t) * Math.min(1, Math.abs(b[0] - a[0]) * 2), 0.0045)), 0.0019); }))!, [pins]);
+  useEffect(() => () => g.dispose(), [g]);
+  return <mesh geometry={g} material={THREAD} />;
+}
+const CORD = new MeshStandardMaterial({ color: '#efe6d2', roughness: 0.85 });
+const THREAD = new MeshStandardMaterial({ color: '#2f3f8f', roughness: 0.9 });
 
 function World(): React.JSX.Element {
   const { dir } = useText();
   const s = dir === 'rtl' ? -1 : 1;
   const past = useGame((q) => q.past);
-  const cards = useMemo(() => newest(past), [past]);
+  const cards = useMemo(() => hung(past), [past]);
   const px = usePapers((q) => q.px);
   const { page, on } = useWall();
   const room = useRoom();
@@ -36,7 +65,10 @@ function World(): React.JSX.Element {
   const low = HANG - (px.knows ?? 420) * K - 0.035;
   const place = (i: number): [number, number] => [x0(1 + Math.floor(i / 2)) * s, i % 2 ? HANG - 0.7 : HANG];
   const tall = narrow ? (page ? (px[`card-${cards[page - 1]?.id}`] ?? 330) * K : HANG - low + (px.code ?? 110) * K) : 0;
-  const cols = 1 + Math.ceil(cards.length / 2);
+  const free = waiting(past);
+  const cols = 1 + Math.ceil((cards.length + free.length) / 2);
+  // One thread from flight to flight, and on to the place of the next.
+  const pins = useMemo(() => Array.from({ length: past.length <= KEPT ? Math.min(KEPT, cards.length + 1) : cards.length }, (_, i) => place(i)), [cards, past, s, narrow]); // eslint-disable-line react-hooks/exhaustive-deps
   useBoardView(() => {
     if (narrow) {
       const [x, y] = page ? place(page - 1) : [x0(0) * s, HANG];
@@ -58,6 +90,8 @@ function World(): React.JSX.Element {
         const id = `card-${p.id}`;
         return <Paper key={p.id} id={id} w={W} layout={L} at={place(i)} turn={Math.sin(i * 7.3 + 1) * 0.02 * s} lift={on === p.id ? 0.05 : 0} over={on === p.id ? 0.012 : 0} guess={300} patch={patch ? { src: `img/patches/${patch}.webp`, x: L - 48, y: 52, size: 72 } : undefined} onClick={() => useWall.setState({ on: p.id })} />;
       })}
+      {free.map((i) => <React.Fragment key={i}><Paper id={`free-${i}`} bare w={W} layout={L} at={place(i)} guess={FREE_H} /><FreePlace at={place(i)} /></React.Fragment>)}
+      {!narrow && pins.length > 1 && <Thread pins={pins} />}
     </OnWall>
   );
 }
@@ -123,7 +157,7 @@ function CodeSlip(): React.JSX.Element {
 function Hud(): React.JSX.Element {
   const { t, num, dir } = useText();
   const past = useGame((s) => s.past);
-  const cards = useMemo(() => newest(past), [past]);
+  const cards = useMemo(() => hung(past), [past]);
   const { page, on } = useWall();
   const [copied, setCopied] = useState<string | null>(null);
   useRoom();
@@ -139,10 +173,11 @@ function Hud(): React.JSX.Element {
   return (
     <HudLayer>
       <Knows /><CodeSlip />
-      {cards.map((p, i) => <Card key={p.id} p={p} n={past.length - i} />)}
+      {cards.map((p) => <Card key={p.id} p={p} n={past.indexOf(p) + 1} />)}
+      {waiting(past).map((i) => <Sheet key={i} id={`free-${i}`} layout={L} className="sp-freeplace"><p>{t('box.flight', { n: num(i + 1) })}</p><small>{t('box.waiting')}</small></Sheet>)}
       <BoardFoot label={t('act.archive')}>
         {pages > 1 && <div className="sp-pager">{arrow(-1)}<span className="sp-num" aria-live="polite">{num(page + 1)}/{num(pages)}</span>{arrow(1)}</div>}
-        {sel && <Button look="primary" onClick={() => void flyAgain(sel.design, 'planning', sel.challengeId)} testId="fly-past">{t('box.fly', { n: num(past.length - cards.indexOf(sel)) })}</Button>}
+        {sel && <Button look="primary" onClick={() => void flyAgain(sel.design, 'planning', sel.challengeId)} testId="fly-past">{t('box.fly', { n: num(past.indexOf(sel) + 1) })}</Button>}
         {sel && <Button onClick={() => copy(sel)} testId="copy-code">{t(copied === sel.id ? 'debrief.code_copied' : 'debrief.copy_code')}</Button>}
         <Button look={sel ? 'key' : 'primary'} data-autofocus onClick={() => { useGame.setState({ picked: false }); void director.go('briefing'); }} testId="new-mission">{t('debrief.new_mission')}</Button>
       </BoardFoot>

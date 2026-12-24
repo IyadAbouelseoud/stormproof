@@ -46,5 +46,10 @@
   "board.photo.angola": "NASA satellite picture of the river, {date}",
   "board.photo.jeddah-flood": "NASA satellite picture of Jeddah by the sea, {date}",
   "board.photo.rain": "NASA map of the rain around Jeddah, {date}",
-  "board.rain": "rain"
+  "board.rain": "rain",
+  "board.note.dry": "dry",
+  "board.note.green": "after the rains",
+  "board.note.green_again": "green again",
+  "board.note.clear": "a clear day",
+  "board.note.flood": "the day of the flood"
 }

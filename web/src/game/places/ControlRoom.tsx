@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
-  BackSide, DoubleSide, ImageBitmapLoader, Mesh, MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Texture, Vector3, Vector4, type Group, type Object3D, type Scene,
+  BackSide, DoubleSide, ImageBitmapLoader, Mesh, MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Texture, Vector3, Vector4, type Group, type Material, type Object3D, type Scene,
 } from 'three';
 import { useMission } from '../../store';
 import { RoomLamp } from '../core/RoomLamps';
@@ -64,6 +64,82 @@ const loadPictures = (): Promise<Texture> => (picture ??= new ImageBitmapLoader(
     return t;
   }));
 
+/** Marks of use drawn over the baked light, in the room's own metres: a bake holds soft light, not a scratch or a grain of cork. */
+const WEAR: Record<string, string> = {
+  // Steel cupboards along the north wall: hands round the pulls, shoes along the foot, chips at the door edges, a few long scratches.
+  desk_putty: `
+    float big = wFbm(p.xy * 3.1 + p.z * 2.3), fine = wFbm(p.xy * vec2(34.0, 9.0) + p.z * 11.0);
+    diffuseColor.rgb *= 0.86 + 0.26 * big;
+    roughnessFactor = clamp(roughnessFactor * (0.62 + 0.55 * fine + 0.25 * big), 0.2, 1.0);
+    if (p.z < -14.3 && p.y < 3.46 && p.x > 4.5 && p.x < 8.32) {
+      float h = p.y - 2.75, cell = (p.x - 4.505) / 0.95, own = wHash(vec2(floor(cell * 2.0), 3.0));
+      float x = (fract(cell) - 0.5) * 0.95, seam = min(abs(x), 0.4725 - abs(x));
+      diffuseColor.rgb *= 0.90 + 0.16 * own;
+      float shoe = smoothstep(0.24, 0.04, h) * smoothstep(0.42, 0.75, wFbm(vec2(p.x * 7.0, h * 46.0)));
+      float hand = exp(-pow((abs(x) - 0.075) / 0.050, 2.0) - pow((h - 0.40) / 0.105, 2.0)) * (0.55 + 0.7 * wFbm(p.xy * 22.0));
+      diffuseColor.rgb *= 1.0 - 0.50 * shoe - 0.34 * hand;
+      diffuseColor.rgb *= 1.0 - 0.38 * smoothstep(0.016, 0.004, seam) - 0.16 * smoothstep(0.07, 0.0, seam) * big;
+      roughnessFactor = mix(roughnessFactor, 0.24, 0.7 * hand);
+      float chip = step(0.70, wFbm(p.xy * vec2(95.0, 62.0))) * smoothstep(0.030, 0.008, min(seam, abs(h - 0.065)));
+      float line = abs(h - 0.22 - 0.30 * own - x * (own - 0.5) * 0.7 - 0.004 * wFbm(p.xy * 30.0));
+      float scratch = smoothstep(0.0016, 0.0004, line) * step(0.52, wFbm(vec2(p.x * 9.0, own * 20.0)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.15, 0.14), 0.75 * chip);
+      diffuseColor.rgb *= 1.0 + 0.55 * scratch;
+    }`,
+  // Agglomerated cork: grains of bark in every brown, three panels butted together, paler where sheets never hung.
+  cork_board: `
+    vec2 q = p.xy; vec3 grain = wCell(q * 105.0); vec3 lump = wCell(q * 38.0 + 7.0);
+    float big = wFbm(q * 1.7 + 3.0);
+    diffuseColor.rgb *= mix(0.74, 1.20, grain.x) * mix(0.93, 1.06, lump.x);
+    diffuseColor.rgb *= mix(vec3(1.06, 0.98, 0.88), vec3(0.92, 1.0, 1.08), big);
+    diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.10, 0.02, grain.y) * step(0.5, lump.x) - 0.65 * step(0.93, lump.z) * smoothstep(0.35, 0.15, lump.y);
+    float joint = abs(fract((q.x - 4.1) / 1.5333 + 0.5) - 0.5) * 1.5333;
+    diffuseColor.rgb *= (1.0 - 0.6 * smoothstep(0.0022, 0.0008, joint)) * (0.93 + 0.10 * wHash(vec2(floor((q.x - 4.1) / 1.5333), 9.0)));
+    float edge = min(min(q.x - 4.1, 8.7 - q.x), min(q.y - 3.55, 5.05 - q.y));
+    diffuseColor.rgb *= 1.0 - 0.28 * exp(-max(edge, 0.0) / 0.05);`,
+  // Painted plaster: roller marks, hairlines; over the pad window boards with filled joints, and what the rain left under the roof.
+  wall_plaster: `
+    float s = p.x + p.z; vec2 q = vec2(s, p.y);
+    float big = wFbm(q * 1.3), roll = wFbm(vec2(s * 5.0, p.y * 0.9));
+    diffuseColor.rgb *= 0.90 + 0.12 * big + 0.09 * roll;
+    float crack = abs(wFbm(q * 2.1 + 5.0) - 0.5);
+    diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.0022, 0.0004, crack) * smoothstep(0.5, 0.62, wFbm(q * 0.8 + 9.0));
+    if (p.x > 10.6 && p.y > 4.9) {
+      float board = abs(fract(p.z / 0.9 + 0.2) - 0.5) * 0.9;
+      diffuseColor.rgb *= 1.0 - 0.34 * smoothstep(0.0035, 0.0010, board);
+      vec2 k = vec2(board - 0.022, abs(fract(p.y / 0.16) - 0.5) * 0.16);
+      diffuseColor.rgb *= 1.0 - 0.40 * smoothstep(0.0055, 0.0035, length(k));
+      float run = wFbm(vec2(p.z * 13.0, 2.0)), low = 5.65 - 0.75 * run * run;
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.80, 0.73, 0.62), 0.75 * smoothstep(low - 0.02, low + 0.16, p.y) * (0.5 + 0.7 * wFbm(vec2(p.z * 42.0, p.y * 3.0))));
+      diffuseColor.rgb *= 1.0 - 0.26 * exp(-(5.65 - p.y) / 0.04);
+    }`,
+};
+const WEAR_PARS = `
+varying vec3 vWear;
+float wHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float wNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + 1.0), f.x), f.y); }
+float wFbm(vec2 p){ return 0.5 * wNoise(p) + 0.3 * wNoise(p * 2.13 + 3.1) + 0.2 * wNoise(p * 4.31 + 7.7); }
+// Nearest grain: its shade, how far its edge is, and a second number of its own. Fades to the middle when grains are smaller than a dot.
+vec3 wCell(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; vec2 id = i;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = vec2(float(x), float(y)); vec2 d = c + vec2(wHash(i + c), wHash(i + c + 17.0)) - f; float l = dot(d, d); if (l < a) { b = a; a = l; id = i + c; } else b = min(b, l); }
+  float far = clamp(max(fwidth(p.x), fwidth(p.y)) * 1.1, 0.0, 1.0);
+  return mix(vec3(wHash(id + 31.0), sqrt(b) - sqrt(a), wHash(id + 53.0)), vec3(0.5, 0.5, 0.0), far); }
+`;
+const worn = new WeakSet<Material>();
+/** Only this room's own variants are touched: they carry its light map, so no other place shares them. */
+function wear(m: Material): void {
+  const by = WEAR[m.name];
+  if (!by || worn.has(m)) return;
+  worn.add(m);
+  const [first, key] = [m.onBeforeCompile, m.customProgramCacheKey()];
+  m.onBeforeCompile = (sh, r) => {
+    first.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWear;').replace('#include <project_vertex>', '#include <project_vertex>\nvWear = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${WEAR_PARS}`).replace('#include <metalnessmap_fragment>', `{ vec3 p = vWear; ${by} }\n#include <metalnessmap_fragment>`);
+  };
+  m.customProgramCacheKey = () => `${key}:worn:${m.name}`;
+}
+
 let room: Promise<Built> | null = null;
 /** Loaded once and kept; the light maps are freed when nobody is in the room and sent again at the next visit. */
 export function loadControlRoom(): Promise<Built> {
@@ -86,6 +162,7 @@ export function loadControlRoom(): Promise<Built> {
         if (n === 'glass_table') m.renderOrder = 1;
       });
       applySharedMaterials(root, { light });
+      if (light) root.traverse((o) => { const m = o as Mesh; if (m.isMesh && m.geometry.hasAttribute('uv1')) for (const x of [m.material].flat()) wear(x); });
       shadows(root, false);
       return { root, light, full: light ? light.range.clone() : new Vector3(1, 1, 1), pictures };
     })();

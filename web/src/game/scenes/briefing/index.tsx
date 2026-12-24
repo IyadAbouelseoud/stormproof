@@ -73,7 +73,7 @@ function Calendar({ iso }: { iso: string }): React.JSX.Element {
 }
 function Print({ p }: { p: PrintSpec }): React.JSX.Element {
   const { t, date } = useText();
-  return <Sheet id={p.key} layout={p.layout} photo={t(`board.photo.${p.rain ? 'rain' : p.mission}`, { date: date(p.date) })} className="sp-print"><p>{date(p.date)}{p.rain && ` · ${t('board.rain')}`}</p><small>NASA {p.rain ? 'GPM IMERG' : 'Worldview'}</small></Sheet>;
+  return <Sheet id={p.key} layout={p.layout} photo={t(`board.photo.${p.rain ? 'rain' : p.mission}`, { date: date(p.date) })} className="sp-print sp-print--noted"><p>{date(p.date)}{p.rain && ` · ${t('board.rain')}`}</p><small>NASA {p.rain ? 'GPM IMERG' : 'Worldview'}</small><em>{t(`board.note.${p.note}`)}</em></Sheet>;
 }
 function Notes(): React.JSX.Element {
   const tx = useText();

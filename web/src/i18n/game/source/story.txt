@@ -15,7 +15,7 @@ mission.jeddah-flood.card | Be overhead for one day: 24 November 2022, when the 
 mission.jeddah-flood.limit1 | One small satellite sees a place every few days. It cannot warn of a flood hours ahead. | يرى القمر الصغير المكان مرة كل بضعة أيام، فلا يستطيع التحذير من السيل قبل ساعات.
 mission.jeddah-flood.limit2 | The rain caused the flood. The Sun only decides how long the satellite stays up. | الأمطار سببت السيل. أما الشمس فتحدد مدة بقاء القمر في المدار فقط.
 mission.jeddah-flood.limit3 | The 6U radar camera is a design study, not a flown instrument. | كاميرا الرادار لقمر 6U دراسة تصميمية، وليست جهازًا سبق إطلاقه.
-mission.jeddah-flood.orders | {n} photo orders are waiting over Jeddah. One of them is the flood. | ينتظرك {n} من طلبات التصوير فوق جدة، أحدها للفيضان.
+mission.jeddah-flood.orders | {n} photo orders are waiting over Jeddah. One of them is the flood. | ينتظرك {n} من طلبات التصوير فوق جدة، أحدها للسيل.
 radio.angola.1 | The ground is dry here. We need to see how far the green goes. | الأرض جافة هنا. نريد أن نرى إلى أين تمتد الخضرة.
 radio.angola.2 | Anything you send comes down at Funda. We will be listening. | كل ما ترسله يصل إلى فوندا. سنكون في انتظاره.
 radio.jeddah.1 | Heavy rain, and the streets filled with water. | مطر غزير، وامتلأت الشوارع بالماء.
@@ -47,3 +47,8 @@ board.photo.angola | NASA satellite picture of the river, {date} | صورة قم
 board.photo.jeddah-flood | NASA satellite picture of Jeddah by the sea, {date} | صورة قمر صناعي من NASA لجدة على البحر، {date}
 board.photo.rain | NASA map of the rain around Jeddah, {date} | خريطة من NASA للأمطار حول جدة، {date}
 board.rain | rain | المطر
+board.note.dry | dry | جفاف
+board.note.green | after the rains | بعد الأمطار
+board.note.green_again | green again | خضرة من جديد
+board.note.clear | a clear day | يوم صافٍ
+board.note.flood | the day of the flood | يوم السيل

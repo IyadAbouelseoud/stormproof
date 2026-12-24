@@ -107,7 +107,7 @@ export function HeightChart({ truth, plan, day, marks = [] }: { truth: SimResult
         <path d={path(truth, cut)} className="sp-chart__real" />
         {marks.filter((m) => m.day <= cut).map((m, i) => <line key={i} x1={px(m.day)} x2={px(m.day)} y1={m.kind === 'storm' ? 0 : 92} y2={m.kind === 'storm' ? 8 : 100} className={`sp-chart__${m.kind}`} />)}
       </svg>
-      <span className="sp-chart__top sp-num">{tx.num(start)} {tx.t('unit.km')}</span>
+      <span className="sp-chart__top sp-num" style={{ '--at': py(start) / 100 } as React.CSSProperties}>{tx.num(start)} {tx.t('unit.km')}</span>
       <figcaption><span className="sp-key-dot sp-key-dot--plan">{tx.t('chart.promised')}</span><span className="sp-key-dot sp-key-dot--bone">{tx.t('chart.flown')}</span></figcaption>
     </figure>
   );

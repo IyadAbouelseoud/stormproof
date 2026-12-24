@@ -56,8 +56,11 @@ flood.cloud | We passed over the city, and an ordinary camera saw only cloud. | 
 flood.radar | The radar camera looked through the cloud on {date}. | نظرت كاميرا الرادار عبر السحب يوم {date}.
 flood.optical | The sky had cleared by {date}. | كانت السماء قد صفت يوم {date}.
 flood.no_pass | No pass came over the city in time. | لم نمر فوق المدينة في الوقت المناسب.
-flood.alt | NASA satellite picture of the clouds over Jeddah on {date} | صورة قمر صناعي من NASA للسحب فوق جدة يوم {date}
-flood.credit | NASA's picture of that day, not ours. | صورة NASA لذلك اليوم، وليست صورتنا.
+flood.alt_day | NASA satellite picture: solid cloud over Jeddah on {date}. A ring marks the city. | صورة قمر صناعي من NASA: سحب كثيفة فوق جدة يوم {date}. حلقة تحدد مكان المدينة.
+flood.alt_after | NASA satellite picture of the coast at Jeddah on {date}, almost clear. A ring marks the city. | صورة قمر صناعي من NASA لساحل جدة يوم {date}، والسماء شبه صافية. حلقة تحدد مكان المدينة.
+flood.shot_day | Cloud over Jeddah | سحب فوق جدة
+flood.shot_after | One day later | بعد يوم واحد
+flood.credit | NASA's pictures, not ours. The ring is the city. | صور NASA وليست صورنا. الحلقة هي المدينة.
 flood.on | And the flight? | وماذا عن الرحلة؟
 tally.stars | stars | نجمة
 tally.jobs | jobs done | مهام أُنجزت
@@ -120,6 +123,7 @@ did.orbit | Chose {km} km, and it left on time. | اختيار {km} كم، وا�
 did.orbit_late | Chose {km} km. The {months:month} of waiting was the rocket's idea. | اختيار {km} كم. أما التأخير {months:month} فكان فكرة الصاروخ.
 goal.never | It never happened | لم تتحقق
 box.flight | Flight {n} | الرحلة {n}
+box.waiting | Not flown yet | لم تنطلق بعد
 knows.lived | {n:month} of the real Sun lived through. | عشنا تحت الشمس الحقيقية {n:month}.
 knows.storms | Days of strong storm: {n}. | أيام العواصف القوية: {n}.
 knows.longest | Longest so far: {days:day}, from {km} km, launched {month}. | أطول رحلة: {days:day}، من ارتفاع {km} كم، أُطلقت في {month}.

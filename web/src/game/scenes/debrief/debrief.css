@@ -15,11 +15,14 @@ html[lang='ar'] .sp-verdict b { font-weight: 700; font-size: clamp(40px, 4.6vw, 
 [data-motion='reduced'] .sp-verdict > div > p { transition: none; }
 
 /* Jeddah's day. A print, and two answers. */
-.sp-flood { display: grid; gap: 18px; }
-.sp-flood figure { margin: 0; justify-self: start; padding: 10px 10px 8px; background: #e6dfd0; color: #26201a; rotate: -1.2deg; box-shadow: 0 14px 34px rgb(0 0 0 / .6); inline-size: min(330px, 100%); }
-.sp-flood img { display: block; inline-size: 100%; block-size: auto; max-block-size: 34vh; object-fit: cover; }
-.sp-flood img { filter: contrast(1.5) brightness(.82); }
-.sp-flood figcaption { display: grid; padding-block-start: 7px; font-weight: 600; } .sp-flood figcaption small { font-weight: 400; font-size: calc(12.5px * var(--text-scale)); line-height: 1.35; color: #453c2f; }
+.sp-flood { display: grid; gap: 18px; position: relative; isolation: isolate; }
+.sp-flood::before { content: ''; position: absolute; z-index: -1; inset: 25% -110px -130px -60px; background: radial-gradient(closest-side, rgb(6 7 10 / .8), rgb(6 7 10 / .55) 60%, rgb(6 7 10 / 0)); pointer-events: none; }
+.sp-flood figure { margin: 0; justify-self: start; padding: 10px 10px 8px; background: #e6dfd0; color: #26201a; rotate: -1.2deg; box-shadow: 0 14px 34px rgb(0 0 0 / .6); inline-size: min(430px, 100%); }
+.sp-flood__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sp-flood__pair > div { display: grid; align-content: start; font-size: calc(14.5px * var(--text-scale)); line-height: 1.35; } .sp-flood__pair b { padding-block-start: 6px; font-weight: 600; }
+.sp-flood__shot { position: relative; display: block; direction: ltr; } .sp-flood__shot i { position: absolute; inline-size: 18px; block-size: 18px; margin: -9px; border: 2px solid #2b3f9c; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .75); }
+.sp-flood img { display: block; inline-size: 100%; aspect-ratio: 1; object-fit: cover; }
+.sp-flood [data-shot='day'] img { filter: url(#cloud-print); }
+.sp-flood figcaption { display: grid; padding-block-start: 7px; } .sp-flood figcaption small { font-weight: 400; font-size: calc(12.5px * var(--text-scale)); line-height: 1.35; color: #453c2f; }
 .sp-flood dl { display: grid; gap: 12px; margin: 0; text-shadow: 0 1px 16px rgb(0 0 0 / .8); } .sp-flood dt { font: 800 calc(30px * var(--text-scale)) / 1 var(--display); text-transform: uppercase; } html[lang='ar'] .sp-flood dt { font-weight: 700; font-size: calc(24px * var(--text-scale)); line-height: 1.4; }
 .sp-flood dd { margin: 4px 0 0; font-size: calc(18px * var(--text-scale)); line-height: 1.4; } .sp-flood dd b { color: #ff8a57; } .sp-flood [data-yes='true'] dd b { color: #8fd6ae; }
 .sp-flood__order { color: var(--bone-2); display: flex; gap: 10px; align-items: center; }
@@ -42,5 +45,5 @@ html[lang='ar'] .sp-flightcard h2 { font-size: calc(24px * var(--text-scale)); }
 @media (max-width: 760px) {
   .sp-verdict b { font-size: 44px; } html[lang='ar'] .sp-verdict b { font-size: 33px; line-height: 1.25; } .sp-verdict > div { gap: 6px; } .sp-verdict span { font-size: 16px; } .sp-verdict { padding: 0 8px; }
   .sp-again { inline-size: 100%; gap: 8px; } .sp-again > .sp-key { flex: 1 1 auto; padding-inline: 10px; } .sp-again > .sp-key--primary { flex-basis: 100%; min-inline-size: 0; }
-  .sp-flood { gap: 10px; padding: 0 8px; } .sp-flood figure { inline-size: 210px; padding: 7px 7px 5px; } .sp-flood img { max-block-size: 18vh; } .sp-flood dt { font-size: 22px; } .sp-flood dd { font-size: 16px; } .sp-flood__order { display: none; }
+  .sp-flood { gap: 10px; padding: 0 8px; } .sp-flood figure { inline-size: min(300px, 100%); padding: 7px 7px 5px; } .sp-flood__pair { gap: 7px; } .sp-flood__pair > div { font-size: 13px; } .sp-flood dt { font-size: 22px; } .sp-flood dd { font-size: 16px; } .sp-flood__order { display: none; }
 }

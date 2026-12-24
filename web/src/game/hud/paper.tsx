@@ -120,9 +120,11 @@ export interface PaperProps {
   /** Seconds before it is pinned up, for a wall that fills while you watch. */
   after?: number;
   onClick?: () => void;
+  /** No sheet at all: a place kept free, its words straight on the board. */
+  bare?: boolean;
 }
 const blue = new MeshStandardMaterial({ color: '#A9B6DC', roughness: 0.9, side: DoubleSide });
-export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, trim, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick }: PaperProps): React.JSX.Element {
+export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, trim, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick, bare = false }: PaperProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const inner = useRef<Group>(null);
   const sheet = useRef<Mesh>(null);
@@ -193,8 +195,8 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
       ref={group} position={[at[0], at[1], PAPER_Z + over]} rotation-z={turn} name={`paper_${id}`} visible={!away}
       onClick={onClick && ((e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onClick(); })}
     >
-      <mesh ref={shade} renderOrder={1} rotation-z={0.012 * Math.sin(seed * 12.9)}><planeGeometry /><meshBasicMaterial color="#000" alphaMap={shadowTexture()} transparent opacity={0.7} depthWrite={false} /></mesh>
-      <mesh ref={sheet} geometry={geometry} material={tint === 'blue' ? blue : sharedMaterial('paper')} receiveShadow />
+      <mesh ref={shade} visible={!bare} renderOrder={1} rotation-z={0.012 * Math.sin(seed * 12.9)}><planeGeometry /><meshBasicMaterial color="#000" alphaMap={shadowTexture()} transparent opacity={0.7} depthWrite={false} /></mesh>
+      <mesh ref={sheet} visible={!bare} geometry={geometry} material={tint === 'blue' ? blue : sharedMaterial('paper')} receiveShadow />
       {/* in layout pixels */}
       <group ref={inner} scale={[w / layout, w / layout, 1]}>
         {photo !== undefined && <mesh ref={picture} position={[0, -BORDER - ph / 2, 0.0022]}><planeGeometry args={[pw, ph]} ref={(g) => { if (!g) return; const uv = g.attributes.uv!; for (let i = 0; i < 4; i++) uv.setY(i, 0.5 + (i < 2 ? 0.5 : -0.5) * kept); uv.needsUpdate = true; }} />{print ? <primitive object={print} attach="material" /> : <meshStandardMaterial color="#5b5a55" roughness={0.6} />}</mesh>}

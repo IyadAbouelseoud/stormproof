@@ -7,7 +7,7 @@ import { audio } from '../../audio';
 import type { RoleId, SceneModule } from '../../core/contracts';
 import { people } from '../../core/crew';
 import { useDirector, director } from '../../core/director';
-import { floodPicture } from '../../core/dressing';
+import { dressingOf, floodPicture } from '../../core/dressing';
 import { challengeResult, flyAgain, lastDay, slipMonths, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, Dock, HeightChart, HudLayer, Icon, StationGlyph, Tag } from '../../hud';
@@ -77,14 +77,34 @@ function Flood(): React.JSX.Element | null {
   const flight = useFlight();
   const e = flight.truth.eventReplay;
   if (!e) return null;
-  const pic = floodPicture(flight.design.scenarioId, e.date);
+  const id = flight.design.scenarioId;
+  // The day itself is all cloud, and that is the point. The next morning's picture of the same ground shows what lay under it.
+  const after = new Date(Date.parse(e.date) + 86_400_000).toISOString().slice(0, 10);
+  const shots = [{ key: 'day', pic: floodPicture(id, e.date) }, { key: 'after', pic: floodPicture(id, after) }];
+  const city = dressingOf(id).target;
   const at = flight.truth.timeline.find((d) => d.date === e.date);
   const launched = flight.truth.timeline[0]!.date;
   const good = e.looks.find((l) => l.usable);
   const order = flight.truth.operations?.orders.find((o) => o.kind === 'flood');
   return (
     <div className="sp-flood" data-testid="flood">
-      {pic && <figure><img src={import.meta.env.BASE_URL + pic.src} alt={t('flood.alt', { date: date(pic.date) })} /><figcaption>{date(pic.date)}<small>{t('flood.credit')} <bdi>{pic.credit}</bdi></small></figcaption></figure>}
+      {shots[0]!.pic && (
+        <figure>
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><filter id="cloud-print" colorInterpolationFilters="sRGB"><feComponentTransfer>{(['R', 'G', 'B'] as const).map((c) => React.createElement(`feFunc${c}`, { key: c, type: 'gamma', exponent: 4.2, amplitude: 0.93 }))}</feComponentTransfer></filter></svg>
+          <div className="sp-flood__pair">
+            {shots.map(({ key, pic }) => pic?.bbox && (
+              <div key={key} data-shot={key}>
+                <span className="sp-flood__shot">
+                  <img src={import.meta.env.BASE_URL + pic.src} alt={t(`flood.alt_${key}`, { date: date(pic.date) })} />
+                  <i style={{ left: `${((city.lon - pic.bbox[1]) / (pic.bbox[3] - pic.bbox[1])) * 100}%`, top: `${((pic.bbox[2] - city.lat) / (pic.bbox[2] - pic.bbox[0])) * 100}%` }} />
+                </span>
+                <b>{t(`flood.shot_${key}`)}</b><span className="sp-num">{date(pic.date)}</span>
+              </div>
+            ))}
+          </div>
+          <figcaption><small>{t('flood.credit')} <bdi>{shots[0]!.pic.credit}</bdi></small></figcaption>
+        </figure>
+      )}
       <dl>
         <div data-yes={e.alive}><dt>{t('flood.there')}</dt><dd><b>{t(e.alive ? 'flood.yes' : 'flood.no')}</b> {e.alive ? t('flood.up', { km: num(at?.altitudeKm ?? 0) }) : e.reentryBeforeEvent && e.reentryDate ? t('flood.fell', { date: date(e.reentryDate) }) : t('flood.late', { date: date(launched) })}</dd></div>
         {e.alive && <div data-yes={Boolean(good)}><dt>{t('flood.see')}</dt><dd><b>{t(good ? 'flood.yes' : 'flood.no')}</b> {good ? t(`flood.${good.camera}`, { date: date(good.date) }) : e.looks.length ? t('flood.cloud') : t('flood.no_pass')}</dd></div>}

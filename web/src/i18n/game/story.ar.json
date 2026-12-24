@@ -15,7 +15,7 @@
   "mission.jeddah-flood.limit1": "يرى القمر الصغير المكان مرة كل بضعة أيام، فلا يستطيع التحذير من السيل قبل ساعات.",
   "mission.jeddah-flood.limit2": "الأمطار سببت السيل. أما الشمس فتحدد مدة بقاء القمر في المدار فقط.",
   "mission.jeddah-flood.limit3": "كاميرا الرادار لقمر 6U دراسة تصميمية، وليست جهازًا سبق إطلاقه.",
-  "mission.jeddah-flood.orders": "ينتظرك {n} من طلبات التصوير فوق جدة، أحدها للفيضان.",
+  "mission.jeddah-flood.orders": "ينتظرك {n} من طلبات التصوير فوق جدة، أحدها للسيل.",
   "radio.angola.1": "الأرض جافة هنا. نريد أن نرى إلى أين تمتد الخضرة.",
   "radio.angola.2": "كل ما ترسله يصل إلى فوندا. سنكون في انتظاره.",
   "radio.jeddah.1": "مطر غزير، وامتلأت الشوارع بالماء.",
@@ -46,5 +46,10 @@
   "board.photo.angola": "صورة قمر صناعي من NASA للنهر، {date}",
   "board.photo.jeddah-flood": "صورة قمر صناعي من NASA لجدة على البحر، {date}",
   "board.photo.rain": "خريطة من NASA للأمطار حول جدة، {date}",
-  "board.rain": "المطر"
+  "board.rain": "المطر",
+  "board.note.dry": "جفاف",
+  "board.note.green": "بعد الأمطار",
+  "board.note.green_again": "خضرة من جديد",
+  "board.note.clear": "يوم صافٍ",
+  "board.note.flood": "يوم السيل"
 }

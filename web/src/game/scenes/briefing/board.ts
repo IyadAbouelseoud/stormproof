@@ -23,19 +23,19 @@ export type MissionId = 'angola' | 'jeddah-flood';
 /** `col`: the column a small screen looks at. `notes`: the long notes are out. */
 export const useBoard = create<{ col: Column; notes: boolean }>(() => ({ col: 'angola', notes: false }));
 
-export interface PrintSpec { key: string; src: string; date: string; credit: string; mission: MissionId; layout: number; rain?: boolean }
-const PICK: { mission: MissionId; date: string; place: string; layout: number }[] = [
-  { mission: 'angola', place: 'river', date: '2017-10-07', layout: 200 },
-  { mission: 'angola', place: 'river', date: '2018-03-11', layout: 200 },
-  { mission: 'angola', place: 'river', date: '2016-08-23', layout: 200 },
-  { mission: 'angola', place: 'river', date: '2024-01-29', layout: 200 },
-  { mission: 'jeddah-flood', place: 'target', date: '2018-06-16', layout: 176 },
-  { mission: 'jeddah-flood', place: 'region', date: '2022-11-24', layout: 200 },
+export interface PrintSpec { key: string; src: string; date: string; credit: string; mission: MissionId; layout: number; rain?: boolean; /** What somebody wrote on it: text key board.note.<note>. */ note: string }
+const PICK: { mission: MissionId; date: string; place: string; layout: number; note: string }[] = [
+  { mission: 'angola', place: 'river', date: '2017-10-07', layout: 200, note: 'dry' },
+  { mission: 'angola', place: 'river', date: '2018-03-11', layout: 200, note: 'green' },
+  { mission: 'angola', place: 'river', date: '2016-08-23', layout: 200, note: 'dry' },
+  { mission: 'angola', place: 'river', date: '2024-01-29', layout: 200, note: 'green_again' },
+  { mission: 'jeddah-flood', place: 'target', date: '2018-06-16', layout: 176, note: 'clear' },
+  { mission: 'jeddah-flood', place: 'region', date: '2022-11-24', layout: 200, note: 'flood' },
 ];
 export const PRINTS: PrintSpec[] = PICK.flatMap((p, i) => {
   const all = dressingOf(p.mission).targetImages.filter((x) => x.place === p.place && x.date === p.date);
   const x = all[Math.floor(all.length / 2)];
-  return x ? [{ key: `print-${i}`, src: x.src, date: x.date, credit: x.credit, mission: p.mission, layout: p.layout, rain: x.kind === 'rain' }] : [];
+  return x ? [{ key: `print-${i}`, src: x.src, date: x.date, credit: x.credit, mission: p.mission, layout: p.layout, rain: x.kind === 'rain', note: p.note }] : [];
 });
 export const CALENDAR = 220;
 

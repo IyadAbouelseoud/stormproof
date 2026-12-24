@@ -19,7 +19,7 @@ One word for one thing:
 | What happened | flown, the Sun allowed | الفعلي |
 | A storm | geomagnetic storm; Cadet: a storm in Earth's magnetic field. Never "solar storm" | عاصفة جيومغناطيسية؛ للمتدرب: عاصفة في المجال المغناطيسي للأرض |
 | 24 November 2022 in Jeddah | the flood | السيل، وسيول جدة للحدث نفسه |
-| Places | Cunene, Fonda | كونيني، فوندا |
+| Places | Cunene, Funda | كونيني، فوندا |
 | The agency | NASA | NASA |
 | The archive | the black box | الصندوق الأسود |
 | One pass of the camera | strip; three strips make a photo | شريط؛ ثلاثة أشرطة تصنع صورة |

@@ -22,7 +22,7 @@ html[lang='ar'] .sp-paper h2 { font-weight: 700; font-size: calc(28px * var(--te
 .sp-paper .tone-good .sp-read__value, .sp-paper .is-met .sp-icon { color: #1f5a39; } .sp-paper .tone-warn .sp-read__value, .sp-paper .is-missed .sp-icon { color: #8f4b00; }
 .sp-paper .sp-checks small { color: var(--ink-2); }
 .sp-paper .sp-goals { background: var(--rule); border-color: var(--rule); } .sp-game .sp-paper .sp-goals li { background: none; } .sp-paper .sp-goals__name { color: var(--ink-2); }
-.sp-paper .sp-chart svg { background: none; box-shadow: none; border-block-end: 1.5px solid var(--ink-2); border-inline-start: 1.5px solid var(--ink-2); block-size: 116px; }
+.sp-paper .sp-chart svg { background: none; box-shadow: none; border-block-end: 1.5px solid var(--ink-2); border-inline-start: 1.5px solid var(--ink-2); } .sp-paper .sp-chart { --tall: 116px; }
 .sp-paper .sp-chart__plan { stroke: var(--blue); } .sp-paper .sp-chart__real { stroke: var(--ink); stroke-width: 2.6; } .sp-paper .sp-chart__rule { stroke: rgb(60 44 24 / .16); } .sp-paper .sp-chart__storm { stroke: var(--heat); } .sp-paper .sp-chart__picture { stroke: #2c6b47; }
 .sp-paper .sp-chart__top { color: var(--ink-2); } .sp-paper .sp-chart figcaption, .sp-paper .sp-sun figcaption { color: var(--ink-2); }
 .sp-paper .sp-key-dot--plan::before { background: var(--blue); } .sp-paper .sp-key-dot--bone::before { background: var(--ink); } .sp-paper .sp-key-dot--real::before { background: var(--heat); }
