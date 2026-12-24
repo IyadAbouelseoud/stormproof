@@ -132,6 +132,7 @@ function Hud(): React.JSX.Element {
   const p = useMemo(() => promiseOf(slow), [slow]);
   const days = useRunning(p.lifetimeDays, 220);
   const held = useHand((s) => s.ring);
+  const mine = useStation('orbit.altitude').mine;
   const tag = useRef<HTMLDivElement>(null);
   useEffect(() => { label.el = tag.current; return () => { label.el = null; }; }, []);
   const m = useMission.getState();
@@ -160,9 +161,9 @@ function Hud(): React.JSX.Element {
       </div>
       <Dock label={t('act.planning')}>
         <Panel label={t('plan.promise')} aside={<Tag kind="forecast" />} tone="lapis" testId="promise">
-          <WhoseCall control="orbit.altitude" />
+          {!mine && <WhoseCall control="orbit.altitude" />}
           <p className="sp-promise"><strong className="sp-num">{count}</strong> <span>{t('plan.days')}</span></p>
-          {goal && <p className="sp-small plan-goal" data-met={goal.met}>{t(event ? (goal.met ? 'plan.there' : 'plan.not_there') : goal.met ? 'plan.enough' : 'plan.short', { target: num(goal.days), date: event ? tx.date(event) : '', end: tx.date(p.timeline.at(-1)!.date) })}</p>}
+          {goal && <p className="sp-small plan-goal" data-met={goal.met}>{t(event ? (goal.met ? (p.lowerBound ? 'plan.there_on' : 'plan.there') : 'plan.not_there') : goal.met ? 'plan.enough' : 'plan.short', { target: num(goal.days), date: event ? tx.date(event) : '', end: tx.date(p.timeline.at(-1)!.date) })}</p>}
           {cadet && missed.length > 0 && <GoalGauges goals={missed} />}
           {fails.map((f) => <Warning key={f.check} level="caution" title={t(`check.${f.check}`)} live={false}>{tx.msg(f.reason)}</Warning>)}
           {rocket.orbits.length > 1 && <Segmented label={t('orbit.type')} value={design.orbit.type} onChange={(v) => m.setOrbitType(v)} testId="orbit-type" options={rocket.orbits.map((o) => ({ id: o, text: t(o === 'SSO' ? 'orbit.sso' : 'orbit.iss') }))} />}

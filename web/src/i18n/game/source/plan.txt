@@ -5,6 +5,7 @@ plan.days | days in orbit | يومًا في المدار
 plan.enough | Long enough. The mission needs {target:day}. | مدة كافية. تحتاج المهمة إلى {target:day}.
 plan.short | Too short. The mission needs {target:day}. | مدة قصيرة. تحتاج المهمة إلى {target:day}.
 plan.there | On this forecast it is still up on {date}. It would fall about {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويسقط نحو {end}.
+plan.there_on | On this forecast it is still up on {date}, and still up where the forecast ends, {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويبقى فيه حتى نهاية التوقعات، {end}.
 plan.not_there | On this plan it is not in orbit on {date}. | حسب هذه الخطة لا يكون في المدار يوم {date}.
 plan.forecast_2019 | The comb on the table is the Sun as forecast in 2019. Nobody has seen the real one yet. | المشط على الطاولة هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
 plan.wall_2019 | On the wall: the real Sun on {date}. | على الجدار: الشمس الحقيقية يوم {date}.

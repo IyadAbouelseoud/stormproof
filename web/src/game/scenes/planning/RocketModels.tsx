@@ -71,7 +71,7 @@ function Stand({ id, on, over, onOver, onPick, words }: { id: string; words: [st
       <Etched text={words[1]} a={SEAT} r={0.1} size={0.027} lean={0.9} y={0.006} color={on ? '#D8C6A2' : '#8D897F'} />
       <mesh position-y={0.011} receiveShadow><cylinderGeometry args={[0.052, 0.056, 0.022, 48]} /><meshStandardMaterial color="#2B1E14" roughness={0.42} /></mesh>
       <mesh position-y={0.0235} rotation-x={-Math.PI / 2}><ringGeometry args={[0.041, 0.047, 48]} /><meshBasicMaterial ref={ring} color="#FFD58A" transparent opacity={0.12} toneMapped={false} /></mesh>
-      <mesh position-y={0.03}><cylinderGeometry args={[0.0035, 0.0035, 0.03, 10]} /><meshStandardMaterial color="#C79D55" metalness={0.92} roughness={0.3} /></mesh>
+      <mesh position-y={0.036}><cylinderGeometry args={[0.0035, 0.0035, 0.045, 10]} /><meshStandardMaterial color="#C79D55" metalness={0.92} roughness={0.3} /></mesh>
       <group ref={model}><Model id={id} /></group>
       <mesh
         name={`rocket_${id}`} position-y={(h + 0.06) / 2} onClick={(e) => { e.stopPropagation(); onPick(id); }}

@@ -17,7 +17,7 @@ for (const n of pick) {
   p.on('console', (m) => { if (m.type() === 'error') bad.add(m.text().slice(0, 900)); }); p.on('pageerror', (e) => bad.add(`! ${String(e.stack).slice(0, 500)}`));
   await p.goto(`http://localhost:${port}/#scene=planning&quality=${quality}${v.q ?? ''}`);
   await p.waitForFunction(() => document.documentElement.dataset.arrived, null, { timeout: 60000 }).catch(() => bad.add(`${n} did not arrive`));
-  await p.waitForTimeout(5200);
+  await p.waitForFunction(() => window.__stage?.look.captured > 0 && !document.querySelector('[data-testid=waiting]'), null, { timeout: 90000 }).catch(() => bad.add(`${n} still setting the light`)); await p.waitForTimeout(3000);
   // Where a named thing of the scene is on screen.
   const spot = (name, local) => p.evaluate(([name, local]) => { const { scene, camera, size: z } = window.__stage.get(); const o = scene.getObjectByName(name); if (!o) return null; o.updateWorldMatrix(true, false); const w = o.position.clone().set(...local).applyMatrix4(o.matrixWorld).project(camera); return [((w.x + 1) / 2) * z.width, ((1 - w.y) / 2) * z.height]; }, [name, local]);
   const drag = async (a, c, keep) => { await p.mouse.move(...a); await p.mouse.down(); for (let i = 1; i <= 24; i++) { await p.mouse.move(a[0] + ((c[0] - a[0]) * i) / 24, a[1] + ((c[1] - a[1]) * i) / 24); await p.waitForTimeout(25); } await p.waitForTimeout(700); if (!keep) await p.mouse.up(); };
@@ -26,7 +26,7 @@ for (const n of pick) {
   if (v.ring) { const c = await spot('table_globe', [0, 0, 0]); const g = await p.evaluate(() => { const l = document.querySelector('.plan-label'); const m = new DOMMatrix(getComputedStyle(l).transform); return [m.e, m.f]; }); const e = [c[0] + (g[0] - c[0]) / 1.07, c[1] + (g[1] - c[1]) / 1.07]; await drag(e, [c[0] + (e[0] - c[0]) * v.ring, c[1] + (e[1] - c[1]) * v.ring], true); }
   if (v.open) { await p.getByTestId('plan-exact').click(); await p.waitForTimeout(400); }
   const says = await p.evaluate(() => [document.querySelector('.sp-promise')?.textContent, document.querySelector('.plan-label b')?.textContent]);
-  const buf = await p.screenshot({ type: 'jpeg', quality: 92 }); if (each) fs.writeFileSync(`qa/play/shots/${out}-${n}.jpg`, buf); shots.push([`${n}: ${says.join(' / ')}`, buf.toString('base64')]); await ctx.close();
+  const buf = await p.screenshot({ type: 'jpeg', quality: 92, timeout: 90000 }); if (each) fs.writeFileSync(`qa/play/shots/${out}-${n}.jpg`, buf); shots.push([`${n}: ${says.join(' / ')}`, buf.toString('base64')]); await ctx.close();
 }
 const cols = size[0] < 700 ? 5 : 3; const p2 = await b.newPage({ viewport: { width: 2100, height: 600 } });
 await p2.setContent(`<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},1fr);gap:4px;font:15px sans-serif;color:#fff">${shots.map(([n, d]) => `<div>${n}<img style="width:100%;display:block" src="data:image/jpeg;base64,${d}"></div>`).join('')}`);

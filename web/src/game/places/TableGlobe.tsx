@@ -40,8 +40,8 @@ const ringMaterial = (): ShaderMaterial => new ShaderMaterial({
     void main(){
       float back = fract(uSat - vA);
       float t = uTrail * exp(-back * mix(26.0, 7.0, uDrag)) * (0.25 + 1.5 * uDrag);
-      vec3 hot = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.40, 0.10), smoothstep(0.0, 0.35, back + (1.0 - uDrag) * 0.1));
-      vec3 c = uC * (0.55 + 0.35 * uHold) * (1.0 - 0.6 * min(1.0, t)) + hot * t * 0.62;
+      vec3 hot = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.40, 0.10), smoothstep(0.0, 0.05, back));
+      vec3 c = uC * (0.55 + 0.35 * uHold) * (1.0 - 0.6 * min(1.0, t)) + hot * t * 0.8;
       gl_FragColor = vec4(c, uFade * min(1.0, 0.55 + 0.4 * uHold + t));
       #include <colorspace_fragment>
     }`,
@@ -77,6 +77,7 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
   const plane = useMemo(() => { const q = new Quaternion().setFromEuler(lean); return { x: new Vector3(1, 0, 0).applyQuaternion(q), y: new Vector3(0, 1, 0).applyQuaternion(q) }; }, [lean]);
   mat.uniforms.uC!.value.set(color);
   mat.uniforms.uFade!.value = dim ? 0.55 : 1;
+  // The grip, the bead and the ring are all in the transparent pass, after the air that would veil them.
   mat.uniforms.uTrail!.value = sat && date ? 1 : 0;
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05);
@@ -155,11 +156,11 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
       </group>
       {pull && (
         <group ref={grip}>
-          <mesh renderOrder={6}><sphereGeometry args={[0.0145, 24, 16]} /><meshStandardMaterial color="#D9B36C" metalness={0.9} roughness={0.28} emissive="#6B4A1C" /></mesh>
-          {[1, -1].map((s) => <mesh key={s} position-y={s * 0.026} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.009, 0.016, 16]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>)}
+          <mesh renderOrder={6}><sphereGeometry args={[0.0145, 24, 16]} /><meshStandardMaterial transparent color="#D9B36C" metalness={0.9} roughness={0.28} emissive="#6B4A1C" /></mesh>
+          {[1, -1].map((s) => <mesh key={s} position-y={s * 0.026} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.009, 0.016, 16]} /><meshBasicMaterial transparent color="#FFE0A3" toneMapped={false} /></mesh>)}
         </group>
       )}
-      {sat && <group ref={dot}><mesh renderOrder={6}><sphereGeometry args={[0.0078, 16, 12]} /><meshBasicMaterial color="#FFF3DC" toneMapped={false} /></mesh></group>}
+      {sat && <group ref={dot}><mesh renderOrder={6}><sphereGeometry args={[0.0088, 16, 12]} /><meshBasicMaterial transparent color="#FFF3DC" toneMapped={false} /></mesh></group>}
     </group>
   );
 }
