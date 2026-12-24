@@ -1,4 +1,4 @@
-// One contact sheet of many scenes. node qa/play/story.mjs out [--port=3026] [--cols=3] "name|1440x900|en|<hash>|<js or testid to press>,wait:ms..." ...
+// One contact sheet of many scenes. node qa/play/story.mjs out [--port=3026] [--cols=3] "name|1440x900|en|<hash>|<testid or js:code>»wait:ms»..." ...
 // Prints page errors, and every line of text that is cut or leaves the window. Sheet: qa/play/shots/story/<out>.jpg
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
@@ -11,7 +11,7 @@ for (const spec of rest.filter((a) => !a.startsWith('--'))) {
   p.on('console', (m) => m.type() === 'error' && bad.add(m.text().slice(0, 300))); p.on('pageerror', (e) => bad.add(String(e).slice(0, 300)));
   await p.goto(`http://localhost:${flag('port', '3026')}/#${hash}&lang=${lang}`);
   await p.waitForFunction(() => document.documentElement.dataset.arrived, null, { timeout: 60000 }).catch(() => bad.add('never arrived')); await p.waitForTimeout(3500);
-  for (const s of steps.split(',').filter(Boolean)) {
+  for (const s of steps.split('»').filter(Boolean)) {
     if (s.startsWith('wait:')) await p.waitForTimeout(+s.slice(5)); else if (s.startsWith('js:')) console.log(name, JSON.stringify(await p.evaluate(s.slice(3))));
     else await p.getByTestId(s).first().click({ timeout: 25000 }).catch((e) => bad.add(`${s}: ${String(e).slice(0, 90)}`)).then(() => p.waitForTimeout(1500));
   }

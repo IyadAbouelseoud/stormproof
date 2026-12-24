@@ -123,6 +123,7 @@
   "did.orbit_late": "Chose {km} km. The {months:month} of waiting was the rocket's idea.",
   "goal.never": "It never happened",
   "box.flight": "Flight {n}",
+  "box.still": "and still up",
   "box.waiting": "Not flown yet",
   "knows.lived": "{n:month} of the real Sun lived through.",
   "knows.storms": "Days of strong storm: {n}.",

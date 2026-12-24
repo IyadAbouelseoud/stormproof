@@ -107,7 +107,7 @@ function Card({ p, n }: { p: PastFlight; n: number }): React.JSX.Element {
   return (
     <Sheet id={`card-${p.id}`} layout={L} className="sp-pastcard" onPick={() => useWall.setState({ on: p.id })} pickLabel={`${t('box.flight', { n: num(n) })}, ${t(`mission.${p.design.scenarioId}.short`)}, ${t('box.days', { n: num(days) })}`} pickId={`flight-${n}`}>
       <p className="sp-engraved">{t('box.flight', { n: num(n) })} · {t(`mission.${p.design.scenarioId}.short`)}</p>
-      <h2>{t('box.days', { n: num(days) })}</h2>
+      <h2>{t('box.days', { n: num(days) })}{r.timeline[days]?.forecast && <small> {t('box.still')}</small>}</h2>
       <HeightChart truth={r} plan={plan} day={days} />
       <p className="sp-small">{num(p.design.orbit.altitudeKm)} {t('unit.km')} · {tx.month(r.timeline[0]!.date.slice(0, 7))}{stars ? ` · ${t('box.stars', { n: num(stars.stars), max: num(stars.maxStars) })}` : ''}</p>
       {names && <p className="sp-small">{t('box.crew', { names })}</p>}

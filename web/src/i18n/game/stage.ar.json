@@ -94,7 +94,7 @@
   "crew.name": "الاسم (اختياري)",
   "crew.names_note": "تبقى الأسماء على هذا الجهاز.",
   "crew.whose": "{who}",
-  "crew.call": "القرار لـ{who}.",
+  "crew.call": "القرار عند {who}.",
   "crew.pass_phone": "سلّم الجهاز إلى {who}.",
   "crew.pass": "سلّم الجهاز إلى",
   "crew.ready": "استلمته",

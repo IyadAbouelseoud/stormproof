@@ -94,7 +94,7 @@ sound.off | Turn sound on | شغّل الصوت
 crew.name | Name (optional) | الاسم (اختياري)
 crew.names_note | Names stay on this device. | تبقى الأسماء على هذا الجهاز.
 crew.whose | {who} | {who}
-crew.call | {who} decides this. | القرار لـ{who}.
+crew.call | {who} decides this. | القرار عند {who}.
 crew.pass_phone | Pass the device to {who}. | سلّم الجهاز إلى {who}.
 crew.pass | Pass the device to | سلّم الجهاز إلى
 crew.ready | I have it | استلمته

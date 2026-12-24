@@ -123,6 +123,7 @@ did.orbit | Chose {km} km, and it left on time. | اختيار {km} كم، وا�
 did.orbit_late | Chose {km} km. The {months:month} of waiting was the rocket's idea. | اختيار {km} كم. أما التأخير {months:month} فكان فكرة الصاروخ.
 goal.never | It never happened | لم تتحقق
 box.flight | Flight {n} | الرحلة {n}
+box.still | and still up | وما زال في المدار
 box.waiting | Not flown yet | لم تنطلق بعد
 knows.lived | {n:month} of the real Sun lived through. | عشنا تحت الشمس الحقيقية {n:month}.
 knows.storms | Days of strong storm: {n}. | أيام العواصف القوية: {n}.

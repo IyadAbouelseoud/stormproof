@@ -123,6 +123,7 @@
   "did.orbit_late": "اختيار {km} كم. أما التأخير {months:month} فكان فكرة الصاروخ.",
   "goal.never": "لم تتحقق",
   "box.flight": "الرحلة {n}",
+  "box.still": "وما زال في المدار",
   "box.waiting": "لم تنطلق بعد",
   "knows.lived": "عشنا تحت الشمس الحقيقية {n:month}.",
   "knows.storms": "أيام العواصف القوية: {n}.",

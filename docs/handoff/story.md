@@ -1,0 +1,30 @@
+Status: working
+
+# Story: title, briefing, debrief, black box, crew, control room
+
+**One idea.** The evening begins at a board and ends at a wall. Everything the player is told is a sheet of paper pinned to one of them. The forecast wrote the first sheet in blue; the Sun writes the last one in black.
+
+## What is there
+- **Title.** Start asks two things on one sheet, one tap each: how many are playing (1 to 4) and how much to explain. A scripted player holds a part 21 seconds after a cold start.
+- **Briefing.** Two missions and four challenges on the hall's board. Taking one up brings its own pictures and things. Each NASA photograph carries its date and one handwritten word: dry, after the rains, green again, the day of the flood. From the second flight the sheet remembers the best one.
+- **Debrief.** The flight runs again on the table, one sentence in three beats, then the sheets go up on the wall. Jeddah first answers "were we there, could we see", with NASA's picture of that day (all cloud) beside the same ground one day later, the city ringed on both. One change, found by flying the alternatives under the same Sun, and one button that flies it.
+- **Black box.** What the crew knows, then the flights in the order flown on one blue thread. Places for flights still to come are kept with white cord, up to four; from the fifth flight the newest hangs first. Any flight can be flown again or shared by code.
+- **Crew.** Two, three or four people on one device; five handovers before launch for four people.
+
+## How it is built
+- `hud/paper.tsx`: a sheet is a mesh, its words are HTML projected onto it. `bare` leaves out the sheet, for words straight on the cork.
+- `scenes/debrief/World.tsx`, `Haze`: calms the globe map in the lamp-lit room. The air of the planning globe is not used here: it shows the 2019 forecast, and close up it glares.
+- `places/ControlRoom.tsx`, `WEAR`: scuffs, chips, cork grain, plaster joints and stains, drawn in the shader over the baked light. No new bake. It touches only materials that carry this room's light map.
+- Words: `web/src/i18n/game/source/{story,debrief,stage}.txt`, then `node qa/play/text.mjs`. `docs/COPY.md` holds the one-word-for-one-thing table.
+- Checks: `qa/play/story.mjs` makes one sheet of many scenes; `qa/play/story-ways.mjs` plays a whole mission with `players=2` and `flip=1` (changes Cadet and Engineer in every scene).
+
+## Checked by playing
+RUNS
+
+## Weak or unverified
+- No people have played it: "without asking whose turn it is" and "can say what to change" were checked by script and by eye only. Nobody has listened to the sound. No real phone, Safari or Firefox.
+- Frame time was not measured after the new wear shader. It adds arithmetic to three materials, no draws and no textures.
+- `engine-ar.json` still says ناسا in the disposal lines that planning and launch show; everywhere else it is NASA.
+
+## Arabic to check
+القرار عند {who} (who decides), بعد يوم واحد (one day later), خضرة من جديد (green again), لم تنطلق بعد (not flown yet), واصل beside آمن on the vote keys, انطلاق أم توقف (go or no-go).
