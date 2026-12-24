@@ -19,7 +19,7 @@ hangar.slot.radio | Radio | الراديو
 hangar.what.panels | They feed everything else. Bigger wings bring more power, and cost more. | تغذّي كل ما في القمر. كلما كبرت زادت الطاقة وزادت الكلفة.
 hangar.what.battery | Carries the satellite through Earth's shadow on every orbit. | تشغّل القمر وهو في ظل الأرض، مرة في كل دورة.
 hangar.what.computer | Holds the pictures until the ground station is in sight. | يحفظ الصور حتى تظهر المحطة الأرضية.
-hangar.what.pointing | Reaction wheels. They set how far off its track the camera can look. | عجلات رد الفعل. تحدد كم تستطيع الكاميرا أن تنظر بعيدًا عن مسارها.
+hangar.what.pointing | Reaction wheels. They set how far off its track the camera can look. | عجلات رد الفعل. تحدد إلى أي مدى تنظر الكاميرا بعيدًا عن مسار القمر.
 cadet.hangar.what.pointing | Small spinning wheels that turn the satellite, so the camera can look to the side. | عجلات صغيرة تدور فتدير القمر، لتنظر الكاميرا إلى الجانب.
 hangar.what.fuel | Pushes it back up when the air has pulled it down. | يرفع القمر من جديد حين يسحبه الهواء إلى أسفل.
 hangar.what.camera | The reason it flies. | السبب الذي نطلق القمر من أجله.
@@ -32,6 +32,27 @@ hangar.spec.computer | {x} GB | {x} غ.ب
 hangar.spec.radio | {x} MB a pass | {x} م.ب في المرور
 hangar.spec.pointing | {x}× reach | مدى ×{x}
 hangar.spec.fuel | +{x} km | +{x} كم
+hangar.good.camera-budget | Widest view, cheapest | أوسع مشهد وأقل كلفة
+hangar.good.camera-standard | The middle way | حل وسط
+hangar.good.camera-sharp | Sharpest, narrow view | الأدق، ومشهدها ضيق
+hangar.good.camera-radar | Sees through cloud | ترى من خلال الغيوم
+hangar.good.panels-small | Lightest and cheapest | الأخف والأرخص
+hangar.good.panels-medium | The middle way | حل وسط
+hangar.good.panels-large | Most power | أكبر طاقة
+hangar.good.battery-small | Lightest and cheapest | الأخف والأرخص
+hangar.good.battery-medium | The middle way | حل وسط
+hangar.good.battery-large | Lasts longest | تدوم أطول
+hangar.good.computer-basic | Cheapest, little room | الأرخص، وسعته قليلة
+hangar.good.computer-standard | More room, no heavier | سعة أكبر بالوزن نفسه
+hangar.good.computer-large | Most room | أكبر سعة
+hangar.good.pointing-basic | Looks straight down | ينظر إلى أسفل فقط
+hangar.good.pointing-standard | Looks to the side | ينظر إلى الجانب
+hangar.good.pointing-precise | Looks furthest to the side | ينظر إلى أبعد جانب
+hangar.good.fuel-small | Light, a short climb | خفيف، وارتفاعه قصير
+hangar.good.fuel-large | Twice the climb | ضعف الارتفاع
+hangar.good.radio-slow | Cheapest, very slow | الأرخص، وبطيء جدًا
+hangar.good.radio-standard | The middle way | حل وسط
+hangar.good.radio-fast | Sends the most | يرسل أكثر من غيره
 hangar.mass_value | {kg} kg | {kg} كغ
 hangar.step.pick.label | {n} of 7 fitted | رُكّب {n} من 7
 hangar.step.swap.label | Change a part | غيّر مكوّنًا
@@ -50,7 +71,7 @@ hangar.step.done.title | It is awake | استيقظ القمر
 hangar.step.done.body | The main relay is closed and the wheels are turning. Next: where it flies, and when. | المرحّل الرئيسي مغلق والعجلات تدور. الخطوة التالية: أين يطير، ومتى.
 cadet.hangar.step.done.body | The power is on and the wheels are turning. Next: where it flies, and when. | القمر يعمل والعجلات تدور. الخطوة التالية: أين يطير، ومتى.
 hangar.all_good | Every check and every goal is met on the forecast. | كل الفحوص والأهداف محققة حسب التوقعات.
-hangar.may_fly | You may fly it like this. The orbit and the date can still change the forecast. | يمكنك إطلاقه هكذا. المدار والموعد قد يغيّران التوقعات.
+hangar.may_fly | You may fly it like this. The orbit and the date can still change the forecast. | يمكنك إطلاقه كما هو. المدار والموعد قد يغيّران التوقعات.
 hangar.change | Change: {slot} | غيّر: {slot}
 hangar.do.pick | Pick up | ارفع
 hangar.do.remove | Take off | أزل
@@ -64,6 +85,7 @@ hangar.do.done | Plan the orbit | خطّط المدار
 hangar.strip.mass | Mass | الكتلة
 hangar.strip.power | Power margin | هامش القدرة
 hangar.strip.energy | Energy margin | هامش الطاقة
+hangar.strip.later | parts missing | تنقصه مكونات
 hangar.strip.volume | Volume | الحجم
 hangar.strip.cost | Cost | الكلفة
 # why this mount is wrong
@@ -82,7 +104,8 @@ hangar.gives.panels_first | The wings bring in {gen} W. Nothing uses it yet. | �
 hangar.gives.battery | {usable} Wh to use in the dark. Each orbit has {min} minutes of it. | {usable} واط·ساعة للاستعمال في الظلام، وهو {min} دقيقة في كل دورة.
 hangar.gives.computer | Room for {gb} GB of pictures between two calls home. | يتسع لـ {gb} غ.ب من الصور بين اتصال وآخر بالأرض.
 hangar.gives.pointing | The camera can now reach a strip {wide} km wide. | تستطيع الكاميرا الآن أن تغطي شريطًا عرضه {wide} كم.
-hangar.gives.pointing_blind | It will let the camera reach {x} times its own width. | ستتيح للكاميرا مدى يساوي عرض صورتها ×{x}.
+hangar.gives.pointing_blind | It will let the camera reach {x} times its own width. | ستصل الكاميرا إلى {x} أضعاف عرض صورتها.
+hangar.gives.pointing_straight | The camera will look straight down and nowhere else. | ستنظر الكاميرا إلى أسفل فقط.
 hangar.gives.fuel | Fuel to climb back {climb} km in all. | وقود يكفي لاستعادة {climb} كم من الارتفاع في المجموع.
 hangar.gives.radio | {mb} MB home on an average pass of {min} minutes. | يرسل {mb} م.ب في مرور متوسطه {min} دقيقة.
 hangar.fixed.volume | Now everything fits: {units} of {unitsMax} U. | صار كل شيء يتسع: {units} من {unitsMax} U.

@@ -87,18 +87,25 @@ function foam(cells: readonly Cell[]): BufferGeometry {
   return g;
 }
 
-export function Tray({ cells }: { cells: readonly Cell[] }): React.JSX.Element {
-  const geo = useMemo(() => foam(cells), [cells]);
-  useEffect(() => () => geo.dispose(), [geo]);
+/** The case stays on the bench; only its foam changes. */
+export function TrayCase(): React.JSX.Element {
   const wall = sharedMaterial('plastic_white');
   const h = H - 0.003;
   return (
-    <group>
-      <mesh geometry={geo} material={sharedMaterial('foam_black')} receiveShadow />
+    <group position={TRAY_AT}>
       <mesh material={wall} position={[0, 0.0012, 0]} receiveShadow><boxGeometry args={[W, 0.0024, D]} /></mesh>
       {[-1, 1].map((s) => <mesh key={s} material={wall} position={[s * (W / 2 - 0.003), h / 2, 0]} castShadow receiveShadow><boxGeometry args={[0.006, h, D]} /></mesh>)}
       {[-1, 1].map((s) => <mesh key={s} material={wall} position={[0, h / 2, s * (D / 2 - 0.003)]} castShadow receiveShadow><boxGeometry args={[W - 0.012, h, 0.006]} /></mesh>)}
       {[-1, 1].map((s) => <mesh key={s} material={wall} position={[s * (W / 2 + 0.008), h - 0.004, 0]} castShadow receiveShadow><boxGeometry args={[0.02, 0.006, 0.13]} /></mesh>)}
     </group>
+  );
+}
+
+/** One slot's foam with its parts' cut-outs. */
+export function Tray({ cells }: { cells: readonly Cell[] }): React.JSX.Element {
+  const geo = useMemo(() => foam(cells), [cells]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return (
+    <mesh geometry={geo} material={sharedMaterial('foam_black')} receiveShadow />
   );
 }

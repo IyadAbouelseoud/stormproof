@@ -95,3 +95,15 @@ The models are new and carry no fitting wear, and there is no switch for it. Sug
 
 ## Looking at it
 `sh qa/play/serve.sh sat 3025`, then `sh qa/play/turn.sh gpu node qa/play/sat.mjs 3025 parts,missing,six,close`. In QA and dev builds `window.__sat({...props, loose:[{id, at, turn, side}]})` replaces whatever satellite is on screen.
+
+## The work at the bench
+The whole build is done by hand: seven mounts, every catalogue part, three frames, undo and redo of whole steps.
+- **Files** (`web/src/game/scenes/hangar/`): `corner.ts` says what may happen (pure), `store.ts` writes every change into the design and keeps the draft (`sp-v2-bench`), `numbers.ts` runs the engine's own checks on what is fitted so far, `Bench.tsx` moves everything, `Tray.tsx` cuts the foam for one slot's parts, `lead.ts` bends the lead, `Hud.tsx` holds words and keys.
+- **Rule**: the design is the truth. An empty mount keeps the design's last id, blocks the power-on test and so blocks leaving.
+- **Order**: Power's five parts, then the camera (Science), then the radio (Orbit), then the device lies on the table for the test and the Lead's sign-off. The satellite turns over for the radio.
+- **Pace**: parts go in at 60 % of the time from the third on. The radar is 4 kg, stops half way, and has eight screws.
+- **Margins** show a dash until all seven parts are in: before that the figure would only flatter.
+- **Two builds that pass**, reached by acts in `web/test/hangar-corner.test.ts`: Angola with the standard camera and precise pointing; Jeddah with the radar in a 6U. The Jeddah one still misses the revisit goal (8.2 days against 5) and, on the 2019 forecast at 500 km, the disposal check. Both are matters for the orbit, and the bench says so.
+- **1U and 3U** never pass the volume check with seven parts. The power-on test refuses and names the part to change.
+- **Play it**: `sh qa/play/turn.sh gpu node qa/play/bench.mjs --way drag|tap|key|mix --size 390x844 --link "mission=jeddah-flood&mode=engineer&crew=1&lang=ar"`; the sheet lands in `qa/play/shots/bench/`.
+- **Left**: `planFrameChange` never sends a part back today, so that line is written but not seen. The old bench (`game/assembly/Hangar*`) is still imported by `scenes/HangarScene.tsx` and one test. The bench uses the existing cues; the lead has no sound of its own.

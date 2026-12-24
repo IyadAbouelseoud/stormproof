@@ -21,7 +21,7 @@ import { FINISHED_PARTS, PartObject, Satellite, loadSatManifest, mountOf, preloa
 import { ORDER, busy, emptyDoc, missing, start, type Corner } from './corner';
 import { bendLead, leadGeometry } from './lead';
 import { act, hand as playerAct, useCorner } from './store';
-import { TRAY_AT, Tray, layCells, type Cell } from './Tray';
+import { TRAY_AT, Tray, TrayCase, layCells, type Cell } from './Tray';
 
 const FIX = new Vector3(...SITE.fixture.center);
 /** How far over its mount a part waits; a part that reaches deeper says so itself (`travelM` in sat.json). */
@@ -559,7 +559,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
       if (wasFar && slide.x <= 0.05 && goal === 0) play('part.set', 0.8, TRAY_AT);
       moving = true;
     }
-    if (trayRef.current) { trayRef.current.position.copy(TRAY_AT); trayRef.current.position.x += slide.x * 0.95; trayRef.current.visible = slide.x < 0.985; }
+    if (trayRef.current) { trayRef.current.position.copy(TRAY_AT); trayRef.current.position.x += slide.x * 0.95; trayRef.current.position.y += over_(slide.x); trayRef.current.visible = slide.x < 0.985; }
 
     // ---- every part of this slot ----
     for (const x of ORDER) { const o = names.current.get(`shown_${x}`); if (o && !finished) o.visible = now.doc.installed[x]?.partId === o.userData.part; }
@@ -570,7 +570,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
       const inHand = now.hand?.id === l.id;
       const seating = now.seating?.id === l.id;
       const known = readMount(ff, l.slot, 1, l.id) !== null;
-      w.home.copy(TRAY_AT).add(l.cell.at); w.home.x += slide.x * 0.95;
+      w.home.copy(TRAY_AT).add(l.cell.at); w.home.x += slide.x * 0.95; w.home.y += over_(slide.x);
       if (l.fitted && !installed && known && !now.framing) { // taken off: it starts where it sat
         l.p.copy(w.mount); l.v.set(0, 0, 0); l.lean.set(0, 0); l.dLean.set(0, 0); l.since = 0; l.resting = false; l.removing = l.slot !== 'panels'; l.split = 1;
         if (l.slot === 'panels') l.p.copy(FIX).addScaledVector(w.a.copy(st.camera.position).sub(FIX).setY(0).normalize(), 0.2);
@@ -851,6 +851,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
           </group>
         </group>
       </group>
+      {live && <TrayCase />}
       {live && man && cells.length > 0 && <group ref={trayRef} visible={false}><Tray cells={cells} /></group>}
       {live && man && cells.map((c) => <LoosePart key={c.id} cell={c} panels={trayed === 'panels'} screws={man.parts[c.id]!.screws} tall={man.parts[c.id]!.bounds} loose={loose} grab={grab} />)}
       {flyers.map((f, i) => <group key={`${f.id}${f.n}`} ref={(g) => { frame.groups[i] = g; }}><PartObject id={f.id} side={f.n === 1 ? 'px' : 'nx'} ff={s.framing?.to ?? ff} /></group>)}
@@ -899,6 +900,8 @@ function LoosePart({ cell, panels, screws, tall, loose, grab }: {
 }
 /** Share of the opening, cue, gain. */
 const MARKS: [number, string, number][] = [[0, 'hinge.swing', 0.8], [0.44, 'hinge.swing', 0.6], [0.62, 'hinge.lock', 0.9], [0.97, 'hinge.lock', 1]];
+/** The foam comes up out of its case before it goes over the rim. */
+const over_ = (x: number): number => MathUtils.smoothstep(x, 0, 0.09) * 0.085;
 const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);

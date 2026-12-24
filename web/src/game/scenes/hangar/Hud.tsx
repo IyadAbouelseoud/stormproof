@@ -66,10 +66,11 @@ function PartKey({ p, lead }: { p: Part; lead: boolean }): React.JSX.Element {
   return (
     <button
       type="button" className={`sp-part ${on ? 'is-on' : ''} ${own && !own.mine ? 'is-theirs' : ''}`} data-lead={lead || undefined} data-testid={`${on ? 'remove' : 'pick'}-${p.id}`}
-      aria-label={`${tx.t(on ? 'hangar.do.remove' : 'hangar.do.pick')}: ${name}, ${what}`} onPointerEnter={see(true)} onPointerLeave={see(false)} onFocus={see(true)} onBlur={see(false)}
+      aria-label={`${tx.t(on ? 'hangar.do.remove' : 'hangar.do.pick')}: ${name}, ${tx.t(`hangar.good.${p.id}`)}, ${what}`} onPointerEnter={see(true)} onPointerLeave={see(false)} onFocus={see(true)} onBlur={see(false)}
       onClick={() => { hand(on ? { do: 'remove', slot: p.slot as PartSlot } : { do: 'pick', id: p.id, by: 'key' }); }}
     >
       <span className="sp-part__name">{name}</span>
+      <span className="sp-part__good">{tx.t(`hangar.good.${p.id}`)}</span>
       <span className="sp-part__what sp-num"><bdi>{what}</bdi></span>
       <span className="sp-part__do">{own && !own.mine ? <><StationGlyph role={own.role} size={16} /> {own.whose}</> : tx.t(on ? 'hangar.do.remove' : 'hangar.do.pick')}</span>
     </button>
@@ -89,7 +90,7 @@ function FrameKeys(): React.JSX.Element {
 }
 
 // ---- Engineer's strip -------------------------------------------------------------------------
-function Cell({ id, now, limit, bad, warn, unit, frac = 1, text }: { id: string; now: number; limit: string; bad: boolean; warn?: boolean; unit: string; frac?: number; text?: (v: number) => string }): React.JSX.Element {
+function Cell({ id, now, limit, bad, warn, unit, frac = 1, text, words = false }: { words?: boolean; id: string; now: number; limit: string; bad: boolean; warn?: boolean; unit: string; frac?: number; text?: (v: number) => string }): React.JSX.Element {
   const { t, num } = useText();
   const v = useRunning(now, 700);
   const was = useRef(now);
@@ -100,7 +101,7 @@ function Cell({ id, now, limit, bad, warn, unit, frac = 1, text }: { id: string;
       <dt>{t(`hangar.strip.${id}`)}</dt>
       <dd key={moved.current} className={moved.current ? 'has-moved' : ''}>
         {(bad || warn) && <Icon name={bad ? 'fail' : 'warn'} size={14} />}
-        <b><bdi>{text ? text(v) : `${num(v, frac)}${unit ? ` ${unit}` : ''}`}</bdi></b><small><bdi>{limit}</bdi></small>
+        <b><bdi>{text ? text(v) : `${num(v, frac)}${unit ? ` ${unit}` : ''}`}</bdi></b><small><bdi dir={words ? undefined : 'ltr'}>{limit}</bdi></small>
       </dd>
     </div>
   );
@@ -113,13 +114,17 @@ function Strip(): React.JSX.Element {
   // With two parts fitted the margin runs to thousands of percent: that is no reading, only "plenty".
   const pct = (v: number): string => (v > 999 ? `> ${num(999)}%` : `${v > 0 ? '+' : ''}${num(v)}%`);
   const none = (): string => '–';
+  // Until every part draws its power a margin would only flatter.
+  const loaded = !missing(doc).length;
+  const power = loaded && x.fit.power; const energy = loaded && x.fit.energy;
+  const need = `≥ ${num(x.needPct)}%`;
   const bad = (c: keyof typeof x.fit): boolean => x.fit[c] !== undefined && !x.fit[c]!.pass;
   return (
     <div className="sp-strip" data-testid="strip">
       <dl>
         <Cell id="mass" now={x.kg} unit={t('unit.kg')} limit={`≤ ${num(x.kgMax)}`} bad={bad('mass')} />
-        <Cell id="power" now={x.fit.power ? x.powerPct : 0} unit="" limit={`≥ ${num(x.needPct)}%`} bad={bad('power')} text={x.fit.power ? pct : none} />
-        <Cell id="energy" now={x.fit.energy ? x.energyPct : 0} unit="" limit={`≥ ${num(x.needPct)}%`} bad={bad('energy')} text={x.fit.energy ? pct : none} />
+        <Cell id="power" now={power ? x.powerPct : 0} unit="" limit={power ? need : t('hangar.strip.later')} words={!power} bad={bad('power')} text={power ? pct : none} />
+        <Cell id="energy" now={energy ? x.energyPct : 0} unit="" limit={energy ? need : t('hangar.strip.later')} words={!energy} bad={bad('energy')} text={energy ? pct : none} />
         <Cell id="volume" now={x.units} unit="U" limit={`≤ ${num(x.unitsMax)}`} bad={bad('volume')} frac={2} />
         <Cell id="cost" now={x.usd} unit="" limit={`≤ ${usd(x.usdMax)}`} bad={bad('budget')} text={(v) => usd(Math.round(v / 1000) * 1000)} />
       </dl>

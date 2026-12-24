@@ -69,7 +69,7 @@ export function consequence(before: AssemblyDoc, after: AssemblyDoc, slot: PartS
     battery: () => ['battery', { usable: b.usableWh, min: b.eclipseMin }],
     computer: () => ['computer', { gb: (part.storageMB ?? 0) / 1000 }],
     radio: () => ['radio', { mb: mbPerPass(part, design), min: orbitPhysics(design).passMin }],
-    pointing: () => (camera ? ['pointing', { wide: lookSwathKm(camera, part, km) }] : ['pointing_blind', { x: part.offNadirFactor ?? 1 }]),
+    pointing: () => (camera ? ['pointing', { wide: lookSwathKm(camera, part, km) }] : (part.offNadirFactor ?? 1) > 1 ? ['pointing_blind', { x: part.offNadirFactor! }] : ['pointing_straight', {}]),
     fuel: () => ['fuel', { climb: climbKm(part, km) }],
   };
   const [key, params] = gives[slot]();
