@@ -87,7 +87,7 @@ function Table(): React.JSX.Element | null {
   const sun = at(truth.timeline, Math.round((Math.min(3, Math.floor((day / Math.max(1, end)) * 3.999)) / 3) * end)).date;
   return (
     <>
-      <TableGlobe target={dressingOf(design.scenarioId).target} date={truth.eventReplay && step === 'flood' ? truth.eventReplay.date : real.date} type={type} air={false}>
+      <TableGlobe target={dressingOf(design.scenarioId).target} date={truth.eventReplay ? truth.eventReplay.date : truth.timeline[0]!.date /* one month's map for the whole replay */} type={type} air={false}>
         <Haze />
         {(beat > 0 || step !== 'run') && planDay < plan.timeline.length - 1 && <OrbitRing km={at(plan.timeline, planDay).altitudeKm} type={type} color="#93A6FF" dim={!down} />}
         {there && !down && <OrbitRing km={real.altitudeKm} type={type} color={real.altitudeKm < 230 ? '#FF7A3C' : '#FFE9C9'} sat />}

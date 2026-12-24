@@ -2,21 +2,24 @@
 // shows its plain version instead of a hole.
 import noiseUrl from './cloud-noise.bin?url';
 import { useEffect, useState } from 'react';
-import { ClampToEdgeWrapping, Data3DTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RedFormat, RGFormat, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from 'three';
+import { create } from 'zustand';
+import { ClampToEdgeWrapping, Data3DTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RedFormat, RGFormat, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 
-const loader = new TextureLoader();
 const cache = new Map<string, { tex: Promise<Texture | null>; users: number }>();
-/** `grey`: one value to a dot instead of a colour, at a quarter of the memory; decoded away from the main thread. */
-async function greyMap(src: string): Promise<Texture> {
+/** Pictures are let go once the graphics chip has them. When the chip forgets them (a lost context), they are read again. */
+const useChip = create<{ n: number }>(() => ({ n: 0 }));
+if (typeof window !== 'undefined') window.addEventListener('webglcontextrestored', () => { cache.clear(); useChip.setState((c) => ({ n: c.n + 1 })); }, true);
+/** Decoded away from the picture's thread: a month's map of the Earth held the game up for 200 ms when it was not.
+ *  `grey`: one value to a dot instead of a colour, at a quarter of the memory. */
+async function decoded(src: string, grey: boolean): Promise<Texture> {
   const r = await fetch(import.meta.env.BASE_URL + src);
   if (!r.ok) throw new Error(String(r.status));
   const image = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const t = new Texture(image);
-  t.format = RedFormat;
-  t.colorSpace = NoColorSpace;
+  if (grey) t.format = RedFormat;
+  t.colorSpace = grey ? NoColorSpace : SRGBColorSpace;
   t.flipY = false; // already turned
   t.minFilter = LinearMipmapLinearFilter;
-  t.wrapS = RepeatWrapping;
   t.anisotropy = 8;
   t.needsUpdate = true;
   // The picture itself is not needed once the graphics chip has it.
@@ -28,13 +31,7 @@ export function loadPicture(src: string, wrap = false, grey = false): Promise<Te
   if (!e) {
     e = {
       users: 0,
-      tex: (grey ? greyMap(src) : loader.loadAsync(import.meta.env.BASE_URL + src)).then((t) => {
-        if (grey) return t;
-        t.colorSpace = SRGBColorSpace;
-        t.wrapS = wrap ? RepeatWrapping : ClampToEdgeWrapping;
-        t.anisotropy = 8;
-        return t;
-      }).catch(() => { if (import.meta.env.DEV) console.warn(`[sky] picture missing: ${src}`); return null; }),
+      tex: decoded(src, grey).then((t) => { t.wrapS = wrap || grey ? RepeatWrapping : ClampToEdgeWrapping; return t; }).catch(() => { if (import.meta.env.DEV) console.warn(`[sky] picture missing: ${src}`); return null; }),
     };
     cache.set(src, e);
   }
@@ -43,6 +40,7 @@ export function loadPicture(src: string, wrap = false, grey = false): Promise<Te
 /** The texture for a path; keeps showing the last one until the next is ready, so nothing pops. */
 export function usePicture(src: string | null | undefined, wrap = false, grey = false): Texture | null {
   const [tex, setTex] = useState<Texture | null>(null);
+  const chip = useChip((c) => c.n);
   useEffect(() => {
     if (!src) { setTex(null); return undefined; }
     let on = true;
@@ -56,7 +54,7 @@ export function usePicture(src: string | null | undefined, wrap = false, grey = 
       // Sun pictures change through the flight: let old ones go, a little later in case it is shown again.
       setTimeout(() => { if (!e.users && cache.get(src) === e) { cache.delete(src); void p.then((t) => t?.dispose()); } }, 8000);
     };
-  }, [src, wrap, grey]);
+  }, [src, wrap, grey, chip]);
   return tex;
 }
 

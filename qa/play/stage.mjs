@@ -78,8 +78,10 @@ await p.goto(`http://localhost:${o.port}/`);
 await p.waitForFunction(() => document.documentElement.dataset.arrived === 'title', null, { timeout: 60000 }); mark('title'); await look('title');
 if (o.input === 'keyboard') await p.keyboard.press('Tab');
 
+// What to build: one part for each mount. Angola meets every goal; the lean radar passes every check in Jeddah.
+const PARTS = (o.parts?.split(',') ?? { angola: ['panels-large', 'battery-medium', 'computer-standard', 'pointing-precise', 'fuel-small', 'camera-standard', 'radio-fast'], 'jeddah-flood': ['panels-medium', 'battery-small', 'computer-basic', 'pointing-standard', 'fuel-small', 'camera-radar', 'radio-fast'] }[o.mission]);
 const ORDER = [
-  'handover-ok', 'setup-done', `pick-${o.mission}`, 'accept', 'pick-camera', 'place-camera', 'power-on', 'build-done', 'plan-done',
+  'handover-ok', 'setup-done', `pick-${o.mission}`, 'accept', 'place-part', ...PARTS.map((x) => `pick-${x}`), 'power-on', 'build-done', 'plan-done',
   'go-science', 'go-power-spacecraft', 'go-orbit-comms', 'go-systems-lead', 'poll-start', 'commit', 'rollout', ...(o.film ? [] : ['skip']), 'release', 'wings', 'enter-orbit',
   'start-clock', 'vote', 'strip-take', `strip-${o.strip}`, `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
   ...(o.film ? [] : ['flood-on', 'skip-replay']),
@@ -101,8 +103,8 @@ for (;;) {
       await press('vote-close'); did = id; stops++; break;
     }
     const column = `column-${o.mission}`;   // a phone shows one mission of the board at a time
-    if (id.startsWith('pick-') && !columned && await live(column)) { columned = true; await press(column); await p.waitForTimeout(900); }
-    await look(id);
+    if (id === `pick-${o.mission}` && !columned && await live(column)) { columned = true; await press(column); await p.waitForTimeout(900); }
+    await look(id === 'place-part' ? `in-hand-${n}` : id);
     if (id === 'handover-ok') { handovers++; if (!committed) beforeLaunch++; }
     if (id === 'commit') committed = true;
     if (/^(strip-[sh]|storm-)/.test(id)) stops++;
