@@ -40,14 +40,16 @@ float join(float a, float b, float k){ float h = sat(0.5 + 0.5 * (a - b) / k); r
 
 // ---- the cloud out of the trench: how deep inside it a point is, metres
 float gG, gH, gLift;
-void setCloud(){ gG = 1.0 - exp(-uAge / 4.2); gH = 1.0 - exp(-uAge / 8.0); gLift = max(0.0, uAge - 9.0); }
+void setCloud(){ gG = 1.0 - exp(-uAge / 4.2); gH = 1.0 - exp(-uAge / 5.5); gLift = max(0.0, uAge - 9.0); }
 float cloudShape(vec3 p){
   float s = mix(uS, 1.0, 0.25);
   vec3 q = p - WIND * gLift * 0.55 - vec3(0.0, uGroundY, 0.0);
-  float len = 10.0 + 118.0 * s * gG, h = 5.0 + 36.0 * s * gH + gLift * 0.35, w = 6.0 + 40.0 * s * gG;
+  float len = 10.0 + 118.0 * s * gG, h = 5.0 + 42.0 * s * gH + gLift * 0.35, w = 6.0 + 40.0 * s * gG;
+  q.y = max(q.y, h * 0.20); // it stands on the ground
   float a = blob(q - vec3(0.0, h * 0.30, 16.0 + len * 0.30), vec3(w * 0.62, h * 0.72, len * 0.52));
   float b = blob(q - vec3(w * 0.12, h * 0.42, 16.0 + len * 0.74), vec3(w, h, len * 0.40));
-  float c = blob(q - vec3(-w * 0.30, h * 0.16, 2.0), vec3(7.0 + 34.0 * s * gG, 3.0 + 17.0 * s * gH, 7.0 + 30.0 * s * gG));
+  float c = blob(q - vec3(-w * 0.22, h * 0.16, -6.0 * gG), vec3(7.0 + 36.0 * s * gG, 3.0 + 25.0 * s * gH, 7.0 + 46.0 * s * gG));
+  c = join(c, blob(q - vec3(w * 0.1, h * 0.22, -len * 0.42), vec3(w * 0.55, h * 0.50, len * 0.26) * smoothstep(0.1, 0.7, gG) + 0.5), 8.0 * s);
   float d = blob(q - vec3(w * 0.55, h * 0.22, 16.0 + len * 0.34), vec3(w * 0.7, h * 0.5, len * 0.34));
   return join(join(a, b, 9.0 * s), join(c, d, 7.0 * s), 9.0 * s);
 }
@@ -145,7 +147,7 @@ vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
   vec3 L = light / (l2 + soft * soft);
   if (max(L.r, L.g) < 0.004) return vec3(0.0);
   float s = shadow(p, d / l, min(h, l * 0.24));
-  return L * s * mix(vec3(1.0, 0.72, 0.42), vec3(1.0), smoothstep(0.15, 0.95, s) * smoothstep(9.0 * soft, 1.5 * soft, l));
+  return L * s * mix(vec3(1.0, 0.70, 0.30), vec3(1.0), smoothstep(0.15, 0.95, s) * smoothstep(9.0 * soft, 1.5 * soft, l));
 }
 void main(){
   float z = texture2D(tDepth, vUv).r;
@@ -198,6 +200,9 @@ void main(){
         light += uEast * (0.35 + 1.6 * glow) * shadow(p, uEastDir, 5.0 * uS + 1.0);
         light += fire(p, uFireAt, uFire, 5.0 * uS + 1.0, 9.0 * uS + 1.0);
         if (uMouth.r > 0.01) light += fire(p, uMouthAt, uMouth, 9.0, 8.0);
+        { vec3 q = p - uFireAt; float below = uTop - p.y; float side = length(p.xz - vec2(uFireAt.x, 0.0)); float w = 2.4 * uS + 0.16 * max(below, 0.0);
+          float near = smoothstep(w * 1.9, w * 0.5, side) * smoothstep(-2.0, 3.0, below) * smoothstep(uTail * 1.5, uTail * 0.6, below);
+          light += normalize(uFire + 1e-5) * step(1.0, uFire.r) * near * 9.0; h.dens *= 1.0 - 0.72 * near; }
         vec3 tone = mix(vec3(0.90, 0.89, 0.88), vec3(0.62, 0.50, 0.38), h.dust);
 #endif
         float a = 1.0 - exp(-h.dens * dt);

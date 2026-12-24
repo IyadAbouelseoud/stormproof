@@ -17,7 +17,7 @@ export const flameLength = (thin: number, stage: 'first' | 'second'): number => 
 const TUBE = new CylinderGeometry(1, 1, 1, 28, 20, false).translate(0, -0.5, 0);
 const OUTLINE = /* glsl */ `
 uniform float uThin, uLen;
-float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.050 * y * (1.0 - v) + 6.5 * v * (1.0 - exp(-y * 0.42)) + (0.10 + 0.75 * v) * uThin * y; }`;
+float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.075 * y * (1.0 - v) + 6.5 * v * (1.0 - exp(-y * 0.42)) + (0.10 + 0.75 * v) * uThin * y; }`;
 const FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
 ${OUTLINE}
@@ -43,9 +43,9 @@ vec3 glow(vec3 p){
   float jets = 1.0;
   if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
     float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
-  vec3 hot = vec3(1.0, 0.74, 0.40), mid = vec3(1.0, 0.30, 0.045), low = vec3(0.85, 0.11, 0.010);
+  vec3 hot = vec3(1.0, 0.66, 0.26), mid = vec3(1.0, 0.27, 0.022), low = vec3(0.85, 0.11, 0.010);
   vec3 air = hot * neck * (7.5 * exp(-k * 3.6) + 0.9) * tail * jets + vec3(1.0, 0.86, 0.66) * diamond * 11.0;
-  air += mix(mid, low, sat(k * 0.75 + (x - 0.5) * 0.7 - n * 0.7)) * body * tail * (3.6 - 1.6 * k) * mix(jets, 1.0, 0.45);
+  air += mix(mid, low, sat(k * 0.75 + (x - 0.5) * 0.7 - n * 0.7)) * body * tail * (1.7 - 0.8 * k) * mix(jets, 1.0, 0.45);
   air /= 1.0 + 0.040 * y;
   // ---- in thin air: the gas spreads at once, cools, and only its skin and heart are seen
   float sp = 1.0 / (1.0 + 0.30 * y * y * (0.25 + uThin));

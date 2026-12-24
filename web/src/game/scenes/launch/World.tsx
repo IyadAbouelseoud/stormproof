@@ -225,12 +225,12 @@ export function World(): React.JSX.Element {
       const pad = usePad.getState();
       const arms = t > BEATS.wide - 3 ? 1 : 0;
       if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
-      const dawn = t < BEATS.wide ? 0.66 : t < BEATS.track + 3 ? 1 : 0.42;
+      const dawn = t < BEATS.wide ? 0.62 : t < BEATS.track + 3 ? 0.5 : 0.42;
       // In the far view the flame is drawn as large as it looks to those who have seen one: kilometres of lit gas.
       light.grow = t < BEATS.down ? 1 : lerp(5, 15, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
       if (t >= BEATS.down) d.thin = lerp(0.55, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
       if (useDawn.getState().goal !== dawn) useDawn.setState({ goal: dawn });
-      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.74 : 1.0;
+      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.86 : 1.0;
       look.contact = t < BEATS.stand;
 
       // ---- flame, smoke and what they light
@@ -242,7 +242,7 @@ export function World(): React.JSX.Element {
       fire.trench.current = burn * low;
       if (nozzle.current) nozzle.current.position.set(e - 5 * size - 1, Math.max(1.5, y - tail * 0.30), 6 * size + 1);
       light.at.value.set(e, Math.max(GROUND - PY + 2, y - tail * 0.34), 0);
-      light.fire.value.set(1, 0.43, 0.085).multiplyScalar(1900 * strong * burn);
+      light.fire.value.set(1, 0.37, 0.04).multiplyScalar(2100 * strong * burn);
       if (p) {
         const lit = t >= BEATS.ignition;
         p.enabled = true;
@@ -254,8 +254,8 @@ export function World(): React.JSX.Element {
         // From four kilometres the trail is drawn as wide as the winds up there spread it.
         p.u.uS.value = size * (t < BEATS.down ? 1 : 2.6);
         p.u.uTail.value = tail * 0.62;
-        paintAir(p, burn, 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));
-        p.u.uMouth.value.set(1, 0.40, 0.07).multiplyScalar(2300 * strong * burn * low);
+        paintAir(p, burn * (t < BEATS.under ? 1 : 0.4), 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));
+        p.u.uMouth.value.set(1, 0.34, 0.03).multiplyScalar(3600 * strong * burn * low);
       }
 
       // ---- camera
@@ -382,7 +382,7 @@ function Eye({ drive }: { drive: React.RefObject<RocketDrive> }): null {
     const open = t < BEATS.staging ? lerp(5, 1.6, drive.current.burn) : lerp(5, 2.6, drive.current.burn);
     const bright = lerp(0.62, 1, smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff + 0.5));
     look.exposure = open * dark + bright * (1 - dark);
-    earthshine.value += 0.14 * dark;
+    earthshine.value += 0.075 * dark;
   });
   return null;
 }
@@ -396,9 +396,11 @@ function paintAir(p: SmokePass, burn: number, vent: number): void {
   u.uLow.value.setRGB(0.07, 0.072, 0.085).multiplyScalar(0.4 + 0.7 * dawnNow);
   u.uEast.value.setRGB(0.50, 0.335, 0.235).multiplyScalar(0.15 + 0.85 * dawnNow);
   light.sky.value.copy(u.uSky.value);
+  // Next to a fire this bright the sky's own light all but disappears.
+  u.uSky.value.multiplyScalar(1 - 0.5 * burn);
+  u.uEast.value.multiplyScalar(1 - 0.35 * burn);
   u.uVent.value = vent;
   if (p.kind === 'vapour') u.uFire.value.set(0.30, 0.28, 0.25);
   else { u.uFire.value.copy(light.fire.value); u.uFireAt.value.copy(light.at.value); }
-  void burn;
 }
 let dawnNow = 0.45;
