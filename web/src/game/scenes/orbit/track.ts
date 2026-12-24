@@ -1,5 +1,6 @@
 // Where along her orbit she is shown. Between moments the picture turns by itself; for a pass it follows the one track
 // that crosses the place, at the ground's true speed while the frame is open. The day and the height are the engine's.
+import { auroraEdge } from '../../sky/Earth';
 import { EARTH_R_KM, orbitView } from '../../sky/orbitView';
 import { damp } from '../../core/camera';
 
@@ -24,8 +25,15 @@ class Track {
   private set(g: Goal | null): void { this.goal = g; this.grip = 0; orbitView.free(); }
   pass(lat: number, lon: number, night: boolean): void { this.set(trackOver(lat, lon, night ? Math.PI : 0.5)); this.offset = -0.4; }
   above(lat: number, lon: number): void { this.set(trackOver(lat, lon, 0.5)); this.offset = 0; }
-  /** Over the edge of the night: the Sun still grazes her from ahead, the ground is dark, the aurora stands to the north. */
-  storm(lon: number): void { this.set(trackOver(50, lon, 1.9)); this.offset = 0; }
+  /**
+   * She circles the Earth 15 times on that day: this is the pass that shows the storm. She comes south over Canada with the
+   * oval of that day's Kp ahead of her, over dark cities; the last of the Sun, already behind the Earth, still grazes her back.
+   */
+  storm(kp: number): void {
+    const dip = Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + orbitView.view.altitudeKm)) ** 2);
+    this.set(trackOver(Math.min(74, auroraEdge(kp) + 6), -92, -Math.acos(-Math.min(0.75, dip + 0.004) / Math.cos(38 * RAD))));
+    this.offset = 0;
+  }
   sunrise(angle: number): void { this.set(null); this.noon = angle; }
   free(): void { this.goal = null; this.noon = null; }
   get following(): boolean { return this.goal !== null; }

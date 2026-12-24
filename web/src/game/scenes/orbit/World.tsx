@@ -12,6 +12,7 @@ import type { CameraPose } from '../../core/contracts';
 import { dressingOf, floodPicture, orderPicture, rainOfDay } from '../../core/dressing';
 import { reducedMotion } from '../../core/settings';
 import { skyAt } from '../../core/sky';
+import { look } from '../../look/state';
 import { useDispose } from '../../places/build';
 import { Satellite } from '../../satellite/Satellite';
 import { GroundMark } from '../../sky/GroundMark';
@@ -20,10 +21,10 @@ import { SpaceStage } from '../../sky/SpaceStage';
 import { loadPicture, usePicture } from '../../sky/textures';
 import { GroundPatch } from './GroundPatch';
 import { PathLine, ringPoints } from './lines';
-import { beatClock, BEATS, fell, operations, passOf, stepOps, stripOf, useOps, waits } from './ops';
+import { beatClock, BEATS, FALL_SECONDS, fell, operations, passOf, stepOps, stripOf, useOps, waits } from './ops';
 import { sunUpTo } from './sun';
 import { GROUND_SPEED, track } from './track';
-import { COMING, LAST, LEAVE, REST, ORBIT, ARRIVE, HIT, OUTSIDE, SHIP_OUT, STORM, lens, useViews, viewFor, type View } from './views';
+import { COMING, LAST, LAST_NEAR, LEAVE, REST, ORBIT, ARRIVE, HIT, OUTSIDE, SHIP_OUT, STORM, lens, useViews, viewFor, type View } from './views';
 
 /** Metres beside the satellite for a gap in kilometres: small ones can be told apart, large ones stay in view. */
 export const gapNear = (km: number): number => Math.sign(km) * 1.25 * (1 - Math.exp(-Math.abs(km) / 60));
@@ -35,7 +36,8 @@ export const gapLabel: { el: HTMLElement | null } = { el: null };
 export const RAIN_SECONDS = 0.85;
 export const rainAt = (t: number, n: number): number => Math.max(0, Math.min(n - 1, Math.floor((t - 1.6) / RAIN_SECONDS)));
 
-const Y = new Vector3(0, 1, 0);
+const Y = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0);
+const turn = new Quaternion();
 /** Where the forecast's satellite flies while there is no gap, metres from ours. */
 const GHOST = [-1.3, 0, 0.62] as const;
 const frame = { p: new Vector3(), q: new Quaternion() };
@@ -90,6 +92,45 @@ function sparkLines(n = 150): BufferGeometry {
   g.setAttribute('tail', new Float32BufferAttribute(tail, 1));
   return g;
 }
+/** What is left of her: pieces that fall behind each at its own pace, every one with its own trail. */
+function pieceMaterial(): ShaderMaterial {
+  return new ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, side: 2,
+    uniforms: { uT: { value: 0 }, uG: { value: 0 }, uFade: { value: 0 } },
+    vertexShader: `attribute vec3 seed; attribute vec2 at; uniform float uT, uG; varying vec2 vAt; varying float vS;
+      void main(){ vAt = at; vS = seed.x;
+        float late = max( 0.0, uG - seed.z * 0.22 ); float g = late * late * ( 1.6 + seed.y );
+        vec3 dir = normalize( vec3( 0.5 + seed.x * 0.9, -0.16 - seed.y * 0.34, 0.8 ) );
+        vec3 p = vec3( 0.0, 0.0, 0.1 ) + dir * g * 11.0;
+        float len = min( g * 11.0, 0.25 + 3.4 * uG * ( 0.4 + seed.z ) );
+        vec4 a = modelViewMatrix * vec4( p, 1.0 ), b = modelViewMatrix * vec4( p - dir * len + vec3( 0.0, 0.10 * len, 0.0 ), 1.0 );
+        vec2 along = a.xy / a.z - b.xy / b.z; along /= max( length( along ), 1e-5 );
+        vec4 q = mix( a, b, at.x );
+        float w = ( 0.012 + 0.02 * seed.y ) * ( 1.0 - 0.75 * at.x ) * ( 1.0 - 0.1 * a.z );
+        q.xy += vec2( along.y, -along.x ) * at.y * w;
+        gl_Position = projectionMatrix * q; }`,
+    fragmentShader: `uniform float uT, uFade; varying vec2 vAt; varying float vS;
+      void main(){ float side = max( 0.0, 1.0 - vAt.y * vAt.y ); float head = exp( - vAt.x * 26.0 );
+        float flick = 0.8 + 0.2 * sin( uT * ( 17.0 + vS * 23.0 ) + vS * 40.0 );
+        float tail = pow( max( 0.0, 1.0 - vAt.x ), 2.4 ) * ( 0.75 + 0.25 * sin( vAt.x * 60.0 * ( 0.5 + vS ) - uT * 21.0 ) );
+        // Each goes out in its own time.
+        float on = smoothstep( vS * 0.55, vS * 0.55 + 0.4, uFade );
+        gl_FragColor = vec4( ( vec3( 1.0, 0.72, 0.42 ) * head * 7.0 + vec3( 1.0, 0.30, 0.06 ) * tail * 1.3 ) * side * flick * on, 1.0 ); }`,
+  });
+}
+function pieceShape(n = 13, cuts = 12): BufferGeometry {
+  const seed: number[] = [], at: number[] = [], index: number[] = [];
+  for (let i = 0; i < n; i++) for (let c = 0; c <= cuts; c++) for (const s of [-1, 1]) {
+    const v = at.length / 2;
+    seed.push((i * 0.61803) % 1, (i * 0.75488) % 1, (i * 0.56984) % 1); at.push(c / cuts, s);
+    if (c < cuts && s === -1) index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(new Float32Array((at.length / 2) * 3), 3));
+  g.setAttribute('seed', new Float32BufferAttribute(seed, 3));
+  g.setAttribute('at', new Float32BufferAttribute(at, 2));
+  return g.setIndex(index);
+}
 /** Hot air piled up in front of her in the last minutes, and the tail it leaves. */
 function wakeMaterial(): ShaderMaterial {
   return new ShaderMaterial({
@@ -108,7 +149,7 @@ function wakeMaterial(): ShaderMaterial {
         float tail = pow( 1.0 - back, 2.2 ) * ( 0.10 + streak ) * soft * smoothstep( 0.0, 0.12, back );
         vec3 c = mix( vec3( 1.0, 0.20, 0.035 ), vec3( 1.0, 0.66, 0.34 ), clamp( cap * 1.6 + tail * 0.5, 0.0, 1.0 ) );
         float body = cap * 1.3 + tail * 1.5;
-        gl_FragColor = vec4( c * body * uHot * 1.5, 1.0 ); }`,
+        gl_FragColor = vec4( c * body * uHot * 2.3, 1.0 ); }`,
   });
 }
 
@@ -124,7 +165,7 @@ export function World(): React.JSX.Element | null {
   const ship = useRef<Group>(null);
   const shipTurn = useRef<Group>(null);
   const mark = useRef<Group>(null);
-  const wings = useRef<{ o: Object3D; x: number; y: number; z: number }[]>([]);
+  const wings = useRef<{ o: Object3D; x: number; y: number; z: number; q: Quaternion }[]>([]);
   const heat = useRef(0);
   const kpNow = useRef(0);
   /** Starlight in the Earth's shadow, and the aurora's own light from below. */
@@ -134,6 +175,7 @@ export function World(): React.JSX.Element | null {
   const last = useRef(0);
   const flame = useRef(0);
   const rest = useRef(0);
+  const sunset = useRef(false);
   /** The bright ground on her back while the camera stands behind her and a place comes up. */
   const back = useRef(0);
   const pale = useRef<{ of: number; list: Color[] }>({ of: -1, list: [] });
@@ -143,7 +185,7 @@ export function World(): React.JSX.Element | null {
   const [dark, setDark] = useState(false);
   const sky = useMemo(() => (flight ? skyAt(flight, day) : null), [flight, day]);
   const id = flight?.design.scenarioId ?? 'angola';
-  const look = dressingOf(id).look;
+  const place = dressingOf(id).look;
 
   const lines = useMemo(() => {
     const along = new Float32Array(81 * 3);
@@ -168,6 +210,11 @@ export function World(): React.JSX.Element | null {
   const sparks = useMemo(sparkLines, []);
   useDispose(sparks);
   const sparkMesh = useRef<LineSegments>(null);
+  const piece = useMemo(pieceMaterial, []);
+  useDispose(piece);
+  const pieces = useMemo(pieceShape, []);
+  useDispose(pieces);
+  const pieceMesh = useRef<Mesh>(null);
   const wakeMesh = useRef<Mesh>(null);
 
   // ---- the ground under the camera ----
@@ -266,7 +313,7 @@ export function World(): React.JSX.Element | null {
     // Her lights drop out twice while she is hit.
     const cut = hit > 0 && ((beatClock.t > 0.9 && beatClock.t < 1.25) || (beatClock.t > 2 && beatClock.t < 2.6));
     if (cut !== dark) setDark(cut);
-    heat.current = MathUtils.smoothstep(k, 0.22, 0.8) * 0.3;
+    heat.current = MathUtils.smoothstep(k, 0.24, 0.66) * 0.42;
     if (Math.abs(glow - heat.current) > 0.03) setGlow(heat.current);
     if (k > 0.3 && k < 0.95) camera.shake(dt * 1.25 * k);
     const t = clock.elapsedTime;
@@ -275,25 +322,31 @@ export function World(): React.JSX.Element | null {
     if (out) follow();
     outK.current = out ? damp(outK.current, from !== want ? 0 : 1, from !== want ? 5 : 1.5, dt) : 0;
     const big = out ? MathUtils.lerp(SHIP_OUT.start, SHIP_OUT.end, outK.current) : 1;
-    const gone = MathUtils.smoothstep(k, 0.84, 1);
+    const gone = Math.max(0, (k - 0.8) / 0.2);
     if (g && tilt) {
-      if (out) { g.position.copy(frame.p); g.quaternion.copy(frame.q); } else { g.position.set(gone * 1.5, -gone * 9, -gone * 38); g.quaternion.identity(); }
+      if (out) { g.position.copy(frame.p); g.quaternion.copy(frame.q); } else { g.position.set(gone * gone * 5, -gone * gone * 2.2, gone * gone * 8); g.quaternion.identity(); }
       g.scale.setScalar(big);
       const aim = s.beat === 'coming' || s.beat === 'framing' ? lean(-track.offset, now.altitudeKm) : 0;
       const tumble = Math.max(0, k - 0.5);
       tilt.rotation.x = damp(tilt.rotation.x, aim + Math.sin(t * 0.21) * 0.012 + hit * 0.05 * Math.sin(t * 5.3) + tumble * tumble * 14, s.beat ? 3.2 : 1.6, dt);
       tilt.rotation.y = damp(tilt.rotation.y, Math.sin(t * 0.13) * 0.02 + tumble * 1.2 + (answered === 'safe-mode' ? 0.95 : 0) + hit * 0.06 * Math.sin(t * 3.7), 1.8, dt);
       tilt.rotation.z = Math.sin(t * 0.17) * 0.01 + tumble * tumble * 7;
-      g.visible = k < 0.99 && !(from === 'down');
+      g.visible = k < 0.9 && !(from === 'down');
     }
     // The wings tear away one after the other.
     wings.current.forEach((w, i) => {
-      const off = Math.max(0, k - (0.6 + i * 0.075)) * 24;
-      w.o.position.set(w.x + (i ? -1 : 1) * off * 0.12, w.y + off * 0.1, w.z + off * off * 0.55);
+      const tear = 0.58 + i * 0.1, side = i ? -1 : 1;
+      const off = Math.max(0, k - tear) * 24;
+      // The air bends them back first, shaking; then the hinge goes and the wing turns over and over behind her.
+      const bend = MathUtils.smoothstep(k, 0.34, tear) ** 2;
+      const flutter = bend * 0.07 * Math.sin(t * 23 + i * 2) * (reducedMotion() ? 0 : 1);
+      w.o.quaternion.copy(w.q).premultiply(turn.setFromAxisAngle(Y, -side * (bend * 0.85 + flutter + off * 0.9)));
+      if (off) w.o.quaternion.premultiply(turn.setFromAxisAngle(X, off * 1.3));
+      w.o.position.set(w.x + side * off * 0.16, w.y + off * 0.1, w.z + off * off * 0.55);
       w.o.visible = off < 6;
     });
     if (wakeMesh.current) {
-      const hot = MathUtils.smoothstep(k, 0.34, 0.78) * (1 - MathUtils.smoothstep(k, 0.9, 1));
+      const hot = MathUtils.smoothstep(k, 0.26, 0.66) * (1 - MathUtils.smoothstep(k, 0.8, 0.9));
       wake.uniforms.uT!.value = t;
       wake.uniforms.uHot!.value = hot;
       flame.current = hot * (0.86 + 0.14 * Math.sin(t * 7.1) * Math.sin(t * 4.3));
@@ -303,8 +356,26 @@ export function World(): React.JSX.Element | null {
       wakeMesh.current.scale.set(0.42 * wide, 0.36 * wide, long);
       wakeMesh.current.position.set(0, 0, long - 0.24);
       spark.uniforms.uT!.value = t;
-      spark.uniforms.uHot!.value = MathUtils.smoothstep(k, 0.4, 0.7) * (1 - MathUtils.smoothstep(k, 0.92, 1));
+      spark.uniforms.uHot!.value = MathUtils.smoothstep(k, 0.34, 0.64) * (1 - MathUtils.smoothstep(k, 0.82, 0.9));
       if (sparkMesh.current) sparkMesh.current.visible = hot > 0.004;
+    }
+
+    if (pieceMesh.current) {
+      const past = last.current ? s.fall / FALL_SECONDS : 0; // runs on a little into the silence
+      const g = Math.max(0, (past - 0.8) / 0.2);
+      pieceMesh.current.visible = g > 0;
+      piece.uniforms.uT!.value = t;
+      piece.uniforms.uG!.value = g;
+      piece.uniforms.uFade!.value = 1 - MathUtils.smoothstep(past, 0.9, 1.1);
+    }
+    // The Sun goes down behind the Earth as she breaks: the pieces burn against the dark.
+    if (last.current && k > 0.6 && !sunset.current) { sunset.current = true; track.sunrise(-2.25); }
+    if (sunset.current && last.current) look.exposure = 1; // the eye is on the fire and does not open to the dark
+    // The camera comes in slowly while the fire grows, and stays behind when she breaks.
+    if (last.current && shot === 'last' && !camera.moving && k < 1) {
+      const c = MathUtils.smootherstep(k, 0.22, 0.7);
+      const mix3 = (a: readonly number[], b: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => MathUtils.lerp(a[i]!, b[i]!, c)) as [number, number, number];
+      camera.hold({ ...LAST, position: mix3(LAST.position, LAST_NEAR.position), target: mix3(LAST.target, LAST_NEAR.target), keep: MathUtils.lerp(LAST.keep!, LAST_NEAR.keep!, c) });
     }
 
     // ---- the forecast's satellite and the two paths ----
@@ -393,8 +464,8 @@ export function World(): React.JSX.Element | null {
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={image} from={from} />
       <group ref={ship}>
         <group ref={shipTurn}>
-          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.24 ? 'off' : glow > 0.14 || asleep || dark ? 'safe' : 'on'} heat={glow}
-            onNodes={(n) => { wings.current = ['wing_px', 'wing_nx'].map((w) => n.get(w)).filter((x): x is Object3D => Boolean(x)).map((x) => ({ o: x, x: x.position.x, y: x.position.y, z: x.position.z })); }} />
+          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.36 ? 'off' : glow > 0.22 || asleep || dark ? 'safe' : 'on'} heat={glow}
+            onNodes={(n) => { wings.current = ['wing_px', 'wing_nx'].map((w) => n.get(w)).filter((x): x is Object3D => Boolean(x)).map((x) => ({ o: x, x: x.position.x, y: x.position.y, z: x.position.z, q: x.quaternion.clone() })); }} />
         </group>
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
         <lineSegments ref={sparkMesh} geometry={sparks} material={spark} visible={false} frustumCulled={false} renderOrder={6} />
@@ -402,12 +473,14 @@ export function World(): React.JSX.Element | null {
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={22} distance={12} gain={last} />
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
         <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
-        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={9} distance={7} gain={flame} />
+        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff8038" intensity={20} distance={7} gain={flame} />
+        <RoomLamp position={[0.1, -0.75, -0.35]} color="#ff5a1e" intensity={8} distance={6} gain={flame} />
         <RoomLamp position={[-0.2, -2.3, 0.1]} color="#46f09a" intensity={6} distance={12} gain={green} />
       </group>
+      <mesh ref={pieceMesh} geometry={pieces} material={piece} visible={false} frustumCulled={false} renderOrder={7} />
       <group ref={ghost} position={[GHOST[0], GHOST[1], GHOST[2]]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
       {Object.entries(lines).map(([name, l]) => <primitive key={name} object={l} dispose={null} />)}
-      <group ref={mark} visible={false}><GroundMark lat={look.lat} lon={look.lon} size={0.05}>{brackets.map((b, i) => <primitive key={i} object={b} />)}</GroundMark></group>
+      <group ref={mark} visible={false}><GroundMark lat={place.lat} lon={place.lon} size={0.05}>{brackets.map((b, i) => <primitive key={i} object={b} />)}</GroundMark></group>
     </>
   );
 }

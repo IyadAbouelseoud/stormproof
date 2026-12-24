@@ -1,7 +1,7 @@
 // The Earth on the control room table with the planned orbit round it. The ring can be taken in the hand and pulled;
 // the air is one soft glow whose strength at every height is the engine's density on the 2019 forecast.
 // Heights are drawn larger than life so that a few hundred kilometres can be seen and held.
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { AdditiveBlending, Color, CustomBlending, DoubleSide, Euler, MathUtils, Matrix4, OneFactor, OneMinusSrcAlphaFactor, Plane, Quaternion, RingGeometry, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, type Camera, type Group } from 'three';
 import { camera } from '../core/camera';
@@ -250,10 +250,23 @@ function Air({ type, date, hold }: { type: OrbitKind; date: ISODate; hold?: Ring
   return <mesh material={m} geometry={geo} scale={ringR(TOP)} renderOrder={3} raycast={() => null} />;
 }
 
+/** The month whose picture the globe wears: each is a big one, so only when the launch month has come to rest or is let go. */
+function useRested(month: number): number {
+  const [worn, wear] = useState(month);
+  useEffect(() => {
+    if (worn === month) return undefined;
+    const now = (): void => wear(month);
+    const wait = setTimeout(now, 400);
+    window.addEventListener('pointerup', now);
+    return () => { clearTimeout(wait); window.removeEventListener('pointerup', now); };
+  }, [month, worn]);
+  return worn;
+}
 export function TableGlobe({ target, date, type, air = true, seat = -0.165, hold, children }: { /** Which way the viewer sits, from x towards z: the target turns to them. */ seat?: number; target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; hold?: RingHold; children?: React.ReactNode }): React.JSX.Element {
+  const month = useRested(Number(date.slice(5, 7)));
   return (
     <group position={GLOBE_AT} name="table_globe">
-      <group rotation-y={Math.PI / 2 - seat}><Globe radius={R} lat={target.lat} lon={target.lon} month={Number(date.slice(5, 7))} mark /></group>
+      <group rotation-y={Math.PI / 2 - seat}><Globe radius={R} lat={target.lat} lon={target.lon} month={month} mark /></group>
       <mesh position-y={-R - LIFT / 2}><cylinderGeometry args={[0.007, 0.011, LIFT + 0.03, 16]} /><meshStandardMaterial color="#B98F4B" metalness={0.92} roughness={0.32} /></mesh>
       {air && <Air type={type} date={date} hold={hold} />}
       {children}

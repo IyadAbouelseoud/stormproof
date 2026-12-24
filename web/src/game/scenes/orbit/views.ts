@@ -31,14 +31,16 @@ export function viewFor(mode: string, beat: string | null, stopKind: string | un
 // ---- where the camera stands. 'near' in metres; 'outside' in the satellite's own axes, one unit to 637 km ----
 /** Behind her shoulder: the place she is turning to comes up over the edge of the Earth ahead. */
 export const COMING: CameraPose = { position: [0.34, 0.5, 1.36], target: [0.2, -0.1, -0.35], fov: 46, keep: 0.62, look: { yaw: 0.8, pitch: 0.4 } };
-/** Looking back north from the storm's edge: the aurora stands on the horizon behind her. */
-/** It arrives: low beside her, the light standing on the horizon. */
-export const ARRIVE: CameraPose = { position: [0.8, 0.2, -1.3], target: [-0.22, -0.06, 0], fov: 46, keep: 0.46, look: { yaw: 0.6, pitch: 0.3 } };
+/** It arrives: from behind her, the way she flies. The Earth curves across the lower half and the light stands along it. */
+export const ARRIVE: CameraPose = { position: [0.22, 0.34, 1.62], target: [0.2, -0.24, 0], fov: 50, keep: 0.5, look: { yaw: 0.6, pitch: 0.3 } };
+/** The question: the same view, a step to the side while it is thought over. */
+export const STORM: CameraPose = { position: [0.4, 0.33, 1.5], target: [0.16, -0.23, 0], fov: 50, keep: 0.5, look: { yaw: 1.2, pitch: 0.4 } };
 /** Riding it out or shutting down: close on the hull. */
-export const HIT: CameraPose = { position: [0.34, 0.24, -0.86], target: [-0.03, 0.02, 0], fov: 46, keep: 0.34, look: { yaw: 0.6, pitch: 0.3 } };
-export const STORM: CameraPose = { position: [0.72, 0.44, -1.36], target: [-0.1, 0.04, 0], fov: 46, keep: 0.6, look: { yaw: 1.2, pitch: 0.4 } };
+export const HIT: CameraPose = { position: [0.34, 0.24, 1.02], target: [0.05, -0.12, 0], fov: 50, keep: 0.4, look: { yaw: 0.6, pitch: 0.3 } };
 /** Across her path, with the Sun going down behind her and room for what she leaves. */
 export const LAST: CameraPose = { position: [-1.5, 0.34, -0.92], target: [0, 0.05, 0.36], fov: 46, keep: 0.9, look: { yaw: 0.5, pitch: 0.3 } };
+/** Closer, while the fire grows. */
+export const LAST_NEAR: CameraPose = { position: [-0.98, 0.2, -0.82], target: [0, 0.02, 0.24], fov: 46, keep: 0.62, look: { yaw: 0.4, pitch: 0.2 } };
 /** Still at work: from behind, with the next sunrise ahead of her. */
 export const REST: CameraPose = { position: [-1.5, 0.34, 0.92], target: [0, 0.05, -0.36], fov: 46, keep: 0.9, look: { yaw: 0.5, pitch: 0.3 } };
 /** The two paths running out over the edge of the Earth. */

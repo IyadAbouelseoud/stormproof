@@ -1,5 +1,5 @@
 # The bench. Owner: Hangar.
-hangar.wait.files | Opening the hangar: {n} of {of} files | نفتح الحظيرة: {n} من {of} ملفًا
+hangar.wait.files | Opening the room: {n} of {of} files | نفتح الغرفة: {n} من {of} ملفًا
 hangar.wait.light | Setting the light | نضبط الإضاءة
 hangar.panel | Work bench | طاولة العمل
 hangar.slots | The seven mounts | نقاط التثبيت السبع

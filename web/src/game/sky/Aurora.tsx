@@ -3,10 +3,10 @@
 // (NOAA SWPC's table of where it stands overhead). Folds and rays are drawn, not measured.
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Matrix3, ShaderMaterial, Vector3, type Mesh } from 'three';
+import { AdditiveBlending, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, HalfFloatType, Matrix3, Mesh, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget, type Camera, type WebGLRenderer } from 'three';
 import { useQualitySettings } from '../core/settings';
 import { useDispose } from '../places/build';
-import { EARTH_R_KM, MAG_POLE, auroraEdge, frame, type EarthView } from './Earth';
+import { EARTH_R_KM, MAG_POLE, SCREEN, auroraEdge, frame, type EarthView } from './Earth';
 import { orbitView } from './orbitView';
 import { noiseBlock } from './textures';
 
@@ -97,6 +97,40 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
   useDispose(geo);
   useDispose(mat);
   const mesh = useRef<Mesh>(null);
+  // Soft light, many sheets deep: drawn at half size into its own picture and laid over the sky.
+  const half = useMemo(() => {
+    const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
+    const scene = new Scene();
+    const sheet = new Mesh(geo, mat);
+    sheet.frustumCulled = false;
+    scene.add(sheet);
+    const lay = new ShaderMaterial({
+      depthTest: false, depthWrite: false, blending: AdditiveBlending, uniforms: { uPic: { value: target.texture } },
+      vertexShader: 'out vec2 vAt; void main() { vAt = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'uniform sampler2D uPic; in vec2 vAt; void main() { gl_FragColor = vec4(texture(uPic, vAt).rgb, 1.0); }',
+    });
+    const size = new Vector2(), clear = new Color();
+    const draw = (gl: WebGLRenderer, _: unknown, camera: Camera): void => {
+      gl.getDrawingBufferSize(size).multiplyScalar(0.5).ceil();
+      if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
+      const was = { target: gl.getRenderTarget(), alpha: gl.getClearAlpha(), shadows: gl.shadowMap.autoUpdate };
+      gl.getClearColor(clear);
+      gl.shadowMap.autoUpdate = false;
+      gl.setRenderTarget(target);
+      gl.setClearColor(0x000000, 0);
+      gl.clear();
+      const auto = gl.autoClear;
+      gl.autoClear = false;
+      gl.render(scene, camera);
+      gl.autoClear = auto;
+      gl.setClearColor(clear, was.alpha);
+      gl.shadowMap.autoUpdate = was.shadows;
+      gl.setRenderTarget(was.target);
+    };
+    return { target, lay, draw };
+  }, [geo, mat]);
+  useDispose(half.lay);
+  useDispose(half.target);
   useFrame(({ camera, clock }) => {
     if (!mesh.current) return;
     const { kp } = view.current;
@@ -120,5 +154,5 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
     u.uKp!.value = kp;
     u.uT!.value = clock.elapsedTime;
   });
-  return <mesh ref={mesh} name="aurora" geometry={geo} material={mat} frustumCulled={false} renderOrder={-90} />;
+  return <mesh ref={mesh} name="aurora" geometry={SCREEN} material={half.lay} onBeforeRender={half.draw} frustumCulled={false} renderOrder={-90} />;
 }

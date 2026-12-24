@@ -140,7 +140,7 @@ function arrive(): void {
     audio.play('ui.warn');
     audio.play('flight.breakup');
     camera.shake(0.35);
-    track.storm(look.lon);
+    track.storm(storm.kp);
     crackle(true);
     beat('alert');
     say('radio.storm', 'orbit-comms', { kp: storm.kp });

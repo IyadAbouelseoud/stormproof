@@ -1,5 +1,5 @@
 {
-  "hangar.wait.files": "Opening the hangar: {n} of {of} files",
+  "hangar.wait.files": "Opening the room: {n} of {of} files",
   "hangar.wait.light": "Setting the light",
   "hangar.panel": "Work bench",
   "hangar.slots": "The seven mounts",

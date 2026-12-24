@@ -9,6 +9,7 @@
 .sp-tele__count { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; } .sp-tele__count b { color: var(--brass-hi); font-size: calc(18px * var(--text-scale)); font-weight: 500; white-space: nowrap; } .sp-tele__count span { color: var(--bone-2); font-size: calc(13.5px * var(--text-scale)); }
 /* The radio speaks under the strip, not across it. */
 @media (min-width: 761px) { .sp-game[data-scene="orbit"] .sp-subtitles { inset-block-start: 148px; } }
+@media (max-width: 760px) { .sp-game[data-scene='orbit']:not(:has(.has-card)):not(:has(.sp-finder)) .sp-subtitles { inset-block-start: 62%; } }
 /* Words that ask nothing yet: no plate, only shade enough to read them by. */
 .sp-orbit .sp-spoken.sp-panel--glass { border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; background: none; position: relative; isolation: isolate; padding: 0; text-shadow: 0 1px 3px #000; }
 .sp-spoken.sp-panel--glass::before { content: ''; position: absolute; z-index: -1; inset: -30px -40px -20px -46px; background: rgb(5 7 10 / .82); filter: blur(20px); }

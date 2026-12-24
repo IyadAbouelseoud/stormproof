@@ -15,7 +15,7 @@ export const SUN_E = 5.2;
 
 export interface EarthDetail { cloudSteps: number; airSteps: number; fine: boolean }
 export const EARTH_DETAIL = {
-  high: { cloudSteps: 7, airSteps: 14, fine: true },
+  high: { cloudSteps: 6, airSteps: 11, fine: true },
   medium: { cloudSteps: 3, airSteps: 9, fine: true },
   low: { cloudSteps: 1, airSteps: 7, fine: false },
 } satisfies Record<string, EarthDetail>;
@@ -131,10 +131,12 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
 
         // ---- the air in front ----
         vec3 Sc, Tc;
+        // Deep in the night no Sun reaches this air: it only takes light away, and that needs few steps.
+        bool deep = dot(normalize(pNear), s) < (hit ? -0.36 : -0.45);
         if (hit) {
           float tg = ground.x;
           float mid = solid > 0.001 ? min(tc, tg) : tg - (tg - t0) * 0.06;
-          const int N1 = (AIR_STEPS + 1) / 2 + 1; const int N2 = 3;
+          int N1 = deep ? 3 : (AIR_STEPS + 1) / 2 + 1; int N2 = deep ? 1 : 3;
           for (int i = 0; i < N1; i++) { float x = 1.0 - (float(i) + jit) / float(N1); airStep(b, mid - (mid - t0) * x * x, (mid - t0) * 2.0 * x / float(N1) * RE, d, pr, pm, S, T); }
           Sc = S; Tc = T;
           for (int i = 0; i < N2; i++) airStep(b, mix(mid, tg, (float(i) + 0.5) / float(N2)), (tg - mid) / float(N2) * RE, d, pr, pm, S, T);
@@ -142,12 +144,13 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float L = max(1e-4, air.y - near), L0 = near - t0;
           Sc = S; Tc = T;
           bool past = false;
-          for (int i = 0; i < AIR_STEPS; i++) {
-            float x = (float(i) + jit) / float(AIR_STEPS) * 2.0 - 1.0;
+          int N = deep ? 6 : AIR_STEPS;
+          for (int i = 0; i < N; i++) {
+            float x = (float(i) + jit) / float(N) * 2.0 - 1.0;
             float a = 0.25 + 0.75 * abs(x);
             float len = x < 0.0 ? L0 : L;
             if (!past && x > 0.0) { Sc = S; Tc = T; past = true; }
-            airStep(b, near + len * x * a, len * (0.25 + 1.5 * abs(x)) * 2.0 / float(AIR_STEPS) * RE, d, pr, pm, S, T);
+            airStep(b, near + len * x * a, len * (0.25 + 1.5 * abs(x)) * 2.0 / float(N) * RE, d, pr, pm, S, T);
           }
         }
 
