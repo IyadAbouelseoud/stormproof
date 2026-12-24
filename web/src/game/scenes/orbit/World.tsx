@@ -157,7 +157,7 @@ export function World(): React.JSX.Element | null {
 
   // ---- views: what the camera does when the moment changes ----
   const shot = want !== 'near' ? want : mode === 'ending' || mode === 'over' ? 'last' : beat === 'coming' ? 'coming' : stop?.kind === 'storm' && at ? 'storm' : 'near';
-  const wide = beat === 'rain' ? 430 : flood ? 150 : 51;
+  const wide = beat === 'rain' ? 430 : flood && !radar ? 150 : 51;
   useEffect(() => {
     if (from !== 'outside' || want === 'outside') return undefined;
     let on = true;
@@ -279,7 +279,7 @@ export function World(): React.JSX.Element | null {
         h.traverse((x) => { const c = ((x as Mesh).material as ShaderMaterial | undefined)?.uniforms?.uColor?.value as Color | undefined; if (c?.isColor) list.add(c); });
         pale.current = { of: t, list: [...list] };
       }
-      const faint = out ? 0.8 : 0.07 + 0.45 * orbitView.lit;
+      const faint = out ? 0.8 : 0.045 + 0.475 * orbitView.lit;
       for (const c of pale.current.list) c.set('#93a6ff').multiplyScalar(faint);
       L.nearPlan.material.opacity = 0.14 + 0.26 * orbitView.lit;
       h.visible = seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
@@ -353,7 +353,7 @@ export function World(): React.JSX.Element | null {
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={9} distance={12} gain={last} />
-        <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={7} distance={12} gain={rest} />
+        <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={9} distance={7} gain={flame} />
         <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={2.6} distance={9} gain={green} />
       </group>

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { easeAt, flightClock, resetClock, tickClock, useClock } from '../src/game/core/clock';
 import { crew, useCrew } from '../src/game/core/crew';
+import { orderPicture } from '../src/game/core/dressing';
 import { commitLaunch, lastDay, openCode, setPhase, startMission, useGame } from '../src/game/core/mission';
 import { useGameSettings } from '../src/game/core/settings';
 import { skyAt } from '../src/game/core/sky';
@@ -204,6 +205,16 @@ describe('the vote', () => {
       expect(useGame.getState().votes[at.stop!.id]).toEqual(votes);
     }
     off();
+  });
+});
+
+describe('the ground in the frame', () => {
+  it('is a dated NASA picture from before the day, of the one place she looks at', () => {
+    for (const [id, days] of [['angola', ['2023-05-17', '2023-11-23', '2024-06-14', '2025-07-01']], ['jeddah-flood', ['2021-11-04', '2022-11-24', '2024-05-10']]] as const) {
+      const seen = days.map((d) => orderPicture(id, d)!);
+      seen.forEach((p, i) => { expect(p.date <= days[i]!).toBe(true); expect(p.bbox).toEqual(seen[0]!.bbox); });
+      if (id === 'angola') expect(new Set(seen.map((p) => p.src)).size).toBeGreaterThan(1);
+    }
   });
 });
 

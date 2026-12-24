@@ -46,8 +46,17 @@ export function dressingOf(scenarioId: string): Dressing {
 
 /** The real picture of the target nearest a date in the year's turn. It has its own date: always show it. */
 export const pictureFor = (scenarioId: string, date: string): TargetPicture | null => targetInSeason(scenarioId, date);
-/** The same for a photo order in flight: always the one place the camera looks at, so that its seasons can be compared. */
-export const orderPicture = (scenarioId: string, date: string): TargetPicture | null => targetInSeason(scenarioId, date, (TABLE[scenarioId] ?? TABLE.angola!).frame);
+const yearDay = (iso: string): number => (Date.parse(iso) - Date.parse(`${iso.slice(0, 4)}-01-01`)) / 86_400_000;
+/**
+ * The same for a photo order in flight: always the one place the camera looks at, so that its seasons can be compared,
+ * and from before that day, because nobody up there has seen a later one. Without an earlier one, the nearest season.
+ */
+export function orderPicture(scenarioId: string, date: string): TargetPicture | null {
+  const { frame } = TABLE[scenarioId] ?? TABLE.angola!;
+  const off = (p: TargetPicture): number => { const d = Math.abs(yearDay(p.date) - yearDay(date)); return Math.min(d, 365 - d); };
+  const past = (SKY.target[scenarioId] ?? []).filter((p) => p.kind === 'optical' && p.place === frame && p.date <= date);
+  return past.sort((a, b) => off(a) - off(b))[0] ?? targetInSeason(scenarioId, date, frame);
+}
 /** Pictures of the event's own days: the wide flood frames, and the rain of the day itself. */
 export const floodPicture = (scenarioId: string, date: string): TargetPicture | null => (SKY.target[scenarioId] ?? []).find((p) => p.kind === 'optical' && p.place === 'flood' && p.date === date) ?? null;
 export const rainOn = (scenarioId: string, date: string): TargetPicture | null => { const day = rainFrames(scenarioId).filter((p) => p.date === date); return day[Math.floor(day.length / 2)] ?? null; };
