@@ -46,6 +46,8 @@ export const useOps = create<OpsState>(() => ({ mode: 'ready', stop: null, beat:
 export const FALL_SECONDS = 21;
 /** A satellite still at work when the record ends gets a held shot too. */
 export const REST_SECONDS = 9;
+/** Nothing moves and nothing is heard for this long before a word is said about it. */
+export const HUSH_SECONDS = 3.4;
 /** Seconds of each beat. The first pass of a flight takes its time; later ones are quick. */
 export const BEATS = { coming: 2.7, comingFirst: 5, framing: 9, centreAt: 3.4, shutter: 1.7, alert: 3.6, through: 3.6 } as const;
 /** Seconds into the present beat. Read every frame, so it is not in the store. */
@@ -125,7 +127,7 @@ function arrive(): void {
   if (stop.kind === 'end') {
     audio.music('end');
     lookAway();
-    track.sunrise(fell() ? 1.35 : 1.42);
+    track.sunrise(fell() ? 1.86 : 1.42);
     useOps.setState({ mode: 'ending', fall: 0 });
     if (fell()) { say('radio.falling', 'power-spacecraft'); audio.play('flight.fall'); }
     else say('radio.record_ends', 'science');
@@ -271,13 +273,13 @@ export function stepOps(dt: number): number {
   }
   if (s.mode !== 'ending') return s.mode === 'over' && fell() ? 1 : 0;
   const long = fell() ? FALL_SECONDS : REST_SECONDS;
-  const fall = Math.min(long, s.fall + dt * (reducedMotion() ? 2 : 1));
-  const k = fall / long;
+  const fall = Math.min(long + HUSH_SECONDS, s.fall + dt * (reducedMotion() ? 2 : 1));
+  const k = Math.min(1, fall / long);
   if (fell()) flightClock.seek(lastDay() - 2 * (1 - Math.min(1, k * 1.15)));
   // The link is cut in the middle of a word; from there on there is nothing to hear.
   if (fell() && s.fall < 0.8 * long && fall >= 0.8 * long) hushPlace(audio);
   useOps.setState({ fall });
-  if (k >= 1) finish();
+  if (fall >= long + HUSH_SECONDS) finish();
   return fell() ? k : 0;
 }
 export const faster = (by: 1 | -1): void => {

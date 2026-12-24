@@ -43,7 +43,7 @@ strip.on-board | On board | على متن القمر
 strip.home | Home | وصل
 strip.lost | Lost in a storm | فُقد في عاصفة
 strip.missed | Missed | فات
-strip.never | Not reached | لم نصل إليه
+strip.never | Not taken | لم يُلتقط
 strip.taken | Strip {n} of {of} is on board | الشريط {n} من {of} على متن القمر
 strip.choose | Hold or send? | انتظار أم إرسال؟
 strip.send | Send now | أرسل الآن

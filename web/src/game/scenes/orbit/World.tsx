@@ -6,6 +6,7 @@ import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BoxGeometry, Color, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three';
 import { useMission } from '../../../store';
 import { camera, damp } from '../../core/camera';
+import { RoomLamp } from '../../core/RoomLamps';
 import { flightClock, useClock } from '../../core/clock';
 import type { CameraPose } from '../../core/contracts';
 import { dressingOf, floodPicture, orderPicture, rainOfDay } from '../../core/dressing';
@@ -73,12 +74,15 @@ function wakeMaterial(): ShaderMaterial {
       float h( vec2 p ){ return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5 ); }
       float n( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h( i ), h( i + vec2( 1, 0 ) ), f.x ), mix( h( i + vec2( 0, 1 ) ), h( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       void main(){ float back = clamp( vP.z * 0.5 + 0.5, 0.0, 1.0 ); float a = atan( vP.y, vP.x );
-        float streak = n( vec2( a * 5.0, vP.z * 1.6 - uT * 7.0 ) ) * 0.65 + n( vec2( a * 13.0, vP.z * 4.0 - uT * 15.0 ) ) * 0.35;
-        float rim = 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) );
-        float front = smoothstep( 0.24, 0.0, back );
-        float body = pow( rim, 1.5 ) * ( front * 1.3 + ( 1.0 - back ) * streak * 1.5 );
-        vec3 c = mix( vec3( 1.0, 0.24, 0.05 ), vec3( 1.0, 0.72, 0.4 ), clamp( front + streak * 0.3, 0.0, 1.0 ) );
-        gl_FragColor = vec4( c * body * uHot * 2.4, 1.0 ); }`,
+        float streak = n( vec2( a * 4.0, vP.z * 1.3 - uT * 6.0 ) ) * 0.55 + n( vec2( a * 15.0, vP.z * 3.4 - uT * 14.0 ) ) * 0.45;
+        streak = smoothstep( 0.3, 0.95, streak );
+        float face = abs( dot( normalize( vN ), normalize( vV ) ) ); // soft at the edge: hot air has no skin
+        float soft = smoothstep( 0.0, 0.85, face );
+        float cap = exp( - back * 13.0 ) * smoothstep( 0.0, 0.5, face );
+        float tail = pow( 1.0 - back, 2.2 ) * ( 0.10 + streak ) * soft * smoothstep( 0.0, 0.12, back );
+        vec3 c = mix( vec3( 1.0, 0.20, 0.035 ), vec3( 1.0, 0.66, 0.34 ), clamp( cap * 1.6 + tail * 0.5, 0.0, 1.0 ) );
+        float body = cap * 0.55 + tail * 0.62;
+        gl_FragColor = vec4( c * body * uHot * 1.5, 1.0 ); }`,
   });
 }
 
@@ -97,6 +101,10 @@ export function World(): React.JSX.Element | null {
   const wings = useRef<{ o: Object3D; x: number; y: number; z: number }[]>([]);
   const heat = useRef(0);
   const kpNow = useRef(0);
+  /** Starlight in the Earth's shadow, and the aurora's own light from below. */
+  const night = useRef(0);
+  const green = useRef(0);
+  const pale = useRef<{ of: number; list: Color[] }>({ of: -1, list: [] });
   const outK = useRef(0);
   const restSince = useRef(0);
   const [glow, setGlow] = useState(0);
@@ -108,8 +116,7 @@ export function World(): React.JSX.Element | null {
     const along = new Float32Array(81 * 3);
     for (let i = 0; i <= 80; i++) { const z = (i - 40) * 1.4; along[i * 3 + 1] = -z * z * 0.0016; along[i * 3 + 2] = z; }
     return {
-      nearOurs: new PathLine(along, { color: '#ece5d8', width: 1.4, opacity: 0.3 }),
-      nearPlan: new PathLine(along, { color: '#93a6ff', width: 2.2, opacity: 0.75, gain: 1.5 }),
+      nearPlan: new PathLine(along, { color: '#93a6ff', width: 1.6, opacity: 0.4, gain: 1.4 }),
       ours: new PathLine(ringPoints(), { color: '#f3ead9', width: 2.4, opacity: 0.95, gain: 1.7 }),
       plan: new PathLine(ringPoints(), { color: '#93a6ff', width: 2.6, opacity: 0.95, gain: 1.6 }),
       gap: new PathLine([0, 0, 0, 0, 1, 0], { color: '#93a6ff', width: 1.6, opacity: 0.9, gain: 1.4, dash: [0.03, 0.02] }),
@@ -142,7 +149,7 @@ export function World(): React.JSX.Element | null {
 
   // ---- views: what the camera does when the moment changes ----
   const shot = want !== 'near' ? want : mode === 'ending' || mode === 'over' ? 'last' : beat === 'coming' ? 'coming' : stop?.kind === 'storm' && at ? 'storm' : 'near';
-  const wide = beat === 'rain' ? 430 : flood ? 112 : 27;
+  const wide = beat === 'rain' ? 430 : flood ? 150 : 51;
   useEffect(() => {
     if (from !== 'outside' || want === 'outside') return undefined;
     let on = true;
@@ -203,9 +210,11 @@ export function World(): React.JSX.Element | null {
     const kpStorm = s.stop?.kind === 'storm' && s.mode !== 'flying' ? storms?.find((x) => x.id === s.stop!.id)?.kp : s.passing?.storm?.kp;
     kpNow.current = damp(kpNow.current, kpStorm ?? Math.min(now.kp ?? 0, 5), kpStorm ? 1.4 : 0.8, dt);
     v.kp = kpNow.current;
+    night.current = orbitView.from === 'outside' ? 0 : 1 - orbitView.lit;
+    green.current = orbitView.from === 'outside' || v.sun.y > 0 ? 0 : MathUtils.smoothstep(v.kp, 6, 9);
 
     // ---- her own movements ----
-    heat.current = MathUtils.smoothstep(k, 0.22, 0.72);
+    heat.current = MathUtils.smoothstep(k, 0.22, 0.8) * 0.62;
     if (Math.abs(glow - heat.current) > 0.03) setGlow(heat.current);
     if (k > 0.3 && k < 0.95) camera.shake(dt * 1.25 * k);
     const t = clock.elapsedTime;
@@ -236,8 +245,8 @@ export function World(): React.JSX.Element | null {
       wake.uniforms.uT!.value = t;
       wake.uniforms.uHot!.value = hot;
       wakeMesh.current.visible = hot > 0.004;
-      wakeMesh.current.scale.set(0.36, 0.34, 0.9 + hot * 1.3);
-      wakeMesh.current.position.set(0, 0, 0.62 + hot * 1.15);
+      wakeMesh.current.scale.set(0.4, 0.34, 1.0 + hot * 2.4);
+      wakeMesh.current.position.set(0, 0, 0.72 + hot * 2.2);
     }
 
     // ---- the forecast's satellite and the two paths ----
@@ -245,11 +254,19 @@ export function World(): React.JSX.Element | null {
     const seen = gap !== null && from !== 'down';
     const h = ghost.current;
     const L = lines;
-    L.nearOurs.visible = !out && from === 'near' && k < 0.02 && s.mode !== 'ready';
     L.nearPlan.visible = !out && seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
     L.ours.visible = out;
     L.plan.visible = L.gap.visible = out && seen;
     if (h) {
+      // The pale one is a drawing, not a lamp: fainter where there is less light to see it by.
+      if (pale.current.of !== h.children.length || !pale.current.list.length) {
+        const list = new Set<Color>();
+        h.traverse((x) => { const c = ((x as Mesh).material as ShaderMaterial | undefined)?.uniforms?.uColor?.value as Color | undefined; if (c?.isColor) list.add(c); });
+        pale.current = { of: h.children.length, list: [...list] };
+      }
+      const faint = out ? 0.8 : 0.2 + 0.32 * orbitView.lit;
+      for (const c of pale.current.list) c.set('#93a6ff').multiplyScalar(faint);
+      L.nearPlan.material.opacity = 0.14 + 0.26 * orbitView.lit;
       h.visible = seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
       if (gap !== null) {
         if (out) {
@@ -264,7 +281,7 @@ export function World(): React.JSX.Element | null {
           L.plan.scale.setScalar(OUT_R * (1 + (now.altitudeKm + km) / EARTH_R_KM));
         } else {
           const y = gapNear(gap), far = Math.abs(y);
-          h.position.set(damp(h.position.x > 5 ? 0 : h.position.x, -0.16 - far * 0.5, 2, dt), damp(Math.abs(h.position.y) > 5 ? 0 : h.position.y, y + Math.sign(y) * 0.12, 2, dt), damp(h.position.z > 9 ? 0.6 : h.position.z, 0.5 + far * 1.5, 2, dt));
+          h.position.set(damp(Math.abs(h.position.x) > 6 ? -1.1 : h.position.x, -1.1 - far * 0.3, 2, dt), damp(Math.abs(h.position.y) > 5 ? 0 : h.position.y, y + Math.sign(y) * 0.1, 2, dt), damp(Math.abs(h.position.z) > 9 ? 2.1 : h.position.z, 2.1 + far * 1.1, 2, dt));
           h.quaternion.identity();
           h.scale.setScalar(1);
           L.nearPlan.position.set(h.position.x, h.position.y, 0);
@@ -278,7 +295,7 @@ export function World(): React.JSX.Element | null {
       label.style.opacity = on ? '1' : '0';
       if (on && h) {
         tmp.copy(h.position).lerp(frame.p, 0.5).project(cam as PerspectiveCamera);
-        label.style.transform = `translate(${((tmp.x + 1) / 2) * size.width + 22}px, ${((1 - tmp.y) / 2) * size.height - 14}px)`;
+        label.style.transform = `translate(${((tmp.x + 1) / 2) * size.width + 40}px, ${((1 - tmp.y) / 2) * size.height - 14}px)`;
       }
     }
     if (mark.current) mark.current.visible = s.beat === 'coming' || out;
@@ -309,12 +326,14 @@ export function World(): React.JSX.Element | null {
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={image} from={from} />
       <group ref={ship}>
         <group ref={shipTurn}>
-          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.85 ? 'off' : glow > 0.55 || asleep ? 'safe' : 'on'} heat={glow}
+          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.55 ? 'off' : glow > 0.32 || asleep ? 'safe' : 'on'} heat={glow}
             onNodes={(n) => { wings.current = ['wing_px', 'wing_nx'].map((w) => n.get(w)).filter((x): x is Object3D => Boolean(x)).map((x) => ({ o: x, x: x.position.x, y: x.position.y, z: x.position.z })); }} />
         </group>
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
+        <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
+        <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={2.6} distance={9} gain={green} />
       </group>
-      <group ref={ghost} position={[-0.2, 0.1, 0.5]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
+      <group ref={ghost} position={[-1.1, 0.1, 2.1]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
       {Object.entries(lines).map(([name, l]) => <primitive key={name} object={l} dispose={null} />)}
       <group ref={mark} visible={false}><GroundMark lat={look.lat} lon={look.lon} size={0.05}>{brackets.map((b, i) => <primitive key={i} object={b} />)}</GroundMark></group>
     </>

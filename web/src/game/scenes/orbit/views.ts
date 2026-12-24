@@ -39,9 +39,9 @@ export const OUTSIDE: CameraPose = { position: [2.5, 0.72, -2.1], target: [0, 0.
 /** How big she is drawn from outside, as metres to units: first as big as from near, so the cut is not seen. */
 export const SHIP_OUT = { start: 0.12, end: 0.36 };
 export const LEAVE: CameraPose = { ...ORBIT_POSE, position: ORBIT_POSE.position.map((x) => x * SHIP_OUT.start) as [number, number, number], target: ORBIT_POSE.target.map((x) => x * SHIP_OUT.start) as [number, number, number], keep: 0.5 * SHIP_OUT.start };
-/** Through the camera: a lens long enough to see `km` of ground from this height. */
+/** Through the camera: a lens long enough to see `km` of ground from this height, with north at the top on a southbound pass. */
 export function lens(km: number, altitudeKm: number): CameraPose {
   const half = km / 2 / Math.max(120, altitudeKm);
-  return { position: [0, -0.6, 0], target: [0, -400, -0.4], fov: (2 * Math.atan(half) * 180) / Math.PI, keep: half * 400 * 0.86, look: { yaw: 0, pitch: 0 } };
+  return { position: [0, -0.6, 0], target: [0, -400, 0.4], fov: (2 * Math.atan(half) * 180) / Math.PI, keep: half * 400 * 0.86, look: { yaw: 0, pitch: 0 } };
 }
 export const ORBIT = ORBIT_POSE;

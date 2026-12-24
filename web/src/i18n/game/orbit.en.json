@@ -44,7 +44,7 @@
   "strip.home": "Home",
   "strip.lost": "Lost in a storm",
   "strip.missed": "Missed",
-  "strip.never": "Not reached",
+  "strip.never": "Not taken",
   "strip.taken": "Strip {n} of {of} is on board",
   "strip.choose": "Hold or send?",
   "strip.send": "Send now",

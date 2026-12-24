@@ -335,6 +335,7 @@ export function Hud(): React.JSX.Element | null {
   const flight = useMission((s) => s.flight);
   const { mode, stop, beat } = useOps();
   const calm = useReducedMotion();
+  const lost = useOps((s) => s.mode === 'ending' && s.fall > 0.8 * FALL_SECONDS) && Boolean(flight) && fell();
   const travelling = useDirector((s) => s.travelling);
   const asks = beat === 'ask' || beat === 'told' || beat === 'rain';
   const kind = mode === 'ready' ? 'ready' : mode === 'over' ? 'over' : (mode === 'stopped' || mode === 'answer') && stop && asks ? stop.kind : null;
@@ -343,7 +344,7 @@ export function Hud(): React.JSX.Element | null {
   const card = kind === 'ready' ? <ReadyCard /> : kind === 'over' ? <EndCard /> : kind === 'storm' ? <StormCard /> : kind === 'strip' ? <StripCard /> : kind ? <FloodCard /> : null;
   const finder = beat === 'coming' || beat === 'framing' || beat === 'shutter';
   return (
-    <HudLayer className={`sp-orbit${card ? ' has-card' : ''}${finder && beat !== 'coming' ? ' is-framing' : ''}${mode === 'ending' ? ' is-ending' : ''}`}>
+    <HudLayer className={`sp-orbit${card ? ' has-card' : ''}${finder && beat !== 'coming' ? ' is-framing' : ''}${mode === 'ending' ? ' is-ending' : ''}${lost ? ' is-lost' : ''}`}>
       <Telemetry />
       <Side />
       <PassingNote />

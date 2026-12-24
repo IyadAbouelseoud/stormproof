@@ -44,7 +44,7 @@
   "strip.home": "وصل",
   "strip.lost": "فُقد في عاصفة",
   "strip.missed": "فات",
-  "strip.never": "لم نصل إليه",
+  "strip.never": "لم يُلتقط",
   "strip.taken": "الشريط {n} من {of} على متن القمر",
   "strip.choose": "انتظار أم إرسال؟",
   "strip.send": "أرسل الآن",

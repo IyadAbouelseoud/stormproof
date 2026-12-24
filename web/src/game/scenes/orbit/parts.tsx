@@ -26,7 +26,9 @@ export function Photo({ order, day, size = 'm', fresh }: { order: Order; day: nu
   return (
     <ul className={`sp-trip sp-trip--${size}`} data-count={order.strips.length}>
       {order.strips.map((s, i) => {
-        const now = stripShown(s, day, o, st);
+        const shown = stripShown(s, day, o, st);
+        // Once anything of an order has gone down, the order is closed: what is missing stays missing.
+        const now = shown === 'due' && order.strips.some((x) => x.homeDay !== null && x.homeDay <= day) ? 'never' : shown;
         const there = now === 'on-board' || now === 'home';
         return (
           <li key={s.id} data-state={now} data-fresh={fresh === s.id || undefined}>
@@ -142,7 +144,7 @@ export function Finder(): React.JSX.Element | null {
   const radar = camera === 'camera-radar' || (!found && o && useMission.getState().flight!.truth.eventReplay?.looks.some((l) => l.camera === 'radar'));
   const what = found ? t('finder.strip', { order: num(found.order.n), n: num(found.strip.n), of: num(found.order.strips.length) }) : t('finder.flood');
   return (
-    <div className="sp-finder" data-beat={beat} data-radar={radar || undefined} style={{ '--read': `${BEATS.shutter}s` } as React.CSSProperties} data-testid="finder">
+    <div className="sp-finder" data-beat={beat} data-radar={radar || undefined} style={{ '--read': `${BEATS.shutter}s`, '--of': found?.order.strips.length ?? 1, '--n': (found?.strip.n ?? 1) - 1 } as React.CSSProperties} data-testid="finder">
       {beat !== 'coming' && (
         <div className="sp-finder__glass" aria-hidden="true">
           <i /><i /><i /><i />

@@ -24,7 +24,8 @@ class Track {
   private set(g: Goal | null): void { this.goal = g; this.grip = 0; orbitView.free(); }
   pass(lat: number, lon: number, night: boolean): void { this.set(trackOver(lat, lon, night ? Math.PI : 0.5)); this.offset = -0.4; }
   above(lat: number, lon: number): void { this.set(trackOver(lat, lon, 0.5)); this.offset = 0; }
-  storm(lon: number): void { this.set(trackOver(43, lon, Math.PI * 0.94)); this.offset = 0; }
+  /** Over the edge of the night: the Sun still grazes her from ahead, the ground is dark, the aurora stands to the north. */
+  storm(lon: number): void { this.set(trackOver(43, lon, 1.95)); this.offset = 0; }
   sunrise(angle: number): void { this.set(null); this.noon = angle; }
   free(): void { this.goal = null; this.noon = null; }
   get following(): boolean { return this.goal !== null; }
