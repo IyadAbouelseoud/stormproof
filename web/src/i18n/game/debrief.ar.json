@@ -1,6 +1,6 @@
 {
-  "debrief.line_fell": "الموعود {plan:day}، والفعلي {days}.",
-  "debrief.line_alive": "الموعود {plan:day}. مضى {days} وما زال في المدار.",
+  "debrief.line_fell": "الفعلي {days:day}.",
+  "debrief.line_alive": "مضى {days:day} وما زال في المدار.",
   "debrief.challenge_won": "تحقق التحدي",
   "debrief.challenge_lost": "لم يتحقق التحدي",
   "debrief.why": "الأسباب",
@@ -125,5 +125,6 @@
   "knows.longest": "أطول رحلة: {days:day}، من ارتفاع {km} كم، أُطلقت في {month}.",
   "knows.height": "ارتفاع {a} كم أعطى {x:day}، و{b} كم أعطى {y:day}.",
   "knows.sun": "أشد شمس واجهناها كانت في {month}: بلغ متوسط القياس الراديوي F10.7 نحو {f107}.",
-  "cadet.knows.sun": "أشد شمس واجهناها كانت في {month}."
+  "cadet.knows.sun": "أشد شمس واجهناها كانت في {month}.",
+  "debrief.line_plan": "الموعود {plan:day}."
 }

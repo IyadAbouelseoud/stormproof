@@ -11,6 +11,7 @@ import { floodPicture } from '../../core/dressing';
 import { challengeResult, flyAgain, lastDay, slipMonths, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, Dock, HeightChart, HudLayer, Icon, StationGlyph, Tag } from '../../hud';
+import { hush } from '../../hud/kit';
 import { BoardFoot, Sheet, useRoom } from '../../hud/paper';
 import { loadControlRoom, ROOM } from '../../places/ControlRoom';
 import { L } from '../archive/wall';
@@ -108,7 +109,7 @@ function FlightSheet(): React.JSX.Element {
   return (
     <Sheet id="flight" layout={L} className="sp-flightcard">
       <p className="sp-engraved">{t(`mission.${flight.design.scenarioId}.short`)} · {tx.month(r.timeline[0]!.date.slice(0, 7))}</p>
-      <h2>{t(fell ? 'debrief.line_fell' : 'debrief.line_alive', { plan: num(p.planLifetimeDays), days: num(fell ? p.truthLifetimeDays : end) })}</h2>
+      <h2>{t('debrief.line_plan', { plan: num(p.planLifetimeDays) })} <span>{t(fell ? 'debrief.line_fell' : 'debrief.line_alive', { days: num(fell ? p.truthLifetimeDays : end) })}</span></h2>
       <HeightChart truth={r} plan={flight.plan} day={end} marks={marks} />
       <div className="sp-flightcard__tally">
         <p><b className="sp-num">{num(o?.totals.stars ?? 0)}<small>/{num(o?.totals.maxStars ?? 0)}</small></b>{t('tally.stars')}</p>
@@ -308,7 +309,7 @@ function Hud(): React.JSX.Element | null {
   const travelling = useDirector((s) => s.travelling);
   const advice = useDebrief((s) => s.advice);
   useRoom();
-  useLayoutEffect(() => { openDebrief(); return openDebrief; }, []);
+  useLayoutEffect(() => { hush(); openDebrief(); return openDebrief; }, []);
   // Flying the alternatives takes the engine a moment: one at a time, while the flight is told.
   useEffect(() => (flight && !travelling ? advise(flight.design, flight.truth, (a) => useDebrief.setState({ advice: a })) : undefined), [flight, travelling]);
   const hasAdvice = Boolean(advice);

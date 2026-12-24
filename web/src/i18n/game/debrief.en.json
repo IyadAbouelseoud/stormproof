@@ -1,6 +1,6 @@
 {
-  "debrief.line_fell": "Promised {plan:day}. Flew {days}.",
-  "debrief.line_alive": "Promised {plan:day}. {days} so far, and still up.",
+  "debrief.line_fell": "Flew {days:day}.",
+  "debrief.line_alive": "{days} so far, and still up.",
   "debrief.challenge_won": "Challenge met",
   "debrief.challenge_lost": "Challenge not met",
   "debrief.why": "Why",
@@ -125,5 +125,6 @@
   "knows.longest": "Longest so far: {days:day}, from {km} km, launched {month}.",
   "knows.height": "{a} km gave {x:day}. {b} km gave {y:day}.",
   "knows.sun": "The strongest Sun we met was in {month}: the radio reading F10.7 averaged {f107}.",
-  "cadet.knows.sun": "The strongest Sun we met was in {month}."
+  "cadet.knows.sun": "The strongest Sun we met was in {month}.",
+  "debrief.line_plan": "Promised {plan:day}."
 }

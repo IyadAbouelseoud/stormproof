@@ -1,6 +1,6 @@
 # Debrief and black box. Owner: Story (debrief).
-debrief.line_fell | Promised {plan:day}. Flew {days}. | الموعود {plan:day}، والفعلي {days}.
-debrief.line_alive | Promised {plan:day}. {days} so far, and still up. | الموعود {plan:day}. مضى {days} وما زال في المدار.
+debrief.line_fell | Flew {days:day}. | الفعلي {days:day}.
+debrief.line_alive | {days} so far, and still up. | مضى {days:day} وما زال في المدار.
 debrief.challenge_won | Challenge met | تحقق التحدي
 debrief.challenge_lost | Challenge not met | لم يتحقق التحدي
 debrief.why | Why | الأسباب
@@ -126,3 +126,4 @@ knows.longest | Longest so far: {days:day}, from {km} km, launched {month}. | أ
 knows.height | {a} km gave {x:day}. {b} km gave {y:day}. | ارتفاع {a} كم أعطى {x:day}، و{b} كم أعطى {y:day}.
 knows.sun | The strongest Sun we met was in {month}: the radio reading F10.7 averaged {f107}. | أشد شمس واجهناها كانت في {month}: بلغ متوسط القياس الراديوي F10.7 نحو {f107}.
 cadet.knows.sun | The strongest Sun we met was in {month}. | أشد شمس واجهناها كانت في {month}.
+debrief.line_plan | Promised {plan:day}. | الموعود {plan:day}.

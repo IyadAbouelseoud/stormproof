@@ -107,6 +107,8 @@ export interface PaperProps {
   /** Lies on top of its neighbours. */
   over?: number;
   photo?: string | null;
+  /** Trim the photograph top and bottom until it is at least this wide for its height. It is never stretched. */
+  trim?: number;
   /** An embroidered patch sewn on: the centre and size in layout pixels, the start side counted from the reading edge. */
   patch?: { src: string; x: number; y: number; size: number };
   tint?: 'paper' | 'blue';
@@ -120,7 +122,7 @@ export interface PaperProps {
   onClick?: () => void;
 }
 const blue = new MeshStandardMaterial({ color: '#A9B6DC', roughness: 0.9, side: DoubleSide });
-export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick }: PaperProps): React.JSX.Element {
+export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, trim, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick }: PaperProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const inner = useRef<Group>(null);
   const sheet = useRef<Mesh>(null);
@@ -139,7 +141,7 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
   const state = useRef({ x: at[0], y: at[1], w, h: px, z: after === undefined ? 0 : 0.35, wait: after ?? 0, fall: 0, gone: away });
   useEffect(() => {
     const image = tex?.image as { width: number; height: number } | undefined;
-    if (image?.width) usePapers.setState((s) => ({ aspect: { ...s.aspect, [id]: image.width / image.height } }));
+    if (image?.width) usePapers.setState((s) => ({ aspect: { ...s.aspect, [id]: Math.max(trim ?? 0, image.width / image.height) } }));
   }, [tex, id]);
   const aspect = usePapers((s) => s.aspect[id]) ?? 1;
   useEffect(() => {
@@ -184,6 +186,8 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
   });
   const pw = layout - 2 * BORDER;
   const ph = pw / aspect;
+  const shot = tex?.image as { width: number; height: number } | undefined;
+  const kept = shot?.width ? Math.min(1, shot.width / shot.height / aspect) : 1;
   return (
     <group
       ref={group} position={[at[0], at[1], PAPER_Z + over]} rotation-z={turn} name={`paper_${id}`} visible={!away}
@@ -193,7 +197,7 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
       <mesh ref={sheet} geometry={geometry} material={tint === 'blue' ? blue : sharedMaterial('paper')} receiveShadow />
       {/* in layout pixels */}
       <group ref={inner} scale={[w / layout, w / layout, 1]}>
-        {photo !== undefined && <mesh ref={picture} position={[0, -BORDER - ph / 2, 0.0022]}><planeGeometry args={[pw, ph]} />{print ? <primitive object={print} attach="material" /> : <meshStandardMaterial color="#5b5a55" roughness={0.6} />}</mesh>}
+        {photo !== undefined && <mesh ref={picture} position={[0, -BORDER - ph / 2, 0.0022]}><planeGeometry args={[pw, ph]} ref={(g) => { if (!g) return; const uv = g.attributes.uv!; for (let i = 0; i < 4; i++) uv.setY(i, 0.5 + (i < 2 ? 0.5 : -0.5) * kept); uv.needsUpdate = true; }} />{print ? <primitive object={print} attach="material" /> : <meshStandardMaterial color="#5b5a55" roughness={0.6} />}</mesh>}
         {patch && badge && (
           <group position={[(document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar' ? -1 : 1) * (patch.x - layout / 2), -patch.y, 0.0042]}>
             <mesh geometry={DISC} position={[1, -2.5, -0.0014]} scale={patch.size * 1.05}><meshBasicMaterial color="#1a1208" transparent opacity={0.5} depthWrite={false} /></mesh>
