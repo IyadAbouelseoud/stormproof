@@ -2492,8 +2492,8 @@
           5.2444
         ]
       },
-      "bytes": 1063944,
-      "bytesUncompressed": 3061952,
+      "bytes": 1063900,
+      "bytesUncompressed": 3061960,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-heavy.glb",
@@ -2508,7 +2508,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "89ebf07cbe5a867d8e391842a29a6e6aa0ee60fbf4df1d36e1f50dc845a0ff09",
+      "sha256": "bc60082f74a095271761d9bbd22dcdd914f67aa09fb32e68be7969143c371b53",
       "triangles": 65412
     },
     {

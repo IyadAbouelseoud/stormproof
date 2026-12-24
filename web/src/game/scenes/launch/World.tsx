@@ -46,11 +46,12 @@ const QA: { still: boolean; smoke: boolean; flame: boolean; site: boolean; place
 // For looking and measuring (qa/play/launch.mjs), never in the shipped game.
 if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __launch: {
   ascent, BEATS, look, orbitView, qa: QA,
+  store: useMission, game: useGame,
   setRocket: (rocketId: string) => useMission.setState((s) => ({ design: { ...s.design, rocketId } })),
   go: () => { commitLaunch(); setPhase('ascent'); },
 } });
-/** The coast under her when she is let go: [latitude, longitude] below the satellite at that moment. */
-const COAST: Record<string, readonly [number, number]> = { angola: [-10, 13.5], 'jeddah-flood': [27, 38] };
+/** Where she is let go: [latitude, longitude] below her. The camera looks north-east from there, at the coast of the mission. */
+const COAST: Record<string, readonly [number, number]> = { angola: [-16.5, 10], 'jeddah-flood': [20, 37] };
 const [PX, PY, PZ] = PAD_TOP;
 const GROUND = 0.3;
 const { smoothstep, clamp, lerp } = MathUtils;
@@ -189,11 +190,15 @@ export function World(): React.JSX.Element {
   }, [phase, design, spec, flying, metres]);
   // Before dawn the eye is used to the dark room; outside it settles again.
   useEffect(() => { if (!flying) look.exposure = 1.45; }, [flying]);
+  // The shaders of space are built while the player reads the launch day, not at the cut to it: a skip comes at any moment.
+  const warmed = useRef<Group | null>(null);
+  const warmSpace = (): void => { const g = space3d.current; if (g && warmed.current !== g) { warmed.current = g; warmStage(g, skyNow()); } };
   const once = (id: string, f: () => void): void => { if (!done.current.has(id)) { done.current.add(id); f(); } };
 
   useFrame((st, raw) => {
     const p = smoke.current;
     if (!flying) {
+      if (phase === 'commit' && !useCalendar.getState().running) warmSpace();
       // Waiting: only the vapour at the hull moves, far off in the window. Holding the key leans in towards it.
       if (p) { p.enabled = space === 'site'; p.kind = 'vapour'; p.u.uTime.value = st.clock.elapsedTime % 600; paintAir(p, 0, 1); }
       const k = useHold.getState().k;
@@ -233,8 +238,7 @@ export function World(): React.JSX.Element {
       if (wantSpace) hushPlace(audio);
     }
 
-    // The shaders of space are built during a still shot on the ground, not at the cut.
-    if (!wantSpace && space3d.current && t > (a.short ? 0 : BEATS.frost + 0.6)) once('warm', () => warmStage(space3d.current!, skyNow()));
+    if (!wantSpace) warmSpace();
 
     if (!wantSpace) {
       const y = climb(t);
@@ -394,7 +398,7 @@ export function World(): React.JSX.Element {
             <Breath at={[0, spec.split, 0]} size={spec.r * 2.4} since={() => ascent.t - BEATS.staging} lit={() => 0.35} />
             <Breath at={[0, spec.fairing + spec.rf, 0]} size={spec.rf * 1.3} since={() => ascent.t - BEATS.fairing} lit={() => 0.3} />
           </group>
-          <group position={BOUNCE}><RoomLamp position={[0, 0, 0]} color="#FFCF9A" intensity={58} distance={12} gain={fire.bounce} /></group>
+          <group position={BOUNCE}><RoomLamp position={[0, 0, 0]} color="#FFDDB4" intensity={125} distance={12} gain={fire.bounce} /></group>
           <group ref={sat} quaternion={FRAME.turn}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
         </group>
       )}</Suspense>

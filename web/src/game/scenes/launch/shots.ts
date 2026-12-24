@@ -91,7 +91,7 @@ export const VEIL_FROM: Vector3Tuple = [PX - 4000, 9, PZ - 950];
 /** The rocket's own axes in space: `axis` = the way it flies, `side` = the way a fairing half leaves. */
 export interface Frame { axis: Vector3; side: Vector3; toSun: Vector3 }
 /** How far round her the camera has swung from the line to the Sun at the end of the sunrise. */
-export const SWING = 0.80;
+export const SWING = 0.62;
 /** On the first half of the space part the stack is seen whole; the satellite is the origin. */
 export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot {
   const h = s.height;

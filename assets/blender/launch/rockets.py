@@ -288,7 +288,7 @@ def second_stage(g, s):
                 h, ww = 0.5 + 0.35 * ((i * 5) % 3) / 2, 0.44 + 0.14 * (i % 2)
                 with g.at(T(math.cos(a) * 1.42, fair + 0.16, math.sin(a) * 1.42), R("y", -math.degrees(a))):
                     g.lathe([(0.2, 0), (0.2, 0.05), (0.13, 0.08), (0.13, 0.12)], 18, mat="alu_machined")
-                    g.box((0, 0.12 + h / 2, 0), (ww, h, ww), 0.02, mat=("mli_silver", "kapton_gold", "anodised_black")[i % 3])
+                    g.box((0, 0.12 + h / 2, 0), (ww, h, ww), 0.02, mat=("mli_silver", "kapton_gold", "kapton_gold")[i % 3])
                     g.box((0, 0.12 + h + 0.01, 0), (ww * 0.7, 0.02, ww * 0.7), 0.004, mat="alu_brushed")
                     g.rod((ww * 0.3, 0.12 + h, ww * 0.3), (ww * 0.3, 0.4 + h, ww * 0.3), 0.006, 6, "alu_machined")
         with g.node("dispenser_door", (w / 2 + 0.004, top - 0.01, 0)):

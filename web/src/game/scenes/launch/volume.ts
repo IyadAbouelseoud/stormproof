@@ -157,7 +157,7 @@ float shadow(vec3 p, vec3 dir, float h){ // light that gets through towards 'dir
 }
 vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
   vec3 d = at - p; float l2 = dot(d, d); float l = sqrt(l2);
-  vec3 L = light / (l2 + soft * soft) * exp(-l * 0.012 / uS); // it does not reach far through its own smoke
+  vec3 L = light / (l2 + soft * soft) * exp(-l * 0.019 / uS); // it does not reach far through its own smoke
   if (max(L.r, L.g) < 0.004) return vec3(0.0);
   float s = shadow(p, d / l, min(h, l * 0.24));
   return L * s * mix(vec3(1.0, 0.70, 0.30), vec3(1.0), smoothstep(0.15, 0.95, s) * smoothstep(9.0 * soft, 1.5 * soft, l));
