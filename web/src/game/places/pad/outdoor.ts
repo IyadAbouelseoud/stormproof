@@ -184,10 +184,12 @@ const MAP: Record<Kind, string> = {
 }
 `,
   hull: /* glsl */ `
-#if defined( USE_MAP ) && defined( O_SPACE )
+#if defined( O_PLAIN )
+  // Carbon, paint and bare metal two metres off: nothing of their weave would be seen, so it is not read.
+#elif defined( USE_MAP ) && defined( O_SPACE )
   // Under one hard light a repeated weave or crease shows as a pattern at once: broken up, and quieter.
   vec2 oS = vMapUv * O_WIDE;
-  diffuseColor.rgb *= 2.0 * mix( vec3( 0.5 ), oMix( map, oS, dFdx( oS ), dFdy( oS ), texture2D( uBreak, oS * 0.171 ).r * 9.0 ), 0.14 ) * mix( 0.90, 1.10, texture2D( uBreak, vMapUv * 0.063 ).g );
+  diffuseColor.rgb *= 2.0 * mix( vec3( 0.5 ), oMix( map, oS, dFdx( oS ), dFdy( oS ), texture2D( uBreak, oS * 0.171 ).r * 9.0 ), O_GRAIN ) * mix( 0.90, 1.10, texture2D( uBreak, vMapUv * 0.063 ).g );
 #elif defined( USE_MAP )
   diffuseColor.rgb *= 2.0 * texture2D( map, vMapUv ).rgb;
 #endif
@@ -222,11 +224,17 @@ const NORMAL = /* glsl */ `
     vec3 w = inverseTransformDirection( normal, viewMatrix );
     normal = normalize( ( viewMatrix * vec4( normalize( w + oN * s ), 0.0 ) ).xyz );
   }
-#elif defined( USE_NORMALMAP_TANGENTSPACE )
+#elif defined( USE_NORMALMAP_TANGENTSPACE ) && ! defined( O_PLAIN )
   #ifdef O_SPACE
     vec2 oT = vNormalMapUv * O_WIDE;
+    #ifdef O_FOIL
+    // Film is flat facets between sharp folds: two copies laid over each other would round them off into bumps.
+    vec3 mapN = texture2D( normalMap, oT ).xyz * 2.0 - 1.0;
+    #else
     vec3 mapN = oMix( normalMap, oT, dFdx( oT ), dFdy( oT ), texture2D( uBreak, oT * 0.171 ).r * 9.0 ) * 2.0 - 1.0;
+    #endif
     mapN.xy *= O_CREASE;
+    mapN = normalize( mapN ); // or the flattened length below would be read as grit
   #else
     vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
   #endif
@@ -338,9 +346,9 @@ function patch(s: WebGLProgramParametersWithUniforms, kind: Kind, extra: Record<
   put('map_fragment', MAP[kind]);
   put('color_fragment', COLOR[kind]);
   put('roughnessmap_fragment', `float roughnessFactor = roughness;
-#ifdef USE_ROUGHNESSMAP
+#if defined( USE_ROUGHNESSMAP ) && ! defined( O_PLAIN )
   #ifdef O_SPACE
-    roughnessFactor *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g, 0.14 );
+    roughnessFactor *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g, O_GRAIN );
   #else
     roughnessFactor *= 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g;
   #endif
@@ -387,11 +395,15 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   else if (x.fine && kind !== 'grass') defines.O_LAMPS = 1;
   if (kind === 'apron' && x.yard) defines.O_YARD = 1;
   if (x.space) {
-    // Foil in space, seen from two metres: fine sharp creases, and a little scattered light so that it is gold where it does not
-    // mirror anything. The silver ones are plain painted panels.
+    // Foil in space, seen from two metres: the player's own foil, its facets larger on a larger box. The silver ones are plain
+    // painted panels.
     const foil = name === 'kapton_gold', panel = name === 'mli_silver';
-    Object.assign(defines, { O_WIDE: foil ? '0.90' : '1.0', O_CREASE: foil ? '0.90' : panel ? '0.05' : '0.35' });
-    if (foil) { m.metalness = 0.95; m.roughness = 0.34; }
+    if (/^(hull|alu)/.test(name)) defines.O_PLAIN = 1;
+    Object.assign(defines, { O_WIDE: foil ? '0.40' : '1.0', O_CREASE: foil ? '1.00' : panel ? '0.05' : '0.35', O_GRAIN: '0.14' });
+    if (foil) { defines.O_FOIL = 1; m.color.set('#F2C566'); m.roughness = 0.2; }
+    // Lacquer would throw the low Sun back as one white patch beside her.
+    if (name.startsWith('hull') && 'clearcoat' in m) (m as MeshStandardMaterial & { clearcoat: number }).clearcoat = 0;
+    if (name === 'hull_carbon') { m.roughness = 0.7; m.color.multiplyScalar(0.26); }
     if (panel) { m.metalness = 0.05; m.roughness = 1; }
   }
   if (x.space) defines.O_SPACE = 1; else { m.envMap = sky; m.envMapIntensity = 1; }

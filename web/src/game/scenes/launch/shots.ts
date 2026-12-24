@@ -1,6 +1,6 @@
 // Where the camera stands through the launch, as pure functions of time. A new id is a cut; the World holds the
 // camera on the pose every frame. Positions are site metres on the ground and metres from the satellite in space.
-import { MathUtils, Vector3, type Vector3Tuple } from 'three';
+import { MathUtils, Matrix4, Quaternion, Vector3, type Vector3Tuple } from 'three';
 import type { CameraPose } from '../../core/contracts';
 import { PAD_TOP } from '../../places/PadExterior';
 import type { RocketSpec } from '../../places/Rocket';
@@ -92,6 +92,23 @@ export const VEIL_FROM: Vector3Tuple = [PX - 4000, 9, PZ - 950];
 export interface Frame { axis: Vector3; side: Vector3; toSun: Vector3 }
 /** How far round her the camera has swung from the line to the Sun at the end of the sunrise. */
 export const SWING = 0.62;
+/**
+ * How the stage lies from the moment its engine stops: across the picture, its deck turned a little towards the camera, so
+ * that she looks out over the edge into the open. The camera stands low, near where it will rest in orbit (ORBIT_POSE), and
+ * the Sun comes in from the left. `eye` = from her to the camera.
+ */
+export interface Ride { eye: Vector3; axis: Vector3; turn: Quaternion }
+export const RIDE: Ride = ((): Ride => {
+  const eye = new Vector3(0.51, 0.33, -0.795).normalize();
+  const right = eye.clone().negate().cross(new Vector3(0, 1, 0)).normalize();
+  const axis = right.multiplyScalar(-0.84).addScaledVector(eye, 0.30).addScaledVector(new Vector3(0, 1, 0), 0.40).normalize();
+  // Rolled so that the gap between two of the others (rockets.py) lies towards the camera, and with it her two best sides.
+  const e = eye.clone().projectOnPlane(axis).normalize();
+  const f = e.clone().cross(axis);
+  const a = (37 * Math.PI) / 180;
+  const x = e.multiplyScalar(Math.cos(a)).addScaledVector(f, Math.sin(a));
+  return { eye, axis, turn: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, axis, x.clone().cross(axis))) };
+})();
 /** On the first half of the space part the stack is seen whole; the satellite is the origin. */
 export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot {
   const h = s.height;
@@ -123,12 +140,13 @@ export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot
     const aim = mid.clone().addScaledVector(across, aside).add(new Vector3(0, d * 0.07, 0));
     return { id: 'nose', hand: 0.2, pose: { position: p.toArray() as Vector3Tuple, target: aim.toArray() as Vector3Tuple, fov: 42, keep: mix(r * 1.5, 0.30 + aside, near), look: LOCK } };
   }
-  // The engine is off. She rides the stage in full light, and nothing moves.
+  // The engine is off. She rides the stage in full light, and nothing moves: a long lens, a slow lean in.
   const k = ss(t, BEATS.cutoff, BEATS.release);
-  const over = f.side.clone().multiplyScalar(f.side.y < 0 ? -1 : 1);
-  const side = over.multiplyScalar(0.72).addScaledVector(f.toSun, 0.42).addScaledVector(f.axis, 0.30).normalize();
-  const p = side.multiplyScalar(mix(2.5, 1.9, k));
-  return { id: 'coast', hand: 0.1, pose: { position: p.toArray() as Vector3Tuple, target: [0, 0, 0], fov: 38, keep: 0.5, look: { yaw: 0.9, pitch: 0.4 } } };
+  const left = RIDE.eye.clone().cross(new Vector3(0, 1, 0)).normalize();
+  // She stands right of the middle: the way she will go is open.
+  const aim = left.multiplyScalar(0.10).addScaledVector(new Vector3(0, 1, 0), -0.03);
+  const p = RIDE.eye.clone().multiplyScalar(mix(2.05, 1.72, k)).add(aim);
+  return { id: 'coast', hand: 0.1, pose: { position: p.toArray() as Vector3Tuple, target: aim.toArray() as Vector3Tuple, fov: 25, keep: 0.33, look: { yaw: 0.9, pitch: 0.4 } } };
 }
 
 /** A steady hand, not a machine: slow wander in degrees of the lens, so that it reads the same at any focal length. */

@@ -27,6 +27,8 @@ const LEVEL: Record<Quality, { msaa: number; ao: 'Low' | 'Medium' | null; aoHalf
 const ONE = [1, 1, 1] as const;
 /** How far the first picture has come up out of black, 0..1: after a load or a lost context a scene can wait for it. */
 export const picture = { shown: 0 };
+/** Half the width in metres that the Sun's shadows cover in space. */
+export const sunReach = { value: 0.7 };
 let warm: { stage: Object3D; env: Texture | null } | null = null;
 /** Builds the shaders of a stage that is mounted but hidden for the light of open space, ahead of the cut to it.
  *  `env`: any surroundings of the size it will have there. */
@@ -179,7 +181,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const cam = camera as PerspectiveCamera;
     if (def.sun) {
       // Follows the view so the shadow map is always spent on what is on screen.
-      const half = mood === 'space' ? 0.7 : 26;
+      const half = mood === 'space' ? sunReach.value : 26;
       cam.getWorldDirection(tmp);
       const f = mood === 'space' ? new Vector3(0, 0, 0) : tmp.multiplyScalar(half * 0.7).add(cam.position).setY(0);
       const from = look.sunFrom ?? def.sun.from;

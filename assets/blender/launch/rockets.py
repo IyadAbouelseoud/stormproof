@@ -263,8 +263,9 @@ def second_stage(g, s):
         # boat-tail up to the fairing, the deck inside, the adapter cone, the dispenser
         g.lathe([(r, neck), (rf, fair - 0.06 * k), (rf, fair)], seg, crease=8, mat="hull_carbon" if big else s["skin"])
         band(g, rf, fair - 0.03 * k, 0.05 * k + 0.01, 0.01 * k + 0.003, seg, "alu_machined")
-        g.lathe([(rf, fair), (rf * 0.80, fair), (rf * 0.78, fair + 0.02), (rf * 0.62, fair + 0.02)], seg, mat="alu_brushed")
-        g.lathe([(rf * 0.62, fair + 0.02), (rf * 0.44, fair + 0.15), (0, fair + 0.15)], seg, crease=20, mat="alu_brushed")
+        g.lathe([(rf, fair), (rf * 0.80, fair), (rf * 0.78, fair + 0.02), (rf * 0.62, fair + 0.02)], seg, mat="hull_carbon")
+        g.lathe([(rf * 0.62, fair + 0.02), (rf * 0.44, fair + 0.15), (0, fair + 0.15)], seg, crease=20, mat="hull_carbon")
+        deck_detail(g, rf, fair, big)
         n = 24 if big else 12
         for i in range(n):
             a = i / n * 2 * math.pi
@@ -282,20 +283,131 @@ def second_stage(g, s):
             g.cyl((w / 2 + 0.004, top - 0.01, z - 0.02), (w / 2 + 0.004, top - 0.01, z + 0.02), 0.009, 10, mat="steel_screw")
         g.tube(K.spline([(-w / 2 - 0.02, fair + 0.3, 0.05), (-w / 2 - 0.1, fair + 0.2, 0.08), (-0.26, fair + 0.165, 0.14), (-0.31, fair + 0.16, 0.02)], 6), 0.007, 6, mat="wire_white")
         if big:
-            # the others who share the ride: closed boxes in foil on a ring of brackets
+            # the others who share the ride, each on its own ring
+            # Five have left already: their rings stay, and the gaps leave ours free to be seen and to go.
             for i in range(7):
                 a = (i + 0.5) / 7 * 2 * math.pi + 0.25
                 h, ww = 0.5 + 0.35 * ((i * 5) % 3) / 2, 0.44 + 0.14 * (i % 2)
                 with g.at(T(math.cos(a) * 1.42, fair + 0.16, math.sin(a) * 1.42), R("y", -math.degrees(a))):
-                    g.lathe([(0.2, 0), (0.2, 0.05), (0.13, 0.08), (0.13, 0.12)], 18, mat="alu_machined")
-                    g.box((0, 0.12 + h / 2, 0), (ww, h, ww), 0.02, mat=("mli_silver", "kapton_gold", "kapton_gold")[i % 3])
-                    g.box((0, 0.12 + h + 0.01, 0), (ww * 0.7, 0.02, ww * 0.7), 0.004, mat="alu_brushed")
-                    g.rod((ww * 0.3, 0.12 + h, ww * 0.3), (ww * 0.3, 0.4 + h, ww * 0.3), 0.006, 6, "alu_machined")
+                    if i not in (3, 4):
+                        g.lathe([(0.2, 0), (0.2, 0.05), (0.185, 0.06), (0.17, 0.05), (0.17, 0)], 32, crease=30, mat="alu_machined")
+                        for j in range(12):
+                            q = j / 12 * 2 * math.pi
+                            g.bolt((math.cos(q) * 0.185, 0.058, math.sin(q) * 0.185), (0, 1, 0), 0.006)
+                    else:
+                        neighbour(g, i, ww, h)
         with g.node("dispenser_door", (w / 2 + 0.004, top - 0.01, 0)):
             with g.at(T(w / 2 + 0.004, top - 0.01, 0), R("z", -118)):
                 g.box((-w / 2, 0.012, 0), (w, 0.008, d), 0.002, mat="alu_brushed")
                 for z in (-0.08, 0.08):
                     g.box((-w / 2, 0.02, z), (w * 0.9, 0.01, 0.012), 0.002, mat="alu_machined")
+
+
+def deck_detail(g, rf, fair, big):
+    """The payload deck as it is built: panels with a sealed seam between them, rows of inserts, trays with cable, clamps."""
+    k = rf / 2.6
+    lean = math.atan2(0.13, rf * 0.18)
+    n = 14 if big else 6
+    for i in range(n):
+        a = (i + 0.5) / n * 2 * math.pi
+        c, d = math.cos(a), math.sin(a)
+        g.bar((c * rf * 0.44, fair + 0.152, d * rf * 0.44), (c * rf * 0.62, fair + 0.024, d * rf * 0.62), 0.030 * k + 0.004, 0.006, mat="alu_machined")
+        g.bar((c * rf * 0.16, fair + 0.152, d * rf * 0.16), (c * rf * 0.44, fair + 0.152, d * rf * 0.44), 0.022 * k + 0.003, 0.005, mat="alu_machined")
+        for q in (0.24, 0.32, 0.40):
+            for e in (-0.05, 0.05):
+                x, z = math.cos(a + e / q * 0.4), math.sin(a + e / q * 0.4)
+                g.bolt((x * rf * q, fair + 0.150, z * rf * q), (0, 1, 0), 0.007 if big else 0.004)
+    for q, y in ((0.62, 0.024), (0.44, 0.153), (0.17, 0.153)):
+        g.lathe([(rf * q + 0.02 * k + 0.003, fair + y - 0.004), (rf * q + 0.016 * k + 0.002, fair + y + 0.006), (rf * q - 0.016 * k - 0.002, fair + y + 0.006), (rf * q - 0.02 * k - 0.003, fair + y - 0.004)], 72 if big else 40, crease=20, mat="alu_machined")
+    # two cable trays from the dispenser to the edge: a bundle of three, tied down, ending in connectors
+    for a in ((0.62, 3.75) if big else (0.9,)):
+        c, d = math.cos(a), math.sin(a)
+        for j, m in enumerate(("rubber_black", "wire_white", "rubber_black")):
+            o = (j - 1) * (0.008 * k + 0.003)
+            r = 0.003 * k + 0.0015
+            y = r + 0.004
+            path = [(c * 0.2 - d * o, fair + 0.15 + y, d * 0.2 + c * o), (c * rf * 0.44 - d * o, fair + 0.152 + y, d * rf * 0.44 + c * o), (c * rf * 0.62 - d * o, fair + 0.026 + y, d * rf * 0.62 + c * o), (c * rf * 0.76 - d * o, fair + 0.022 + y, d * rf * 0.76 + c * o)]
+            g.tube(path, r, 6, mat=m)
+        for q in (0.2, 0.28, 0.36, 0.44):
+            with g.at(T(c * rf * q, fair + 0.156, d * rf * q), R("y", -math.degrees(a))):
+                g.box((0, 0.008 * k, 0), (0.02 * k + 0.004, 0.022 * k + 0.004, 0.09 * k + 0.012), 0.002, mat="anodised_black")
+        with g.at(T(c * rf * 0.74, fair + 0.03, d * rf * 0.74), R("y", -math.degrees(a))):
+            g.box((0, 0.02 * k, 0), (0.10 * k + 0.01, 0.05 * k + 0.008, 0.16 * k + 0.01), 0.004, mat="alu_machined")
+    # a camera and two small boxes of the stage's own, so that the open floor is not empty
+    for a, q, w in ((2.4, 0.34, 0.16), (5.35, 0.30, 0.12)) if big else ((2.5, 0.3, 0.07),):
+        with g.at(T(math.cos(a) * rf * q, fair + 0.15, math.sin(a) * rf * q), R("y", -math.degrees(a) + 12)):
+            g.box((0, w * 0.35, 0), (w, w * 0.7, w * 1.3), w * 0.04, mat="anodised_black")
+            for e in (-0.4, 0.0, 0.4):
+                g.cyl((w * 0.5, w * 0.35, e * w), (w * 0.64, w * 0.35, e * w), w * 0.10, 12, mat="alu_machined")
+            for sx in (-1, 1):
+                g.box((0, 0.004, sx * w * 0.78), (w * 0.8, 0.008, w * 0.28), 0.002, mat="alu_machined")
+                g.bolt((0, 0.008, sx * w * 0.80), (0, 1, 0), 0.006)
+
+
+def neighbour(g, i, ww, h):
+    """Another satellite that shares the ride. Origin on its separation ring; +x points away from the middle of the deck."""
+    b, t = 0.12, 0.12 + h      # bottom and top of the body
+    skin = ("kapton_gold", "alu_brushed", "anodised_black")[i % 3]
+    e = ww / 2
+    # ring with its clamp band
+    g.lathe([(0.2, 0), (0.2, 0.05), (0.13, 0.08), (0.13, b)], 24, mat="alu_machined")
+    g.lathe([(0.2, 0.012), (0.212, 0.018), (0.212, 0.036), (0.2, 0.042)], 24, crease=20, mat="steel_screw")
+    for j in range(8):
+        q = j / 8 * 2 * math.pi
+        g.box((math.cos(q) * 0.21, 0.027, math.sin(q) * 0.21), (0.02, 0.03, 0.02), 0.002, mat="anodised_black")
+    g.box((0, (b + t) / 2, 0), (ww - 0.03, h - 0.02, ww - 0.03), 0.01, mat=skin)
+    # the frame: four posts and eight rails with screws, standing proud of the panels
+    for x in (-1, 1):
+        for z in (-1, 1):
+            g.box((x * (e - 0.012), (b + t) / 2, z * (e - 0.012)), (0.024, h, 0.024), 0.003, mat="alu_machined")
+        for y in (b + 0.012, t - 0.012):
+            g.box((x * (e - 0.012), y, 0), (0.022, 0.024, ww - 0.05), 0.002, mat="alu_machined")
+            g.box((0, y, x * (e - 0.012)), (ww - 0.05, 0.024, 0.022), 0.002, mat="alu_machined")
+    for s in range(4):         # the four sides: solar panel, solar panel, radiator with boxes, folded antenna
+        with g.at(R("y", 90 * s), T(0, 0, e - 0.014)):
+            kind = (s + i) % 4
+            pw, ph, y0 = ww - 0.07, h - 0.07, (b + t) / 2
+            for x in (-1, 1):
+                for y in np.linspace(b + 0.03, t - 0.03, 5):
+                    g.bolt((x * (e - 0.012), y, 0.014), (0, 0, 1), 0.0045)
+            if kind in (0, 1):
+                g.box((0, y0, 0.006), (pw, ph, 0.010), 0.001, mat="anodised_black")
+                nx = max(3, round(pw / 0.075))
+                ny = max(4, round(ph / 0.075))
+                cw, ch = pw / nx, ph / ny
+                for a in range(nx):
+                    for c in range(ny):
+                        g.quad((-pw / 2 + a * cw + 0.003, y0 - ph / 2 + c * ch + 0.003, 0.0118), (cw - 0.006, 0, 0), (0, ch - 0.006, 0), mat="solar_cell")
+                    for f in (0.3, 0.7):
+                        g.quad((-pw / 2 + (a + f) * cw - 0.0009, y0 - ph / 2 + 0.003, 0.0124), (0.0018, 0, 0), (0, ph - 0.006, 0), mat="alu_brushed")
+            elif kind == 2:
+                # the body's own skin shows between these
+                g.box((-pw * 0.18, y0 + ph * 0.16, 0.006), (pw * 0.56, ph * 0.6, 0.010), 0.002, mat="mli_silver")
+                for y in np.linspace(y0 - ph * 0.08, y0 + ph * 0.40, 6):
+                    g.box((-pw * 0.18, y, 0.013), (pw * 0.5, 0.005, 0.006), mat="alu_machined")
+                g.cyl((pw * 0.30, y0 + ph * 0.28, 0), (pw * 0.30, y0 + ph * 0.28, 0.075), 0.036, 20, 0.003, mat="anodised_black")
+                g.cyl((pw * 0.30, y0 + ph * 0.28, 0.07), (pw * 0.30, y0 + ph * 0.28, 0.0762), 0.028, 20, mat="engine_dark")
+                g.box((pw * 0.22, y0 - ph * 0.28, 0.022), (pw * 0.4, ph * 0.22, 0.044), 0.004, mat="alu_machined")
+                for q in range(4):
+                    g.cyl((pw * (0.08 + 0.095 * q), y0 - ph * 0.28, 0.044), (pw * (0.08 + 0.095 * q), y0 - ph * 0.28, 0.058), 0.011, 12, mat="anodised_black")
+                g.tube(K.spline([(pw * 0.08, y0 - ph * 0.28, 0.056), (0, y0 - ph * 0.32, 0.066), (-pw * 0.2, y0 - ph * 0.34, 0.016), (-pw * 0.38, y0 - ph * 0.30, 0.012), (-pw * 0.42, y0 + ph * 0.1, 0.012)], 6), 0.0045, 6, mat="wire_white")
+            else:
+                # a flat antenna folded against the side, on two hinges, held down at the corners
+                g.box((0, y0, 0.026), (pw * 0.86, ph * 0.84, 0.014), 0.003, mat="hull_white")
+                for a in range(4):
+                    for c in range(5):
+                        g.box((pw * 0.86 * (a - 1.5) / 4.3, y0 + ph * 0.84 * (c - 2) / 5.4, 0.0345), (pw * 0.13, pw * 0.13, 0.003), mat="engine_copper")
+                for x in (-1, 1):
+                    g.cyl((x * pw * 0.28 - 0.03, y0 - ph * 0.45, 0.024), (x * pw * 0.28 + 0.03, y0 - ph * 0.45, 0.024), 0.011, 12, mat="steel_screw")
+                    g.box((x * pw * 0.37, y0 + ph * 0.37, 0.036), (0.03, 0.03, 0.012), 0.003, mat="alu_machined")
+    # the top: a lid with its own seams, a patch antenna, a horn, a lifting point at each corner
+    g.box((0, t + 0.003, 0), (ww - 0.05, 0.012, ww - 0.05), 0.002, mat="alu_brushed" if i % 2 else "kapton_gold")
+    g.box((-ww * 0.18, t + 0.016, ww * 0.16), (ww * 0.3, 0.014, ww * 0.3), 0.002, mat="hull_white")
+    g.box((-ww * 0.18, t + 0.025, ww * 0.16), (ww * 0.18, 0.004, ww * 0.18), 0.001, mat="engine_copper")
+    g.lathe([(0.016, t), (0.018, t + 0.03), (0.045, t + 0.09), (0.042, t + 0.09), (0.014, t + 0.03)], 20, mat="alu_machined")
+    for x in (-1, 1):
+        for z in (-1, 1):
+            g.cyl((x * ww * 0.38, t, z * ww * 0.38), (x * ww * 0.38, t + 0.024, z * ww * 0.38), 0.010, 10, mat="steel_screw")
 
 
 def half(g, s, name, turn):

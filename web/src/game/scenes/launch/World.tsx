@@ -19,7 +19,7 @@ import { skyAt } from '../../core/sky';
 import { say } from '../../hud';
 import { earthshine } from '../../core/RoomLamps';
 import { look } from '../../look';
-import { picture, warmStage } from '../../look/LookRig';
+import { picture, sunReach, warmStage } from '../../look/LookRig';
 import { skyNow } from '../../places/pad/outdoor';
 import { PAD_TOP, usePad } from '../../places/PadExterior';
 import { Rocket, flameRadius, rocketSpec, stillRocket, type RocketDrive, type RocketSpec } from '../../places/Rocket';
@@ -37,7 +37,7 @@ import { BEATS, RESUME, SHORT, advance, ascent, beatAt, burnAt, climb, countAt, 
 import { useCalendar } from './calendar';
 import { useHold } from './hold';
 import { light } from './light';
-import { SWING, bigness, cloudSize, siteShot, spaceShot, standPose, sway, windowPose, type Frame, type Shot } from './shots';
+import { RIDE, SWING, bigness, cloudSize, siteShot, spaceShot, standPose, sway, windowPose, type Frame, type Shot } from './shots';
 import { LaunchSound } from './sound';
 import { SmokePass } from './volume';
 
@@ -77,6 +77,7 @@ function stackFrame(): Frame & { turn: Quaternion } {
 const FRAME = stackFrame();
 const IDENTITY = new Quaternion();
 const BOUNCE = FRAME.toSun.clone().multiplyScalar(-1.9).addScaledVector(FRAME.toSun.clone().cross(new Vector3(0, 1, 0)).normalize(), 1.7).add(new Vector3(0, 1.1, 0));
+const REST_BOUNCE = RIDE.eye.clone().multiplyScalar(1.4).addScaledVector(RIDE.eye.clone().cross(new Vector3(0, 1, 0)).normalize(), 0.9);
 
 /** Calls on the loop, in order. */
 const CALLS: readonly [number, string, RoleId | 'ground'][] = [
@@ -193,6 +194,7 @@ export function World(): React.JSX.Element {
   useEffect(() => { if (!flying) look.exposure = 1.45; }, [flying]);
   // The shaders of space are built while the player reads the launch day, not at the cut to it: a skip comes at any moment.
   const warmed = useRef<Group | null>(null);
+  const bounce = useRef<Group>(null);
   const warmSpace = (): void => { const g = space3d.current; if (g && warmed.current !== g) { warmed.current = g; warmStage(g, skyNow()); } };
   const once = (id: string, f: () => void): void => { if (!done.current.has(id)) { done.current.add(id); f(); } };
 
@@ -308,14 +310,19 @@ export function World(): React.JSX.Element {
     if (p) p.enabled = false;
     light.grow = 1;
     openDoor(0);
-    look.contact = t >= BEATS.cutoff;
+    // The deck's own shade is baked in, and under one hard Sun the rest is shadow: the contact pass costs more than it shows here.
+    look.contact = t >= BEATS.cutoff && a.released > 0.5;
+    sunReach.value = t >= BEATS.cutoff && a.released < 0.5 ? 1.7 : 0.7; // the others on the deck throw shadows as well
     fire.main.current = 0;
     fire.trench.current = 0;
     fire.second.current = d.burn * flicker * (t < BEATS.staging ? 1 : 0.25) * (1 - smoothstep(t, BEATS.nose, BEATS.nose + 1));
     // White paint in full sun: the half that leaves on the camera's side lights the side of her that faces us.
-    fire.bounce.current = smoothstep(t, BEATS.sunrise + 0.3, BEATS.sunrise + 2.2) * (1 - smoothstep(t, BEATS.cutoff, BEATS.cutoff + 0.1));
+    // At rest a weak one stands in for the sunlit cloud on her near side: she is the brightest thing there.
+    const rest = t >= BEATS.cutoff;
+    fire.bounce.current = rest ? 0.125 * (1 - smoothstep(a.released, 0.3, 1)) : smoothstep(t, BEATS.sunrise + 0.3, BEATS.sunrise + 2.2);
+    bounce.current?.position.copy(rest ? REST_BOUNCE : BOUNCE);
     if (t >= BEATS.cutoff) {
-      once('place', () => { const [lat, lon] = QA.place ?? COAST[design.scenarioId] ?? COAST.angola!; orbitView.over(lat, lon); orbitView.step(9); orbitView.free(); });
+      once('place', () => { const [lat, lon] = QA.place ?? COAST[design.scenarioId] ?? COAST.angola!; orbitView.over(lat, lon); orbitView.step(9); orbitView.free(); look.now.exposure *= REST_EYE / look.exposure; /* a cut for the eye too */ });
       orbitView.u -= dt * 0.018; // she hangs over the coast while the player decides
     }
     if (a.released === 0) {
@@ -323,8 +330,8 @@ export function World(): React.JSX.Element {
       const km = viewKm(t, design.orbit.altitudeKm);
       orbitView.view.altitudeKm = km;
       const ahead = riseAngle(km) + lerp(lerp(0.085, 0.032, smoothstep(t, BEATS.space, BEATS.staging)), -0.050, smoothstep(t, BEATS.sunrise - 1.2, BEATS.sunrise + 3.2)) - 0.07 * smoothstep(t, BEATS.sunrise + 3, BEATS.cutoff);
-      // After the cut the Sun stands high: over low light the ground's fine structure would be all shadow.
-      orbitView.noon = orbitView.u + (t < BEATS.cutoff ? ahead : 0.5);
+      // After the cut the Sun stands high, to the left of her: over low light the ground's fine structure would be all shadow.
+      orbitView.noon = orbitView.u + (t < BEATS.cutoff ? ahead : -0.1);
       const shot = spaceShot(t, spec, FRAME, d.stage);
       if (t < BEATS.release) {
         aim(shot, t, calm);
@@ -338,10 +345,12 @@ export function World(): React.JSX.Element {
 
     // The satellite lets go, drifts clear, and stands up over the Earth.
     const r = MathUtils.smootherstep(a.released, 0, 1);
-    if (sat.current) sat.current.quaternion.copy(FRAME.turn).slerp(IDENTITY, r);
+    if (sat.current) sat.current.quaternion.copy(t < BEATS.cutoff ? FRAME.turn : RIDE.turn).slerp(IDENTITY, r);
     if (upper.current) {
       const back = -(spec.fairing + 0.8) - 1.1 * a.released - 13 * a.released * a.released - (phase === 'wings' ? 220 * a.wings : 0);
-      upper.current.position.copy(FRAME.axis).multiplyScalar(back).add(new Vector3(0, -4 * a.released ** 2, 0)).addScaledVector(FRAME.toSun, -5 * a.released ** 2);
+      const ride = t < BEATS.cutoff ? FRAME : RIDE;
+      upper.current.quaternion.copy(ride.turn);
+      upper.current.position.copy(ride.axis).multiplyScalar(back).add(new Vector3(0, -4 * a.released ** 2, 0)).addScaledVector(RIDE.eye, -5 * a.released ** 2);
       upper.current.visible = a.wings < 0.7;
     }
     if (a.released > 0) once('let-go', () => { audio.play('launch.release'); say('launch.separation', 'orbit-comms'); void camera.to(ORBIT_POSE, { seconds: 5 }); });
@@ -403,7 +412,7 @@ export function World(): React.JSX.Element {
             <Breath at={[0, spec.split, 0]} size={spec.r * 2.4} since={() => ascent.t - BEATS.staging} lit={() => 0.35} />
             <Breath at={[0, spec.fairing + spec.rf, 0]} size={spec.rf * 1.3} since={() => ascent.t - BEATS.fairing} lit={() => 0.3} />
           </group>
-          <group position={BOUNCE}><RoomLamp position={[0, 0, 0]} color="#FFDDB4" intensity={125} distance={12} gain={fire.bounce} /></group>
+          <group ref={bounce} position={BOUNCE}><RoomLamp position={[0, 0, 0]} color="#FFDDB4" intensity={125} distance={12} gain={fire.bounce} /></group>
           <group ref={sat} quaternion={FRAME.turn}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
         </group>
       )}</Suspense>
@@ -411,12 +420,15 @@ export function World(): React.JSX.Element {
   );
 }
 
+/** Held down over the day side: cloud keeps its form and she is the brightest thing there. */
+const REST_EYE = 0.95;
 /** How far the eye is open in space. Stands after <SpaceStage>, which sets its own first: a dark-adapted eye for the
  *  staging, half closed by a flame, caught by the Sun, then at rest. */
 function Eye({ drive }: { drive: React.RefObject<RocketDrive> }): null {
   useFrame(() => {
     const { t } = ascent;
-    if (t < BEATS.space || ascent.released > 0) return;
+    if (t < BEATS.space) return;
+    if (t >= BEATS.cutoff) { look.exposure *= lerp(REST_EYE, 1, smoothstep(ascent.released, 0.3, 1)); return; }
     const dark = 1 - smoothstep(t, BEATS.sunrise - 0.2, BEATS.sunrise + 1.3);
     const open = t < BEATS.staging ? lerp(5, 1.6, drive.current.burn) : lerp(5, 2.6, drive.current.burn);
     const bright = lerp(0.5, 1, smoothstep(t, BEATS.sunrise + 1.6, BEATS.sunrise + 6));

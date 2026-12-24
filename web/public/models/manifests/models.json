@@ -2492,8 +2492,8 @@
           5.2444
         ]
       },
-      "bytes": 1063900,
-      "bytesUncompressed": 3061960,
+      "bytes": 1271988,
+      "bytesUncompressed": 3786736,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-heavy.glb",
@@ -2508,8 +2508,8 @@
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "bc60082f74a095271761d9bbd22dcdd914f67aa09fb32e68be7969143c371b53",
-      "triangles": 65412
+      "sha256": "310035ddc17dab0b36a32eafa415d4886e7d5bd276800dd430bf545011ce1c38",
+      "triangles": 81076
     },
     {
       "blenderVersion": "5.3.0",
@@ -2530,8 +2530,8 @@
           1.4478
         ]
       },
-      "bytes": 711208,
-      "bytesUncompressed": 1953156,
+      "bytes": 744436,
+      "bytesUncompressed": 2064336,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-light.glb",
@@ -2546,8 +2546,8 @@
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "efcd55dbaed392bc23d001f17fba55d497ec6daef768a36d7bf349e60234fca0",
-      "triangles": 42236
+      "sha256": "b0058fe0d1cf8f8db876a9ad515104f16b20f13e5078d532a91fd78d0770abde",
+      "triangles": 44744
     },
     {
       "blenderVersion": "5.3.0",
