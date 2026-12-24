@@ -167,7 +167,10 @@ let sunForecast: SunForecast | null = null;
 /** The Sun as forecast in 2019 (measured months up to November 2019, then the panel's prediction). */
 let sunPlan: SunForecast | null = null;
 
-const dataUrl = (name: string): string => `${import.meta.env.BASE_URL}data/${name}`;
+// The base is relative to the page. A worker has no page: it is told where the page is (setDataBase).
+let dataBase: string | null = null;
+export const setDataBase = (page: string): void => { dataBase = page; };
+const dataUrl = (name: string): string => { const p = `${import.meta.env.BASE_URL}data/${name}`; return dataBase ? new URL(p, dataBase).href : p; };
 
 async function fetchJson<T>(name: string): Promise<T> {
   const r = await fetch(dataUrl(name));

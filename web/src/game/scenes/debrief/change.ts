@@ -44,8 +44,20 @@ export function adviceNow(design: MissionDesign, base: SimResult): Advice {
   for (const c of candidates(design, base)) { const w = weigh(c, base); if (w && better(w, best)) best = w; }
   return { change: best, needsRadar: blindOverEvent(base) && best?.kind !== 'camera' };
 }
-/** The same, one flight at a time, so the picture keeps moving. Returns a way to stop. */
+/** The same, away from the picture's thread. Where a worker cannot run: one flight at a time between frames. Returns a way to stop. */
 export function advise(design: MissionDesign, base: SimResult, done: (a: Advice) => void): () => void {
+  let stop = (): void => undefined;
+  let worker: Worker | null = null;
+  const here = (): void => { worker?.terminate(); worker = null; stop = adviseHere(design, base, done); };
+  try {
+    worker = new Worker(new URL('./adviceWorker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (e: MessageEvent<{ advice?: Advice }>) => { if (!e.data.advice) { here(); return; } worker?.terminate(); worker = null; done(e.data.advice); };
+    worker.onerror = here;
+    worker.postMessage({ page: document.baseURI, design, base });
+  } catch { here(); }
+  return () => { worker?.terminate(); worker = null; stop(); };
+}
+function adviseHere(design: MissionDesign, base: SimResult, done: (a: Advice) => void): () => void {
   const list = candidates(design, base);
   let best: Change | null = null;
   let timer = 0;
