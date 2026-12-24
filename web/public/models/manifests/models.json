@@ -1,5 +1,8 @@
 {
-  "blenderVersion": "5.3.0",
+  "blenderVersion": [
+    "5.3.0",
+    "5.0.1"
+  ],
   "models": [
     {
       "blenderVersion": "5.3.0",
@@ -1715,6 +1718,72 @@
         }
       },
       "version": 2
+    },
+    {
+      "blenderVersion": "5.0.1",
+      "boundsM": {
+        "max": [
+          11.22,
+          6,
+          -7.9
+        ],
+        "min": [
+          1.9968,
+          2.7479,
+          -15.08
+        ],
+        "size": [
+          9.2232,
+          3.2521,
+          7.18
+        ]
+      },
+      "bytes": 2334584,
+      "bytesUncompressed": 6831600,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "control/room.glb",
+      "id": "control-room",
+      "nodes": [
+        "acacia_pods",
+        "calendar_ringed",
+        "cards_00",
+        "cards_01",
+        "cards_02",
+        "cards_03",
+        "cards_04",
+        "cards_05",
+        "cards_06",
+        "cards_07",
+        "cards_08",
+        "cards_09",
+        "cards_10",
+        "cards_11",
+        "coral_stone",
+        "dress_angola",
+        "dress_jeddah",
+        "jar_red_soil",
+        "lamp_0",
+        "lamp_1",
+        "lamp_2",
+        "lamp_3",
+        "lead_stand",
+        "print_city_coast",
+        "print_river_dry",
+        "print_river_green",
+        "print_valleys",
+        "rain_gauge",
+        "table_earth",
+        "table_top",
+        "tide_chart",
+        "wall_flights",
+        "wall_sun",
+        "window_hall",
+        "window_pad"
+      ],
+      "script": "control-room/room.py",
+      "sha256": "f6a095c341128d91bbdb12bcd35daba32a5a3e0ea4e54dcf22fc552fe5141593",
+      "triangles": 131142
     },
     {
       "blenderVersion": "5.3.0",

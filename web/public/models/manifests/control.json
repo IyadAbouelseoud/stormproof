@@ -1,0 +1,173 @@
+{
+ "_note": "Written by assets/blender/control-room (node assets/blender/build.mjs control-room, then _bake.py). Do not edit by hand.",
+ "schema": 1,
+ "conventions": {
+  "space": "metres, y up, world-placed",
+  "uv1": "light-map atlas; pixel = sqrt(value / range), as hall.json",
+  "groups": {
+   "night": "dawn through the pad window, dim light from the hall, LEDs",
+   "lamp": "five desk lamps and two picture lights",
+   "work": "the Earth, the Sun screen and the monitors"
+  }
+ },
+ "file": {
+  "triangles": 131142,
+  "meshes": 57,
+  "nodes": [
+   "acacia_pods",
+   "calendar_ringed",
+   "cards_00",
+   "cards_01",
+   "cards_02",
+   "cards_03",
+   "cards_04",
+   "cards_05",
+   "cards_06",
+   "cards_07",
+   "cards_08",
+   "cards_09",
+   "cards_10",
+   "cards_11",
+   "coral_stone",
+   "dress_angola",
+   "dress_jeddah",
+   "jar_red_soil",
+   "lamp_0",
+   "lamp_1",
+   "lamp_2",
+   "lamp_3",
+   "lead_stand",
+   "print_city_coast",
+   "print_river_dry",
+   "print_river_green",
+   "print_valleys",
+   "rain_gauge",
+   "table_earth",
+   "table_top",
+   "tide_chart",
+   "wall_flights",
+   "wall_sun",
+   "window_hall",
+   "window_pad"
+  ]
+ },
+ "atlas": {
+  "size": 2048,
+  "scale": 1.08,
+  "charts": 4205,
+  "fill": 0.658
+ },
+ "lamps": [
+  {
+   "position": [
+    2.4566,
+    3.9669,
+    -9.265
+   ],
+   "beam": [
+    0.2715,
+    -0.9502,
+    0.1527
+   ]
+  },
+  {
+   "position": [
+    3.078,
+    3.9888,
+    -14.5017
+   ],
+   "beam": [
+    -0.2246,
+    -0.9307,
+    0.2888
+   ]
+  },
+  {
+   "position": [
+    10.4441,
+    3.9876,
+    -10.9487
+   ],
+   "beam": [
+    -0.1625,
+    -0.9424,
+    -0.2925
+   ]
+  },
+  {
+   "position": [
+    8.1261,
+    4.2606,
+    -13.1508
+   ],
+   "beam": [
+    -0.0161,
+    -0.9126,
+    0.4085
+   ]
+  }
+ ],
+ "cards": [
+  [
+   4.6,
+   4.6,
+   -14.89
+  ],
+  [
+   5.32,
+   4.6,
+   -14.89
+  ],
+  [
+   6.04,
+   4.6,
+   -14.89
+  ],
+  [
+   6.76,
+   4.6,
+   -14.89
+  ],
+  [
+   7.48,
+   4.6,
+   -14.89
+  ],
+  [
+   8.2,
+   4.6,
+   -14.89
+  ],
+  [
+   4.6,
+   4.08,
+   -14.89
+  ],
+  [
+   5.32,
+   4.08,
+   -14.89
+  ],
+  [
+   6.04,
+   4.08,
+   -14.89
+  ],
+  [
+   6.76,
+   4.08,
+   -14.89
+  ],
+  [
+   7.48,
+   4.08,
+   -14.89
+  ],
+  [
+   8.2,
+   4.08,
+   -14.89
+  ]
+ ],
+ "light": {}
+}

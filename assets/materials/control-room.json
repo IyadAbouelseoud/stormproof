@@ -1,4 +1,19 @@
 {
   "_note": "Materials added by this lane. Same fields as library.json; names must be new.",
-  "materials": {}
+  "materials": {
+    "wall_plaster": {"color": "#B8B1A8", "metal": 0, "rough": 0.72, "set": "plaster", "tile": 1.5, "use": "control room walls; marks of use are in the light map"},
+    "ceiling_tile": {"color": "#BDB8AE", "metal": 0, "rough": 0.92, "set": "ceilingtile", "tile": 0.6, "use": "suspended ceiling"},
+    "carpet_tile": {"color": "#3A3F4B", "metal": 0, "rough": 0.97, "set": "carpettile", "tile": 1.0, "use": "control room floor"},
+    "desk_putty": {"color": "#8F8B80", "metal": 0.1, "rough": 0.48, "set": "paint", "tile": 1.4, "use": "steel desks, cabinets, window frames"},
+    "console_cream": {"color": "#C4B99E", "metal": 0, "rough": 0.5, "set": "plastic", "tile": 0.3, "use": "switch panels"},
+    "vinyl_navy": {"color": "#1D2432", "metal": 0, "rough": 0.46, "set": "rubber", "tile": 0.3, "use": "chair seats"},
+    "bronze_dark": {"color": "#7A5D36", "metal": 1, "rough": 0.44, "set": "brushed", "tile": 0.3, "use": "table frame"},
+    "sheet": {"color": "#FFFFFF", "metal": 0, "rough": 0.86, "doubleSided": true, "set": "sheets", "tile": 1, "use": "everything printed; UV0 is 0..1 on the page"},
+    "glass_table": {"color": "#0A0F14", "metal": 0, "rough": 0.07, "opacity": 0.42, "use": "smoked glass of the Earth table"},
+    "glass_pane": {"color": "#141A20", "metal": 0, "rough": 0.04, "opacity": 0.03, "use": "windows, screen covers, jars"},
+    "bulb_desk": {"color": "#FFE2B8", "metal": 0, "rough": 0.5, "emissive": "#FFC27C", "emissiveIntensity": 26, "group": "night", "use": "bulbs of the desk and picture lamps: in the reflections"},
+    "well_light": {"color": "#101420", "metal": 0, "rough": 0.4, "emissive": "#B9CBFF", "emissiveIntensity": 2.4, "group": "night", "use": "ring in the well of the Earth table"},
+    "soil_red": {"color": "#7E3B25", "metal": 0, "rough": 0.96, "set": "sand", "tile": 0.5, "use": "jar from the Cunene"},
+    "coral_stone": {"color": "#C9BCA4", "metal": 0, "rough": 0.93, "set": "concrete", "tile": 0.5, "use": "piece of old Jeddah wall"}
+  }
 }
