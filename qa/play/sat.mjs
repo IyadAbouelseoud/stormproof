@@ -44,7 +44,7 @@ const count = (label) => p.evaluate(([l, find]) => {
 }, [label, FIND]).then(console.log);
 
 if (want.has('title')) { await go('title'); await p.waitForTimeout(3000); await shot(`title-${w}`); await count('title 3U'); }
-if ([...want].some((x) => !['title', 'far', 'radar', 'wings', 'frames'].includes(x))) await go('hangar');
+if ([...want].some((x) => !['title', 'far', 'swap', 'radar', 'wings', 'frames'].includes(x))) await go('hangar');
 if (want.has('real')) { await shot(`real-${w}`); }
 if (want.has('parts')) {
   // Every catalogue part at one scale, one row per slot.
@@ -77,10 +77,15 @@ if (want.has('close')) {
   await set({ ...base, parts: { ...P6, camera: 'camera-sharp' } }); await eye([0.09, -0.4, 0.13], [0, -0.17, 0]); await shot('close-sharp');
   await set({ ...base, parts: { ...P6, camera: 'camera-budget', radio: 'radio-fast' }, turn: [Math.PI, 0, 0] }); await eye([0.02, 0.36, 0.14], [-0.05, 0.16, 0]); await shot('close-radio');
 }
-if (['far', 'radar', 'wings', 'frames'].some((x) => want.has(x))) { await go('orbit'); base.lift = undefined; }
+if (['far', 'swap', 'radar', 'wings', 'frames'].some((x) => want.has(x))) { await go('orbit'); base.lift = undefined; }
 if (want.has('wings')) for (const k of ['small', 'medium', 'large']) { await set({ ...base, parts: { ...P6, panels: `panels-${k}` }, deploy: 1 }, 1500); await eye([0.45, -0.35, -0.9], [0, 0, 0]); await shot(`wings-${k}-cells`); await eye([-0.5, -0.4, 0.85], [0, 0, 0]); await shot(`wings-${k}-backs`); await count(`wings ${k}`); }
 if (want.has('radar')) { const q = { ...base, parts: { ...P6, camera: 'camera-radar', panels: 'panels-large', battery: 'battery-large' } }; await set(q); await eye([0.42, -0.42, 0.55]); await shot('radar-folded'); await count('radar folded'); await set({ ...q, deploy: 1 }, 1500); await eye([0.7, -0.75, 0.75], [0, -0.08, 0]); await shot('radar-open'); await count('radar open'); await set({ ...q, deploy: 0.45 }, 800); await shot('radar-half'); }
 if (want.has('frames')) for (const f of ['3U', '1U']) { await set({ ...base, formFactor: f, ...(f === '1U' ? { parts: { ...P6, camera: 'camera-budget', battery: 'battery-small', computer: 'computer-basic', pointing: 'pointing-basic', radio: 'radio-slow', panels: 'panels-medium' } } : {}) }, 2500); await eye([0.3, -0.25, 0.55]); await shot(`frame-${f}-front`); await eye([-0.35, -0.2, -0.5]); await shot(`frame-${f}-back`); await count(f); }
+if (want.has('swap')) for (const c of ['camera-sharp', 'camera-radar']) { // the same eye point with the near model, then with the light one
+  await set({ ...base, deploy: 1, parts: { ...P6, camera: c, panels: 'panels-large' } }, 1500);
+  const at = (d) => eye([d * 0.45, -d * 0.45, -d * 0.77], [0, 0, 0], 14);
+  await at(9); await at(11.3); await shot(`swap-${c.slice(7)}-near`); await count('near'); await at(13); await at(11.3); await shot(`swap-${c.slice(7)}-far`); await count('far');
+}
 if (want.has('far')) {
   for (const [k, d] of [['near', 3.6], ['far', 4.6], ['small', 14]]) for (const c of ['camera-sharp', 'camera-radar']) { await set({ ...base, lift: undefined, deploy: 1, parts: { ...P6, camera: c, panels: 'panels-large' } }, 1500); await eye([d * 0.45, -d * 0.45, -d * 0.77]); await shot(`far-${c.slice(7)}-${k}`); await count(`${c} ${k}`); }
 }

@@ -22,6 +22,8 @@ export interface Built {
   bare: boolean;
 }
 const MOVES = /^(wing_[np]x(_inner|_outer)?|antenna_\d(_tip)?|radar_[np]z_(inner|outer)|holddown_\w+|tapes_\w+|inside)$/;
+const HINGE = /^(wing_[np]x_(inner|outer)|antenna_\d(_tip)?|radar_[np]z_(inner|outer))$/;
+const BLINKS = /^(holddown|tapes)_|_fine$/;
 const isLed = (o: Object3D): boolean => (o as Mesh).isMesh && ((o as Mesh).material as Material).name?.startsWith('led_');
 /** Loose screws, wires, chips and what sits deep inside would triple the shadow passes and change nothing you see. */
 const THIN = /screw|gold|wire|chip|led_|glass|cord|kapton|connector|solder|plastic|copper|mirror|osr/;
@@ -68,15 +70,18 @@ export function buildNear(m: SatManifest, ff: FormFactor, frame: Group, fitted: 
   const free = new Set<string>([...hidden.map((h) => h.node.name), ...(opens ? [...m.frames[ff].covers, ...m.wheels.nodes] : ['wheel_z'])]);
   for (const q of apart) { free.add(`shown_${q}`); for (const { slot, id } of fitted) if (slot === q) for (const s of m.parts[id]!.screws) free.add(s); }
   const geos = gather(body, (x) => free.has(x.name) || MOVES.test(x.name) || x.name.endsWith('_fine') || isLed(x));
+  // Nothing is handled on its own: wings, tapes and radar need no draws per leaf.
+  const joints = apart.length ? [] : bind(body, (x) => HINGE.test(x.name), (x) => BLINKS.test(x.name) || isLed(x), false);
   const all = nodes(body);
-  return { body, own, geos, all, inside, hidden, fine: [...all].filter(([n]) => n.endsWith('_fine')).map(([, o]) => o), bare: !fitted.some((p) => p.slot === 'panels') };
+  return { body, own, geos: [...geos, ...joints], all, inside, hidden, fine: [...all].filter(([n]) => n.endsWith('_fine')).map(([, o]) => o), bare: !fitted.some((p) => p.slot === 'panels') };
 }
 
 /**
  * One draw per material for the whole body, moving wings and all: every hinge node is the bone of the pieces that hang on it.
- * `moves` names the bones, `blinks` the nodes that are switched on and off and so keep meshes of their own.
+ * `moves` names the bones, `blinks` the nodes that are switched on and off and so keep meshes of their own; without `still`
+ * the pieces that never move are left as they are.
  */
-export function bind(body: Object3D, moves: (o: Object3D) => boolean, blinks: (o: Object3D) => boolean): { dispose(): void }[] {
+export function bind(body: Object3D, moves: (o: Object3D) => boolean, blinks: (o: Object3D) => boolean, still = true): { dispose(): void }[] {
   body.updateMatrixWorld(true);
   const bones: Object3D[] = [body];
   const sets = new Map<Material, { mesh: Mesh; bone: number }[]>();
@@ -86,6 +91,7 @@ export function bind(body: Object3D, moves: (o: Object3D) => boolean, blinks: (o
     if (!mesh.isMesh) return;
     let home: Object3D = mesh;
     for (let q: Object3D | null = mesh; q && q !== body; q = q.parent) { if (blinks(q)) return; if (home === mesh && moves(q)) home = q; }
+    if (!still && home === mesh) return;
     const list = sets.get(mesh.material as Material) ?? [];
     list.push({ mesh, bone: home === mesh ? 0 : bones.indexOf(home) });
     sets.set(mesh.material as Material, list);
@@ -155,7 +161,7 @@ export function buildFar(m: SatManifest, ff: FormFactor, far: Group, ids: [PartS
     shadows(body, true);
   }
   const moves = (x: Object3D): boolean => MOVES.test(x.name);
-  const geos = opts.ghost ? gather(body, moves) : bind(body, moves, (x) => /^(holddown|tapes)_/.test(x.name));
+  const geos = opts.ghost ? gather(body, moves) : bind(body, moves, (x) => BLINKS.test(x.name));
   return { body, own, geos, all: nodes(body), inside: null, hidden: [], fine: [], bare: false };
 }
 
