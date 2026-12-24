@@ -127,7 +127,7 @@ function Flag({ i, n, color, text, h = 0.17 }: { i: number; n: number; color: st
     <group>
       <mesh position={at(a, RT - 0.035, h / 2)} raycast={() => null}><cylinderGeometry args={[0.0022, 0.0022, h, 8]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
       <mesh position={at(a, RT - 0.035, h)} raycast={() => null}><sphereGeometry args={[0.0075, 14, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
-      <Etched text={text} a={a} r={RT - 0.035} y={h + 0.034 * k} size={0.046 * k} color={color} stand side={small && i > n * 0.6 ? -1 : undefined} />
+      <Etched text={text} a={a} r={RT - 0.035} y={h + 0.034 * k} size={0.046 * k} color={color} stand side={small && i > n * 0.75 ? -1 : undefined} />
     </group>
   );
 }

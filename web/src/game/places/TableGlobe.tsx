@@ -8,8 +8,9 @@ import { camera } from '../core/camera';
 import type { ISODate } from '../core/contracts';
 import { reducedMotion } from '../core/settings';
 import { planDensityAt } from '../core/sky';
+import { SKY } from '../../skyData';
 import { Globe, monthMap, placeDir } from '../sky/Earth';
-import { SEA } from '../sky/earthShader';
+import { BLACK, SEA } from '../sky/earthShader';
 import { usePicture } from '../sky/textures';
 import { ROOM } from './ControlRoom';
 import { useDispose } from './build';
@@ -267,13 +268,13 @@ function useRested(month: number): number {
 
 // ---- the globe under a lamp: the same map as a painted ball, with a light side, a dark side and varnished seas -------
 const lampMaterial = (): ShaderMaterial => new ShaderMaterial({
-  uniforms: { uDay: { value: SEA } },
+  uniforms: { uDay: { value: SEA }, uWater: { value: BLACK } },
   vertexShader: 'varying vec2 vUv; varying vec3 vN, vW; void main(){ vUv = uv; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform sampler2D uDay; varying vec2 vUv; varying vec3 vN, vW;
+  fragmentShader: `uniform sampler2D uDay, uWater; varying vec2 vUv; varying vec3 vN, vW;
     void main(){
       vec3 n = normalize(vN), e = normalize(cameraPosition - vW), l = normalize(vec3(0.42, 0.58, 0.72)); // over the viewer's left shoulder
       vec3 c = texture2D(uDay, vUv).rgb;
-      float sea = smoothstep(0.004, 0.03, c.b - c.r);
+      float sea = texture2D(uWater, vUv).r;
       vec3 land = max(mix(vec3(dot(c, vec3(0.21, 0.72, 0.07))), c, 1.3), 0.0);
       c = mix(land, mix(c * 0.6, vec3(0.006, 0.026, 0.060), 0.35), sea);
       float lit = smoothstep(-0.22, 0.95, dot(n, l)), rim = 1.0 - max(dot(n, e), 0.0);
@@ -282,7 +283,7 @@ const lampMaterial = (): ShaderMaterial => new ShaderMaterial({
       col *= 1.0 - 0.6 * rim * rim * rim;
       col += vec3(0.10, 0.27, 0.70) * pow(rim, 6.0) * (0.12 + 0.6 * lit);
       float h = max(dot(n, normalize(l + e)), 0.0);
-      col += vec3(1.0, 0.84, 0.62) * sea * (0.15 * pow(h, 18.0) + 0.20 * pow(h, 220.0));
+      col += vec3(1.0, 0.84, 0.62) * sea * (0.11 * pow(h, 18.0) + 0.18 * pow(h, 220.0));
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
@@ -291,6 +292,7 @@ function LampGlobe({ lat, lon, month }: { lat: number; lon: number; month: numbe
   const m = useMemo(lampMaterial, []);
   useDispose(m);
   m.uniforms.uDay!.value = usePicture(monthMap(month), true) ?? SEA;
+  m.uniforms.uWater!.value = usePicture(SKY.earthDetail.water.src, true, true) ?? BLACK;
   const turn = useMemo(() => new Quaternion().setFromUnitVectors(placeDir(0, lon), new Vector3(0, 0, 1)).premultiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), lat * 0.5 * RAD)), [lat, lon]);
   const out = useMemo(() => placeDir(lat, lon), [lat, lon]);
   const pin = useMemo(() => new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), out), [out]);
