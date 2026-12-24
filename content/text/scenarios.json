@@ -135,14 +135,14 @@
           "beat": "setup",
           "text": {
             "en": "On 24 November 2022, heavy rain flooded Jeddah. Can your satellite stay alive until the event?",
-            "ar": "في 24 نوفمبر 2022، تسببت أمطار غزيرة بفيضان في جدة. هل يبقى قمرك حيًّا حتى وقوع الحدث؟"
+            "ar": "في 24 نوفمبر 2022، تسببت أمطار غزيرة بسيول في جدة. هل يبقى قمرك حيًّا حتى وقوع الحدث؟"
           }
         },
         {
           "beat": "stakes",
           "text": {
             "en": "Your camera needs a clear view. Cloud can hide the water on the flood day. Can you still get an image?",
-            "ar": "تحتاج كاميرتك إلى رؤية واضحة. قد تحجب السحب المياه يوم الفيضان. هل تستطيع التقاط صورة رغم ذلك؟"
+            "ar": "تحتاج كاميرتك إلى رؤية واضحة. قد تحجب السحب المياه يوم السيل. هل تستطيع التقاط صورة رغم ذلك؟"
           }
         },
         {
@@ -155,15 +155,15 @@
       ],
       "mission": {
         "en": "Replay Jeddah’s flood. Keep a satellite alive, overhead, and able to see through cloud.",
-        "ar": "أعِد محاكاة فيضان جدة. أبقِ قمرًا حيًّا فوق المدينة وقادرًا على الرؤية عبر السحب."
+        "ar": "أعِد محاكاة سيول جدة. أبقِ قمرًا حيًّا فوق المدينة وقادرًا على الرؤية عبر السحب."
       },
       "role": {
         "en": "You design a satellite to observe the flood.",
-        "ar": "أنت تصمّم قمرًا لمراقبة الفيضان."
+        "ar": "أنت تصمّم قمرًا لمراقبة السيل."
       },
       "why": {
         "en": "Rain caused the flood; the Sun only sets satellite lifetime. Your optical camera may meet cloud on flood day.",
-        "ar": "تسببت الأمطار بالفيضان، أما الشمس فتحدد مدة بقاء القمر فقط. وقد تحجب السحب كاميرتك الضوئية يوم الفيضان."
+        "ar": "تسببت الأمطار بالسيل، أما الشمس فتحدد مدة بقاء القمر فقط. وقد تحجب السحب كاميرتك الضوئية يوم السيل."
       },
       "requirements": {
         "revisit": {
@@ -223,7 +223,7 @@
           },
           "why": {
             "en": "Try to capture Jeddah within {look_days} days of the flood.",
-            "ar": "حاول تصوير جدة خلال {look_days} يومًا من الفيضان."
+            "ar": "حاول تصوير جدة خلال {look_days} يومًا من السيل."
           }
         }
       },
@@ -238,11 +238,11 @@
       "limits": [
         {
           "en": "One small satellite revisits a spot only every few days, so it cannot warn of a flood lasting hours.",
-          "ar": "لا يعود القمر الصغير إلى الموقع إلا كل بضعة أيام، لذلك لا يستطيع التحذير من فيضان يستمر ساعات."
+          "ar": "لا يعود القمر الصغير إلى الموقع إلا كل بضعة أيام، لذلك لا يستطيع التحذير من سيل يستمر ساعات."
         },
         {
           "en": "Rain caused the flood. The Sun only changes how long your satellite lives.",
-          "ar": "تسببت الأمطار بالفيضان. تغيّر الشمس مدة بقاء قمرك فقط."
+          "ar": "تسببت الأمطار بالسيل. تغيّر الشمس مدة بقاء قمرك فقط."
         },
         {
           "en": "The radar camera is a design study; no 6U radar imager has flown.",

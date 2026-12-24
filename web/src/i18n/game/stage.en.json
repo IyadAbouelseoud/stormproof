@@ -183,5 +183,8 @@
   "crew.and": "and",
   "crew.read_out": "read this out",
   "handover.build_again": "The last one flew {days:day}. Look at what it was made of, and make it better.",
-  "handover.plan_again": "Last time it flew {days:day}. See what is different now, before anybody touches it."
+  "handover.plan_again": "Last time it flew {days:day}. See what is different now, before anybody touches it.",
+  "mem.last": "Day {day}. This is where we came down last time.",
+  "mem.further": "Day {day}. Further than last time.",
+  "mem.record": "Day {day}. Further than any of our {n} flights."
 }

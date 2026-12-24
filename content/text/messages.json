@@ -151,14 +151,14 @@
       "key": "event.look_met",
       "text": {
         "en": "Your satellite looked at Jeddah {days} days after the flood and captured the aftermath. Try a closer pass for a fresher image.",
-        "ar": "رصد قمرك جدة بعد {days} يومًا من الفيضان والتقط ما خلّفه. جرّب مرورًا أقرب زمنيًا لصورة أحدث."
+        "ar": "رصد قمرك جدة بعد {days} يومًا من السيل والتقط ما خلّفه. جرّب مرورًا أقرب زمنيًا لصورة أحدث."
       }
     },
     {
       "key": "event.look_missed",
       "text": {
         "en": "Your satellite passed {days} days from the flood and missed the useful look. Change the launch date to pass sooner.",
-        "ar": "مرّ قمرك بعد {days} يومًا من الفيضان، وفاته الرصد المفيد. غيّر موعد الإطلاق ليمر في وقت أقرب."
+        "ar": "مرّ قمرك بعد {days} يومًا من السيل، وفاته الرصد المفيد. غيّر موعد الإطلاق ليمر في وقت أقرب."
       }
     },
     {

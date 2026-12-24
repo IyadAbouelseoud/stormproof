@@ -145,7 +145,7 @@ goal.gsd | See enough detail | دقة كافية في الصور
 goal.data-delivered | Send enough home | إرسال بيانات كافية
 goal.lifetime | Stay up long enough | البقاء مدة كافية
 goal.cost | Stay within budget | الالتزام بالميزانية
-goal.event-look | See the city after the flood | رؤية المدينة بعد الفيضان
+goal.event-look | See the city after the flood | رؤية المدينة بعد السيل
 goal.revisit.target | every {x} or less | كل {x} أو أقل
 goal.gsd.target | {x} or finer | {x} أو أدق
 goal.data-delivered.target | {x} or more | {x} أو أكثر
@@ -170,7 +170,7 @@ term.goal_cost | Mission cost | تكلفة المهمة
 cadet.term.goal_cost | Money spent | المال المصروف
 why.goal_cost | Parts, rocket seat and operations. | المكونات ومقعد الصاروخ والتشغيل.
 term.goal_event-look | Useful look after the event | رؤية مفيدة بعد الحدث
-cadet.term.goal_event-look | Seeing the city after the flood | رؤية المدينة بعد الفيضان
+cadet.term.goal_event-look | Seeing the city after the flood | رؤية المدينة بعد السيل
 term.air | Air density | كثافة الهواء
 cadet.term.air | Air up there | الهواء هناك
 why.air | Even at this height there is a little air. It slows the satellite down. | حتى على هذا الارتفاع يوجد قليل من الهواء، وهو يبطئ القمر.
@@ -184,3 +184,6 @@ crew.and |  and  |  و
 crew.read_out | read this out | اقرأها بصوت عالٍ
 handover.build_again | The last one flew {days:day}. Look at what it was made of, and make it better. | حلّق القمر السابق {days:day}. انظر مم صُنع، واجعله أفضل.
 handover.plan_again | Last time it flew {days:day}. See what is different now, before anybody touches it. | في المرة السابقة حلّق {days:day}. انظر ما الذي تغيّر قبل أن يلمسه أحد.
+mem.last | Day {day}. This is where we came down last time. | اليوم {day}. هنا سقطنا في المرة السابقة.
+mem.further | Day {day}. Further than last time. | اليوم {day}. أبعد مما وصلنا إليه في المرة السابقة.
+mem.record | Day {day}. Further than any of our {n} flights. | اليوم {day}. أبعد من كل رحلاتنا السابقة، وعددها {n}.

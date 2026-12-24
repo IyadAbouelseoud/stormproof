@@ -4,6 +4,7 @@ import type { MissionDesign, SimResult } from '../src/engineAdapter';
 import { adviceNow, blindOverEvent } from '../src/game/scenes/debrief/change';
 import { awards, calls } from '../src/game/scenes/debrief/crewtalk';
 import { SEATS, people } from '../src/game/core/crew';
+import { memories } from '../src/game/hud/memory';
 import { realEngine } from './helpers/engine';
 
 let e: Awaited<ReturnType<typeof realEngine>>;
@@ -72,5 +73,20 @@ describe('seats', () => {
   it('reads the same name twice as one person, and no name as somebody of their own', () => {
     expect(people({ 'systems-lead': 'Sara', 'orbit-comms': ' sara ' })).toHaveLength(3);
     expect(people({})).toHaveLength(4);
+  });
+});
+
+describe('what the crew remembers', () => {
+  const fell = (days: number) => ({ days, fell: true });
+  it('has nothing to say on a first flight, or about days this flight never reaches', () => {
+    expect(memories([], 900)).toEqual([]);
+    expect(memories([fell(800)], 700)).toEqual([]);
+  });
+  it('knows the day it fell last time and the day it goes further than ever', () => {
+    expect(memories([fell(812)], 1400).map((m) => [m.key, m.day])).toEqual([['mem.further', 813]]);
+    expect(memories([fell(900), fell(400)], 1400).map((m) => [m.key, m.day])).toEqual([['mem.last', 400], ['mem.record', 901]]);
+  });
+  it('claims no record over a flight that never fell', () => {
+    expect(memories([{ days: 1200, fell: false }], 1400)).toEqual([]);
   });
 });

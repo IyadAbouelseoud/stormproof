@@ -12,8 +12,8 @@ mission.angola.orders | {n} photo orders are waiting over the Cunene. Each is th
 mission.jeddah-flood.title | Jeddah after rain | جدة بعد المطر
 mission.jeddah-flood.place | Saudi Arabia | السعودية
 mission.jeddah-flood.card | Be overhead for one day: 24 November 2022, when the streets filled with water. | كن فوقها في يوم واحد: 24 نوفمبر 2022، حين امتلأت الشوارع بالماء.
-mission.jeddah-flood.limit1 | One small satellite sees a place every few days. It cannot warn of a flood hours ahead. | يرى القمر الصغير المكان مرة كل بضعة أيام، فلا يستطيع التحذير من الفيضان قبل ساعات.
-mission.jeddah-flood.limit2 | The rain caused the flood. The Sun only decides how long the satellite stays up. | الأمطار سببت الفيضان. أما الشمس فتحدد مدة بقاء القمر في المدار فقط.
+mission.jeddah-flood.limit1 | One small satellite sees a place every few days. It cannot warn of a flood hours ahead. | يرى القمر الصغير المكان مرة كل بضعة أيام، فلا يستطيع التحذير من السيل قبل ساعات.
+mission.jeddah-flood.limit2 | The rain caused the flood. The Sun only decides how long the satellite stays up. | الأمطار سببت السيل. أما الشمس فتحدد مدة بقاء القمر في المدار فقط.
 mission.jeddah-flood.limit3 | The 6U radar camera is a design study, not a flown instrument. | كاميرا الرادار لقمر 6U دراسة تصميمية، وليست جهازًا سبق إطلاقه.
 mission.jeddah-flood.orders | {n} photo orders are waiting over Jeddah. One of them is the flood. | ينتظرك {n} من طلبات التصوير فوق جدة، أحدها للفيضان.
 radio.angola.1 | The ground is dry here. We need to see how far the green goes. | الأرض جافة هنا. نريد أن نرى إلى أين تمتد الخضرة.

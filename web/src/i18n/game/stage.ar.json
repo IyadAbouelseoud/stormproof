@@ -145,7 +145,7 @@
   "goal.data-delivered": "إرسال بيانات كافية",
   "goal.lifetime": "البقاء مدة كافية",
   "goal.cost": "الالتزام بالميزانية",
-  "goal.event-look": "رؤية المدينة بعد الفيضان",
+  "goal.event-look": "رؤية المدينة بعد السيل",
   "goal.revisit.target": "كل {x} أو أقل",
   "goal.gsd.target": "{x} أو أدق",
   "goal.data-delivered.target": "{x} أو أكثر",
@@ -170,7 +170,7 @@
   "cadet.term.goal_cost": "المال المصروف",
   "why.goal_cost": "المكونات ومقعد الصاروخ والتشغيل.",
   "term.goal_event-look": "رؤية مفيدة بعد الحدث",
-  "cadet.term.goal_event-look": "رؤية المدينة بعد الفيضان",
+  "cadet.term.goal_event-look": "رؤية المدينة بعد السيل",
   "term.air": "كثافة الهواء",
   "cadet.term.air": "الهواء هناك",
   "why.air": "حتى على هذا الارتفاع يوجد قليل من الهواء، وهو يبطئ القمر.",
@@ -183,5 +183,8 @@
   "crew.and": "و",
   "crew.read_out": "اقرأها بصوت عالٍ",
   "handover.build_again": "حلّق القمر السابق {days:day}. انظر مم صُنع، واجعله أفضل.",
-  "handover.plan_again": "في المرة السابقة حلّق {days:day}. انظر ما الذي تغيّر قبل أن يلمسه أحد."
+  "handover.plan_again": "في المرة السابقة حلّق {days:day}. انظر ما الذي تغيّر قبل أن يلمسه أحد.",
+  "mem.last": "اليوم {day}. هنا سقطنا في المرة السابقة.",
+  "mem.further": "اليوم {day}. أبعد مما وصلنا إليه في المرة السابقة.",
+  "mem.record": "اليوم {day}. أبعد من كل رحلاتنا السابقة، وعددها {n}."
 }

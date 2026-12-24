@@ -15,6 +15,7 @@ import { useText } from '../core/text';
 import { Handover, Badge } from './crew';
 import { Icon, StationGlyph } from './icons';
 import { Button, Segmented, Slider, Subtitles, Switch } from './kit';
+import { useMemories } from './memory';
 
 // ---- overlays as a stack ----------------------------------------------------------------------
 export type Overlay = 'pause' | 'settings' | 'setup' | 'credits' | 'keys' | 'leave';
@@ -304,6 +305,7 @@ export function Shell(): React.JSX.Element {
   const failed = useDirector((s) => s.failed);
   const [hidden, setHidden] = useState<string | null>(null);
   useEffect(() => (top ? flightClock.holdFor('menu') : undefined), [top]);
+  useMemories();
   useKeys({ Escape: () => openOverlay('pause') }, { active: !top });
   const Top = top && SHEETS[top];
   return (
