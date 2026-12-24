@@ -81,12 +81,13 @@ export function makeText(lang: Language, mode: Presentation): Text {
   return {
     t: (k, p) => lookup(lang, mode, k, p),
     exact: (k, p) => lookup(lang, 'engineer', k, p),
-    msg: (m) => {
+    // The engine writes its days as 2022-11-25; the player reads them like every other date.
+    msg: (m) => ((): string => {
       if (hasKey(m.key)) return lookup(lang, mode, m.key, m.params);
       const tpl = lang === 'ar' ? messageTemplate(m.key, 'ar') : undefined;
       const viaOld = translateMsg(lang, m);
       return viaOld === m.en && tpl && ![...tpl.matchAll(/\{(\w+)\}/g)].some((x) => m.params[x[1]!] === undefined) ? fill(lang, tpl, m.params) : viaOld;
-    },
+    })().replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => fmtDate(lang, d)),
     num: (v, f = 0) => fmtNum(lang, v, f),
     date: (d) => fmtDate(lang, d),
     month: (d) => fmtMonth(lang, d),
