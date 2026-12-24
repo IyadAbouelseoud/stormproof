@@ -48,15 +48,17 @@ float cloudShape(vec3 p){
   q.y = max(q.y, h * 0.20); // it stands on the ground
   float a = blob(q - vec3(0.0, h * 0.30, 16.0 + len * 0.30), vec3(w * 0.62, h * 0.72, len * 0.52));
   float b = blob(q - vec3(w * 0.12, h * 0.42, 16.0 + len * 0.74), vec3(w, h, len * 0.40));
-  float c = blob(q - vec3(-w * 0.22, h * 0.16, -6.0 * gG), vec3(7.0 + 36.0 * s * gG, 3.0 + 25.0 * s * gH, 7.0 + 46.0 * s * gG));
+  float c = blob(q - vec3(w * 0.26, h * 0.16, -6.0 * gG), vec3(7.0 + 36.0 * s * gG, 3.0 + 25.0 * s * gH, 7.0 + 46.0 * s * gG));
   c = join(c, blob(q - vec3(w * 0.1, h * 0.22, -len * 0.42), vec3(w * 0.55, h * 0.50, len * 0.26) * smoothstep(0.1, 0.7, gG) + 0.5), 8.0 * s);
   float d = blob(q - vec3(w * 0.55, h * 0.22, 16.0 + len * 0.34), vec3(w * 0.7, h * 0.5, len * 0.34));
   return join(join(a, b, 9.0 * s), join(c, d, 7.0 * s), 9.0 * s);
 }
 // ---- dust: thin, fast, along the ground
+float gDust; // metres to the dust, seen from outside it
 float dustShape(vec3 p){
   float r = length(p.xz * vec2(1.0, 0.82)), front = 14.0 + 150.0 * mix(uS, 1.0, 0.2) * (1.0 - exp(-uAge / 3.4));
   float h = 2.0 + 6.0 * smoothstep(0.30, 0.95, r / front);
+  gDust = max(p.y - uGroundY - h, (r - front) * 0.8);
   return min(h - (p.y - uGroundY), (front - r) * 0.35);
 }
 // ---- the trail
@@ -89,7 +91,7 @@ Hit smokeAt(vec3 p, bool fine){
     float dd = smoothstep(-0.5, 5.0, ds + 4.5 * (n - 0.55)) * 0.075 * exp(-max(0.0, uAge - 5.0) / 9.0);
     o.dust = dd / (dd + o.dens + 1e-5); o.dens += dd;
   }
-  o.gap = min(o.gap, -(ds + 2.0));
+  o.gap = min(o.gap, gDust - 1.0);
   float y = p.y;
   float end = uTop - uTail;
   if (uUp > 0.0 && end > 0.0) {
@@ -102,7 +104,7 @@ Hit smokeAt(vec3 p, bool fine){
       float n = noise(q).r; float d = s2 + am * (n - 0.60) * 1.6;
       if (fine) d += am * 0.42 * (noise(q * 2.7 + 0.31).g - 0.5);
       float den = smoothstep(0.0, r * 0.42, d) * (1.15 * uS / (r + 1.0) + 0.012) * exp(-y / 5200.0) * exp(-age / 60.0);
-      den *= smoothstep(0.0, 26.0 * uS, end - y);
+      den *= smoothstep(0.0, 12.0 * uS, end - y);
       if (den > o.dens) o.deep = max(d, 0.0); o.dens += den; o.dust *= 1.0 - sat(den * 40.0);
     }
     o.gap = min(o.gap, -(s2 + am));
@@ -188,6 +190,9 @@ void main(){
       vec3 p = ro + rd * t;
       Hit h = fieldAt(p, true);
       float dt = max(base, t * 0.0062);
+#ifndef VAPOUR
+      if (h.dust > 0.9) dt *= 2.4; // thin and even: long steps do
+#endif
       if (h.dens > 0.0015) {
         dt = min(dt * (1.0 + 0.6 * (1.0 - T)), max(0.05, t1 - t + 0.05));
         float open = exp(-h.deep * 0.16 / uS);
@@ -199,6 +204,7 @@ void main(){
 #else
         light += uEast * (0.35 + 1.6 * glow) * shadow(p, uEastDir, 5.0 * uS + 1.0);
         light += fire(p, uFireAt, uFire, 5.0 * uS + 1.0, 9.0 * uS + 1.0);
+        light += vec3(1.0, 0.70, 0.45) * 1.5 * smoothstep(500.0, 1900.0, p.y); // up there the Sun has risen already
         if (uMouth.r > 0.01) light += fire(p, uMouthAt, uMouth, 9.0, 8.0);
         { vec3 q = p - uFireAt; float below = uTop - p.y; float side = length(p.xz - vec2(uFireAt.x, 0.0)); float w = 2.4 * uS + 0.16 * max(below, 0.0);
           float near = smoothstep(w * 1.9, w * 0.5, side) * smoothstep(-2.0, 3.0, below) * smoothstep(uTail * 1.5, uTail * 0.6, below);

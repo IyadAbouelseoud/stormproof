@@ -6,6 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Group, MathUtils, Matrix4, Quaternion, Vector3, type PerspectiveCamera, type Vector3Tuple } from 'three';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
+import { hushPlace } from '../../audio/places';
 import { RoomLamp } from '../../core/RoomLamps';
 import { openDoor } from '../../core/SiteStage';
 import { camera, damp } from '../../core/camera';
@@ -214,7 +215,11 @@ export function World(): React.JSX.Element {
     d.gimbal = t > BEATS.liftoff && t < BEATS.engineOff ? 0.25 + 0.2 * Math.sin(t * 1.3) : 0;
     const flicker = 1 + 0.05 * Math.sin(t * 13.1) + 0.035 * Math.sin(t * 21.7 + 1);
     const wantSpace = t >= BEATS.space;
-    if (wantSpace !== (space === 'space')) director.stage(wantSpace ? { space: 'space', mood: 'space' } : { space: 'site', mood: 'dawn' });
+    if (wantSpace !== (space === 'space')) {
+      director.stage(wantSpace ? { space: 'space', mood: 'space' } : { space: 'site', mood: 'dawn' });
+      // Until she speaks there is nothing to hear but the engine. The flight brings its own sounds.
+      if (wantSpace) hushPlace(audio);
+    }
 
     if (!wantSpace) {
       const y = climb(t);
@@ -225,7 +230,7 @@ export function World(): React.JSX.Element {
       const pad = usePad.getState();
       const arms = t > BEATS.wide - 3 ? 1 : 0;
       if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
-      const dawn = t < BEATS.wide ? 0.62 : t < BEATS.track + 3 ? 0.5 : 0.42;
+      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.track + 3 ? 0.36 : 0.16;
       // In the far view the flame is drawn as large as it looks to those who have seen one: kilometres of lit gas.
       light.grow = t < BEATS.down ? 1 : lerp(5, 15, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
       if (t >= BEATS.down) d.thin = lerp(0.55, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
@@ -253,7 +258,7 @@ export function World(): React.JSX.Element {
         p.u.uTop.value = y;
         // From four kilometres the trail is drawn as wide as the winds up there spread it.
         p.u.uS.value = size * (t < BEATS.down ? 1 : 2.6);
-        p.u.uTail.value = tail * 0.62;
+        p.u.uTail.value = tail * 0.5;
         paintAir(p, burn * (t < BEATS.under ? 1 : 0.4), 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));
         p.u.uMouth.value.set(1, 0.34, 0.03).multiplyScalar(3600 * strong * burn * low);
       }

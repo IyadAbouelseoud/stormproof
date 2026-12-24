@@ -1,0 +1,269 @@
+{
+ "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's AI-generated delivery, edited. 48 kHz.",
+ "files": [
+  {
+   "file": "launch-charge.mp3",
+   "cue": "launch.charge",
+   "seconds": 2.6,
+   "channels": 1,
+   "loop": false,
+   "lufs": -19.9,
+   "peakDb": -8.6,
+   "bytes": 31988,
+   "made": "assets/audio/launch.py: the held key: relays pull in one after the other while the board's hum climbs; cut short if let go"
+  },
+  {
+   "file": "launch-clamps.mp3",
+   "cue": "launch.clamps",
+   "seconds": 1.8,
+   "channels": 1,
+   "loop": false,
+   "lufs": -26.3,
+   "peakDb": -4.5,
+   "bytes": 25892,
+   "made": "assets/audio/launch.py: hold-downs let go: iron on iron, eight at once, heard across the flat"
+  },
+  {
+   "file": "launch-commit.mp3",
+   "cue": "launch.commit",
+   "seconds": 2.2,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.7,
+   "peakDb": -3.8,
+   "bytes": 31604,
+   "made": "assets/audio/launch.py: the big contactor goes home and the room feels it"
+  },
+  {
+   "file": "launch-crackle.mp3",
+   "cue": "launch.crackle",
+   "seconds": 8.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -20.0,
+   "peakDb": -3.3,
+   "bytes": 129044,
+   "made": "assets/audio/launch.py: tearing cloth the size of the sky: steep fronts in bursts"
+  },
+  {
+   "file": "launch-cutoff.mp3",
+   "cue": "launch.cutoff",
+   "seconds": 2.6,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.4,
+   "peakDb": -5.2,
+   "bytes": 37316,
+   "made": "assets/audio/launch.py: the push is gone: valves shut, tanks ring once, then nothing at all"
+  },
+  {
+   "file": "launch-fairing.mp3",
+   "cue": "launch.fairing",
+   "seconds": 3.0,
+   "channels": 1,
+   "loop": false,
+   "lufs": -25.0,
+   "peakDb": -5.2,
+   "bytes": 42692,
+   "made": "assets/audio/launch.py: the seam opens end to end like a zip, two shells swing off, and the close air of the nose is gone"
+  },
+  {
+   "file": "launch-go-1.mp3",
+   "cue": "launch.go.1",
+   "seconds": 1.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -26.7,
+   "peakDb": -9.6,
+   "bytes": 15620,
+   "made": "assets/audio/launch.py: a station says go: lamp key and a tone, one step higher each time"
+  },
+  {
+   "file": "launch-go-2.mp3",
+   "cue": "launch.go.2",
+   "seconds": 1.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -25.7,
+   "peakDb": -9.2,
+   "bytes": 15620,
+   "made": "assets/audio/launch.py: a station says go: lamp key and a tone, one step higher each time"
+  },
+  {
+   "file": "launch-go-3.mp3",
+   "cue": "launch.go.3",
+   "seconds": 1.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -29.5,
+   "peakDb": -9.3,
+   "bytes": 15620,
+   "made": "assets/audio/launch.py: a station says go: lamp key and a tone, one step higher each time"
+  },
+  {
+   "file": "launch-go-4.mp3",
+   "cue": "launch.go.4",
+   "seconds": 1.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -30.3,
+   "peakDb": -9.6,
+   "bytes": 15620,
+   "made": "assets/audio/launch.py: a station says go: lamp key and a tone, one step higher each time"
+  },
+  {
+   "file": "launch-hull.mp3",
+   "cue": "launch.hull",
+   "seconds": 8.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -22.4,
+   "peakDb": -12.9,
+   "bytes": 96788,
+   "made": "assets/audio/launch.py: aboard: no air, only the engine through tanks and struts"
+  },
+  {
+   "file": "launch-ignite.mp3",
+   "cue": "launch.ignite",
+   "seconds": 5.2,
+   "channels": 1,
+   "loop": false,
+   "lufs": -14.8,
+   "peakDb": -3.5,
+   "bytes": 84116,
+   "made": "assets/audio/launch.py: one engine after the other catches, then the front arrives: a hard edge and a long floor under it"
+  },
+  {
+   "file": "launch-nogo.mp3",
+   "cue": "launch.nogo",
+   "seconds": 0.9,
+   "channels": 1,
+   "loop": false,
+   "lufs": -28.7,
+   "peakDb": -6.1,
+   "bytes": 9620,
+   "made": "assets/audio/launch.py: a station says no: the key falls back, a low double knock, nothing rings"
+  },
+  {
+   "file": "launch-pass.mp3",
+   "cue": "launch.pass",
+   "seconds": 6.0,
+   "channels": 1,
+   "loop": false,
+   "lufs": -14.0,
+   "peakDb": -3.7,
+   "bytes": 96788,
+   "made": "assets/audio/launch.py: it goes over the head: brighter as it comes, a wall, then lower and away"
+  },
+  {
+   "file": "launch-release.mp3",
+   "cue": "launch.release",
+   "seconds": 1.7,
+   "channels": 1,
+   "loop": false,
+   "lufs": -34.1,
+   "peakDb": -7.0,
+   "bytes": 21044,
+   "made": "assets/audio/launch.py: a latch, four springs, and she slides off her rails"
+  },
+  {
+   "file": "launch-relight.mp3",
+   "cue": "launch.relight",
+   "seconds": 1.8,
+   "channels": 1,
+   "loop": false,
+   "lufs": -24.0,
+   "peakDb": -6.4,
+   "bytes": 25892,
+   "made": "assets/audio/launch.py: one engine catches in the quiet"
+  },
+  {
+   "file": "launch-roar.mp3",
+   "cue": "launch.roar",
+   "seconds": 9.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -14.5,
+   "peakDb": -6.5,
+   "bytes": 144788,
+   "made": "assets/audio/launch.py: the jet itself, broad and rough, never quite steady"
+  },
+  {
+   "file": "launch-rumble.mp3",
+   "cue": "launch.rumble",
+   "seconds": 9.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -19.4,
+   "peakDb": -8.2,
+   "bytes": 108596,
+   "made": "assets/audio/launch.py: what comes through the ground and the shoes"
+  },
+  {
+   "file": "launch-second.mp3",
+   "cue": "launch.second",
+   "seconds": 8.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -27.2,
+   "peakDb": -12.5,
+   "bytes": 96788,
+   "made": "assets/audio/launch.py: one small engine through the frame: a steady low chord"
+  },
+  {
+   "file": "launch-signal.mp3",
+   "cue": "launch.signal",
+   "seconds": 3.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -21.0,
+   "peakDb": -11.0,
+   "bytes": 34580,
+   "made": "assets/audio/launch.py: the first words from orbit: noise, then a carrier finds its place, then four short bursts"
+  },
+  {
+   "file": "launch-stage.mp3",
+   "cue": "launch.stage",
+   "seconds": 2.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -26.2,
+   "peakDb": -4.6,
+   "bytes": 34292,
+   "made": "assets/audio/launch.py: bolts cut, springs push: one crack through the frame and a long low ring"
+  },
+  {
+   "file": "launch-sun.mp3",
+   "cue": "launch.sun",
+   "seconds": 7.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -22.2,
+   "peakDb": -7.4,
+   "bytes": 120980,
+   "made": "assets/audio/launch.py: not a real sound: light arriving, a wide chord that opens upward out of nothing"
+  },
+  {
+   "file": "launch-vent.mp3",
+   "cue": "launch.vent",
+   "seconds": 9.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -25.3,
+   "peakDb": -13.2,
+   "bytes": 108596,
+   "made": "assets/audio/launch.py: cold oxygen leaving a tank: a hiss that breathes, a valve that chatters"
+  },
+  {
+   "file": "launch-water.mp3",
+   "cue": "launch.water",
+   "seconds": 6.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -20.9,
+   "peakDb": -9.4,
+   "bytes": 84692,
+   "made": "assets/audio/launch.py: deluge: tonnes of water on concrete and steel"
+  }
+ ]
+}

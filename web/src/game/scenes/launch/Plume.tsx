@@ -3,7 +3,7 @@
 // from the pad to vacuum: a tight white jet with shock diamonds and a torn orange edge, then a wide pale veil.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, BackSide, CylinderGeometry, FrontSide, Matrix4, ShaderMaterial, Vector3, Vector4, type Group, type IUniform } from 'three';
+import { BackSide, CustomBlending, CylinderGeometry, OneFactor, OneMinusSrcAlphaFactor, ZeroFactor, FrontSide, Matrix4, ShaderMaterial, Vector3, Vector4, type Group, type IUniform } from 'three';
 import { useQualitySettings } from '../../core/settings';
 import { useDispose } from '../../places/build';
 import { flameRadius, type RocketDrive, type RocketSpec } from '../../places/Rocket';
@@ -17,7 +17,7 @@ export const flameLength = (thin: number, stage: 'first' | 'second'): number => 
 const TUBE = new CylinderGeometry(1, 1, 1, 28, 20, false).translate(0, -0.5, 0);
 const OUTLINE = /* glsl */ `
 uniform float uThin, uLen;
-float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.075 * y * (1.0 - v) + 6.5 * v * (1.0 - exp(-y * 0.42)) + (0.10 + 0.75 * v) * uThin * y; }`;
+float edgeAt(float y){ float v = uThin * uThin; return 1.0 + 0.075 * y * (1.0 - v) + 7.5 * v * (1.0 - exp(-y * 0.24)) + (0.10 + 0.75 * v) * uThin * y; }`;
 const FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
 ${OUTLINE}
@@ -31,10 +31,12 @@ vec3 glow(vec3 p){
   float r = length(p.xz), e = edgeAt(y), k = y / uLen, v = uThin * uThin;
   float x = r / e;
   if (x > 1.5) return vec3(0.0);
-  vec3 flow = vec3(p.x, p.y * 0.30 + uT * 9.0, p.z) / (3.4 + 0.55 * e);
+  float w = 3.4 + 0.55 * e;
+  // The stream's own coordinate carries the time by itself: divided by a width that changes along the jet it would comb.
+  vec3 flow = vec3(p.x / w, p.y * 0.062 + uT * 1.9, p.z / w);
   float n = n1(flow) - 0.5, m = textureLod(uNoise, flow * 2.7 + 0.2, 0.0).g - 0.5;
   // ---- in air
-  float ragged = x + (n * 0.62 + m * 0.30) * smoothstep(0.0, 7.0, y) * (0.5 + 0.8 * k);
+  float ragged = x + (n * 0.75 + m * 0.16) * smoothstep(0.0, 7.0, y) * (0.5 + 0.8 * k);
   float body = smoothstep(1.02, 0.42, ragged);
   float tail = smoothstep(1.0, 0.25, k + n * 0.5 * k);
   float wave = 3.1 + 1.6 * uThin, ph = fract(y / wave) - 0.5, die = exp(-y / 12.0) * (1.0 - smoothstep(0.1, 0.5, uThin));
@@ -50,7 +52,7 @@ vec3 glow(vec3 p){
   // ---- in thin air: the gas spreads at once, cools, and only its skin and heart are seen
   float sp = 1.0 / (1.0 + 0.30 * y * y * (0.25 + uThin));
   // Its own slow billows, as wide as the veil itself: fine noise on a skin seen from the side reads as hair.
-  float wn = n1(vec3(p.x, p.y * 0.8 + uT * 2.2, p.z) / (26.0 + 9.0 * uThin)) - 0.5; n = wn * 1.3;
+  float wn = n1(vec3(p.x, p.y * 0.8 + uT * 2.2, p.z) / 32.0) - 0.5; n = wn * 1.3;
   float skin = exp(-pow((x - 0.74 - n * 0.22) / 0.27, 2.0)), fill = exp(-x * x * 2.2);
   vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.40 + fill * 0.34) * (0.80 + 1.1 * n) * (0.016 + 0.42 * sp) * pow(smoothstep(1.0, 0.0, k), 1.4) * smoothstep(1.30, 0.70, x);
   veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
@@ -75,13 +77,15 @@ void main(){
   c *= dt * uBurn * (0.97 + 0.03 * sin(uT * 23.0));
   // The heart of a flame hides what is behind it and does not add up without end.
   c = c / (1.0 + max(c.r, max(c.g, c.b)) * 0.030);
-  gl_FragColor = vec4(any(isnan(c)) ? vec3(0.0) : c, 1.0);
+  // In air the flame is thick with soot and hides the sky behind it; in vacuum it is only light.
+  float top = max(c.r, max(c.g, c.b));
+  gl_FragColor = any(isnan(c)) ? vec4(0.0) : vec4(c, (1.0 - exp(-top * 1.6)) * (1.0 - 0.85 * smoothstep(0.2, 0.8, uThin)));
 }`;
 
 type Uniforms = Record<string, IUniform>;
 function make(u: Uniforms, side: typeof FrontSide | typeof BackSide): ShaderMaterial {
   return new ShaderMaterial({
-    transparent: true, depthWrite: false, side, blending: AdditiveBlending, uniforms: u,
+    transparent: true, depthWrite: false, side, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, uniforms: u,
     vertexShader: `${OUTLINE} varying vec3 vP; void main(){ vec3 p = position; float y = -p.y * uLen; p.xz *= 1.5 * edgeAt(y); p.y = 0.25 - y; vP = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
     fragmentShader: FRAG,
   });
