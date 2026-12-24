@@ -216,7 +216,7 @@ button.sp-term:hover, button.sp-term[aria-expanded='true'] { color: var(--brass-
   :root { --edge: 12px; --edge-b: max(12px, env(safe-area-inset-bottom)); --edge-t: max(8px, env(safe-area-inset-top)); }
   .sp-top { gap: 6px; padding-block-end: 16px; }
   .sp-top__mission, .sp-top__holder { display: none; }
-  .sp-top__act { font-size: calc(20px * var(--text-scale)); overflow: hidden; text-overflow: ellipsis; }
+  .sp-top__act { font-size: calc(19px * var(--text-scale)); line-height: 1.05; white-space: normal; text-wrap: balance; } html[lang='ar'] .sp-top__act { font-size: calc(18px * var(--text-scale)); line-height: 1.2; }
   .sp-top .sp-seg__key { padding-inline: 8px; font-size: 13px; }
   .sp-dock, .sp-dock--wide { inset-inline: 0; inset-block: auto 0; inline-size: auto; max-block-size: 56dvh; gap: 8px; padding: 0 8px max(8px, env(safe-area-inset-bottom)); }
   .sp-panel__head { padding: 14px 16px 0; } .sp-panel .sp-panel__title { padding: 4px 16px 0; font-size: calc(19px * var(--text-scale)); } .sp-panel__body { padding: 10px 16px 14px; gap: 11px; }
