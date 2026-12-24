@@ -1,0 +1,374 @@
+// Materials under the open sky. Same names, colours and texture sets as the shared library, but lit by the dawn
+// (sky.ts) and by light worked out in Blender and kept in the vertex colours, whatever mood the room indoors has.
+//   still   things on the pad: colour = (sky seen, floodlights, work lights), square-root coded
+//   apron   the same, plus slab joints, standing water, soot
+//   land    dunes, asphalt, gravel, sand tracks and turf in one surface (assets/blender/launch/ground.py)
+//   grass   plants, drawn many times, moving in the wind
+//   hull    rockets: colour = (sky seen, frost, soot); `space` = lit by the scene's Sun and sky instead of the dawn
+import { DoubleSide, MeshStandardMaterial, ShaderChunk, type IUniform, type Mesh, type Object3D, type Texture, type WebGLProgramParametersWithUniforms } from 'three';
+import { sharedMaterial } from '../../look';
+import { OUT, SKY_GLSL } from './sky';
+import built from './built.json';
+
+export type Kind = 'still' | 'apron' | 'land' | 'grass' | 'hull';
+export interface Extra { space?: boolean; frost?: IUniform<number>; fine?: boolean; yard?: boolean }
+
+const VERT_PARS = /* glsl */ `
+varying vec3 oW;
+#ifdef O_LAND
+  varying vec2 oUv;
+#endif
+#ifdef O_GRASS
+  uniform float uTime; uniform vec4 uFl[6]; uniform vec4 uFd[6]; uniform vec4 uAir;
+  varying vec3 oLit; varying vec2 oTint;
+#endif
+`;
+const VERT_WORLD = /* glsl */ `
+#include <worldpos_vertex>
+{
+  vec4 oP = vec4( transformed, 1.0 );
+  #ifdef USE_INSTANCING
+    oP = instanceMatrix * oP;
+  #endif
+  oW = ( modelMatrix * oP ).xyz;
+}
+#ifdef O_LAND
+  oUv = uv;
+#endif
+`;
+const GRASS_BEGIN = /* glsl */ `
+#include <begin_vertex>
+{
+  vec3 oR = instanceMatrix[3].xyz;
+  float gust = 0.5 + 0.5 * sin( oR.x * 0.045 + oR.z * 0.03 - uTime * 0.9 );
+  float t = uTime * 2.1 + oR.x * 1.7 + oR.z * 2.3;
+  float s = color.b * ( 0.05 + 0.11 * gust );
+  transformed.x += s * ( 0.75 + 0.45 * sin( t ) );
+  transformed.z += s * ( 0.35 * sin( t * 0.83 + 1.3 ) );
+  oTint = vec2( fract( oR.x * 3.13 + oR.z * 7.77 ), fract( oR.x * 5.7 - oR.z * 2.9 ) );
+  // floodlights reach the turf round the pad; no shadows here
+  oLit = vec3( 0.0 );
+  for ( int i = 0; i < 6; i ++ ) {
+    vec3 v = uFl[i].xyz - oR; float r2 = dot( v, v ); v /= sqrt( r2 );
+    float c = smoothstep( uFd[i].w, 0.93, dot( - v, uFd[i].xyz ) );
+    oLit += vec3( 1.0, 0.955, 0.89 ) * uFl[i].w * c * ( 0.35 + 0.65 * max( v.y, 0.0 ) ) / r2;
+  }
+  oLit *= uAir.w;
+}
+`;
+const PARS = /* glsl */ `
+varying vec3 oW;
+uniform float uK, uTime; uniform vec4 uAir, uFire; uniform sampler2D uBreak;
+uniform vec4 uFl[6]; uniform vec4 uFd[6];
+#ifdef O_LAND
+  varying vec2 oUv;
+  uniform sampler2D uAsC, uAsN;
+#endif
+#ifdef O_GRASS
+  varying vec3 oLit; varying vec2 oTint;
+#endif
+#ifdef O_HULL
+  uniform float uFrost;
+#endif
+${SKY_GLSL}
+vec3 oE = vec3( 0.0 ); // light from lamps that is already known here
+float oAO = 1.0, oRough = 1.0, oWet = 0.0, oFlat = 0.0;
+vec3 oN = vec3( 0.0 );
+float oHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+/** Two shifted copies mixed by a slow noise: no patch is ever seen twice in a row. */
+vec3 oMix( sampler2D s, vec2 uv, vec2 dx, vec2 dy, float k ) {
+  float i = floor( k ), f = smoothstep( 0.3, 0.7, fract( k ) );
+  return mix( textureGrad( s, uv + sin( vec2( 3.0, 7.0 ) * i ), dx, dy ).rgb, textureGrad( s, uv + sin( vec2( 3.0, 7.0 ) * ( i + 1.0 ) ), dx, dy ).rgb, f );
+}
+/** A line of width w at distance d, never thinner than a pixel: it fades instead of breaking up. */
+float oLine( float d, float w, float px ) { float r = max( w, px ); return ( w / r ) * ( 1.0 - smoothstep( r * 0.5, r * 0.5 + px, abs( d ) ) ); }
+`;
+
+const MAP: Record<Kind, string> = {
+  still: /* glsl */ `
+#ifdef USE_MAP
+  diffuseColor.rgb *= 2.0 * texture2D( map, vMapUv ).rgb;
+#endif
+`,
+  apron: /* glsl */ `
+{
+  vec2 dx = dFdx( vMapUv ), dy = dFdy( vMapUv );
+  vec4 a = texture2D( uBreak, oW.xz * 0.0137 ), b = texture2D( uBreak, oW.zx * 0.061 + 0.4 );
+  vec3 t = oMix( map, vMapUv, dx, dy, texture2D( uBreak, oW.xz * 0.021 ).r * 9.0 );
+  // slabs of 6.2 m, each poured on another day, with a sealed joint between
+  vec2 g = ( oW.xz - vec2( 500.0, 0.0 ) ) / 6.2 + 0.5, id = floor( g );
+  vec2 e = ( abs( fract( g ) - 0.5 ) - 0.5 ) * 6.2;
+  vec2 px = fwidth( oW.xz );
+  float joint = max( oLine( e.x, 0.045, px.x ), oLine( e.y, 0.045, px.y ) );
+  float far = clamp( max( px.x, px.y ) / 6.2, 0.0, 1.0 );
+  diffuseColor.rgb *= 2.0 * t * mix( 0.86 + 0.28 * oHash( id ), 1.0, smoothstep( 0.1, 0.6, far ) );
+  diffuseColor.rgb *= mix( 0.80, 1.14, a.r );
+  float near = min( abs( e.x ), abs( e.y ) );
+  diffuseColor.rgb *= 1.0 - 0.28 * exp( - near * 2.6 ) * smoothstep( 0.35, 0.65, b.g );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.022 ), joint * 0.85 );
+  #ifndef O_YARD
+    // soot and washed cement round the mount and out of the trench
+    vec2 p = oW.xz - vec2( 500.0, 0.0 );
+    float soot = exp( - pow( length( p ) / 11.0, 2.0 ) ) + 0.9 * exp( - pow( p.x / 9.0, 2.0 ) ) * smoothstep( 6.0, 22.0, p.y ) * smoothstep( 62.0, 40.0, p.y );
+    diffuseColor.rgb *= 1.0 - 0.62 * clamp( soot * ( 0.45 + b.r ), 0.0, 1.0 );
+    // sand blown in over the edges
+    float edge = max( max( abs( p.x ) - 62.0, abs( p.y ) - 52.0 ), ( abs( p.x ) + abs( p.y ) - 98.0 ) * 0.707 );
+    float blown = smoothstep( -9.0, 0.5, edge + ( a.g - 0.5 ) * 9.0 + ( b.g - 0.5 ) * 6.0 ) * smoothstep( 0.35, 0.6, b.r + 0.12 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.345, 0.25 ) * ( 0.7 + 0.5 * b.g ), blown * 0.85 );
+    // deluge tests and night dew: water lies in the low slabs and along the joints
+    float pool = smoothstep( 0.555, 0.625, a.r * 0.75 + b.r * 0.25 + 0.05 * exp( - near * 1.6 ) + 0.09 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 24.0, 2.0 ) ) );
+    float film = smoothstep( 0.47, 0.60, a.r * 0.75 + b.r * 0.25 + 0.08 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 26.0, 2.0 ) ) );
+    oWet = pool * ( 1.0 - blown );
+    diffuseColor.rgb *= mix( 1.0, 0.52, max( film * 0.8, pool ) * ( 1.0 - blown ) );
+    oRough = mix( mix( 1.0, 0.62, film ), 0.07, oWet ) + blown * 0.3;
+    oFlat = oWet;
+  #endif
+}
+`,
+  land: /* glsl */ `
+{
+  float road = ( oUv.x - 0.5 ) * 24.0, track = oUv.y * 10.0;
+  vec4 a = texture2D( uBreak, oW.xz * 0.011 ), b = texture2D( uBreak, oW.zx * 0.053 + 0.21 ), c = texture2D( uBreak, oW.xz * 0.37 );
+  vec2 su = oW.xz * 0.2, sx = dFdx( su ), sy = dFdy( su );
+  float dist = length( oW - cameraPosition ), farther = smoothstep( 40.0, 150.0, dist );
+  float k = a.g * 8.0;
+  vec3 sand = diffuseColor.rgb * 2.0 * oMix( map, su, sx, sy, k ) * mix( 0.82, 1.16, a.r ) * mix( 0.93, 1.07, c.g );
+  vec3 nS = oMix( normalMap, su, sx, sy, k ) * 2.0 - 1.0;
+  float damp = vColor.b;
+  sand *= mix( 1.0, 0.40, damp );
+  oRough = mix( 1.0, 0.42, smoothstep( 0.35, 1.0, damp ) );
+  // turf: dark litter between the tufts, and the tufts themselves once they are too small to draw
+  float green = uAir.z;
+  float turf = smoothstep( 0.10, 0.52, vColor.g * ( 0.55 + 0.9 * b.g ) + 0.22 * ( c.r - 0.5 ) );
+  vec3 leaf = mix( vec3( 0.150, 0.118, 0.062 ), vec3( 0.062, 0.078, 0.030 ), clamp( green * 0.85 + ( b.r - 0.5 ) * 0.9, 0.0, 1.0 ) );
+  leaf *= mix( 0.75, 0.50 + 1.1 * c.b * b.g, 0.7 );
+  sand = mix( sand, leaf, turf * mix( 0.62, 0.94, farther ) );
+  // two wheel tracks and the crown between them
+  float rut = exp( - pow( ( track - 0.95 ) / 0.26, 2.0 ) ), lane = 1.0 - smoothstep( 1.3, 2.6, track );
+  sand = mix( sand, vec3( 0.36, 0.31, 0.225 ) * ( 0.75 + 0.5 * c.g ), lane * 0.65 );
+  sand *= 1.0 - 0.36 * rut * ( 0.6 + 0.8 * b.r );
+  // the road: a ragged edge, crumbs beside it, sand drifted over it, a paler wheel path
+  float rag = road + ( b.g - 0.5 ) * 2.4 + ( c.g - 0.5 ) * 0.7;
+  float aa = max( fwidth( rag ), 0.03 );
+  float tar = 1.0 - smoothstep( - aa, aa, rag );
+  vec2 au = oW.xz * mat2( 0.96, 0.28, -0.28, 0.96 ) * 0.2, ax = dFdx( au ), ay = dFdy( au );
+  vec3 t = oMix( uAsC, au, ax, ay, a.r * 9.0 );
+  vec3 asphalt = vec3( 0.074, 0.075, 0.078 ) * 2.0 * t * mix( 0.72, 1.30, a.g ) * mix( 0.85, 1.15, b.r );
+  float crumbs = smoothstep( 3.4, 0.2, rag ) * smoothstep( 0.38, 0.62, c.g + 0.1 );
+  sand = mix( sand, 1.7 * asphalt + 0.045, crumbs * 0.75 );
+  float drift = smoothstep( -3.4, 0.1, rag + ( b.r - 0.5 ) * 7.0 ) * smoothstep( 0.42, 0.66, b.g + 0.10 );
+  float cover = tar * ( 1.0 - 0.88 * drift );
+  diffuseColor.rgb = mix( sand, asphalt, cover );
+  oRough = mix( oRough, 0.80 - 0.18 * smoothstep( 0.5, 0.75, a.g ), cover );
+  vec3 nA = oMix( uAsN, au, ax, ay, a.r * 9.0 ) * 2.0 - 1.0;
+  vec3 n = mix( nS * vec3( vec2( 1.0 - 0.8 * turf - 0.6 * damp ), 1.0 ), nA, cover );
+  oN = vec3( n.x, 0.0, n.y );
+}
+`,
+  grass: /* glsl */ `
+{
+  float green = clamp( uAir.z * 1.05 - vColor.g * 0.55 + ( oTint.x - 0.5 ) * 0.5, 0.0, 1.0 );
+  vec3 c = mix( vec3( 0.36, 0.285, 0.145 ), vec3( 0.105, 0.135, 0.050 ), green );
+  diffuseColor.rgb = c * ( 0.7 + 0.6 * oTint.y );
+}
+`,
+  hull: /* glsl */ `
+#ifdef USE_MAP
+  diffuseColor.rgb *= 2.0 * texture2D( map, vMapUv ).rgb;
+#endif
+#if defined( USE_MAP ) && defined( O_SKIN )
+{
+  // ice on the oxygen tanks: thick in the middle, broken at the edges, shed in streaks. soot: up from the engines
+  vec2 q = vMapUv * O_TILE;
+  float n1 = texture2D( uBreak, q * vec2( 0.09, 0.055 ) ).r, n2 = texture2D( uBreak, q * vec2( 0.9, 0.10 ) ).g, n3 = texture2D( uBreak, q * 0.45 ).g;
+  float ice = smoothstep( 0.42, 0.72, vColor.g * ( 0.55 + 0.75 * n1 ) + ( n2 - 0.5 ) * 0.42 + ( n3 - 0.5 ) * 0.22 ) * uFrost;
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.83, 0.86 ) * ( 0.86 + 0.24 * n3 ), ice * O_ICE );
+  oRough = mix( 1.0, 1.9, ice );
+  float burnt = smoothstep( 0.35, 1.0, vColor.b * ( 0.75 + 0.6 * n2 ) );
+  diffuseColor.rgb *= 1.0 - 0.55 * burnt;
+  oFlat = ice * 0.5;
+}
+#endif
+`,
+};
+
+const COLOR: Record<Kind, string> = {
+  still: 'oAO = vColor.r * vColor.r; oE = uAir.w * ( vec3( 1.0, 0.955, 0.89 ) * O_FLOOD * vColor.g * vColor.g ) + vec3( 1.0, 0.82, 0.60 ) * O_WORK * vColor.b * vColor.b;',
+  apron: 'oAO = vColor.r * vColor.r; oE = uAir.w * ( vec3( 1.0, 0.955, 0.89 ) * O_FLOOD * vColor.g * vColor.g ) + vec3( 1.0, 0.82, 0.60 ) * O_WORK * vColor.b * vColor.b;',
+  land: 'oAO = vColor.r * vColor.r;',
+  grass: 'oAO = vColor.r * mix( 0.72, 1.0, vColor.r ); oE = oLit * vColor.r;',
+  hull: 'oAO = vColor.r * vColor.r;',
+};
+
+const NORMAL = /* glsl */ `
+#ifdef O_LAND
+  {
+    float s = 0.85;
+    vec3 w = inverseTransformDirection( normal, viewMatrix );
+    normal = normalize( ( viewMatrix * vec4( normalize( w + oN * s ), 0.0 ) ).xyz );
+  }
+#elif defined( USE_NORMALMAP_TANGENTSPACE )
+  vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+  float oLen = clamp( length( mapN ), 0.3, 1.0 );
+  roughnessFactor = pow( clamp( pow4( roughnessFactor ) + 1.6 * max( ( 1.0 - oLen ) / oLen - 0.012, 0.0 ), 0.0, 1.0 ), 0.25 );
+  mapN.xy *= normalScale * ( 1.0 - oFlat );
+  normal = normalize( tbn * mapN );
+#endif
+// Bars and bolts shrink below a pixel with distance: what they would sparkle becomes a soft sheen.
+roughnessFactor = max( roughnessFactor, 0.42 * smoothstep( 0.002, 0.05, length( fwidth( vViewPosition ) ) ) * ( 1.0 - oWet ) );
+`;
+
+/** The six floodlights as live light: whole for rockets and land, only the shine for things that carry it baked. */
+const FLOODS = /* glsl */ `
+#if defined( O_LAMPS ) && ! defined( O_SPACE )
+if ( uAir.w > 0.001 && dot( oW.xz - vec2( 500.0, 0.0 ), oW.xz - vec2( 500.0, 0.0 ) ) < 48400.0 ) {
+  vec3 oKeep = reflectedLight.directDiffuse;
+  for ( int i = 0; i < 6; i ++ ) {
+    vec3 v = uFl[i].xyz - oW; float r2 = dot( v, v ); v *= inversesqrt( r2 );
+    float c = smoothstep( uFd[i].w, 0.93, dot( - v, uFd[i].xyz ) );
+    if ( c <= 0.0 ) continue;
+    IncidentLight oL; oL.visible = true;
+    oL.direction = ( viewMatrix * vec4( v, 0.0 ) ).xyz;
+    oL.color = vec3( 1.0, 0.955, 0.89 ) * uFl[i].w * uAir.w * c / r2;
+    #if O_LAMPS == 1
+      oL.color *= smoothstep( 0.02, 0.4, vColor.g );
+    #endif
+    RE_Direct( oL, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  }
+  #if O_LAMPS == 1
+    reflectedLight.directDiffuse = oKeep;
+  #endif
+}
+#endif
+`;
+
+const HAZE = /* glsl */ `
+#ifndef O_SPACE
+{
+  vec3 v = oW - cameraPosition; float dist = length( v ); vec3 d = v / dist;
+  float air = 1.0 - exp( - dist * uAir.x );
+  // mist lies in the hollows: thickness from the height of the ray, patches from where it ends
+  float y0 = cameraPosition.y + 1.0, y1 = oW.y + 1.0, H = 2.1;
+  float m0 = exp( - max( y0, 0.0 ) / H ), m1 = exp( - max( y1, 0.0 ) / H );
+  float dy = y1 - y0;
+  float mean = abs( dy ) > 0.05 ? H * ( m1 - m0 ) / ( - dy ) : m0;
+  vec2 drift = vec2( uTime * 0.0011, uTime * 0.0006 );
+  float patches = texture2D( uBreak, oW.xz * 0.0041 + drift ).r * texture2D( uBreak, ( oW.xz - d.xz * dist * 0.3 ) * 0.0093 - drift ).r * 3.4;
+  float mist = 1.0 - exp( - dist * uAir.y * max( mean, 0.0 ) * patches * patches );
+  vec3 airC = padAir( d, uK );
+  vec3 pad = oW - vec3( 500.0, 6.0, 0.0 );
+  vec3 glow = vec3( 1.0, 0.93, 0.84 ) * 0.16 * uAir.w * exp( - dot( pad, pad ) / 3600.0 );
+  vec3 fv = uFire.xyz - oW;
+  glow += vec3( 1.0, 0.55, 0.26 ) * uFire.w * 0.05 / ( 900.0 + dot( fv, fv ) );
+  outgoingLight = mix( outgoingLight, airC * 0.62 + vec3( 0.022, 0.03, 0.04 ) * mix( 0.12, 1.1, uK ) + glow, saturate( mist * 0.8 ) );
+  outgoingLight = mix( outgoingLight, airC, air );
+}
+#endif
+#include <opaque_fragment>
+`;
+
+const lights = (): string => {
+  // The hall's spots are half a kilometre away: leave them out of this shader instead of multiplying by nothing.
+  const c = ShaderChunk.lights_fragment_begin;
+  const out = c.replace('#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )', '#if 0');
+  if (out === c) console.warn('[pad] three\'s light chunk changed: the hall\'s spots stay in the outdoor shader');
+  const at = out.indexOf('#if defined( RE_IndirectDiffuse )');
+  return `${out.slice(0, at)}${FLOODS}${out.slice(at)}`;
+};
+const LIGHT_MAPS = /* glsl */ `
+#include <lights_fragment_maps>
+irradiance += oE;
+iblIrradiance *= oAO;
+{
+  float oSpec = saturate( pow( saturate( dot( geometryNormal, geometryViewDir ) ) + oAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + oAO );
+  radiance *= oSpec;
+  #ifdef USE_CLEARCOAT
+    clearcoatRadiance *= oSpec;
+  #endif
+}
+`;
+
+function patch(s: WebGLProgramParametersWithUniforms, kind: Kind, extra: Record<string, IUniform>): void {
+  Object.assign(s.uniforms, OUT, extra);
+  s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_PARS}`).replace('#include <worldpos_vertex>', VERT_WORLD);
+  if (kind === 'grass') s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', GRASS_BEGIN);
+  let f = s.fragmentShader;
+  const put = (chunk: string, by: string): void => {
+    if (!f.includes(`#include <${chunk}>`)) console.warn(`[pad] three's shader changed: ${chunk}`);
+    f = f.replace(`#include <${chunk}>`, by);
+  };
+  put('clearcoat_pars_fragment', `#include <clearcoat_pars_fragment>\n${PARS}`);
+  put('map_fragment', MAP[kind]);
+  put('color_fragment', COLOR[kind]);
+  put('roughnessmap_fragment', `float roughnessFactor = roughness;
+#ifdef USE_ROUGHNESSMAP
+  roughnessFactor *= 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g;
+#endif
+  roughnessFactor = clamp( roughnessFactor * oRough, 0.04, 1.0 );`);
+  if (kind === 'grass') put('normal_fragment_begin', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
+  put('normal_fragment_maps', NORMAL);
+  put('lights_fragment_begin', lights());
+  put('lights_fragment_maps', LIGHT_MAPS);
+  put('opaque_fragment', HAZE);
+  s.fragmentShader = f;
+}
+
+const made = new Map<string, MeshStandardMaterial>();
+/** Every outdoor material shares one picture of the sky. */
+let sky: Texture | null = null;
+export function setSky(t: Texture | null): void {
+  sky = t;
+  for (const m of made.values()) if (!m.userData.space && m.envMap !== t) { const had = Boolean(m.envMap); m.envMap = t; if (had !== Boolean(t)) m.needsUpdate = true; }
+}
+const SKINS: Record<string, number> = { hull_white: 0.86, hull_carbon: 0.62 };
+
+/** One material per name and use, kept for the session like the shared ones. */
+export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMaterial {
+  const key = `${name}|${kind}|${x.space ? 's' : ''}|${x.fine ? 'f' : ''}${kind === 'apron' && x.yard ? 'y' : ''}`;
+  let m = made.get(key);
+  if (m) return m;
+  const base = sharedMaterial(name) as MeshStandardMaterial;
+  m = base.clone();
+  m.name = name;
+  m.userData = { space: Boolean(x.space) };
+  m.vertexColors = true;
+  m.lightMap = null;
+  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: built.floodMax.toFixed(1), O_WORK: built.workMax.toFixed(1) };
+  for (const k of Object.keys(defines)) if (k.startsWith('LK_')) delete defines[k];
+  if (kind === 'land') defines.O_LAND = 1;
+  if (kind === 'grass') { defines.O_GRASS = 1; m.side = DoubleSide; }
+  if (kind === 'hull') {
+    defines.O_HULL = 1;
+    if (name in SKINS) Object.assign(defines, { O_SKIN: 1, O_ICE: SKINS[name]!.toFixed(2), O_TILE: (1 / (m.map?.repeat.x ?? 1)).toFixed(3) });
+  }
+  if (kind === 'hull' || kind === 'land') defines.O_LAMPS = 2;
+  else if (x.fine && kind !== 'grass') defines.O_LAMPS = 1;
+  if (kind === 'apron' && x.yard) defines.O_YARD = 1;
+  if (x.space) defines.O_SPACE = 1; else { m.envMap = sky; m.envMapIntensity = 1; }
+  m.defines = defines;
+  const own: Record<string, IUniform> = {};
+  if (kind === 'hull') own.uFrost = x.frost ?? { value: 1 };
+  if (kind === 'land') {
+    const a = sharedMaterial('asphalt') as MeshStandardMaterial;
+    own.uAsC = { value: a.map };
+    own.uAsN = { value: a.normalMap };
+    m.normalMap!.repeat.set(1, 1);
+    m.map!.repeat.set(1, 1);
+  }
+  m.onBeforeCompile = (s) => patch(s, kind, own);
+  m.customProgramCacheKey = () => `pad:${kind}`;
+  made.set(key, m);
+  return m;
+}
+
+/** Puts outdoor materials on a loaded model. Clones of the same file share geometry and material. */
+export function dress(root: Object3D, kind: (material: string, node: string) => Kind, x: Extra = {}): void {
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const name = (mesh.material as MeshStandardMaterial).name;
+    mesh.material = outdoor(name, kind(name, mesh.name), x);
+    mesh.castShadow = false;
+    mesh.receiveShadow = Boolean(x.space);
+  });
+}
