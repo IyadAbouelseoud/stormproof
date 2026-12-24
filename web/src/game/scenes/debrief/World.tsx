@@ -1,10 +1,10 @@
 // The flight again on the table, then this flight's sheets on the wall.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ShaderMaterial, SphereGeometry } from 'three';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
 import { useDirector } from '../../core/director';
+import { RoomLamp } from '../../core/RoomLamps';
 import { drawn } from '../../core/drawn';
 import { dressingOf, orderPicture } from '../../core/dressing';
 import { challengeResult, lastDay, useGame } from '../../core/mission';
@@ -53,22 +53,6 @@ function Replay(): null {
   return null;
 }
 
-/** The room's own air between the eye and the globe: the map is measured light and too strong for a lamp-lit table. */
-const HAZE = new ShaderMaterial({
-  transparent: true, depthWrite: false,
-  vertexShader: 'varying vec3 vN, vW; void main(){ vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `varying vec3 vN, vW;
-    void main(){
-      vec3 n = normalize(vN), e = normalize(cameraPosition - vW);
-      float rim = 1.0 - max(dot(n, e), 0.0);
-      float dusk = smoothstep(0.55, -0.75, dot(n, normalize(vec3(0.35, 0.8, 0.45)))); // the lamps are above; its foot is in shade
-      vec3 c = mix(vec3(0.060, 0.078, 0.100), vec3(0.008, 0.010, 0.016), dusk);
-      gl_FragColor = vec4(c, 0.27 + 0.45 * dusk + 0.12 * rim * rim);
-    }`,
-});
-const HAZE_BALL = new SphereGeometry(ROOM.globeR * 1.0015, 96, 64);
-const Haze = (): React.JSX.Element => <mesh geometry={HAZE_BALL} material={HAZE} renderOrder={2} raycast={() => null} />;
-
 function Table(): React.JSX.Element | null {
   const flight = useMission((s) => s.flight);
   const step = useDebrief((s) => s.step);
@@ -87,11 +71,12 @@ function Table(): React.JSX.Element | null {
   const sun = at(truth.timeline, Math.round((Math.min(3, Math.floor((day / Math.max(1, end)) * 3.999)) / 3) * end)).date;
   return (
     <>
-      <TableGlobe target={dressingOf(design.scenarioId).target} date={truth.eventReplay ? truth.eventReplay.date : truth.timeline[0]!.date /* one month's map for the whole replay */} type={type} air={false}>
-        <Haze />
+      <TableGlobe target={dressingOf(design.scenarioId).target} date={truth.eventReplay ? truth.eventReplay.date : truth.timeline[0]!.date /* one month's map for the whole replay */} type={type} air={false} lamp>
         {(beat > 0 || step !== 'run') && planDay < plan.timeline.length - 1 && <OrbitRing km={at(plan.timeline, planDay).altitudeKm} type={type} color="#93A6FF" dim={!down} />}
         {there && !down && <OrbitRing km={real.altitudeKm} type={type} color={real.altitudeKm < 230 ? '#FF7A3C' : '#FFE9C9'} sat />}
       </TableGlobe>
+      {/* A little of the globe's own light on the brass and the glass under it. */}
+      <RoomLamp position={[ROOM.globe[0] + 0.3, ROOM.globe[1] - 0.24, ROOM.globe[2] + 0.12]} color="#8FB4EE" intensity={0.35} distance={1.1} />
       <SunWall date={sun} />
     </>
   );

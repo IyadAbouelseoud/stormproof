@@ -4,8 +4,8 @@
 .sp-slip .sp-paper__body { padding: 20px 20px 14px; }
 .sp-slip__row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .sp-slip__patch { inline-size: 82px; block-size: 92px; } .sp-slip__row > div { display: grid; gap: 4px; }
 .sp-print .sp-paper__body { padding: 5px 12px 9px; gap: 0; line-height: 1.3; font-size: 14px; font-weight: 600; } .sp-paper.sp-print small { font-size: 12px; font-weight: 400; }
-.sp-print--noted .sp-paper__body { grid-template-columns: auto 1fr; column-gap: 8px; } .sp-print--noted p, .sp-print--noted small { grid-column: 1; white-space: nowrap; }
-.sp-print--noted em { grid-area: 1 / 2 / 3 / 3; align-self: center; justify-self: end; text-align: center; font: italic 500 15px/1.1 var(--ui); color: #2b3f9c; rotate: -4deg; text-wrap: balance; } html[lang='ar'] .sp-print--noted em { font-style: normal; font-size: 14px; line-height: 1.25; rotate: 3deg; }
+.sp-print--noted .sp-paper__body { grid-template-columns: 1fr auto; column-gap: 8px; } .sp-print--noted p, .sp-print--noted small { grid-column: 1; } .sp-print--noted small { white-space: nowrap; }
+.sp-print--noted em { grid-area: 1 / 2 / 3 / 3; align-self: center; justify-self: end; text-align: center; font: italic 500 15px/1.1 var(--ui); color: #2b3f9c; rotate: -4deg; text-wrap: balance; } .sp-print--noted em svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } html[lang='ar'] .sp-print--noted em { font-style: normal; font-size: 14px; line-height: 1.25; rotate: 3deg; }
 .sp-calendar .sp-paper__body { padding: 24px 14px 14px; gap: 8px; }
 .sp-calendar__month { font: 800 23px / 1 var(--display); text-transform: uppercase; } html[lang='ar'] .sp-calendar__month { font-weight: 700; font-size: 18px; }
 .sp-calendar__days { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 14px; line-height: 25px; text-align: center; font-variant-numeric: tabular-nums; }

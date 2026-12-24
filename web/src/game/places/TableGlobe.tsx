@@ -8,7 +8,9 @@ import { camera } from '../core/camera';
 import type { ISODate } from '../core/contracts';
 import { reducedMotion } from '../core/settings';
 import { planDensityAt } from '../core/sky';
-import { Globe } from '../sky/Earth';
+import { Globe, monthMap, placeDir } from '../sky/Earth';
+import { SEA } from '../sky/earthShader';
+import { usePicture } from '../sky/textures';
 import { ROOM } from './ControlRoom';
 import { useDispose } from './build';
 
@@ -225,7 +227,7 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
       float inside = g > 0.0 ? sqrt(g) / uR : 0.0; // 0 at the rim, 1 in the middle of the disc
       // Thickest against the rim and gone well before the ring: a skin, not a balloon.
       float skin = mix(0.3, 1.15, exp(-max(0.0, sqrt(max(0.0, c - b * b)) / uR - 1.0) * 11.0));
-      vec3 air = skin * (1.0 - exp(-sum * step1 * 1.4)) * mix(0.26, 0.14 * pow(1.0 - min(1.0, inside), 3.0), disc);
+      vec3 air = skin * (1.0 - exp(-sum * step1 * 1.4)) * mix(0.17, 0.14 * pow(1.0 - min(1.0, inside), 3.0), disc);
       gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.9, 0.6, disc), 0.0, 0.86));
       #include <colorspace_fragment>
     }`,
@@ -262,11 +264,51 @@ function useRested(month: number): number {
   }, [month, worn]);
   return worn;
 }
-export function TableGlobe({ target, date, type, air = true, seat = -0.165, hold, children }: { /** Which way the viewer sits, from x towards z: the target turns to them. */ seat?: number; target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; hold?: RingHold; children?: React.ReactNode }): React.JSX.Element {
+
+// ---- the globe under a lamp: the same map as a painted ball, with a light side, a dark side and varnished seas -------
+const lampMaterial = (): ShaderMaterial => new ShaderMaterial({
+  uniforms: { uDay: { value: SEA } },
+  vertexShader: 'varying vec2 vUv; varying vec3 vN, vW; void main(){ vUv = uv; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform sampler2D uDay; varying vec2 vUv; varying vec3 vN, vW;
+    void main(){
+      vec3 n = normalize(vN), e = normalize(cameraPosition - vW), l = normalize(vec3(0.42, 0.58, 0.72)); // over the viewer's left shoulder
+      vec3 c = texture2D(uDay, vUv).rgb;
+      float sea = smoothstep(0.004, 0.03, c.b - c.r);
+      vec3 land = max(mix(vec3(dot(c, vec3(0.21, 0.72, 0.07))), c, 1.3), 0.0);
+      c = mix(land, mix(c * 0.6, vec3(0.006, 0.026, 0.060), 0.35), sea);
+      float lit = smoothstep(-0.22, 0.95, dot(n, l)), rim = 1.0 - max(dot(n, e), 0.0);
+      vec3 col = c * (vec3(0.055, 0.070, 0.100) + vec3(1.0, 0.87, 0.70) * lit * 1.0);
+      col += c * vec3(0.10, 0.14, 0.24) * smoothstep(0.2, 1.0, -n.y); // the ring of light in the table
+      col *= 1.0 - 0.6 * rim * rim * rim;
+      col += vec3(0.10, 0.27, 0.70) * pow(rim, 6.0) * (0.12 + 0.6 * lit);
+      float h = max(dot(n, normalize(l + e)), 0.0);
+      col += vec3(1.0, 0.84, 0.62) * sea * (0.15 * pow(h, 18.0) + 0.20 * pow(h, 220.0));
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+const BALL = new SphereGeometry(R, 160, 96);
+function LampGlobe({ lat, lon, month }: { lat: number; lon: number; month: number }): React.JSX.Element {
+  const m = useMemo(lampMaterial, []);
+  useDispose(m);
+  m.uniforms.uDay!.value = usePicture(monthMap(month), true) ?? SEA;
+  const turn = useMemo(() => new Quaternion().setFromUnitVectors(placeDir(0, lon), new Vector3(0, 0, 1)).premultiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), lat * 0.5 * RAD)), [lat, lon]);
+  const out = useMemo(() => placeDir(lat, lon), [lat, lon]);
+  const pin = useMemo(() => new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), out), [out]);
+  return (
+    <group quaternion={turn}>
+      <mesh geometry={BALL} material={m} />
+      <group position={out.clone().multiplyScalar(R * 1.003)} quaternion={pin}>
+        <mesh><circleGeometry args={[R * 0.012, 24]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+        <mesh><ringGeometry args={[R * 0.028, R * 0.036, 40]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+      </group>
+    </group>
+  );
+}
+export function TableGlobe({ target, date, type, air = true, lamp, seat = -0.165, hold, children }: { /** Which way the viewer sits, from x towards z: the target turns to them. */ seat?: number; target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; /** Lit by the room's lamp, for a close look. */ lamp?: boolean; hold?: RingHold; children?: React.ReactNode }): React.JSX.Element {
   const month = useRested(Number(date.slice(5, 7)));
   return (
     <group position={GLOBE_AT} name="table_globe">
-      <group rotation-y={Math.PI / 2 - seat}><Globe radius={R} lat={target.lat} lon={target.lon} month={month} mark /></group>
+      <group rotation-y={Math.PI / 2 - seat}>{lamp ? <LampGlobe lat={target.lat} lon={target.lon} month={month} /> : <Globe radius={R} lat={target.lat} lon={target.lon} month={month} mark />}</group>
       <mesh position-y={-R - LIFT / 2}><cylinderGeometry args={[0.007, 0.011, LIFT + 0.03, 16]} /><meshStandardMaterial color="#B98F4B" metalness={0.92} roughness={0.32} /></mesh>
       {air && <Air type={type} date={date} hold={hold} />}
       {children}

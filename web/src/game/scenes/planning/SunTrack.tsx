@@ -1,7 +1,7 @@
 // The Sun's eleven years as a thing on the table: a comb of 144 months along the front of the glass, as tall as the Sun is
 // strong in the 2019 forecast. A brass rider is the launch month. A band of light runs from it as long as the promise lasts.
 // Months this crew has flown through stand in the real Sun's colour, and no others (livedMonths).
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { BoxGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Plane, RingGeometry, SRGBColorSpace, Vector3, type Group } from 'three';
 import { sunMonths } from '../../../engineAdapter';
@@ -74,16 +74,34 @@ function Band({ from, to, n, r0, r1, color, k }: { from: number; to: number; n: 
   return <mesh geometry={geo} rotation-x={Math.PI / 2} position-y={0.004} raycast={() => null}><meshBasicMaterial color={color} transparent opacity={k} side={DoubleSide} depthWrite={false} /></mesh>;
 }
 
+const FACE = '600 44px "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif';
+let faces = false;
+/** A canvas does not wait for a font as a page does: true once both faces are here (or cannot be had). */
+function useFaces(): boolean {
+  const [ok, set] = useState(faces);
+  useEffect(() => {
+    if (ok) return undefined;
+    let on = true;
+    const done = (): void => { faces = true; if (on) set(true); };
+    if (document.fonts) void Promise.all([document.fonts.load(FACE, 'A1'), document.fonts.load(FACE, 'سيل')]).then(done, done); else done();
+    return () => { on = false; };
+  }, [ok]);
+  return ok;
+}
+/** A phone shows the table at a third of the size: fewer words there, and larger. */
+export const useSmall = (): boolean => useThree((s) => s.size.width < 600);
+
 /** Words lying on the glass, readable from the seat. */
-export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lean = stand ? 0.3 : Math.PI / 2, y = 0.003, turn = stand ? SEAT : a, front }: { /** Always in front, for words that must be read. */ front?: boolean; text: string; a: number; r: number; size?: number; color?: string; stand?: boolean; /** How far it lies back; half a turn is flat. */ lean?: number; y?: number; turn?: number }): React.JSX.Element {
+export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lean = stand ? 0.3 : Math.PI / 2, y = 0.003, turn = stand ? SEAT : a, front, side }: { /** 1 begins at its place and -1 ends there; without it the middle stands there. */ side?: 1 | -1; /** Always in front, for words that must be read. */ front?: boolean; text: string; a: number; r: number; size?: number; color?: string; stand?: boolean; /** How far it lies back; half a turn is flat. */ lean?: number; y?: number; turn?: number }): React.JSX.Element {
+  const ready = useFaces();
   const { map, w } = useMemo(() => {
     const c = document.createElement('canvas');
     const g = c.getContext('2d')!;
-    const font = '600 44px "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif';
-    g.font = font;
+    g.font = FACE;
     c.width = Math.ceil(g.measureText(text).width) + 12;
     c.height = 64;
-    g.font = font;
+    g.font = FACE;
+    g.direction = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr';
     g.fillStyle = '#fff';
     g.textBaseline = 'middle';
     g.textAlign = 'center';
@@ -92,22 +110,24 @@ export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lea
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
     return { map: t, w: c.width / c.height };
-  }, [text]);
+  }, [text, ready]);
   useDispose(map);
   return (
     <group position={at(a, r, y)} rotation-y={Math.PI / 2 - turn}>
-      <mesh rotation-x={-lean} raycast={() => null} renderOrder={front ? 8 : 0}><planeGeometry args={[size * w, size]} /><meshBasicMaterial map={map} color={color} transparent depthWrite={false} depthTest={!front} toneMapped={false} /></mesh>
+      <mesh visible={ready} position-x={side ? (side * size * w) / 2 : 0} rotation-x={-lean} raycast={() => null} renderOrder={front ? 8 : 0}><planeGeometry args={[size * w, size]} /><meshBasicMaterial map={map} color={color} transparent depthWrite={false} depthTest={!front} toneMapped={false} /></mesh>
     </group>
   );
 }
 
 function Flag({ i, n, color, text, h = 0.17 }: { i: number; n: number; color: string; text: string; h?: number }): React.JSX.Element {
   const a = trackAngle(i, n);
+  const small = useSmall();
+  const k = small ? 2 : 1;
   return (
     <group>
       <mesh position={at(a, RT - 0.035, h / 2)} raycast={() => null}><cylinderGeometry args={[0.0022, 0.0022, h, 8]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
       <mesh position={at(a, RT - 0.035, h)} raycast={() => null}><sphereGeometry args={[0.0075, 14, 10]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
-      <Etched text={text} a={a} r={RT - 0.035} y={h + 0.034} size={0.046} color={color} stand />
+      <Etched text={text} a={a} r={RT - 0.035} y={h + 0.034 * k} size={0.046 * k} color={color} stand side={small && i > n * 0.6 ? -1 : undefined} />
     </group>
   );
 }
@@ -127,6 +147,7 @@ export interface SunTrackProps {
 }
 export function SunTrack({ months, date, name, end, goal, onPick, canPick, onHold }: SunTrackProps): React.JSX.Element | null {
   const n = months.length;
+  const small = useSmall();
   const past = useGame((s) => s.past);
   const plan = useMemo(() => months.map((m, i) => ({ i, f107: m.f107 })), [months]);
   const real = useMemo(() => {
@@ -182,15 +203,15 @@ export function SunTrack({ months, date, name, end, goal, onPick, canPick, onHol
       <Bars months={real} r={RT + 0.02} w={0.012} color="#FF7A3C" lit={lit} />
       <Band from={now} to={last} n={n} r0={RT + 0.034} r1={RT + 0.046} color="#A9B8FF" k={0.95} />
       <Band from={0} to={n - 1} n={n} r0={RT + 0.039} r1={RT + 0.041} color="#6F5A34" k={0.9} />
-      {months.map((m, i) => (m.month.endsWith('-01') ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + 0.1} size={0.036} /> : null))}
+      {months.map((m, i) => (m.month.endsWith('-01') && (!small || Number(m.month.slice(0, 4)) % 3 === 0) ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + 0.1} size={small ? 0.066 : 0.036} /> : null))}
       {months.map((m, i) => (m.month.endsWith('-01') ? <Band key={m.month} from={i - 0.06} to={i + 0.06} n={n} r0={RT + 0.034} r1={RT + 0.06} color="#C9A15A" k={0.9} /> : null))}
-      {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} h={Math.abs(monthOf(goal.date, months) - now) < 26 ? 0.25 : 0.17} />}
+      {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} h={Math.abs(monthOf(goal.date, months) - now) < (small ? 60 : 26) ? (small ? 0.31 : 0.25) : 0.17} />}
       <group ref={rider}>
         <mesh position-y={0.004}><boxGeometry args={[0.13, 0.008, 0.017]} /><meshStandardMaterial color="#D9B36C" metalness={0.92} roughness={0.26} emissive="#4A3212" /></mesh>
         <mesh position={[0.062, 0.012, 0]}><cylinderGeometry args={[0.02, 0.024, 0.03, 32]} /><meshStandardMaterial color="#E3BE78" metalness={0.92} roughness={0.22} emissive="#5A3D16" /></mesh>
         <mesh position={[-0.052, 0.07, 0]}><boxGeometry args={[0.003, 0.14, 0.0035]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
       </group>
-      <Etched text={name} a={trackAngle(now, n)} r={RT - 0.052} y={0.165} size={0.046} color="#FFE0A3" stand />
+      <Etched text={name} a={trackAngle(now, n)} r={RT - 0.052} y={small ? 0.19 : 0.165} size={small ? 0.092 : 0.046} color="#FFE0A3" stand />
       <mesh
         name="date_track" geometry={geo} rotation-x={Math.PI / 2} position-y={0.03}
         onPointerDown={down} onPointerMove={(e) => { if (held.current) point(e); }} onPointerUp={up} onPointerCancel={up}
