@@ -116,8 +116,10 @@ const MAP: Record<Kind, string> = {
     float blown = smoothstep( -9.0, 0.5, edge + ( a.g - 0.5 ) * 9.0 + ( b.g - 0.5 ) * 6.0 ) * smoothstep( 0.35, 0.6, b.r + 0.12 );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.345, 0.25 ) * ( 0.7 + 0.5 * b.g ), blown * 0.85 );
     // deluge tests and night dew: water lies in the low slabs and along the joints
-    float pool = smoothstep( 0.555, 0.625, a.r * 0.75 + b.r * 0.25 + 0.05 * exp( - near * 1.6 ) + 0.09 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 24.0, 2.0 ) ) );
-    float film = smoothstep( 0.47, 0.60, a.r * 0.75 + b.r * 0.25 + 0.08 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 26.0, 2.0 ) ) );
+    // water finds its level: its edge follows the slab's large shapes, not its grain
+    float lie = texture2D( uBreak, oW.xz * 0.0137, 4.0 ).r * 0.75 + texture2D( uBreak, oW.zx * 0.061 + 0.4, 3.0 ).r * 0.25;
+    float pool = smoothstep( 0.555, 0.60, lie + 0.05 * exp( - near * 1.6 ) + 0.09 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 24.0, 2.0 ) ) );
+    float film = smoothstep( 0.47, 0.60, lie * 0.8 + ( a.r * 0.75 + b.r * 0.25 ) * 0.2 + 0.08 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 26.0, 2.0 ) ) );
     oWet = pool * ( 1.0 - blown );
     diffuseColor.rgb *= mix( 1.0, 0.62, max( film * 0.7, pool ) * ( 1.0 - blown ) );
     oRough = mix( mix( 1.0, 0.62, film ), 0.07, oWet ) + blown * 0.3;
@@ -270,7 +272,8 @@ const HAZE = /* glsl */ `
   vec3 fv = uFire.xyz - oW;
   glow += vec3( 1.0, 0.55, 0.26 ) * uFire.w * 0.05 / ( 900.0 + dot( fv, fv ) );
   outgoingLight = mix( outgoingLight, airC * 0.62 + vec3( 0.022, 0.03, 0.04 ) * mix( 0.12, 1.1, uK ) + glow, saturate( mist * 0.8 ) );
-  outgoingLight = mix( outgoingLight, airC, air );
+  // straight down there is little lit air to look through
+  outgoingLight = mix( outgoingLight, airC, air * mix( 1.0, 0.22, smoothstep( 0.04, 0.6, - d.y ) ) );
   // a lamp smaller than a pixel must not leave a hole in the picture
   if ( ! ( dot( outgoingLight, outgoingLight ) < 1e6 ) ) outgoingLight = airC;
   outgoingLight = min( outgoingLight, vec3( 14.0 ) );

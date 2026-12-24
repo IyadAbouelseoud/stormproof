@@ -44,7 +44,7 @@ void main() {
   float run = 5.0 + 4.5 * sin( t * 0.31 + 5.0 * texture2D( uBreak, vec2( p.y * 0.0042, 0.77 ), 5.0 ).r );
   float wash = smoothstep( run + 1.6, run, d + 3.0 * lace ) * 0.75 + 0.55 * exp( - pow( ( d - run - 2.0 ) / 1.3, 2.0 ) );
   float back = smoothstep( 60.0, 6.0, d ) * smoothstep( 0.56, 0.78, lace * 0.7 + holes * 0.3 ) * 0.42;
-  float foam = clamp( crest * smoothstep( 0.36, 0.62, along ) * ( 0.65 + 0.6 * lace ) + wash * smoothstep( 0.32, 0.60, holes * 0.6 + lace * 0.4 ) + back, 0.0, 1.0 );
+  float foam = clamp( crest * smoothstep( 0.30, 0.74, along ) * smoothstep( 0.30, 0.62, lace * 0.6 + holes * 0.4 ) * mix( 1.0, 0.45, smoothstep( 120.0, 600.0, dist ) ) + wash * smoothstep( 0.32, 0.60, holes * 0.6 + lace * 0.4 ) + back, 0.0, 1.0 );
   vec3 white = vec3( 0.135, 0.165, 0.195 ) * mix( 0.12, 1.2, uK );
   col = mix( col, white, foam );
   col = mix( col, padAir( v, uK ), 1.0 - exp( - dist * uAir.x * 0.85 ) );
