@@ -75,9 +75,9 @@ class CameraDirector implements Rig {
     const end = v(pose.position);
     const target = v(pose.target);
     const from = { fov: this.pose.fov, keep: this.pose.keep };
-    this.pose = pose;
-    // The player's own look is folded into the start of the move, so nothing snaps.
+    // The player's own look is folded into the start of the move, so nothing snaps. Before the new pose: it was turned by the old one's rule.
     this.bakeLook();
+    this.pose = pose;
     if (seconds <= 0) {
       this.position.copy(end);
       this.quaternion.copy(facing(end, target));
@@ -131,13 +131,20 @@ class CameraDirector implements Rig {
     this.shown = { yaw: 0, pitch: 0 };
   }
 
+  /**
+   * A pose that hardly lets the player look round stands still: a window, a long lens on the pad. There the head turns.
+   * Swinging round a target 30 m off would carry the eye half a metre, up behind the blinds or through a wall.
+   */
+  private get stands(): boolean { return (this.pose.look ?? DEFAULT_LOOK).yaw < 0.1; }
+
   /** The base pose turned round its target by what the player has dragged. */
   withLook(p: Vector3, q: Quaternion): { p: Vector3; q: Quaternion } {
     p.copy(this.position);
     q.copy(this.quaternion);
     const { yaw, pitch } = this.shown;
     if (Math.abs(yaw) + Math.abs(pitch) < 1e-5) return { p, q };
-    const target = new Vector3(0, 0, -this.distance).applyQuaternion(q).add(p);
+    const arm = this.stands ? Math.min(this.distance, 1) : this.distance;
+    const target = new Vector3(0, 0, -arm).applyQuaternion(q).add(p);
     const s = new Spherical().setFromVector3(p.clone().sub(target));
     s.theta += yaw;
     s.phi = MathUtils.clamp(s.phi + pitch, 0.08, Math.PI - 0.08);
@@ -164,9 +171,10 @@ class CameraDirector implements Rig {
         m.done();
       }
     }
-    const calm = reducedMotion();
-    this.shown.yaw = damp(this.shown.yaw, this.look.yaw + (calm ? 0 : -this.hover.x * 0.02), 9, dt);
-    this.shown.pitch = damp(this.shown.pitch, this.look.pitch + (calm ? 0 : -this.hover.y * 0.012), 9, dt);
+    // A turned head moves the whole picture, so through a long lens the pointer is felt less.
+    const sway = reducedMotion() ? 0 : this.stands ? Math.min(1, fov / 60) : 1;
+    this.shown.yaw = damp(this.shown.yaw, this.look.yaw - this.hover.x * 0.02 * sway, 9, dt);
+    this.shown.pitch = damp(this.shown.pitch, this.look.pitch - this.hover.y * 0.012 * sway, 9, dt);
     const { p, q } = this.withLook(cam.position, cam.quaternion);
     const f = frameFor({ fov, keep }, this.distance, aspect, inset);
     if (f.pull > 1) p.add(new Vector3(0, 0, this.distance * (f.pull - 1)).applyQuaternion(q));

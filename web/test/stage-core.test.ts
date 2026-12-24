@@ -15,7 +15,7 @@ vi.mock('zustand', async (original) => {
 });
 
 import { flightClock, resetClock, tickClock, useClock } from '../src/game/core/clock';
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { camera } from '../src/game/core/camera';
 import { SCENE_IDS, type SceneModule } from '../src/game/core/contracts';
 import { STATIONS, crew, stationOf, useCrew } from '../src/game/core/crew';
@@ -192,5 +192,23 @@ describe('crew of four', () => {
     const v = crew.vote('s1');
     crew.castVote('systems-lead', 'safe-mode');
     expect(await v).toEqual({ policy: 'safe-mode', votes: {} });
+  });
+});
+
+describe('looking round', () => {
+  const eyeAfter = (look: { yaw: number; pitch: number }): number => {
+    const start = new Vector3(7.9, 4.42, -12.1);
+    void camera.to({ position: [7.9, 4.42, -12.1], target: [40, 5.8, -10.9], fov: 17, look }, { seconds: 0 });
+    camera.hover = { x: 1, y: 1 };
+    const cam = new PerspectiveCamera();
+    for (let i = 0; i < 120; i++) camera.step(1 / 60, i / 60, cam, 16 / 9, { left: 0, right: 0, top: 0, bottom: 0 });
+    camera.hover = { x: 0, y: 0 };
+    return cam.position.distanceTo(start);
+  };
+  it('stays at the window when the pointer moves, however far off the rocket stands', () => {
+    expect(eyeAfter({ yaw: 0.02, pitch: 0.02 })).toBeLessThan(0.03);
+  });
+  it('still swings round a subject the player may look round', () => {
+    expect(eyeAfter({ yaw: 0.6, pitch: 0.3 })).toBeGreaterThan(0.3);
   });
 });
