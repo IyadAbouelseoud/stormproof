@@ -63,6 +63,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
       /** x: how solid the cloud is, y: how high its top stands, 0 to 1. */
       vec2 cloudAt(vec3 e) {
         float c = textureGrad(uCloud, mapUv(e), gGx, gGy).r;
+        if (c < 0.003) return vec2(0.0, 0.10); // clear sky: nothing for the noise to eat
         #ifdef FINE
           // Edges break up into smaller clouds; the middle of a deck only gets its grain.
           vec2 a = fineAt(e + 0.004 * vec3(c, -c, c), 41.0), b = fineAt(e.zxy, 173.0);
@@ -122,6 +123,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             was = over; wasLevel = level;
             float w = max(0.0, in1 - solid);
             solid += w; tc += w * t; high += w * min(c.y, at1 + 0.04);
+            if (solid > 0.985) break;
           }
           if (solid > 0.001) { tc /= solid; high /= solid; } else tc = end;
         }
@@ -170,8 +172,12 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           #endif
           // Blue Marble is made to look bright on paper. Down to what land really gives back, and its greens and sands apart again.
           float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
-          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.32)) * vec3(0.84, 0.99, 0.66);
-          land = pow(land, vec3(1.42)) * 0.98 * exp2((stops - 0.5) * 3.2 * 1.25);
+          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.45)) * vec3(0.88, 0.97, 0.76);
+          // What sets a place apart from the country round it, brightness and colour, is what the haze and the film take first:
+          // the map's own differences over some 200 km, drawn stronger.
+          vec3 round1 = textureGrad(uDay, uv, gGx * 20.0 + vec2(5e-3, 0.0), gGy * 20.0 + vec2(0.0, 1e-2)).rgb;
+          land *= pow(clamp((base + 0.01) / (round1 + 0.01), 0.35, 2.4), vec3(0.75));
+          land = pow(land, vec3(1.42)) * 0.98 * exp2((stops - 0.5) * 3.2 * 1.9);
           land *= 1.0 + (n1.r - 0.5) * 0.22 + (n2.g - 0.5) * 0.3;
           // The sea is nearly black; what we see is a little blue from below, shallow water, and the sky in it.
           vec3 sea = vec3(0.0022, 0.0085, 0.024) + max(vec3(0.0), base - vec3(0.004, 0.018, 0.06)) * vec3(0.16, 0.34, 0.42);
@@ -243,10 +249,12 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           vec3 st = normalize(sFix - ec * mu + 1e-5);
           float open = 1.0, slope = 0.0;
           #if CLOUD_STEPS > 1
+          if (mu > -0.1) { // no shadows where there is no Sun
             const float r1 = 5.0, r2 = 17.0;
             vec2 c1 = cloudAt(normalize(ec + st * r1 / RE)), c2 = cloudAt(normalize(ec + st * r2 / RE));
             open = exp(-1.1 * max(0.0, c1.y * TOP - hk - r1 * el) - 0.7 * max(0.0, c2.y * TOP - hk - r2 * el));
             slope = clamp((hk - c1.y * TOP) / r1, -0.7, 1.0);
+          }
           #endif
           vec3 sunC = sunAir(hk + 0.3, mu) * uE;
           sunC = mix(sunC, vec3(dot(sunC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.985, 1.0, 1.01), 0.9 * noon) * (1.0 + 0.3 * noon);
@@ -279,7 +287,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float muN = dot(normalize(pNear), s);
           back += vec3(0.0012, 0.0085, 0.0036) * band * smoothstep(-0.05, -0.2, muN) * (hit ? 0.35 + solid : 0.3)
           #ifdef FILL
-            * 3.6 // here the curtains themselves are missing
+            * 0.8 // here the curtains themselves are missing
           #endif
           ;
         }

@@ -71,11 +71,14 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
         if (q > 0.0 && -b - sqrt(q) > 0.0 && -b - sqrt(q) < L) discard;
         float night = smoothstep(-0.02, -0.2, vLit);
         if (night < 0.01) discard;
+        float storm = smoothstep(3.0, 8.5, uKp);
+        float broad = textureLod(uNoise, vec3(vA * 1.7 + uT * 0.0016, vK * 0.23, 0.31), 0.0).r;
+        float on = smoothstep(0.34 - 0.12 * storm, 0.85, broad); on *= on;
+        if (on < 0.004) discard; // a gap in the curtain: most of it
         float km = mix(97.0, 330.0, vH);
         // Rays: light that follows the field, so it changes along the sheet and hardly with height.
         float fine = texture(uNoise, vec3(vA * 17.0, vK * 0.37 + uT * 0.004, vH * 0.05)).r;
         float finer = texture(uNoise, vec3(vA * 61.0, vK * 0.71 - uT * 0.011, vH * 0.09)).r;
-        float broad = texture(uNoise, vec3(vA * 1.7 + uT * 0.0016, vK * 0.23, 0.31)).r;
         float ray = 0.2 + 0.55 * fine * fine + 1.5 * finer * finer * fine;
         float reach = 9.0 + 30.0 * fine * broad;
         // The lower edge is soft and uneven: strong rays reach deeper, and each ray stops at its own height.
@@ -83,12 +86,10 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
         float green = smoothstep(foot - 6.0, foot + 13.0, km) * exp(-max(0.0, km - foot - 9.0) / reach);
         float red = smoothstep(150.0, 230.0, km) * exp(-max(0.0, km - 220.0) / 34.0) * (1.0 - vH * vH);
         float hem = smoothstep(foot - 6.0, foot, km) * smoothstep(foot + 11.0, foot + 1.0, km) * fine * finer;
-        float storm = smoothstep(3.0, 8.5, uKp);
         // A thin sheet is brighter seen along itself.
         vec3 n = cross(dFdx(vP), dFdy(vP)); float ln = length(n);
         float along = ln > 1e-14 ? abs(dot(n / ln, d)) : 1.0;
         float thick = min(1.0 / max(along, 0.18), 5.0) * 0.45;
-        float on = smoothstep(0.34 - 0.12 * storm, 0.85, broad); on *= on;
         vec3 c = vec3(0.05, 1.0, 0.24) * green * ray + vec3(0.9, 0.05, 0.13) * red * (0.35 + 0.65 * fine) * 0.16 * storm + vec3(0.75, 0.14, 0.6) * hem * ray * 0.3 * storm;
         gl_FragColor = vec4(c * on * night * thick * (0.045 + 0.13 * storm), 1.0);
       }`,

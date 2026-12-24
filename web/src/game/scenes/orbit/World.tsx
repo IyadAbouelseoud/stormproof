@@ -403,7 +403,7 @@ export function World(): React.JSX.Element | null {
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
         <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={9} distance={7} gain={flame} />
-        <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={11} distance={12} gain={green} />
+        <RoomLamp position={[-0.2, -2.3, 0.1]} color="#46f09a" intensity={6} distance={12} gain={green} />
       </group>
       <group ref={ghost} position={[GHOST[0], GHOST[1], GHOST[2]]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>
       {Object.entries(lines).map(([name, l]) => <primitive key={name} object={l} dispose={null} />)}
