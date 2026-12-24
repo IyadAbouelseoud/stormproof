@@ -5,7 +5,7 @@
 //   World: <PaperSync /> once, and a <Paper id> for each sheet.   Hud: a <Sheet id> with the words.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { CanvasTexture, CircleGeometry, DoubleSide, Matrix4, MeshStandardMaterial, PlaneGeometry, Vector4, type Texture, type Group, type Mesh, type PerspectiveCamera, type Vector3Tuple } from 'three';
+import { CanvasTexture, RingGeometry, DoubleSide, Matrix4, MeshStandardMaterial, PlaneGeometry, Vector4, type Texture, type Group, type Mesh, type PerspectiveCamera, type Vector3Tuple } from 'three';
 import { create } from 'zustand';
 import { audio } from '../audio';
 import { camera, damp, useInset } from '../core/camera';
@@ -68,17 +68,28 @@ function shadowTexture(): CanvasTexture {
 }
 /** Kept small at every step: a flight's id carries its whole design code, and the sum of a long one runs to infinity. */
 export const seedOf = (id: string): number => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
-/** A unit sheet hanging from one pin: the sides come forward a little, the free lower corners more, one more than the other. */
+/** How far a hanging sheet stands off the board at x (-0.5 to 0.5) and y (0 at the pin, -1 at the foot): the sides come forward a little, the free lower corners more, one more than the other. */
+function bow(seed: number, curl: number, x: number, y: number): number {
+  const side = Math.min(1, Math.abs(x * 2));
+  return curl * (0.0035 * side ** 2 + Math.max(0, -y) ** 2.6 * (0.005 + 0.021 * side ** 2.2 * (1 + Math.sin(seed * 12.9) * 0.65 * Math.sign(x))));
+}
+/** A unit sheet hanging from one pin. */
 function sheetGeometry(seed: number, curl: number): PlaneGeometry {
   const g = new PlaneGeometry(1, 1, 14, 16);
   const p = g.getAttribute('position');
-  const lean = Math.sin(seed * 12.9) * 0.65;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i);
     const y = p.getY(i) - 0.5;
-    const side = Math.abs(x * 2);
-    p.setXYZ(i, x, y, curl * (0.0035 * side ** 2 + (-y) ** 2.6 * (0.005 + 0.021 * side ** 2.2 * (1 + lean * Math.sign(x)))));
+    p.setXYZ(i, x, y, bow(seed, curl, x, y));
   }
+  g.computeVertexNormals();
+  return g;
+}
+/** A sewn patch follows the bend of its sheet: a flat disc would sink into it. Centre and size as shares of the sheet's width and height. */
+function patchGeometry(seed: number, curl: number, cx: number, cy: number, dx: number, dy: number): RingGeometry {
+  const g = new RingGeometry(0, 0.5, 48, 6);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) p.setZ(i, bow(seed, curl, cx + p.getX(i) * dx, cy + p.getY(i) * dy));
   g.computeVertexNormals();
   return g;
 }
@@ -92,7 +103,6 @@ function printMaterial(map: Texture): MeshStandardMaterial {
 const PAPER_Z = 0.0075;
 /** Words are set this much larger and brought back by the projection: a browser draws text in perspective at its own size and then stretches it. */
 const FINE = 2;
-const DISC = new CircleGeometry(0.5, 64);
 
 export interface PaperProps {
   id: string;
@@ -142,6 +152,9 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
   const print = useMemo(() => (tex ? printMaterial(tex) : null), [tex]);
   useEffect(() => () => print?.dispose(), [print]);
   const badge = usePicture(patch?.src);
+  const px0 = patch ? (document.documentElement.lang === 'ar' ? -1 : 1) * (patch.x - layout / 2) : 0;
+  const sewn = useMemo(() => (patch ? patchGeometry(seed, flat ? 0.06 : 1, px0 / layout, -patch.y / px, patch.size / layout, patch.size / px) : null), [seed, flat, px0, layout, px, patch?.y, patch?.size]);
+  useEffect(() => () => sewn?.dispose(), [sewn]);
   const state = useRef({ x: at[0], y: at[1], w, h: px, z: after === undefined ? 0 : 0.35, wait: after ?? 0, fall: 0, gone: away });
   useEffect(() => {
     const image = tex?.image as { width: number; height: number } | undefined;
@@ -202,10 +215,10 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
       {/* in layout pixels */}
       <group ref={inner} scale={[w / layout, w / layout, 1]}>
         {photo !== undefined && <mesh ref={picture} position={[0, -BORDER - ph / 2, 0.0022]}><planeGeometry args={[pw, ph]} ref={(g) => { if (!g) return; const uv = g.attributes.uv!; for (let i = 0; i < 4; i++) uv.setY(i, 0.5 + (i < 2 ? 0.5 : -0.5) * kept); uv.needsUpdate = true; }} />{print ? <primitive object={print} attach="material" /> : <meshStandardMaterial color="#5b5a55" roughness={0.6} />}</mesh>}
-        {patch && badge && (
-          <group position={[(document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar' ? -1 : 1) * (patch.x - layout / 2), -patch.y, 0.0042]}>
-            <mesh geometry={DISC} position={[1, -2.5, -0.0014]} scale={patch.size * 1.05}><meshBasicMaterial color="#1a1208" transparent opacity={0.5} depthWrite={false} /></mesh>
-            <mesh geometry={DISC} scale={patch.size}><meshStandardMaterial map={badge} transparent roughness={0.96} color="#c9bfae" /></mesh>
+        {patch && badge && sewn && (
+          <group position={[px0, -patch.y, 0.0014]}>
+            <mesh geometry={sewn} position={[1, -2.5, -0.0008]} scale={[patch.size * 1.05, patch.size * 1.05, 1]}><meshBasicMaterial color="#1a1208" transparent opacity={0.5} depthWrite={false} /></mesh>
+            <mesh geometry={sewn} scale={[patch.size, patch.size, 1]}><meshStandardMaterial map={badge} transparent roughness={0.96} color="#c9bfae" /></mesh>
           </group>
         )}
       </group>
