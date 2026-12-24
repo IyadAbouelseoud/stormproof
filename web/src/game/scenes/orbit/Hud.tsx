@@ -40,29 +40,34 @@ function Telemetry(): React.JSX.Element {
   const left = daysToEvent(day);
   return (
     <div className="sp-tele">
-      <Panel kind="glass" testId="telemetry">
-        <p className="sp-tele__day"><span className="sp-num">{t('ops.day', { day: num(day) })}</span> <small>{tx.date(s.date)}</small></p>
+      <div className="sp-strip" data-testid="telemetry">
+        <p className="sp-strip__day"><b className="sp-num">{t('ops.day', { day: num(day) })}</b>
+          {cadet && left !== null
+            ? <small data-testid="countdown"><b className="sp-num">{t('flood.countdown', { days: num(left) })}</b> {t('flood.countdown_to', { date: tx.date(dressingOf(flight.design.scenarioId).eventDate!) })}</small>
+            : <small>{tx.date(s.date)}</small>}
+        </p>
         <Readout id="height" value={gone ? t('height.gone') : `${num(s.altitudeKm, cadet ? 0 : 1)} ${t('unit.km')}`} plain={t(`height.${state}`, { x: num(s.altitudeKm) })} tone={tone} testId="height" />
-        {left !== null && <p className="sp-tele__count" data-testid="countdown"><b className="sp-num">{t('flood.countdown', { days: num(left) })}</b> <span>{t('flood.countdown_to', { date: tx.date(dressingOf(flight.design.scenarioId).eventDate!) })}</span></p>}
-        {!cadet && (
-          <>
-            {gap !== null && <Readout id="gap" value={`${gap > 0 ? '−' : '+'}${num(Math.abs(gap), 1)} ${t('unit.km')}`} tone="forecast" />}
-            {o && <Readout id="pictures" value={t('ops.home_of', { n: num(homeSoFar(o, day)), stars: num(starsSoFar(o, day)), max: num(o.totals.maxStars) })} testId="pictures" />}
-            <Readout id="density" value={`×${num(s.densityRatio, 2)}`} />
-            <Readout id="f107" value={s.f107 === null ? t('ops.no_reading') : num(s.f107)} tag={s.forecast ? 'forecast' : undefined} />
-            <Readout id="kp" value={s.kp === null ? t('ops.no_reading') : num(s.kp, 1)} tone={(s.kp ?? 0) >= 7 ? 'sun' : 'plain'} />
-            <details className="sp-more"><summary>{t('ops.more')}</summary>
-              <Readout id="memory" value={`${num(d.dataStoredMB)} MB`} />
-              {o && <Readout id="contact" value={`${num(o.contactCheck.propagatedMinPerDay, 1)} ${t('unit.min/day')}`} />}
-              <Readout id="orbits" value={num((day * 1440) / orbitPhysics(flight.design).periodMin)} />
-            </details>
-          </>
+        {order && (
+          <div className="sp-strip__order" data-testid="order">
+            <Photo order={order} day={day} size="s" />
+            <p><b>{t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o!.orders.length) })}</b>
+              {cadet && <small data-testid="pictures">{t('ops.home', { n: num(homeSoFar(o!, day)) })}</small>}</p>
+          </div>
         )}
-      </Panel>
-      {order && (
-        <Panel kind="glass" className="sp-tele__order" testId="order">
-          <p className="sp-tele__line"><span>{t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o!.orders.length) })}</span>{cadet && <small data-testid="pictures"><Icon name="ok" size={14} /> {t('ops.home', { n: num(homeSoFar(o!, day)) })}</small>}</p>
-          <Photo order={order} day={day} size="s" />
+      </div>
+      {!cadet && (
+        <Panel kind="glass" className="sp-tele__more">
+          {left !== null && <p className="sp-tele__count" data-testid="countdown"><b className="sp-num">{t('flood.countdown', { days: num(left) })}</b> <span>{t('flood.countdown_to', { date: tx.date(dressingOf(flight.design.scenarioId).eventDate!) })}</span></p>}
+          {gap !== null && <Readout id="gap" value={`${gap > 0 ? '−' : '+'}${num(Math.abs(gap), 1)} ${t('unit.km')}`} tone="forecast" />}
+          {o && <Readout id="pictures" value={t('ops.home_of', { n: num(homeSoFar(o, day)), stars: num(starsSoFar(o, day)), max: num(o.totals.maxStars) })} testId="pictures" />}
+          <Readout id="density" value={`×${num(s.densityRatio, 2)}`} />
+          <Readout id="f107" value={s.f107 === null ? t('ops.no_reading') : num(s.f107)} tag={s.forecast ? 'forecast' : undefined} />
+          <Readout id="kp" value={s.kp === null ? t('ops.no_reading') : num(s.kp, 1)} tone={(s.kp ?? 0) >= 7 ? 'sun' : 'plain'} />
+          <details className="sp-more"><summary>{t('ops.more')}</summary>
+            <Readout id="memory" value={`${num(d.dataStoredMB)} MB`} />
+            {o && <Readout id="contact" value={`${num(o.contactCheck.propagatedMinPerDay, 1)} ${t('unit.min/day')}`} />}
+            <Readout id="orbits" value={num((day * 1440) / orbitPhysics(flight.design).periodMin)} />
+          </details>
         </Panel>
       )}
     </div>
@@ -227,7 +232,7 @@ function ReadyCard(): React.JSX.Element {
   const id = flight.design.scenarioId;
   return (
     <>
-      <Panel label={t('act.orbit')} title={t(day > 0 ? 'ops.back_title' : 'ops.ready_title')} testId="ready-card">
+      <Panel kind="glass" className="sp-said" title={t(day > 0 ? 'ops.back_title' : 'ops.ready_title')} testId="ready-card">
         <p>{t(day > 0 ? 'ops.back_body' : `mission.${id}.orders`, { day: num(day), n: num(o?.orders.length ?? 0), e: num(e ?? 0) })}</p>
         {day === 0 && <p className="sp-small sp-lapis">{t('ops.ghost_is')}</p>}
       </Panel>
@@ -243,7 +248,7 @@ function EndCard(): React.JSX.Element {
   const gone = out.kind === 'reentered';
   return (
     <>
-      <Panel label={tx.date(f.truth.timeline[lastDay()]!.date)} title={t(gone ? 'end.fell' : 'end.record')} testId="end-card">
+      <Panel kind="glass" className="sp-said" label={tx.date(f.truth.timeline[lastDay()]!.date)} title={t(gone ? 'end.fell' : 'end.record')} testId="end-card">
         <p>{gone ? t('end.fell_body', { days: num(f.truth.lifetimeDays) }) : out.kind === 'alive' ? t('end.alive_body', { days: num(lastDay()), date: tx.date(out.predictedReentry) }) : t('end.long_body', { days: num(lastDay()), years: num(out.minYears, 1) })}</p>
         {!gone && <Tag kind="forecast" />}
       </Panel>

@@ -56,7 +56,10 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
       vec2 mapUv(vec3 e) { return vec2(atan(-e.z, e.x) / (2.0 * PI) + 0.5, asin(clamp(e.y, -1.0, 1.0)) / PI + 0.5); }
       vec2 mapGrad(vec3 e, vec3 de) { float c = max(1e-4, e.x * e.x + e.z * e.z); return vec2((e.z * de.x - e.x * de.z) / (2.0 * PI * c), de.y / (PI * sqrt(c))); }
       vec2 gGx, gGy; float gLod; // set once for each dot: the size of a dot on the ground
-      vec2 fineAt(vec3 e, float f) { return textureLod(uNoise, e * f, max(0.0, gLod + log2(f) - 0.7)).rg; }
+      // The block repeats. Turned so that no axis of it lies along the ground anywhere near a target, its cut never does:
+      // straight on, it drew a square grid over land on the equator at 0 and 90 degrees east.
+      const mat3 TURN = mat3(0.4932, 0.6511, -0.5769, -0.8318, 0.5530, -0.0869, 0.2624, 0.5227, 0.8111);
+      vec2 fineAt(vec3 e, float f) { e = TURN * e; return textureLod(uNoise, e * f, max(0.0, gLod + log2(f) - 0.7)).rg; }
       /** x: how solid the cloud is, y: how high its top stands, 0 to 1. */
       vec2 cloudAt(vec3 e) {
         float c = textureGrad(uCloud, mapUv(e), gGx, gGy).r;
@@ -199,7 +202,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           // The Sun in the sea: how many wavelets lean just the right way (Cox and Munk 1954), rougher where the wind blows.
           vec3 h = normalize(s - d);
           float ch = dot(n, h), c2h = ch * ch;
-          float wind = 2.5 + 9.0 * smoothstep(0.2, 0.9, n1.r) * (0.55 + 0.9 * n2.r);
+          float wind = 4.5 + 4.0 * smoothstep(0.1, 0.9, n1.r) + 1.5 * n2.r;
           float var = 0.003 + 0.00512 * wind;
           float facet = exp(-(1.0 - c2h) / (c2h * var)) / (PI * var * c2h * c2h);
           float fres = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(h, s)), 5.0);
@@ -222,10 +225,14 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             col += alb * vec3(0.0011, 0.0013, 0.0018) * dark; // starlight and airglow: only just not black
           }
         }
-        // Orbit photographs are taken through a haze filter: looking down, half of the blue veil goes; towards the limb it is all there.
-        float haze = hit ? mix(1.0, 0.5, smoothstep(0.03, 0.34, -dot(normalize(pNear), d))) : 1.0;
-        vec3 clear = haze * (hit ? vec3(0.90, 1.07, 0.98) : vec3(1.0)); // blue haze over red sand must go to white, not to pink
+        // Orbit photographs are taken through a haze filter: looking down, two thirds of the blue veil go; towards the limb it is all there.
+        float haze = hit ? mix(1.0, 0.36, smoothstep(0.03, 0.34, -dot(normalize(pNear), d))) : 1.0;
+        vec3 clear = haze * (hit ? vec3(0.90, 1.07, 0.92) : vec3(1.0)); // blue haze over red sand must go to white, not to pink
         S *= clear; Sc *= clear; T = pow(T, vec3(haze)); Tc = pow(Tc, vec3(haze));
+        // The camera is set for daylight as it falls on the ground, where it has already lost some blue on the way down. Near the
+        // line between day and night the setting stays and the red shows.
+        float noon = smoothstep(0.10, 0.42, dot(normalize(pNear), s));
+        Tc = mix(Tc, vec3(dot(Tc, vec3(0.2126, 0.7152, 0.0722))), 0.8 * noon);
         vec3 back = col * T + S * uE;
 
         // ---- the clouds themselves ----
@@ -241,6 +248,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             slope = clamp((hk - c1.y * TOP) / r1, -0.7, 1.0);
           #endif
           vec3 sunC = sunAir(hk + 0.3, mu) * uE;
+          sunC = mix(sunC, vec3(dot(sunC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.985, 1.0, 1.01), 0.9 * noon) * (1.0 + 0.3 * noon);
           float lit = max(0.0, max(mu, 0.0) + slope * 0.42 * sqrt(max(0.0, 1.0 - mu * mu)));
           // Thin cloud lets light through, thick cloud sends it back.
           float white = mix(0.55, 0.88, smoothstep(0.1, 0.8, high));
@@ -249,7 +257,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             white *= 0.74 + 0.22 * g1.g + 0.20 * g2.g; // folds in the tops, too small to throw shadows of their own
           #endif
           float ahead = 1.0 + 0.9 * pow(max(cs, 0.0), 4.0) * (1.0 - solid * 0.6);
-          vec3 c = white / PI * (sunC * lit * mix(0.32, 1.0, open) * ahead + softAir(hk, mu) * PI * uE * (0.75 + 0.5 * high));
+          vec3 c = white / PI * (sunC * lit * mix(0.32, 1.0, open) * ahead + softAir(hk, mu) * PI * uE * (0.75 + 0.5 * high) * (1.0 + 0.5 * noon));
           float dark = smoothstep(0.02, -0.12, mu);
           c += dark * white * (vec3(0.0011, 0.0013, 0.0018) + uLamps * lampGlow * lampGlow * vec3(0.12, 0.06, 0.02));
           back = mix(back, c * Tc + Sc * uE + (hit ? vec3(0.0) : (S - Sc) * uE * (1.0 - solid)), solid);

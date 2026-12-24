@@ -18,7 +18,13 @@ import { ROLES, majority, useMission, type Votes } from '../src/store';
 import { realEngine } from './helpers/engine';
 
 const read = (f: string): { missions: { id: string; code: string }[] } => JSON.parse(readFileSync(resolve(__dirname, `../../content/demo/${f}.json`), 'utf8'));
-const FLIGHTS = [...read('angola-demo').missions, ...read('jeddah-demo').missions];
+/** Not in the demo list: down after 114 days; fallen before the flood; launched after it. */
+const EDGES = [
+  { id: 'short', code: 'SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1wcmVjaXNlfmZ1ZWwtc21hbGx-NlV-U34zNTB-ZWxlY3Ryb25-MjAyMy0wNS0xNX50fjIwMjMwNDE1fn4' },
+  { id: 'fell-early', code: 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-MzUwfmVsZWN0cm9ufjIwMjItMDMtMTV-dH4xfn4' },
+  { id: 'too-late', code: 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NTAwfmVsZWN0cm9ufjIwMjMtMDMtMTV-dH4xfn4' },
+];
+const FLIGHTS = [...read('angola-demo').missions, ...read('jeddah-demo').missions, ...EDGES];
 const mem = (): Storage => {
   const all = new Map<string, string>();
   return { getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => { all.set(k, v); }, removeItem: (k: string) => { all.delete(k); } } as never;
@@ -91,7 +97,9 @@ describe.each(PLAYED)('flight $id, played', ({ id, code }) => {
     });
     off();
     process.stderr.write(`${id}: ${lastDay()} days, ${(log.seconds / 60).toFixed(1)} min, ${log.stops.length} stops, longest stretch without one ${log.longest.toFixed(0)} s\n`);
-    expect(log.seconds / 60).toBeGreaterThan(3.5);
+    if (lastDay() > 700) expect(log.seconds / 60).toBeGreaterThan(3.5); // a flight that fell early is over early
+    // Between decisions something is said or shown every few seconds (next test). Without a decision: at most this, in the flight launched after the flood.
+    expect(log.longest).toBeLessThan(130);
     expect(log.seconds / 60).toBeLessThan(8.5);
     expect(Math.floor(useClock.getState().day)).toBe(lastDay());
   });

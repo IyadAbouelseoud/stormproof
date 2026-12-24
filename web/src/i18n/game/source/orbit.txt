@@ -36,7 +36,7 @@ term.contact | Time with the station | زمن الاتصال بالمحطة
 note.contact | Counted pass by pass. The build gauge uses a simple average. | محسوب مرورًا بمرور. مقياس البناء يستخدم متوسطًا بسيطًا.
 term.orbits | Turns round the Earth | الدورات حول الأرض
 order.n | Photo order {n} of {of} | طلب التصوير {n} من {of}
-order.flood | The flood | الفيضان
+order.flood | The flood | السيل
 order.stars | Stars: {n} | النجوم: {n}
 strip.due | To be taken | لم يُلتقط بعد
 strip.on-board | On board | على متن القمر
@@ -49,7 +49,7 @@ strip.choose | Hold or send? | انتظار أم إرسال؟
 strip.send | Send now | أرسل الآن
 strip.hold | Hold for the next one | انتظر الشريط التالي
 storm.standing | If a storm hits | إذا ضربت عاصفة
-storm.standing_why | The satellite follows this order when nothing is at stake. When a photo is at risk, you will be asked. | يتبع القمر هذا الأمر حين لا يكون هناك ما يُخسر. وإن تعرّضت صورة للخطر سنسألك.
+storm.standing_why | It follows this order when there is nothing to lose. If a photo is at risk, we ask you. | يتبع القمر هذا الأمر حين لا يكون هناك ما يُفقد. وإن كانت صورة في خطر سألناك.
 storm.kp | Kp {kp} | Kp {kp}
 storm.stake_both | Strips on board: {n}. And today there is a pass over the target. | الأشرطة على متن القمر: {n}. واليوم يمر القمر فوق الهدف.
 storm.stake_board | Strips on board: {n}. They could be lost. | الأشرطة على متن القمر: {n}. وقد تُفقد.
@@ -76,7 +76,7 @@ flood.seen | A useful picture | صورة مفيدة
 flood.not_seen | Nothing to see | لا شيء يُرى
 flood.photo_alt | NASA satellite picture of the Jeddah coast, {date} | صورة من أقمار NASA لساحل جدة، {date}
 end.fell | It is gone | انتهت الرحلة
-end.fell_body | It burned up in the air after {days:day}. | احترق في الهواء بعد {days:day}.
+end.fell_body | It burned up after {days:day}. | احترق في الغلاف الجوي بعد {days:day}.
 end.record | The record ends here | هنا ينتهي السجل
 end.alive_body | Day {days}, and it is still up. NASA's forecast says it falls about {date}. | اليوم {days} وما زال في المدار. تقول توقعات NASA إنه سيسقط نحو {date}.
 end.long_body | Day {days}, and it is still up. The forecast gives it at least {years:year}. | اليوم {days} وما زال في المدار. تمنحه التوقعات {years:year} على الأقل.
@@ -145,7 +145,7 @@ storm.sinks | −{x} km | −{x} كم
 storm.passing | Geomagnetic storm, Kp {kp}. | عاصفة جيومغناطيسية، Kp {kp}.
 cadet.storm.passing | A storm in Earth's magnetic field. | عاصفة في المجال المغناطيسي للأرض.
 flood.countdown | {days:day} | {days:day}
-flood.countdown_to | to the flood, {date} | حتى الفيضان، {date}
+flood.countdown_to | to the flood, {date} | حتى السيل، {date}
 flood.rain_caption | NASA's rain estimate, {date}. Green is light, dark red is heavy. No colour inside the outline: no rain. | تقدير NASA للأمطار، {date}. الأخضر خفيف والأحمر الداكن غزير. وما لا لون له داخل الإطار لا مطر فيه.
 flood.photo_caption | What NASA's Terra satellite saw on {date}. | ما رصده القمر Terra التابع لـNASA في {date}.
 flood.photo_radar | What a camera saw that day: NASA's Terra, {date}. | ما رأته الكاميرا في ذلك اليوم: القمر Terra التابع لـNASA، {date}.

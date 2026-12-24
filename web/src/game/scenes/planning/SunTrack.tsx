@@ -75,7 +75,7 @@ function Band({ from, to, n, r0, r1, color, k }: { from: number; to: number; n: 
 }
 
 /** Words lying on the glass, readable from the seat. */
-export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lean = stand ? 0.3 : Math.PI / 2, y = 0.003, turn = stand ? SEAT : a }: { text: string; a: number; r: number; size?: number; color?: string; stand?: boolean; /** How far it lies back; half a turn is flat. */ lean?: number; y?: number; turn?: number }): React.JSX.Element {
+export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lean = stand ? 0.3 : Math.PI / 2, y = 0.003, turn = stand ? SEAT : a, front }: { /** Always in front, for words that must be read. */ front?: boolean; text: string; a: number; r: number; size?: number; color?: string; stand?: boolean; /** How far it lies back; half a turn is flat. */ lean?: number; y?: number; turn?: number }): React.JSX.Element {
   const { map, w } = useMemo(() => {
     const c = document.createElement('canvas');
     const g = c.getContext('2d')!;
@@ -96,7 +96,7 @@ export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lea
   useDispose(map);
   return (
     <group position={at(a, r, y)} rotation-y={Math.PI / 2 - turn}>
-      <mesh rotation-x={-lean} raycast={() => null}><planeGeometry args={[size * w, size]} /><meshBasicMaterial map={map} color={color} transparent depthWrite={false} toneMapped={false} /></mesh>
+      <mesh rotation-x={-lean} raycast={() => null} renderOrder={front ? 8 : 0}><planeGeometry args={[size * w, size]} /><meshBasicMaterial map={map} color={color} transparent depthWrite={false} depthTest={!front} toneMapped={false} /></mesh>
     </group>
   );
 }

@@ -34,7 +34,7 @@ class OrbitView {
   node = 0;
   incl = 97.5 * RAD;
   /** Where along the orbit the Sun stands highest. */
-  noon = 0.62;
+  noon = 0.1;
   pace = 1;
   /** 1 in sunlight, 0 in the Earth's shadow. */
   lit = 1;

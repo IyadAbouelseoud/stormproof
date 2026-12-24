@@ -1,11 +1,11 @@
 {
-  "plan.promise": "The promise, on the 2019 forecast",
+  "plan.promise": "The promise",
   "plan.at_least": "{days}+",
   "plan.days": "days in orbit",
-  "plan.enough": "Long enough. The mission needs {target:day}.",
+  "plan.enough": "Long enough for the mission.",
   "plan.short": "Too short. The mission needs {target:day}.",
-  "plan.there": "On this forecast it is still up on {date}. It would fall about {end}.",
-  "plan.there_on": "On this forecast it is still up on {date}, and still up where the forecast ends, {end}.",
+  "plan.there": "Still up on {date}.",
+  "plan.there_on": "Still up on {date}.",
   "plan.not_there": "On this plan it is not in orbit on {date}.",
   "plan.forecast_2019": "The comb on the table is the Sun as forecast in 2019. Nobody has seen the real one yet.",
   "plan.wall_2019": "On the wall: the real Sun on {date}.",
@@ -29,5 +29,7 @@
   "plan.reach": "{lo} to {hi} km",
   "plan.flag_flood": "Flood, {date}",
   "plan.flag_days": "{days:day} needed",
-  "sky.drawn": "The Sun is drawn 3.4 times wider than the eye would see it. The clouds are one real day's cloud map with finer shapes added, the aurora's edge follows the day's Kp but its folds are drawn, and the night side is shown seven times brighter."
+  "sky.drawn": "The Sun is drawn 3.4 times wider than the eye would see it. The clouds are one real day's cloud map with finer shapes added, the aurora's edge follows the day's Kp but its folds are drawn, and the night side is shown seven times brighter.",
+  "plan.tip_up": "Pull the ring up. From higher, the camera sees a wider strip.",
+  "plan.tip_camera": "Higher helps, but not enough. In the hangar, pick a wider camera or better pointing."
 }

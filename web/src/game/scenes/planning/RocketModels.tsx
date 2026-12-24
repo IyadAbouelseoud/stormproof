@@ -67,8 +67,8 @@ function Stand({ id, on, over, onOver, onPick, words }: { id: string; words: [st
   });
   return (
     <group position={[Math.cos(p.a) * p.r, 0, Math.sin(p.a) * p.r]}>
-      <Etched text={words[0]} a={SEAT} r={0.082} size={0.036} lean={0.9} y={0.026} color={on ? '#FFE0A3' : '#B9B3A6'} />
-      <Etched text={words[1]} a={SEAT} r={0.1} size={0.027} lean={0.9} y={0.006} color={on ? '#D8C6A2' : '#8D897F'} />
+      <Etched text={words[0]} a={SEAT} r={0.088} size={0.046} front lean={0.9} y={0.026} color={on ? '#FFE0A3' : '#D6D0C3'} />
+      <Etched text={words[1]} a={SEAT} r={0.112} size={0.035} front lean={0.9} y={0.006} color={on ? '#EAD9B6' : '#B4AFA4'} />
       <mesh position-y={0.011} receiveShadow><cylinderGeometry args={[0.052, 0.056, 0.022, 48]} /><meshStandardMaterial color="#2B1E14" roughness={0.42} /></mesh>
       <mesh position-y={0.0235} rotation-x={-Math.PI / 2}><ringGeometry args={[0.041, 0.047, 48]} /><meshBasicMaterial ref={ring} color="#FFD58A" transparent opacity={0.12} toneMapped={false} /></mesh>
       <mesh position-y={0.036}><cylinderGeometry args={[0.0035, 0.0035, 0.045, 10]} /><meshStandardMaterial color="#C79D55" metalness={0.92} roughness={0.3} /></mesh>

@@ -1,11 +1,11 @@
 # Planning: orbit, rocket, date. Owner: Orbit (planning).
-plan.promise | The promise, on the 2019 forecast | الوعد حسب توقعات 2019
+plan.promise | The promise | الوعد
 plan.at_least | {days}+ | +{days}
 plan.days | days in orbit | يومًا في المدار
-plan.enough | Long enough. The mission needs {target:day}. | مدة كافية. تحتاج المهمة إلى {target:day}.
+plan.enough | Long enough for the mission. | مدة تكفي المهمة.
 plan.short | Too short. The mission needs {target:day}. | مدة قصيرة. تحتاج المهمة إلى {target:day}.
-plan.there | On this forecast it is still up on {date}. It would fall about {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويسقط نحو {end}.
-plan.there_on | On this forecast it is still up on {date}, and still up where the forecast ends, {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويبقى فيه حتى نهاية التوقعات، {end}.
+plan.there | Still up on {date}. | ما زال في المدار يوم {date}.
+plan.there_on | Still up on {date}. | ما زال في المدار يوم {date}.
 plan.not_there | On this plan it is not in orbit on {date}. | حسب هذه الخطة لا يكون في المدار يوم {date}.
 plan.forecast_2019 | The comb on the table is the Sun as forecast in 2019. Nobody has seen the real one yet. | المشط على الطاولة هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
 plan.wall_2019 | On the wall: the real Sun on {date}. | على الجدار: الشمس الحقيقية يوم {date}.
@@ -30,3 +30,5 @@ plan.reach | {lo} to {hi} km | من {lo} إلى {hi} كم
 plan.flag_flood | Flood, {date} | السيل، {date}
 plan.flag_days | {days:day} needed | المطلوب {days:day}
 sky.drawn | The Sun is drawn 3.4 times wider than the eye would see it. The clouds are one real day's cloud map with finer shapes added, the aurora's edge follows the day's Kp but its folds are drawn, and the night side is shown seven times brighter. | تُرسم الشمس أعرض 3.4 مرة مما تراه العين. والغيوم خريطة ليوم حقيقي أُضيفت إليها أشكال أدق، وحافة الشفق تتبع Kp اليوم لكن طيّاته مرسومة، ويظهر الجانب الليلي أسطع سبع مرات.
+plan.tip_up | Pull the ring up. From higher, the camera sees a wider strip. | ارفع الحلقة. من مكان أعلى ترى الكاميرا شريطًا أعرض.
+plan.tip_camera | Higher helps, but not enough. In the hangar, pick a wider camera or better pointing. | الارتفاع يساعد لكنه لا يكفي. اختر في الحظيرة كاميرا أوسع أو توجيهًا أفضل.

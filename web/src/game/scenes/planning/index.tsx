@@ -148,6 +148,9 @@ function Hud(): React.JSX.Element {
   const fails = p.fit.filter((f) => !f.pass);
   const event = dressingOf(design.scenarioId).eventDate;
   const goal = goalOf(p, slow.launchDate, event);
+  // What would help, tried in the engine: the same satellite as high as this rocket goes.
+  const rare = p.requirements.some((r) => r.id === 'revisit' && !r.met);
+  const higher = useMemo(() => rare && promiseOf({ ...slow, orbit: { ...slow.orbit, altitudeKm: rocketById(slow.rocketId)!.maxAltKm } }).requirements.some((r) => r.id === 'revisit' && r.met), [rare, slow]);
   const missed = p.requirements.filter((r) => !r.met && !(r.id === 'lifetime' && !event));
   // The table does the work; the scales behind this fold are for keys and exact values, and open by themselves for a keyboard.
   const keys = useDevice((s) => s.device === 'keyboard');
@@ -165,6 +168,8 @@ function Hud(): React.JSX.Element {
           <p className="sp-promise"><strong className="sp-num">{count}</strong> <span>{t('plan.days')}</span></p>
           {goal && <p className="sp-small plan-goal" data-met={goal.met}>{t(event ? (goal.met ? (p.lowerBound ? 'plan.there_on' : 'plan.there') : 'plan.not_there') : goal.met ? 'plan.enough' : 'plan.short', { target: num(goal.days), date: event ? tx.date(event) : '', end: tx.date(p.timeline.at(-1)!.date) })}</p>}
           {cadet && missed.length > 0 && <GoalGauges goals={missed} />}
+          {rare && <p className="sp-small plan-tip">{t(higher ? 'plan.tip_up' : 'plan.tip_camera')}</p>}
+          <p className="sp-small plan-rocket"><b>{rocketName(rocket.id, tx.lang, rocket.name)}</b> <span>{t('plan.reach', { lo: num(rocket.minAltKm), hi: num(rocket.maxAltKm) })}</span></p>
           {fails.map((f) => <Warning key={f.check} level="caution" title={t(`check.${f.check}`)} live={false}>{tx.msg(f.reason)}</Warning>)}
           {rocket.orbits.length > 1 && <Segmented label={t('orbit.type')} value={design.orbit.type} onChange={(v) => m.setOrbitType(v)} testId="orbit-type" options={rocket.orbits.map((o) => ({ id: o, text: t(o === 'SSO' ? 'orbit.sso' : 'orbit.iss') }))} />}
           <details className="plan-more" data-testid="plan" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -180,8 +185,8 @@ function Hud(): React.JSX.Element {
                 <p className="sp-read__note">{t('plan.drawn')}{pic ? ` ${t(wall.real ? 'plan.wall_real' : 'plan.wall_2019', { date: tx.date(pic.date) })}` : ''}</p>
               </>
             )}
+            <p className="sp-small plan-note">{t('plan.forecast_2019')}</p>
           </details>
-          <p className="sp-small plan-note">{t('plan.forecast_2019')}</p>
         </Panel>
         <div className="sp-actions sp-actions--dock">
           <Button look="primary" icon="arrow" control="plan.done" data-autofocus onClick={() => void finishPlan()} testId="plan-done">{t('orbit.continue')}</Button>

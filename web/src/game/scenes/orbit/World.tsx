@@ -145,9 +145,11 @@ export function World(): React.JSX.Element | null {
 
   const lines = useMemo(() => {
     const along = new Float32Array(81 * 3);
-    for (let i = 0; i <= 80; i++) { const z = (i - 40) * 1.4; along[i * 3 + 1] = -z * z * 0.0016; along[i * 3 + 2] = z; }
+    // A few metres of its path on either side of the pale one, gone before they reach a panel.
+    const fade: number[] = [];
+    for (let i = 0; i <= 80; i++) { const z = ((i - 40) / 40) ** 3 * 9; along[i * 3 + 1] = -z * z * 0.0016; along[i * 3 + 2] = z; fade.push(Math.max(0, 1 - Math.abs(z) / 2.6) ** 1.6); }
     return {
-      nearPlan: new PathLine(along, { color: '#93a6ff', width: 1.6, opacity: 0.4, gain: 1.4 }),
+      nearPlan: new PathLine(along, { color: '#93a6ff', width: 1.1, opacity: 0.4, gain: 1.2, fade }),
       ours: new PathLine(ringPoints(), { color: '#f3ead9', width: 2.4, opacity: 0.95, gain: 1.7 }),
       plan: new PathLine(ringPoints(), { color: '#93a6ff', width: 2.6, opacity: 0.95, gain: 1.6 }),
       gap: new PathLine([0, 0, 0, 0, 1, 0], { color: '#93a6ff', width: 1.6, opacity: 0.9, gain: 1.4, dash: [0.03, 0.02] }),
@@ -340,7 +342,7 @@ export function World(): React.JSX.Element | null {
           h.position.set(damp(h.position.x, dx, 2, dt), damp(h.position.y, dy, 2, dt), damp(h.position.z, dz, 2, dt));
           h.quaternion.identity();
           h.scale.setScalar(1);
-          L.nearPlan.position.set(h.position.x, h.position.y, 0);
+          L.nearPlan.position.copy(h.position);
         }
       }
     }

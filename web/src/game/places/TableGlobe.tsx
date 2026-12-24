@@ -222,8 +222,11 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
       }
       // Over the Earth itself only a breath of it: the glow stands round the rim, where the line of sight is longest.
       float disc = smoothstep(-0.004, 0.02, g);
-      vec3 air = (1.0 - exp(-sum * step1 * 1.4)) * mix(0.26, 0.08, disc);
-      gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.9, 0.9, disc), 0.0, 0.86));
+      float inside = g > 0.0 ? sqrt(g) / uR : 0.0; // 0 at the rim, 1 in the middle of the disc
+      // Thickest against the rim and gone well before the ring: a skin, not a balloon.
+      float skin = mix(0.3, 1.15, exp(-max(0.0, sqrt(max(0.0, c - b * b)) / uR - 1.0) * 11.0));
+      vec3 air = skin * (1.0 - exp(-sum * step1 * 1.4)) * mix(0.26, 0.14 * pow(1.0 - min(1.0, inside), 3.0), disc);
+      gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.9, 0.6, disc), 0.0, 0.86));
       #include <colorspace_fragment>
     }`,
 });

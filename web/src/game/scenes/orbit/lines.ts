@@ -1,10 +1,10 @@
 // Lines with a width that stays the same on screen, bright enough to read against the day side of the Earth.
-import { Color } from 'three';
+import { AdditiveBlending, Color } from 'three';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
-export interface LineLook { color: string; width: number; opacity?: number; gain?: number; dash?: [number, number]; depth?: boolean }
+export interface LineLook { color: string; width: number; opacity?: number; gain?: number; dash?: [number, number]; depth?: boolean; /** Brightness at each point, 0 to 1: the line is light and can fade out. */ fade?: readonly number[] }
 export class PathLine extends Line2 {
   declare geometry: LineGeometry;
   declare material: LineMaterial;
@@ -12,8 +12,13 @@ export class PathLine extends Line2 {
     const g = new LineGeometry();
     g.setPositions(points as Float32Array);
     const c = new Color(look.color).multiplyScalar(look.gain ?? 1);
-    const m = new LineMaterial({ color: c, linewidth: look.width, transparent: true, opacity: look.opacity ?? 1, depthWrite: false, depthTest: look.depth ?? true, dashed: Boolean(look.dash), dashSize: look.dash?.[0], gapSize: look.dash?.[1] });
+    const m = new LineMaterial({ color: c, linewidth: look.width, transparent: true, opacity: look.opacity ?? 1, depthWrite: false, depthTest: look.depth ?? true, ...(look.dash ? { dashed: true, dashSize: look.dash[0], gapSize: look.dash[1] } : {}) });
     super(g, m);
+    if (look.fade) {
+      g.setColors(look.fade.flatMap((k) => [k, k, k]));
+      m.vertexColors = true;
+      m.blending = AdditiveBlending;
+    }
     if (look.dash) this.computeLineDistances();
     this.frustumCulled = false;
     this.renderOrder = 3;
