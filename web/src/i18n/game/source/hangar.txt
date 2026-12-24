@@ -29,7 +29,7 @@ cadet.hangar.spec.camera | sees {x} m | ترى {x} م
 hangar.spec.panels | {x} W | {x} واط
 hangar.spec.battery | {x} Wh | {x} واط·ساعة
 hangar.spec.computer | {x} GB | {x} غ.ب
-hangar.spec.radio | {x} MB a pass | {x} م.ب في المرور
+hangar.spec.radio | {x} MB/pass | {x} م.ب/مرور
 hangar.spec.pointing | {x}× reach | مدى ×{x}
 hangar.spec.fuel | +{x} km | +{x} كم
 hangar.good.camera-budget | Widest view, cheapest | أوسع مشهد وأقل كلفة

@@ -29,7 +29,7 @@
   "hangar.spec.panels": "{x} واط",
   "hangar.spec.battery": "{x} واط·ساعة",
   "hangar.spec.computer": "{x} غ.ب",
-  "hangar.spec.radio": "{x} م.ب في المرور",
+  "hangar.spec.radio": "{x} م.ب/مرور",
   "hangar.spec.pointing": "مدى ×{x}",
   "hangar.spec.fuel": "+{x} كم",
   "hangar.good.camera-budget": "أوسع مشهد وأقل كلفة",

@@ -29,7 +29,7 @@
   "hangar.spec.panels": "{x} W",
   "hangar.spec.battery": "{x} Wh",
   "hangar.spec.computer": "{x} GB",
-  "hangar.spec.radio": "{x} MB a pass",
+  "hangar.spec.radio": "{x} MB/pass",
   "hangar.spec.pointing": "{x}× reach",
   "hangar.spec.fuel": "+{x} km",
   "hangar.good.camera-budget": "Widest view, cheapest",
