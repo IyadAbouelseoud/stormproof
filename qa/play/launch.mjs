@@ -13,7 +13,7 @@ const dir = 'qa/play/shots/launch'; mkdirSync(dir, { recursive: true });
 const b = await chromium.launch({ channel: 'chrome', args: [...(o.time && !o.screen ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
 const p = await b.newPage({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600 });
 const bad = new Set(); p.on('console', (m) => { if (m.type() === 'error' || /^\[|missing|WebGL/.test(m.text())) bad.add(m.text().slice(0, 900)); }); p.on('pageerror', (e) => bad.add(`! ${String(e.stack).slice(0, 500)}`));
-await p.goto(`http://localhost:${o.port}/#scene=launch&mission=${o.mission}&quality=${o.quality}&${o.q}`);
+await p.goto(`http://localhost:${o.port}/${o.page ? '?' + o.page : ''}#scene=launch&mission=${o.mission}&quality=${o.quality}&${o.q}`);
 await p.waitForFunction(() => document.documentElement.dataset.arrived, null, { timeout: 60000 });
 if (o.rocket) await p.evaluate((id) => window.__launch.setRocket(id), o.rocket === 'big' ? 'spacex-rideshare' : 'electron');
 await p.waitForTimeout(1500);

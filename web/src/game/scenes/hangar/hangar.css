@@ -63,6 +63,7 @@
 @media (min-width: 761px) { .sp-hangar .sp-foot { inset-block: 74px auto; align-items: flex-end; } .sp-hangar .sp-strip { order: -1; } }
 .sp-hangar .sp-foot > * { pointer-events: none; }
 @media (min-width: 761px) and (max-width: 1400px) { .sp-strip .sp-tag, .sp-strip dd small { display: none; } .sp-strip__cell { padding-inline: 9px; } }
+@media (max-width: 760px), (pointer: coarse) { .sp-frames button { min-block-size: 44px; } }
 @media (max-width: 760px) {
   .sp-hangar .sp-foot { inset-block: 60px auto; gap: 6px; padding-inline: 8px; }
   .sp-hangar .sp-dock { max-block-size: 47dvh; }

@@ -387,11 +387,11 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   else if (x.fine && kind !== 'grass') defines.O_LAMPS = 1;
   if (kind === 'apron' && x.yard) defines.O_YARD = 1;
   if (x.space) {
-    // Foil in space, seen from two metres: broad soft creases, and enough scattered light that it is gold where it does not
+    // Foil in space, seen from two metres: fine sharp creases, and a little scattered light so that it is gold where it does not
     // mirror anything. The silver ones are plain painted panels.
     const foil = name === 'kapton_gold', panel = name === 'mli_silver';
-    Object.assign(defines, { O_WIDE: foil ? '0.45' : '1.0', O_CREASE: foil ? '0.60' : panel ? '0.05' : '0.35' });
-    if (foil) { m.metalness = 0.74; m.roughness = Math.max(m.roughness, 0.55); m.color.multiplyScalar(0.85); }
+    Object.assign(defines, { O_WIDE: foil ? '0.90' : '1.0', O_CREASE: foil ? '0.90' : panel ? '0.05' : '0.35' });
+    if (foil) { m.metalness = 0.95; m.roughness = 0.34; }
     if (panel) { m.metalness = 0.05; m.roughness = 1; }
   }
   if (x.space) defines.O_SPACE = 1; else { m.envMap = sky; m.envMapIntensity = 1; }

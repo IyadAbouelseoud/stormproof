@@ -13,7 +13,7 @@ import { crew } from '../../core/crew';
 import { dressingOf } from '../../core/dressing';
 import { decideStorm, decideStrip, endFlight, lastDay, nextMoment, useGame } from '../../core/mission';
 import { reducedMotion, useGameSettings } from '../../core/settings';
-import { say } from '../../hud';
+import { hush, say } from '../../hud';
 import { smallEvents, type SmallEvent } from './events';
 import { track } from './track';
 import { lookAway, useViews } from './views';
@@ -186,6 +186,7 @@ export async function answerStorm(policy: StormPolicy, votes: Votes = {}): Promi
 export const askCrew = (id: string): void => { void crew.vote(id).then(({ policy, votes }) => answerStorm(policy, votes)); };
 export function finish(): void {
   flightClock.seek(lastDay());
+  hush();
   endFlight();
   useOps.setState({ mode: 'over', beat: null });
 }
@@ -277,7 +278,7 @@ export function stepOps(dt: number): number {
   const k = Math.min(1, fall / long);
   if (fell()) flightClock.seek(lastDay() - 2 * (1 - Math.min(1, k * 2)) ** 1.5);
   // The link is cut in the middle of a word; from there on there is nothing to hear.
-  if (fell() && s.fall < 0.8 * long && fall >= 0.8 * long) hushPlace(audio);
+  if (fell() && s.fall < 0.8 * long && fall >= 0.8 * long) { hushPlace(audio); hush(); }
   useOps.setState({ fall });
   if (fall >= long + HUSH_SECONDS) finish();
   return fell() ? k : 0;

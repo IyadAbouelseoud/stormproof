@@ -184,8 +184,8 @@ button.sp-term:hover, button.sp-term[aria-expanded='true'] { color: var(--brass-
 .sp-vote__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .sp-vote ul { display: grid; gap: 6px; }
 .sp-vote li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; }
-.sp-vote__who { display: flex; align-items: center; gap: 9px; min-inline-size: 0; font-size: calc(15px * var(--text-scale)); } .sp-vote__who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-vote li button { min-block-size: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 3px; border: 1px solid #465062; background: #1a202a; font-size: calc(14px * var(--text-scale)); }
+.sp-vote__who { display: flex; align-items: center; gap: 7px; min-inline-size: 0; font-size: calc(15px * var(--text-scale)); } .sp-vote__who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-vote li button { min-block-size: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 3px; border: 1px solid #465062; background: #1a202a; font-size: calc(14px * var(--text-scale)); }
 .sp-vote li button:hover { border-color: var(--brass); }
 .sp-vote li button[aria-pressed='true'] { background: linear-gradient(#dfbb7c, #b99049); border-color: #f0d9ab; color: #17120a; font-weight: 600; }
 .sp-vote__result { min-block-size: 3em; font-size: calc(14.5px * var(--text-scale)); color: var(--bone-2); }

@@ -88,7 +88,7 @@ const ORDER = [
 ];
 let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let missed = 0; let idle = Date.now(); let setup = false; let columned = false; let day = '';
 await press('start');
-for (;;) {
+async function fly() { for (;;) {
   if (await live('fix') || await live('fly-fix') || await live('fly-again')) break;
   let did = null;
   for (const id of ORDER) {
@@ -109,11 +109,11 @@ for (;;) {
     if (id === 'commit') committed = true;
     if (/^(strip-[sh]|storm-)/.test(id)) stops++;
     if (/^(strip-[sh]|storm-)|carry-on/.test(id) && o.reload && !reloaded && stops >= 3) {
-      reloaded = true; fast = false; day = await p.locator('.sp-tele__day').innerText();
+      reloaded = true; fast = false; day = await p.locator('.sp-reads__day b').innerText();
       await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.arrived === 'title', null, { timeout: 60000 }); await look('title-continue');
       if (o.input === 'keyboard') await p.keyboard.press('Tab');
       await press('continue'); await p.getByTestId('ready-card').waitFor();
-      const after = await p.locator('.sp-tele__day').innerText(); if (after !== day) fault(`resumed on "${after}", left on "${day}"`); await look('resumed'); mark('reloaded'); did = 'reload'; break;
+      const after = await p.locator('.sp-reads__day b').innerText(); if (after !== day) fault(`resumed on "${after}", left on "${day}"`); await look('resumed'); mark('reloaded'); did = 'reload'; break;
     }
     try { await press(id); } catch (e) { if (await live(id)) { fault(`press ${id}: ${String(e).slice(0, 120)}`); missed++; } }
     mark(id); did = id;
@@ -124,12 +124,18 @@ for (;;) {
   if (did) idle = Date.now(); else { if (o.film) for (const s of ['climb', 'space', 'staged', 'open']) if (await p.locator(`[data-beat=${s}]`).count()) await look(`ascent-${s}`); if (await live('print')) await look('print'); }
   if (missed > 2 || Date.now() - idle > 90000) { fault(`stuck: ${(await p.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.dataset.testid).join())).slice(0, 300)}`); await look('stuck'); break; }
   await p.waitForTimeout(did ? 250 : 120);
-}
+} }
+await fly();
 if (!faults.size || !(await live('title-settings'))) {
   await p.waitForTimeout(1500); await look('debrief');
   if (await live('tab-pictures')) { await press('tab-pictures'); await p.waitForTimeout(500); await look('debrief-pictures'); await press('tab-storms'); await look('debrief-storms'); }
   mark('debrief');
-  if (o.again) { await press((await live('fly-fix')) ? 'fly-fix' : 'fly-again'); /* some flights have no single better change */ if (o.crew) { await p.getByTestId('handover-ok').waitFor(); await press('handover-ok'); } await p.getByTestId('plan-done').waitFor(); await p.waitForTimeout(1500); await look('again-plan'); }
+  if (o.again) { // the suggested change: planning, or the bench when a part should change. again=2 flies it to its own debrief.
+    const said = (await live('fly-fix')) ? await p.getByTestId('fly-fix').innerText() : 'no single better change'; await press((await live('fly-fix')) ? 'fly-fix' : 'fly-again');
+    if (o.crew) { await p.getByTestId('handover-ok').waitFor(); await press('handover-ok'); }
+    await p.locator('[data-testid=plan-done],[data-testid=bench-panel]').first().waitFor({ timeout: 40000 }); await p.waitForTimeout(1500); seen.clear(); await look('again-start'); mark(`again: ${said}`);
+    if (o.again === '2') { fast = false; idle = Date.now(); await p.waitForTimeout(1500); await fly(); await p.waitForTimeout(1500); await look('again-debrief'); mark('second debrief'); }
+  }
 }
 if (o.crew && beforeLaunch > 5) fault(`${beforeLaunch} handovers before launch`);
 if (!o.crew && await p.locator('[data-testid=handover],[data-testid=vote],.sp-badge').count()) fault('crew parts mounted in solo');

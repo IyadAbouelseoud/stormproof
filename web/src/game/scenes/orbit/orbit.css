@@ -1,5 +1,5 @@
 /* One strip of readings along the top, set straight on the sky: the day, the height, the photo being filled. */
-.sp-tele { position: absolute; inset-inline-start: var(--edge); inset-block-start: 78px; display: grid; justify-items: start; gap: 14px; transition: opacity var(--base) linear; }
+.sp-tele { position: absolute; isolation: isolate; inset-inline-start: var(--edge); inset-block-start: 78px; display: grid; justify-items: start; gap: 14px; transition: opacity var(--base) linear; }
 .sp-reads { display: flex; align-items: flex-start; text-shadow: 0 1px 3px #000, 0 0 14px rgb(0 0 0 / .8); } .sp-reads > * + * { margin-inline-start: 22px; padding-inline-start: 22px; border-inline-start: 1px solid rgb(236 229 216 / .22); }
 .sp-reads__day { display: grid; gap: 5px; } .sp-reads__day > b { font-weight: 500; font-size: calc(28px * var(--text-scale)); line-height: 1; white-space: nowrap; } .sp-reads small { color: var(--bone-2); font-size: calc(15px * var(--text-scale)); line-height: 1.3; } .sp-reads small b { color: var(--brass-hi); font-weight: 600; }
 .sp-reads .sp-read { gap: 0; max-inline-size: 340px; } .sp-reads .sp-read__row { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 5px; } .sp-reads .sp-read__value, .sp-reads .sp-read__value.is-plain { font-size: calc(20px * var(--text-scale)); font-weight: 600; line-height: 28px; text-align: start; } .sp-reads button.sp-term { min-block-size: 0; line-height: 1.3; } .sp-reads .sp-read__deep { margin-block-start: 8px; background: rgb(8 11 16 / .88); }
@@ -66,6 +66,8 @@
 @media (min-width: 761px) { .sp-finder[data-beat='coming'] .sp-finder__top { inset-block-start: 148px; } }
 .is-framing .sp-tele, .is-framing .sp-side, .is-framing .sp-time, .is-framing .sp-pass { opacity: 0; visibility: hidden; } .is-ending .sp-side { opacity: 0; }
 
+/* White cloud can lie under the readings; against black space this shade is not seen. */
+.sp-tele::before { content: ''; position: absolute; z-index: -1; inset-block-start: -78px; inset-inline-start: calc(-1 * var(--edge)); inline-size: 100vw; block-size: 230px; background: linear-gradient(rgb(5 7 10 / .7) 45%, transparent); pointer-events: none; }
 .is-lost .sp-tele { opacity: .28; filter: grayscale(1); }
 .sp-bill { display: grid; gap: 0; } .sp-bill div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-block-start: 1px solid var(--line-soft); } .sp-bill dt { color: var(--bone-2); } .sp-bill dd { margin: 0; font-weight: 600; } .sp-bill [data-bad='true'] dd { color: #ffab84; }
 .sp-rain { display: grid; gap: 4px; } .sp-rain__clock { font-size: calc(34px * var(--text-scale)); line-height: 1; } .sp-rain__clock small { font-size: 14px; color: var(--bone-2); } .sp-rain ol { list-style: none; padding: 0; display: flex; gap: 3px; margin-block-start: 4px; direction: ltr; } .sp-rain ol li { flex: 1; block-size: 4px; background: var(--line-soft); } .sp-rain ol li[data-on='true'] { background: var(--brass-hi); }
