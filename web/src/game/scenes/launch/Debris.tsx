@@ -49,23 +49,23 @@ const iceFrag = 'uniform vec3 uSky; varying float vLit, vId; varying vec2 vP; va
 const waterVert = /* glsl */ `
 attribute vec3 aAt, aDir; attribute vec4 aSeed; uniform float uTime, uOn; varying vec2 vUv; varying float vA; varying vec3 vP;
 void main(){
-  float life = 0.55 + 0.5 * aSeed.x, t = fract(uTime / life + aSeed.y) * life, sp = 7.0 + 5.0 * aSeed.z;
+  float life = 0.55 + 0.5 * aSeed.x, t = fract(uTime / life + aSeed.y) * life, sp = 9.0 + 7.0 * aSeed.z;
   vec3 dir = normalize(aDir + (vec3(aSeed.w, aSeed.z, aSeed.x) - 0.5) * 0.34);
   vec3 v = dir * sp + vec3(0.0, -9.8 * t, 0.0), c = aAt + dir * sp * t + vec3(0.0, -4.9 * t * t, 0.0);
   vec3 vv = normalize((modelViewMatrix * vec4(v, 0.0)).xyz), mv = (modelViewMatrix * vec4(c, 1.0)).xyz;
   vec3 side = normalize(cross(vv, normalize(mv)));
-  float w = 0.05 + 0.55 * t; vP = c;
+  float w = 0.07 + 0.80 * t; vP = c;
   mv += side * position.x * w + vv * position.y * (0.8 + 1.4 * t);
   vUv = uv; vA = uOn * smoothstep(0.0, 0.05, t) * (1.0 - t / life) * step(aSeed.x * 0.9, uOn);
   gl_Position = projectionMatrix * vec4(mv, 1.0);
 }`;
-const waterFrag = 'uniform vec3 uSky, uFire, uFireAt; varying vec2 vUv; varying float vA; varying vec3 vP; void main(){ vec2 p = vUv * 2.0 - 1.0; float a = exp(-p.x * p.x * 5.0) * (1.0 - p.y * p.y); vec3 d = uFireAt - vP; gl_FragColor = vec4((uSky * 1.7 + min(uFire / (dot(d, d) + 40.0), vec3(7.0)) * 0.35 + 0.05) * a * vA * 0.42, 1.0); }';
+const waterFrag = 'uniform vec3 uSky, uFire, uFireAt; varying vec2 vUv; varying float vA; varying vec3 vP; void main(){ vec2 p = vUv * 2.0 - 1.0; float a = exp(-p.x * p.x * 5.0) * (1.0 - p.y * p.y); vec3 d = uFireAt - vP; gl_FragColor = vec4((uSky * 3.4 + min(uFire / (dot(d, d) + 40.0), vec3(7.0)) * 0.35 + 0.05) * a * vA * 0.95, 1.0); }';
 
 /** Inside the pad's group: origin where the rocket stands. */
 export function Debris({ spec, size }: { spec: RocketSpec; size: number }): React.JSX.Element {
   const ice = useMemo(() => seeds(620, 1, 1, (i, a) => a.push(rand(i, 1), rand(i, 2), rand(i, 3), rand(i, 4))), []);
   const water = useMemo(() => {
-    const heads = DELUGE.length, each = 26, at: number[] = [], dir: number[] = [];
+    const heads = DELUGE.length, each = 44, at: number[] = [], dir: number[] = [];
     const g = seeds(heads * each, 2, 1, (i, a) => { const h = DELUGE[i % heads]!; at.push(...h.at); dir.push(...h.dir); a.push(rand(i, 5), rand(i, 6), rand(i, 7), rand(i, 8)); });
     g.setAttribute('aAt', new InstancedBufferAttribute(new Float32Array(at), 3));
     g.setAttribute('aDir', new InstancedBufferAttribute(new Float32Array(dir), 3));

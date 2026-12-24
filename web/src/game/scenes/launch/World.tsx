@@ -1,7 +1,7 @@
 // Launch in 3D: the control room and its window, the hall door, the pad at dawn, the climb, then space. Everything is a
 // function of ascent.t (ascent.ts); this file carries it to the camera (shots.ts), the flame, the smoke, the light and
 // the sound (sound.ts). The player does the last two things by hand.
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Group, MathUtils, Matrix4, Quaternion, Vector3, type PerspectiveCamera, type Vector3Tuple } from 'three';
 import { useMission } from '../../../store';
@@ -230,9 +230,9 @@ export function World(): React.JSX.Element {
       const pad = usePad.getState();
       const arms = t > BEATS.wide - 3 ? 1 : 0;
       if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
-      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.track + 3 ? 0.36 : 0.16;
+      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.track + 3 ? 0.36 : 0.30;
       // In the far view the flame is drawn as large as it looks to those who have seen one: kilometres of lit gas.
-      light.grow = t < BEATS.down ? 1 : lerp(5, 15, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
+      light.grow = t < BEATS.down ? 1 : lerp(6, 19, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
       if (t >= BEATS.down) d.thin = lerp(0.55, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
       if (useDawn.getState().goal !== dawn) useDawn.setState({ goal: dawn });
       look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.86 : 1.0;
@@ -359,7 +359,8 @@ export function World(): React.JSX.Element {
           <RoomLamp position={[-3, 1.5, 30]} color="#FF7A2C" intensity={9000 * strong} distance={260} gain={fire.trench} />
         </group>
       </group>
-      {sky && (
+      {/* Loads by itself while the calendar runs: the pad must not vanish for it. */}
+      <Suspense fallback={null}>{sky && (
         <group visible={space === 'space'}>
           <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} waiting={space !== 'space'} />
           <Eye drive={drive} />
@@ -372,7 +373,7 @@ export function World(): React.JSX.Element {
           </group>
           <group ref={sat} quaternion={FRAME.turn}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
         </group>
-      )}
+      )}</Suspense>
     </>
   );
 }

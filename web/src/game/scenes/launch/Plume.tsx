@@ -65,7 +65,8 @@ void main(){
   // Nearest point of the ray to the axis: the light is gathered round it.
   float dv = rd.y, den = max(1.0 - dv * dv, 1e-3); float s = (dv * ro.y - dot(ro, rd)) / den; s = clamp(s, -1e4, 1e4);
   float y = clamp(-(ro.y + rd.y * s), 0.0, uLen), sn = sqrt(den);
-  float R = 1.45 * edgeAt(clamp(y + 1.45 * edgeAt(y) * abs(dv) / sn, 0.0, uLen));
+  // How far from the axis the ray can still be inside: the jet widens, so the answer is walked up to.
+  float R = 1.45 * edgeAt(y); for (int i = 0; i < 5; i++) R = 1.45 * edgeAt(clamp(y + R * abs(dv) / sn, 0.0, uLen));
   float half_ = R / max(sn, 0.12), a = s - half_, b = s + half_;
   if (abs(dv) > 1e-3) { float ta = (0.3 - ro.y) / rd.y, tb = (-uLen - ro.y) / rd.y; a = max(a, min(ta, tb)); b = min(b, max(ta, tb)); }
   a = max(a, 0.0);
