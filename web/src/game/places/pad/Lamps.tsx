@@ -41,12 +41,12 @@ export function Glare({ lamps }: { lamps: readonly Lamp[] }): React.JSX.Element 
   return <mesh name="pad_glare" geometry={geo} material={mat} frustumCulled={false} renderOrder={20} />;
 }
 
-export function Wires({ paths }: { paths: readonly (readonly number[][])[] }): React.JSX.Element {
+export function Wires({ paths, strength = 0.42 }: { paths: readonly (readonly number[][])[]; strength?: number }): React.JSX.Element {
   const geo = useMemo(() => {
     const p = paths.flatMap((w) => w.slice(1).flatMap((q, i) => [...w[i]!, ...q]));
     return new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(p), 3));
   }, [paths]);
-  const mat = useMemo(() => new LineBasicMaterial({ color: '#141a22', transparent: true, opacity: 0.42, depthWrite: false }), []);
+  const mat = useMemo(() => new LineBasicMaterial({ color: '#141a22', transparent: true, opacity: strength, depthWrite: false }), [strength]);
   useDispose(geo);
   useDispose(mat);
   return <lineSegments name="pad_wires" geometry={geo} material={mat} renderOrder={5} />;

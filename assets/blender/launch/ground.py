@@ -100,6 +100,9 @@ def fields(x, z):
     g = (0.25 + 0.75 * blow) * (0.35 + 0.65 * smooth(ridge * amp, 0.05, 0.6)) * wild
     g = np.maximum(g, 0.75 * fore * blow)
     g = np.maximum(g, 0.30 * smooth(road, 0.5, 2.5) * (1 - smooth(road, 5, 10)) * smooth(b, 0.45, 0.7))
+    # the crawlway runs between banks of turf: thick from a few metres off the edge, broken by bare sand
+    lane = smooth(road, 3.5, 9) * (1 - smooth(road, 34, 60)) * smooth(x, 40, 120) * (1 - smooth(x, 425, 450))
+    g = np.maximum(g, 0.92 * lane * smooth(fbm(x, z, 15, 91, 3), 0.36, 0.56))
     g = np.maximum(g, 0.26 * smooth(pad, 0.4, 2.5) * (1 - smooth(pad, 10, 25)) * smooth(b, 0.5, 0.72))
     g = np.maximum(g, 0.85 * near * smooth(road, 3.0, 9) * blow)
     g = g * smooth(track, 1.4, 3.6) * (1 - smooth(d, -46, -30)) * smooth(road, 0.0, 1.5) * smooth(home, 1.5, 5) * smooth(pad, 0, 1)
@@ -262,7 +265,7 @@ def scatter():
     """Plants by dart throwing against the grass map: crowded near the roads and the pad where we stand, thinner far out."""
     r = np.random.default_rng(12)
     out = []
-    for (x0, x1, z0, z1), n in (((330, 460, 30, 170), 62000), ((430, 700, -150, 150), 70000), ((20, 430, -130, 130), 60000), ((430, 710, -230, 230), 26000)):
+    for (x0, x1, z0, z1), n in (((120, 440, -48, 48), 110000), ((330, 460, 30, 170), 62000), ((430, 700, -150, 150), 70000), ((20, 430, -130, 130), 60000), ((430, 710, -230, 230), 26000)):
         x, z = r.uniform(x0, x1, n), r.uniform(z0, z1, n)
         F = fields(x, z)
         clump = smooth(fbm(x, z, 2.6, 140, 2), 0.42, 0.66)

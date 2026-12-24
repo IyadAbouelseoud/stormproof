@@ -1735,8 +1735,8 @@
           7.18
         ]
       },
-      "bytes": 2353976,
-      "bytesUncompressed": 6882116,
+      "bytes": 2396572,
+      "bytesUncompressed": 7020984,
       "clips": [],
       "compress": "meshopt",
       "file": "control/room.glb",
@@ -1779,8 +1779,8 @@
         "window_pad"
       ],
       "script": "control-room/room.py",
-      "sha256": "429b19031b2f1f945682648cb669f5044c4f38717d3a6919e71433c339851b9d",
-      "triangles": 132182
+      "sha256": "14aef6bda7a17a0c428a6ce625be0053d3fa40fb7e5ae727e44c4ab338ba3cb3",
+      "triangles": 135042
     },
     {
       "blenderVersion": "5.3.0",
@@ -2266,7 +2266,7 @@
           9307.7852
         ]
       },
-      "bytes": 860716,
+      "bytes": 860788,
       "bytesUncompressed": 3433344,
       "clips": [],
       "compress": "meshopt",
@@ -2318,7 +2318,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "fa162ca2fbb0224635ab768fdce258b4dfae6b186a8cd53761ac15c6980779a4",
+      "sha256": "b6ffaca7cb7c1800d57b8bdda98e64c30fcb6d3e544638e61883e2fc4c008f14",
       "triangles": 153407
     },
     {
@@ -2340,7 +2340,7 @@
           11877.6172
         ]
       },
-      "bytes": 294188,
+      "bytes": 294180,
       "bytesUncompressed": 1120152,
       "clips": [],
       "compress": "meshopt",
@@ -2370,7 +2370,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "695f42a47bfe8eb6a8a40c6b429990587e7a57b0cd26869c7c3d2a3c2ab14372",
+      "sha256": "8a424df7099ee8fd267d2d5677506da68bbd9c7970c6cf5b10825d5e9bf7691a",
       "triangles": 41204
     },
     {
@@ -2441,6 +2441,37 @@
       "script": "launch/pad.py",
       "sha256": "72cb17f57a40afe8374e987fc9fe6720b0cc5c1f60f9290e0ceb88935dabb4c0",
       "triangles": 77564
+    },
+    {
+      "blenderVersion": "5.3.0",
+      "boundsM": {
+        "max": [
+          440.17,
+          12.0841,
+          172.9129
+        ],
+        "min": [
+          28.51,
+          -0.324,
+          -172.9129
+        ],
+        "size": [
+          411.66,
+          12.4081,
+          345.8258
+        ]
+      },
+      "bytes": 243260,
+      "bytesUncompressed": 808992,
+      "clips": [],
+      "compress": "meshopt",
+      "file": "launch/roadside.glb",
+      "id": "launch-roadside",
+      "nodes": [],
+      "provenance": "blender-script",
+      "script": "launch/roadside.py",
+      "sha256": "18f8c64c4816e294b0fa46e0009a3b80876cf3b22e16f662182ea0bb7107b5c9",
+      "triangles": 14012
     },
     {
       "blenderVersion": "5.3.0",

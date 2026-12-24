@@ -16,6 +16,8 @@ export const OUT = {
   uFl: { value: Array.from({ length: 6 }, () => new Vector4()) },
   uFd: { value: Array.from({ length: 6 }, () => new Vector4(0, -1, 0, 0.5)) },
 };
+/** The eye makes the lamps brighter against a dawn sky than they measure; baked and live light take the same step. */
+export const FLOOD_GAIN = 2.4;
 export const EAST = new Vector3(1, 0, 0.09).normalize();
 
 export const SKY_GLSL = /* glsl */ `

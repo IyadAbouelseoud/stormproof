@@ -1,9 +1,7 @@
 // The sea before sunrise: long swell and small chop over a mirror of the dawn, foam that runs up the beach, and a
 // horizon that is lost in haze. The shoreline is the same formula as in assets/blender/launch/ground.py.
 import React, { useMemo } from 'react';
-import { PlaneGeometry, ShaderMaterial, type Texture } from 'three';
-import { sharedMaterial } from '../../look';
-import type { MeshStandardMaterial } from 'three';
+import { LinearMipmapLinearFilter, NoColorSpace, PlaneGeometry, RepeatWrapping, ShaderMaterial, TextureLoader } from 'three';
 import { useDispose } from '../build';
 import { SEA_Y, SHORE_X } from './site';
 import { OUT, SKY_GLSL } from './sky';
@@ -64,7 +62,11 @@ export function Sea(): React.JSX.Element {
     return g;
   }, []);
   const mat = useMemo(() => {
-    const normals = (sharedMaterial('sea_water') as MeshStandardMaterial).normalMap as Texture;
+    const normals = new TextureLoader().load(`${import.meta.env?.BASE_URL ?? '/'}textures/sea/normal.webp`);
+    normals.wrapS = normals.wrapT = RepeatWrapping;
+    normals.colorSpace = NoColorSpace;
+    normals.minFilter = LinearMipmapLinearFilter;
+    normals.anisotropy = 8;
     return new ShaderMaterial({ transparent: true, uniforms: { ...OUT, uSea: { value: normals } }, vertexShader: 'varying vec3 oW; void main(){ vec4 p = modelMatrix * vec4( position, 1.0 ); oW = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: FRAG });
   }, []);
   useDispose(mat);

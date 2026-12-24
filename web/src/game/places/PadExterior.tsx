@@ -16,9 +16,10 @@ import { Glare, Wires, aimOf, floodsOf, type Lamp } from './pad/Lamps';
 import { Sea } from './pad/Sea';
 import built from './pad/built.json';
 import hall from './pad/hall.json';
+import roadside from './pad/roadside.json';
 import { dress, setSky } from './pad/outdoor';
 import { usePad } from './pad/site';
-import { DawnProbe, OUT } from './pad/sky';
+import { DawnProbe, FLOOD_GAIN, OUT } from './pad/sky';
 
 export { DELUGE, PAD_TOP, TRENCH, usePad, type PadPoint } from './pad/site';
 
@@ -26,7 +27,7 @@ type PadKind = 'light' | 'heavy';
 /** A small pad for the small rocket: tower, masts and lamps in its own size. */
 export const padFor = (rocketId: string): PadKind => (rocketId === 'electron' ? 'light' : 'heavy');
 const BASE = import.meta.env?.BASE_URL ?? '/';
-const MATERIALS = ['land', 'asphalt', 'pad_apron', 'pad_concrete', 'pad_steel', 'pad_navy', 'pad_galv', 'pad_white', 'pad_yellow', 'pad_pipe', 'deck_grate', 'steel_dark', 'steel_paint_grey', 'mli_silver', 'sea_water', 'hull_white', 'hull_carbon', 'engine_metal'];
+const MATERIALS = ['land', 'asphalt', 'pad_apron', 'pad_concrete', 'pad_steel', 'pad_navy', 'pad_galv', 'pad_white', 'pad_yellow', 'pad_pipe', 'deck_grate', 'steel_dark', 'steel_paint_grey', 'mli_silver', 'hull_white', 'hull_carbon', 'engine_metal'];
 
 function masks(): void {
   if (OUT.uBreak.value || typeof document === 'undefined') return;
@@ -40,7 +41,7 @@ function masks(): void {
 /** Everything the first picture of the pad needs. Safe to call early and often. */
 export function preloadPad(rocketId: string): Promise<unknown> {
   masks();
-  return Promise.all([preloadMaterials(MATERIALS), loadPlants(), ...[`pad-${padFor(rocketId)}`, 'flora', 'hall-outside', `rocket-${padFor(rocketId)}`].map((f) => loadModel(`models/launch/${f}.glb`))]);
+  return Promise.all([preloadMaterials(MATERIALS), loadPlants(), ...[`pad-${padFor(rocketId)}`, 'flora', 'hall-outside', 'roadside', `rocket-${padFor(rocketId)}`].map((f) => loadModel(`models/launch/${f}.glb`))]);
 }
 if (typeof window !== 'undefined') void preloadPad(useMission.getState().design.rocketId).catch(() => undefined);
 
@@ -78,8 +79,9 @@ function Ground({ low }: { low: boolean }): React.JSX.Element | null {
   const root = useMemo(() => { if (!file) return null; const r = file.clone(true); dress(r, () => 'land'); return r; }, [file]);
   return root ? <primitive object={root} dispose={null} /> : null;
 }
-function HallOutside({ fine }: { fine: boolean }): React.JSX.Element | null {
-  const file = useLoaded(() => loadModel('models/launch/hall-outside.glb'), 'hall-outside');
+/** The hall from outside, and what stands along the road. */
+function Still({ name, fine }: { name: 'hall-outside' | 'roadside'; fine: boolean }): React.JSX.Element | null {
+  const file = useLoaded(() => loadModel(`models/launch/${name}.glb`), name);
   const root = useMemo(() => { if (!file) return null; const r = file.clone(true); outdoors(r, fine, true); return r; }, [file, fine]);
   return root ? <primitive object={root} dispose={null} /> : null;
 }
@@ -98,7 +100,7 @@ function Weather({ lamps }: { lamps: readonly Lamp[] }): null {
   const first = useRef(true);
   useEffect(() => {
     const f = floodsOf(lamps);
-    OUT.uFl.value.forEach((v, i) => { const l = f[i]; if (l) { v.set(...l.at, l.cd); const d = aimOf(l); OUT.uFd.value[i]!.set(d.x, d.y, d.z, Math.cos((l.cone * Math.PI) / 180)); } else v.set(0, -1e4, 0, 0); });
+    OUT.uFl.value.forEach((v, i) => { const l = f[i]; if (l) { v.set(...l.at, l.cd * FLOOD_GAIN); const d = aimOf(l); OUT.uFd.value[i]!.set(d.x, d.y, d.z, Math.cos((l.cone * Math.PI) / 180)); } else v.set(0, -1e4, 0, 0); });
   }, [lamps]);
   useEffect(() => () => { setSky(null); probe.current?.dispose(); probe.current = null; first.current = true; }, [gl]);
   useFrame((_, raw) => {
@@ -124,7 +126,7 @@ export function PadExterior(): React.JSX.Element {
   const quality = useQualitySettings((s) => s.quality);
   const fine = quality === 'high';
   masks();
-  const lamps = useMemo(() => [...(built[kind].lamps as unknown as Lamp[]), ...(hall.lamps as unknown as Lamp[])], [kind]);
+  const lamps = useMemo(() => [...(built[kind].lamps as unknown as Lamp[]), ...(hall.lamps as unknown as Lamp[]), ...(roadside.lamps as unknown as Lamp[])], [kind]);
   return (
     <group name="pad_exterior">
       <Weather lamps={lamps} />
@@ -133,8 +135,10 @@ export function PadExterior(): React.JSX.Element {
       <Ground low={!fine} />
       <Flora quality={quality} />
       <Pad key={kind} kind={kind} fine={fine} />
-      <HallOutside fine={fine} />
+      <Still name="hall-outside" fine={fine} />
+      <Still name="roadside" fine={fine} />
       <Wires paths={built[kind].wires} />
+      <Wires paths={roadside.wires} strength={0.3} />
       <Glare lamps={lamps} />
     </group>
   );

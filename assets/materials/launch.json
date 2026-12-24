@@ -2,7 +2,6 @@
   "_note": "Materials added by this lane. Same fields as library.json; names must be new.",
   "materials": {
     "land":           { "color": "#B4A88F", "metal": 0, "rough": 0.96, "set": "sand", "tile": 5.0, "use": "dunes; the shader lays asphalt, gravel and turf over it" },
-    "sea_water":      { "color": "#16222E", "metal": 0, "rough": 0.3, "set": "sea", "tile": 1.0, "use": "only its normals are read, by the sea shader" },
     "grass":          { "color": "#6E7350", "metal": 0, "rough": 0.9, "doubleSided": true, "use": "dune grass, sea oats, shrubs; the shader mixes green and straw by season" },
     "asphalt":        { "color": "#4B4C4E", "metal": 0, "rough": 0.86, "set": "asphalt", "tile": 5.0, "use": "crawlway and service road" },
     "pad_concrete":   { "color": "#8F8B82", "metal": 0, "rough": 0.84, "set": "padconcrete", "tile": 8.0, "use": "apron, trench, plinths" },

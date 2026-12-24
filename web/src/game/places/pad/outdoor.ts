@@ -7,7 +7,7 @@
 //   hull    rockets: colour = (sky seen, frost, soot); `space` = lit by the scene's Sun and sky instead of the dawn
 import { DoubleSide, MeshStandardMaterial, ShaderChunk, type IUniform, type Mesh, type Object3D, type Texture, type WebGLProgramParametersWithUniforms } from 'three';
 import { sharedMaterial } from '../../look';
-import { OUT, SKY_GLSL } from './sky';
+import { FLOOD_GAIN, OUT, SKY_GLSL } from './sky';
 import built from './built.json';
 
 export type Kind = 'still' | 'apron' | 'land' | 'grass' | 'hull';
@@ -101,7 +101,7 @@ const MAP: Record<Kind, string> = {
   vec2 px = fwidth( oW.xz );
   float joint = max( oLine( e.x, 0.045, px.x ), oLine( e.y, 0.045, px.y ) );
   float far = clamp( max( px.x, px.y ) / 6.2, 0.0, 1.0 );
-  diffuseColor.rgb *= 2.0 * t * mix( 0.86 + 0.28 * oHash( id ), 1.0, smoothstep( 0.1, 0.6, far ) );
+  diffuseColor.rgb *= 2.0 * t * mix( 0.92 + 0.16 * oHash( id ), 1.0, smoothstep( 0.1, 0.6, far ) );
   diffuseColor.rgb *= mix( 0.80, 1.14, a.r );
   float near = min( abs( e.x ), abs( e.y ) );
   diffuseColor.rgb *= 1.0 - 0.28 * exp( - near * 2.6 ) * smoothstep( 0.35, 0.65, b.g );
@@ -119,7 +119,7 @@ const MAP: Record<Kind, string> = {
     float pool = smoothstep( 0.555, 0.625, a.r * 0.75 + b.r * 0.25 + 0.05 * exp( - near * 1.6 ) + 0.09 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 24.0, 2.0 ) ) );
     float film = smoothstep( 0.47, 0.60, a.r * 0.75 + b.r * 0.25 + 0.08 * exp( - pow( length( p - vec2( -14.0, 10.0 ) ) / 26.0, 2.0 ) ) );
     oWet = pool * ( 1.0 - blown );
-    diffuseColor.rgb *= mix( 1.0, 0.52, max( film * 0.8, pool ) * ( 1.0 - blown ) );
+    diffuseColor.rgb *= mix( 1.0, 0.62, max( film * 0.7, pool ) * ( 1.0 - blown ) );
     oRough = mix( mix( 1.0, 0.62, film ), 0.07, oWet ) + blown * 0.3;
     oFlat = oWet;
   #endif
@@ -278,7 +278,11 @@ const lights = (): string => {
 const LIGHT_MAPS = /* glsl */ `
 #include <lights_fragment_maps>
 irradiance += oE;
-iblIrradiance *= oAO;
+{
+  // Under a blue sky the eye calls sand white: most of the sky's blue is taken out of what it lights, not out of itself.
+  float oL = dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) );
+  iblIrradiance = mix( iblIrradiance, oL * vec3( 0.88, 1.0, 1.24 ), 0.72 ) * O_SKY * oAO;
+}
 {
   float oSpec = saturate( pow( saturate( dot( geometryNormal, geometryViewDir ) ) + oAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + oAO );
   radiance *= oSpec;
@@ -333,7 +337,7 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   m.userData = { space: Boolean(x.space) };
   m.vertexColors = true;
   m.lightMap = null;
-  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: built.floodMax.toFixed(1), O_WORK: built.workMax.toFixed(1) };
+  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: (built.floodMax * FLOOD_GAIN).toFixed(2), O_SKY: x.space ? '1.0' : '1.55', O_WORK: built.workMax.toFixed(1) };
   for (const k of Object.keys(defines)) if (k.startsWith('LK_')) delete defines[k];
   if (kind === 'land') defines.O_LAND = 1;
   if (kind === 'grass') { defines.O_GRASS = 1; m.side = DoubleSide; }
