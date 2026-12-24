@@ -9,9 +9,9 @@ for (const id of ids.split(',')) {
   await p.goto(`http://localhost:${port}/#scene=${id}&quality=${q}`);
   await p.waitForFunction((x) => document.documentElement.dataset.arrived === x, id, { timeout: 60000 }).catch(() => console.log(id, 'did not arrive'));
   const at = await p.evaluate(() => Math.round(performance.now())); await p.waitForTimeout(4000);
-  const f = await p.evaluate(() => new Promise((r) => { const t = []; let l = performance.now(); const go = (n) => { t.push(n - l); l = n; if (t.length < 90) requestAnimationFrame(go); else r(t.slice(5).sort((a, c) => a - c)); }; requestAnimationFrame(go); }));
+  const f = await p.evaluate(() => new Promise((r) => { const t = []; let l = performance.now(); const go = (n) => { t.push(n - l); l = n; if (t.length < 245) requestAnimationFrame(go); else r(t.slice(5).sort((a, c) => a - c)); }; requestAnimationFrame(go); }));
   const long = await p.evaluate(() => window.__long);
-  console.log(id.padEnd(9), q, `arrived ${at} ms, frame ${f[42].toFixed(1)} ms (worst ${f.at(-1).toFixed(0)}), blocks: ${long.sort((a, c) => c[1] - a[1]).slice(0, 5).map(([s, d]) => `${d}@${s}`).join(' ')}`);
+  console.log(id.padEnd(9), q, `arrived ${at} ms, frame ${f[120].toFixed(1)} ms (95th ${f[228].toFixed(1)}, worst ${f.at(-1).toFixed(0)}), blocks: ${long.sort((a, c) => c[1] - a[1]).slice(0, 5).map(([s, d]) => `${d}@${s}`).join(' ')}`);
   await p.close();
 }
 await b.close();

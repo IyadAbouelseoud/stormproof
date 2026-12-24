@@ -88,6 +88,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       ao = new N8AOPostPass(scene, camera, 1, 1);
       ao.setQualityMode(level.ao);
       Object.assign(ao.configuration, { aoRadius: 0.16, distanceFalloff: 0.35, intensity: 2.2, halfRes: level.aoHalf, gammaCorrection: false });
+      ao.autoDetectTransparency = false; // set by hand, below
       composer.addPass(ao);
     }
     const bloom = level.bloom ? new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.6, luminanceSmoothing: 0.5, intensity: 0.4, radius: 0.72, levels: 6 }) : null;
@@ -189,6 +190,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       S.intensity = def.sun.intensity * look.sunGain;
       fitSun(S, half, level.shadow);
     }
+    // Contact shadows look through smoke and spray only outdoors: it draws everything see-through a second time (2 ms at the bench).
+    if (post.ao && post.ao.configuration.transparencyAware !== Boolean(def.sun)) post.ao.configuration.transparencyAware = Boolean(def.sun);
     S.visible = Boolean(def.sun);
     S.castShadow = quality !== 'low' || mood === 'space';
 
