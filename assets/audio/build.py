@@ -171,9 +171,9 @@ def tones(n, freqs, amps, r=None, wobble=0.0):
 
 def fade(x, a=0.0, b=0.03):
     if a:
-        k = n_(a); x[:k] *= np.linspace(0, 1, k)
-    k = min(len(x), n_(b))
-    x[-k:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k))
+        k = n_(a); x[..., :k] *= np.linspace(0, 1, k)
+    k = min(x.shape[-1], n_(b))
+    x[..., -k:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k))
     return x
 
 
