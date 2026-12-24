@@ -1,4 +1,4 @@
-Status: working
+Status: done
 
 # For whoever builds the hangar next: what the satellite's models offer
 
@@ -106,4 +106,8 @@ The whole build is done by hand: seven mounts, every catalogue part, three frame
 - **Two builds that pass**, reached by acts in `web/test/hangar-corner.test.ts`: Angola with the standard camera and precise pointing; Jeddah with the radar in a 6U. The Jeddah one still misses the revisit goal (8.2 days against 5) and, on the 2019 forecast at 500 km, the disposal check. Both are matters for the orbit, and the bench says so.
 - **1U and 3U** never pass the volume check with seven parts. The power-on test refuses and names the part to change.
 - **Play it**: `sh qa/play/turn.sh gpu node qa/play/bench.mjs --way drag|tap|key|mix --size 390x844 --link "mission=jeddah-flood&mode=engineer&crew=1&lang=ar"`; the sheet lands in `qa/play/shots/bench/`.
+- **Checked on the joined build**: whole missions by script from title to debrief, both missions, Cadet and Engineer, alone and as a crew of four, by mouse, touch at 390 x 844 and keyboard alone, in English and Arabic, with reloads and with reduced motion: 0 faults, 0 page errors. Jeddah was also built by hand.
+- **Frame times**, 1440 x 900 at the screen's own pace, median / 95th: High 16.7 / 16.8 ms (it was 25.1), Medium 8.4 / 16.7 ms. High sits on the budget with nothing to spare. Contact shadows skip see-through things indoors (`look/LookRig.tsx`); that is what brought it down.
+- **Not verified**: no person has built one yet, nobody has heard it, no real phone.
+- **Arabic to check**: حل وسط, ارفع يديك, المرحّل الرئيسي, تنقصه مكونات.
 - **Left**: `planFrameChange` never sends a part back today, so that line is written but not seen. The old bench (`game/assembly/Hangar*`) is still imported by `scenes/HangarScene.tsx` and one test. The bench uses the existing cues; the lead has no sound of its own.
