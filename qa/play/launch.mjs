@@ -16,6 +16,7 @@ await p.goto(`http://localhost:${o.port}/#scene=launch&mission=${o.mission}&qual
 await p.waitForFunction(() => document.documentElement.dataset.arrived, null, { timeout: 60000 });
 if (o.rocket) await p.evaluate((id) => window.__launch.setRocket(id), o.rocket === 'big' ? 'spacex-rideshare' : 'electron');
 await p.waitForTimeout(1500);
+if (o.place) await p.evaluate((v) => { window.__launch.qa.place = v; }, o.place.split(',').map(Number));
 await p.evaluate(() => window.__launch.go());
 if (o.hud === '0') await p.addStyleTag({ content: '.sp-layer,.sp-top,.sp-subtitles{display:none!important}' });
 await p.waitForTimeout(800);

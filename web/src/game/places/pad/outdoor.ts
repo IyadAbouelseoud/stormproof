@@ -138,7 +138,7 @@ const MAP: Record<Kind, string> = {
   float grain = 1.0 - smoothstep( 90.0, 320.0, dist );
   vec3 sand = diffuseColor.rgb * 2.0 * mix( vec3( 0.5 ), oMix( map, su, sx, sy, k ), grain ) * mix( 0.82, 1.16, a.r ) * mix( 0.93, 1.07, c.g );
   vec3 nS = oMix( normalMap, su, sx, sy, k ) * 2.0 - 1.0;
-  nS.xy *= grain;
+  nS.xy *= grain * 0.42 * ( 1.0 - smoothstep( 14.0, 90.0, dist ) ); // wind ripples only underfoot: at a distance they line up
   float damp = vColor.b;
   sand *= mix( 1.0, 0.40, damp );
   oRough = mix( 1.0, 0.42, smoothstep( 0.35, 1.0, damp ) );
@@ -158,7 +158,7 @@ const MAP: Record<Kind, string> = {
   float tar = 1.0 - smoothstep( - aa, aa, rag );
   vec2 au = oW.xz * mat2( 0.96, 0.28, -0.28, 0.96 ) * 0.2, ax = dFdx( au ), ay = dFdy( au );
   vec3 t = oMix( uAsC, au, ax, ay, a.r * 9.0 );
-  vec3 asphalt = vec3( 0.098, 0.091, 0.082 ) * 2.0 * mix( vec3( 0.5 ), t, grain ) * mix( 0.72, 1.30, a.g ) * mix( 0.85, 1.15, b.r );
+  vec3 asphalt = vec3( 0.112, 0.104, 0.093 ) * 2.0 * mix( vec3( 0.5 ), t, grain ) * mix( 0.90, 1.12, a.g ) * mix( 0.94, 1.06, b.r );
   // paint, worn through by tyres and sand: a line along each edge, dashes down the middle
   float worn = smoothstep( 0.34, 0.60, c.g * 0.6 + b.g * 0.4 );
   float px = max( fwidth( road ), 0.004 );
@@ -167,8 +167,8 @@ const MAP: Record<Kind, string> = {
   asphalt = mix( asphalt, vec3( 0.50, 0.49, 0.45 ), paint * worn * 0.8 );
   float crumbs = smoothstep( 3.4, 0.2, rag ) * smoothstep( 0.38, 0.62, c.g + 0.1 );
   sand = mix( sand, 1.7 * asphalt + 0.045, crumbs * 0.75 );
-  float drift = smoothstep( -3.4, 0.1, rag + ( b.r - 0.5 ) * 7.0 ) * smoothstep( 0.42, 0.66, b.g + 0.10 );
-  float cover = tar * ( 1.0 - 0.88 * drift );
+  float drift = smoothstep( -4.2, 0.6, rag + ( b.r - 0.5 ) * 3.0 ) * smoothstep( 0.20, 0.80, b.g + 0.10 );
+  float cover = tar * ( 1.0 - 0.62 * drift );
   diffuseColor.rgb = mix( sand, asphalt, cover );
   oRough = mix( oRough, 0.80 - 0.18 * smoothstep( 0.5, 0.75, a.g ), cover );
   vec3 nA = oMix( uAsN, au, ax, ay, a.r * 9.0 ) * 2.0 - 1.0;
@@ -184,7 +184,10 @@ const MAP: Record<Kind, string> = {
 }
 `,
   hull: /* glsl */ `
-#ifdef USE_MAP
+#if defined( USE_MAP ) && defined( O_SPACE )
+  // Under one hard light a repeated weave or crease shows as a pattern at once: broken up, and quieter.
+  diffuseColor.rgb *= 2.0 * mix( vec3( 0.5 ), oMix( map, vMapUv, dFdx( vMapUv ), dFdy( vMapUv ), texture2D( uBreak, vMapUv * 0.171 ).r * 9.0 ), 0.32 ) * mix( 0.90, 1.10, texture2D( uBreak, vMapUv * 0.063 ).g );
+#elif defined( USE_MAP )
   diffuseColor.rgb *= 2.0 * texture2D( map, vMapUv ).rgb;
 #endif
 #if defined( USE_MAP ) && defined( O_SKIN )
@@ -219,7 +222,12 @@ const NORMAL = /* glsl */ `
     normal = normalize( ( viewMatrix * vec4( normalize( w + oN * s ), 0.0 ) ).xyz );
   }
 #elif defined( USE_NORMALMAP_TANGENTSPACE )
-  vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+  #ifdef O_SPACE
+    vec3 mapN = oMix( normalMap, vNormalMapUv, dFdx( vNormalMapUv ), dFdy( vNormalMapUv ), texture2D( uBreak, vNormalMapUv * 0.171 ).r * 9.0 ) * 2.0 - 1.0;
+    mapN.xy *= 0.45;
+  #else
+    vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+  #endif
   float oLen = clamp( length( mapN ), 0.3, 1.0 );
   roughnessFactor = pow( clamp( pow4( roughnessFactor ) + 1.6 * max( ( 1.0 - oLen ) / oLen - 0.012, 0.0 ), 0.0, 1.0 ), 0.25 );
   mapN.xy *= normalScale * ( 1.0 - oFlat );
@@ -231,6 +239,10 @@ roughnessFactor = max( roughnessFactor, 0.42 * smoothstep( 0.002, 0.05, length( 
 
 /** The six floodlights as live light: whole for rockets and land, only the shine for things that carry it baked. */
 const FLOODS = /* glsl */ `
+#ifdef O_SPACE
+  // The Sun's mirror image in bare metal would burn out half the picture; film rolls it off.
+  reflectedLight.directSpecular /= 1.0 + 1.6 * max( reflectedLight.directSpecular.r, max( reflectedLight.directSpecular.g, reflectedLight.directSpecular.b ) );
+#endif
 #if defined( O_LAMPS ) && ! defined( O_SPACE )
 if ( uAir.w > 0.001 && dot( oW.xz - vec2( 500.0, 0.0 ), oW.xz - vec2( 500.0, 0.0 ) ) < 48400.0 ) {
   vec3 oKeep = reflectedLight.directDiffuse;
@@ -325,7 +337,11 @@ function patch(s: WebGLProgramParametersWithUniforms, kind: Kind, extra: Record<
   put('color_fragment', COLOR[kind]);
   put('roughnessmap_fragment', `float roughnessFactor = roughness;
 #ifdef USE_ROUGHNESSMAP
-  roughnessFactor *= 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g;
+  #ifdef O_SPACE
+    roughnessFactor *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g, 0.3 );
+  #else
+    roughnessFactor *= 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g;
+  #endif
 #endif
   roughnessFactor = clamp( roughnessFactor * oRough, 0.04, 1.0 );`);
   if (kind === 'grass') put('normal_fragment_begin', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
@@ -339,6 +355,7 @@ function patch(s: WebGLProgramParametersWithUniforms, kind: Kind, extra: Record<
 const made = new Map<string, MeshStandardMaterial>();
 /** Every outdoor material shares one picture of the sky. */
 let sky: Texture | null = null;
+export const skyNow = (): Texture | null => sky;
 export function setSky(t: Texture | null): void {
   sky = t;
   for (const m of made.values()) if (!m.userData.space && m.envMap !== t) { const had = Boolean(m.envMap); m.envMap = t; if (had !== Boolean(t)) m.needsUpdate = true; }

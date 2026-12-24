@@ -21,6 +21,7 @@ uniform mat4 uInvProj, uWorld; uniform vec3 uCam; uniform vec2 uSize;
 uniform vec3 uBase;            // where the rocket stood, scene metres
 uniform float uGroundY;        // the concrete, from uBase
 uniform float uAge;            // seconds since ignition
+uniform float uFar;            // 1 in the picture from kilometres back: older smoke is spread and bent by the winds
 uniform float uUp;             // seconds since release
 uniform float uTop;            // height of the nozzles, from uBase
 uniform float uS;              // size of the rocket's cloud, 1 = the big one
@@ -66,9 +67,10 @@ float whenAt(float y){ float s = min(sqrt(y / ${f(CLIMB[0])}), pow(y / ${f(CLIMB
 vec2 axisAt(float y, float age){
   float hi = smoothstep(20.0, 900.0, y);
   vec2 sway = vec2(sin(y * 0.011 + 0.6), cos(y * 0.0083)) * hi * min(age, 40.0) * 0.55; // the wind differs with height
-  return vec2(${f(BEND)} * y * y, 0.0) + WIND.xz * age * (0.35 + 0.8 * hi) + sway;
+  vec2 far = uFar * smoothstep(1.0, 20.0, age) * vec2(70.0 * sin(y * 0.0024 + 0.8), 95.0 * sin(y * 0.0029 + 2.1) + 60.0 * sin(y * 0.0061) + 5.0 * age * (1.0 - hi));
+  return vec2(${f(BEND)} * y * y, 0.0) + WIND.xz * age * (0.35 + 0.8 * hi) + sway + far;
 }
-float trailR(float age){ return uS * (1.7 + 2.9 * pow(age, 0.62)); }
+float trailR(float age){ return uS * (1.7 + 2.9 * pow(age, 0.62)) * (1.0 + 1.5 * uFar * smoothstep(3.0, 26.0, age)); }
 
 struct Hit { float dens; float deep; float dust; float gap; };
 // 'fine' adds the small billows. gap = metres that are certainly empty.
@@ -181,7 +183,7 @@ void main(){
   { // between the ground and the top of the trail
     float hi = max(uTop, 95.0) + 10.0, lo = uGroundY - 6.0; float ta = (lo - ro.y) / rd.y, tb = (hi - ro.y) / rd.y;
     if (abs(rd.y) > 1e-4) { t0 = max(0.0, min(ta, tb)); t1 = min(t1, max(ta, tb)); } else if (ro.y > hi || ro.y < lo) t1 = -1.0;
-    float R = 330.0 + 0.00006 * uTop * uTop; vec2 o2 = ro.xz - vec2(R - 330.0, 40.0), d2 = rd.xz; float A = dot(d2, d2), B = dot(o2, d2), C = dot(o2, o2) - R * R, Q = B * B - A * C;
+    float R = 330.0 + 500.0 * uFar + 0.00006 * uTop * uTop; vec2 o2 = ro.xz - vec2(0.00006 * uTop * uTop, 40.0), d2 = rd.xz; float A = dot(d2, d2), B = dot(o2, d2), C = dot(o2, o2) - R * R, Q = B * B - A * C;
     if (Q < 0.0) t1 = -1.0; else if (A > 1e-6) { Q = sqrt(Q); t0 = max(t0, (-B - Q) / A); t1 = min(t1, (-B + Q) / A); }
     // Smoke behind the flame does not cover it.
     vec3 f0 = vec3(${f(BEND)} * uTop * uTop, uTop, 0.0) - ro; float dv = dot(rd, vec3(0.0, 1.0, 0.0)), den = 1.0 - dv * dv;
@@ -278,7 +280,7 @@ export class SmokePass extends Pass {
   private share = 0.5;
   readonly u = {
     uNoise: { value: flat }, tDepth: { value: null as Texture | null }, uInvProj: { value: new Matrix4() }, uWorld: { value: new Matrix4() }, uCam: { value: new Vector3() }, uSize: { value: new Vector2() },
-    uBase: { value: new Vector3() }, uGroundY: { value: -2.9 }, uAge: { value: 0 }, uUp: { value: 0 }, uTop: { value: 0 }, uS: { value: 1 }, uTail: { value: 40 }, uSteps: { value: 80 }, uTime: { value: 0 },
+    uBase: { value: new Vector3() }, uGroundY: { value: -2.9 }, uAge: { value: 0 }, uFar: { value: 0 }, uUp: { value: 0 }, uTop: { value: 0 }, uS: { value: 1 }, uTail: { value: 40 }, uSteps: { value: 80 }, uTime: { value: 0 },
     uFire: { value: new Vector3() }, uFireAt: { value: new Vector3() }, uMouth: { value: new Vector3() }, uMouthAt: { value: new Vector3() },
     uSky: { value: new Color() }, uLow: { value: new Color() }, uEast: { value: new Color() }, uEastDir: { value: new Vector3(0.985, 0.12, 0.09).normalize() },
     uVents: { value: [0, 1, 2, 3].map(() => new Vector4()) }, uVentDir: { value: [0, 1, 2, 3].map(() => new Vector3(1, 0, 0)) }, uVent: { value: 1 }, uVentSize: { value: 1 },

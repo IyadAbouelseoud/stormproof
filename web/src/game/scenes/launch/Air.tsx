@@ -1,11 +1,11 @@
 // Two small things in space: the last blue of the sky as the climb leaves it, and the breath of gas when parts let go.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, MeshBasicMaterial, ShaderMaterial, type Mesh, type Vector3Tuple } from 'three';
+import { AdditiveBlending, BackSide, DoubleSide, ShaderMaterial, Vector3, type Mesh, type Vector3Tuple } from 'three';
 import { useDispose } from '../../places/build';
 import { PAD_TOP } from '../../places/PadExterior';
+import { OUT, SKY_GLSL } from '../../places/pad/sky';
 import { BEATS, ascent } from './ascent';
-import { VEIL_FROM } from './shots';
 import { billow, flat } from './volume';
 
 export function LastBlue(): React.JSX.Element {
@@ -34,8 +34,8 @@ export function Breath({ at, size, since, lit }: { at: Vector3Tuple; size: numbe
     transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uNoise: { value: flat }, uT: { value: 0 }, uLit: { value: 1 }, uSize: { value: 1 } },
     vertexShader: 'uniform float uSize; varying vec2 vP; void main(){ vP = position.xy; vec4 m = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); m.xy += position.xy * uSize; gl_Position = projectionMatrix * m; }',
     fragmentShader: `precision highp sampler3D; uniform sampler3D uNoise; uniform float uT, uLit; varying vec2 vP;
-      void main(){ float r = length(vP); float n = textureLod(uNoise, vec3(vP * 0.55 / (0.6 + uT), uT * 0.15), 0.0).r; float a = smoothstep(1.0, 0.15, r + (n - 0.5) * 0.7) * exp(-uT * 3.4) * smoothstep(0.0, 0.05, uT);
-        gl_FragColor = vec4(vec3(0.72, 0.78, 0.92) * a * (0.12 + uLit) * 0.75, 1.0); }`,
+      void main(){ float r = length(vP); float n = textureLod(uNoise, vec3(vP * 0.55 / (0.6 + uT), uT * 0.15), 0.0).r; float a = smoothstep(1.0, 0.0, r + (n - 0.5) * 0.45) * smoothstep(1.0, 0.55, r) * exp(-uT * 3.4) * smoothstep(0.0, 0.05, uT);
+        gl_FragColor = vec4(vec3(0.72, 0.78, 0.92) * a * (0.12 + uLit) * 0.42, 1.0); }`,
   }), []);
   useDispose(mat);
   useEffect(() => { void billow().then((t) => { mat.uniforms.uNoise!.value = t; }, () => undefined); }, [mat]);
@@ -51,30 +51,44 @@ export function Breath({ at, size, since, lit }: { at: Vector3Tuple; size: numbe
   return <mesh ref={mesh} material={mat} position={at} visible={false} frustumCulled={false} renderOrder={6}><planeGeometry args={[2, 2]} /></mesh>;
 }
 
-/** The land seen from kilometres back, for the far view only: low dunes in the dark, one behind the other. Drawn, not mapped. */
+/** The land seen from kilometres back, for the far view only. A band round the camera on which every dot works out what it
+ *  sees: ridges that sink into the haze one behind the other, then the plain, darker the nearer it is. Drawn, not mapped. */
 export function FarLand(): React.JSX.Element {
   const mesh = useRef<Mesh>(null);
-  const geo = useMemo(() => {
-    const at: number[] = [], tint: number[] = [], idx: number[] = [];
-    const rows: [number, number, string][] = [[45, -4.6, '#06080c'], [110, -2.7, '#0b0f17'], [260, -1.1, '#131a27'], [640, 0.1, '#1f2a3c'], [1600, 1.0, '#334257']];
-    rows.forEach(([far, rise, c], r) => {
-      const col = new Color(c);
-      for (let i = 0; i <= 160; i++) {
-        const a = (i / 160 - 0.5) * 2.4, s = a * (9 + r * 3) + r * 5.1;
-        const y = 5.8 + far * (rise * 0.01745 + 0.010 * Math.sin(s) + 0.006 * Math.sin(s * 2.3 + 1.3) + 0.003 * Math.sin(s * 5.1 + r)); // `rise`: degrees over the eye
-        for (const [yy, dim] of [[y, 1], [-40 - far * 0.05, 0.6]] as const) { at.push(VEIL_FROM[0] - PAD_TOP[0] + Math.cos(a) * far, yy, VEIL_FROM[2] - PAD_TOP[2] + Math.sin(a) * far); tint.push(col.r * dim, col.g * dim, col.b * dim); }
-        if (i < 160) { const n = r * 322 + i * 2; idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
-      }
-    });
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
-    g.setAttribute('color', new BufferAttribute(new Float32Array(tint), 3));
-    g.setIndex(idx);
-    return g;
-  }, []);
-  const mat = useMemo(() => new MeshBasicMaterial({ vertexColors: true, side: 2 }), []);
-  useDispose(geo);
+  const mat = useMemo(() => new ShaderMaterial({
+    side: DoubleSide, transparent: true, uniforms: OUT,
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uK; uniform vec4 uFire; uniform sampler2D uBreak; varying vec3 vD;
+      ${SKY_GLSL}
+      float wave(float a, float f, float s){ return sin(a * f + s) + 0.55 * sin(a * f * 2.17 + s * 2.3) + 0.28 * sin(a * f * 4.9 + s * 3.1) + 0.13 * sin(a * f * 11.3 + s) + 0.07 * sin(a * f * 23.0 + s * 1.7); }
+      void main(){
+        vec3 d = normalize(vD); float az = atan(d.z, d.x), el = d.y * 57.2958, w = max(fwidth(el), 0.004);
+        vec3 air = padAir(d, uK), dark = vec3(0.012, 0.016, 0.021) * mix(0.4, 1.3, uK), c = air; float a = 0.0;
+        // far to near: how high it stands over the eye's horizon, how rough it is, and how much air lies in front
+        for (int i = 0; i < 5; i++) {
+          float k = float(i), top = 1.15 - k * 0.42 + (0.50 - 0.055 * k) * wave(az, 3.1 + k * 1.9, k * 4.7 + 1.0) * 0.55;
+          float cover = smoothstep(-w, w, top - el), haze = 0.80 - 0.150 * k;
+          haze = min(0.96, haze + 0.13 * smoothstep(0.0, 0.55, top - el)); // mist lies at the foot of each
+          c = mix(c, mix(dark, air, haze), cover); a = max(a, cover);
+        }
+        float down = max(0.02, -el - 0.55), far = 520.0 / down; // metres to the plain, for an eye 9 m up
+        vec2 at = vec2(cos(az), sin(az)) * far;
+        float grain = texture2D(uBreak, at * 0.0009).r * 0.6 + texture2D(uBreak, at * 0.0051 + 0.3).g * 0.4;
+        vec3 plain = mix(dark * mix(0.55, 1.45, smoothstep(0.3, 0.7, grain)), air, 0.52 * exp(-down * 0.62) + 0.02);
+        c = mix(c, plain, smoothstep(0.35, 1.0, -el)); a = max(a, smoothstep(0.35, 0.5, -el));
+        // the fire is over the horizon's edge: its light lies on the haze there
+        vec3 v = normalize(uFire.xyz - cameraPosition); c += vec3(1.0, 0.52, 0.24) * uFire.w * 1.2e-6 * exp(-7.0 * (1.0 - max(dot(normalize(d.xz), normalize(v.xz)), 0.0)) * 14.0) * a;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(c, a);
+      }`,
+  }), []);
   useDispose(mat);
-  useFrame(() => { if (mesh.current) mesh.current.visible = ascent.t > BEATS.down; });
-  return <mesh ref={mesh} geometry={geo} material={mat} visible={false} frustumCulled={false} />;
+  useFrame(({ camera }) => {
+    const m = mesh.current;
+    if (!m) return;
+    m.visible = ascent.t > BEATS.down;
+    m.position.copy(camera.position).sub(HOME);
+  });
+  return <mesh ref={mesh} material={mat} visible={false} frustumCulled={false} renderOrder={-10}><cylinderGeometry args={[60, 60, 80, 96, 1, true]} /></mesh>;
 }
+const HOME = new Vector3(...PAD_TOP);

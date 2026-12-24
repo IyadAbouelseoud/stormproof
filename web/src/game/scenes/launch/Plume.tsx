@@ -61,6 +61,8 @@ vec3 glow(vec3 p){
   veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
   veil += mid * (1.0 - uVac) * exp(-x * x * 7.0) * exp(-k * 5.0) * mix(0.17, 0.30, uOpen) * (0.8 + n);
   veil *= smoothstep(0.0, 0.05 + 2.6 * x * x, y);
+  // Seen from the side the rim of the bell lies along the line of sight: it thins out with the angle from the axis, or it is a cut.
+  veil *= mix(1.0, smoothstep(0.30, 0.93, (y + 0.9) / length(vec2(r, y + 0.9))), uOpen);
   return mix(air, veil, thinAir);
 }
 void main(){
@@ -133,7 +135,7 @@ export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second
     u.uThin!.value = d.thin;
     u.uVac!.value = stage === 'second' ? 1 : 0;
     u.uLen!.value = flameLength(d.thin, stage);
-    u.uSteps!.value = d.thin > 0.8 ? Math.round(steps * 0.7) : steps; // the veil is smooth
+    u.uSteps!.value = light.grow > 1 ? 40 : d.thin > 0.8 ? Math.round(steps * 0.7) : steps; // far off the bright core is thin against the whole: // the veil is smooth
     // The concrete as a plane in the flame's own axes (its scale is the same every way).
     const at = up.setFromMatrixPosition(g.matrixWorld).y;
     const low = ground !== undefined && at - ground < 80;

@@ -90,6 +90,8 @@ export const VEIL_FROM: Vector3Tuple = [PX - 4000, 9, PZ - 950];
 // ---- space ---------------------------------------------------------------------------------------
 /** The rocket's own axes in space: `axis` = the way it flies, `side` = the way a fairing half leaves. */
 export interface Frame { axis: Vector3; side: Vector3; toSun: Vector3 }
+/** How far round her the camera has swung from the line to the Sun at the end of the sunrise. */
+export const SWING = 0.80;
 /** On the first half of the space part the stack is seen whole; the satellite is the origin. */
 export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot {
   const h = s.height;
@@ -109,13 +111,17 @@ export function spaceShot(t: number, s: RocketSpec, f: Frame, gap: number): Shot
     const k = ss(t, BEATS.nose, BEATS.cutoff);
     const r = s.rf;
     const mid = at(mix(r * 0.55, 0.05, ss(t, BEATS.fairing + 0.6, BEATS.sunrise + 2.4)));
-    const d = mix(r * 5.6, Math.max(1.7, r * 1.3), sss(t, BEATS.fairing + 0.4, BEATS.sunrise + 3.6));
-    // She stands left of the middle and the Sun comes up clear of her, on the right.
+    const near = sss(t, BEATS.fairing + 0.4, BEATS.sunrise + 4.6);
+    const d = mix(r * 5.6, 1.5, near);
+    // The Sun comes up behind her, a dark shape with a burning edge; then the camera swings round until its light lies
+    // along her side. She keeps to the left of the picture and the Sun to the right.
     const right = f.toSun.clone().cross(new Vector3(0, 1, 0)).normalize();
-    const off = 0.30 * ss(t, BEATS.fairing - 0.5, BEATS.sunrise);
-    const p = mid.clone().addScaledVector(f.toSun, -d).addScaledVector(right, d * off).add(new Vector3(0, d * mix(0.20, 0.10, k), 0));
-    const aim = mid.clone().addScaledVector(right, d * off * 0.55).add(new Vector3(0, d * 0.05, 0));
-    return { id: 'nose', hand: 0.2, pose: { position: p.toArray() as Vector3Tuple, target: aim.toArray() as Vector3Tuple, fov: 42, keep: mix(r * 1.5, 0.42, ss(t, BEATS.fairing, BEATS.sunrise + 3)), look: LOCK } };
+    const round = 0.28 * ss(t, BEATS.fairing - 0.5, BEATS.sunrise) + (SWING - 0.28) * sss(t, BEATS.sunrise + 1.2, BEATS.sunrise + 6.4);
+    const p = mid.clone().addScaledVector(f.toSun, -d * Math.cos(round)).addScaledVector(right, d * Math.sin(round)).add(new Vector3(0, d * mix(0.20, 0.16, k), 0));
+    const across = right.clone().multiplyScalar(Math.cos(round)).addScaledVector(f.toSun, Math.sin(round));
+    const aside = d * (0.10 * ss(t, BEATS.fairing - 0.5, BEATS.sunrise) + 0.10 * sss(t, BEATS.sunrise + 1.2, BEATS.sunrise + 6.4));
+    const aim = mid.clone().addScaledVector(across, aside).add(new Vector3(0, d * 0.07, 0));
+    return { id: 'nose', hand: 0.2, pose: { position: p.toArray() as Vector3Tuple, target: aim.toArray() as Vector3Tuple, fov: 42, keep: mix(r * 1.5, 0.30 + aside, near), look: LOCK } };
   }
   // The engine is off. She rides the stage in full light, and nothing moves.
   const k = ss(t, BEATS.cutoff, BEATS.release);

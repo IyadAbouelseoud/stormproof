@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset, type Pass } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import {
-  BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type Mesh, type PerspectiveCamera, type SpotLight,
+  BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type Mesh, type Object3D, type PerspectiveCamera, type SpotLight, type Texture,
 } from 'three';
 import type { LightMood } from '../core/contracts';
 import { useSettings, type Quality } from '../state/settingsStore';
@@ -25,6 +25,17 @@ const LEVEL: Record<Quality, { msaa: number; ao: 'Low' | 'Medium' | null; aoHalf
 };
 
 const ONE = [1, 1, 1] as const;
+let warm: { stage: Object3D; env: Texture | null } | null = null;
+/** Builds the shaders of a stage that is mounted but hidden for the light of open space, ahead of the cut to it.
+ *  `env`: any surroundings of the size it will have there. */
+export function warmStage(stage: Object3D, env: Texture | null): void { warm = { stage, env }; }
+/** What stands on the ground is of no use in space: it is left out while shaders are built, or the cut waits for it. */
+function withoutSite(scene: Object3D, run: () => void): void {
+  const kept: [Object3D, Object3D[]][] = [];
+  scene.traverse((o) => { if (o.name === 'site') kept.push([o, o.children]); });
+  for (const [o] of kept) o.children = [];
+  try { run(); } finally { for (const [o, c] of kept) o.children = c; }
+}
 const ease = (from: number, to: number, seconds: number, dt: number): number => from + (to - from) * (1 - Math.exp((-3 * dt) / seconds));
 
 export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
@@ -186,12 +197,26 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     let key = S.visible ? 0.5 : 0;
     scene.traverse((o) => { if ((o as Mesh).isMesh) key += o.id * 1.618 + 1; });
     const c = built.current;
+    if (warm && !c.busy) {
+      const { stage, env } = warm;
+      warm = null;
+      const keep = { target: gl.getRenderTarget(), env: scene.environment, sun: S.visible, cast: S.castShadow, seen: stage.visible };
+      gl.setRenderTarget(post.composer.inputBuffer);
+      S.visible = S.castShadow = stage.visible = true;
+      scene.environment = env ?? scene.environment;
+      withoutSite(scene, () => { void gl.compileAsync(scene, camera).catch(() => undefined); });
+      S.visible = keep.sun; S.castShadow = keep.cast; stage.visible = keep.seen;
+      scene.environment = keep.env;
+      gl.setRenderTarget(keep.target);
+    }
     if (!c.busy && key !== c.key) {
       c.key = key;
       const keep = gl.getRenderTarget();
       const had = gl.info.programs?.length ?? 0;
       gl.setRenderTarget(post.composer.inputBuffer); // shaders differ between a target and the screen
-      const job = gl.compileAsync(scene, camera);
+      let job: Promise<unknown> = Promise.resolve();
+      if (mood === 'space') withoutSite(scene, () => { job = gl.compileAsync(scene, camera); });
+      else job = gl.compileAsync(scene, camera);
       gl.setRenderTarget(keep);
       c.busy = (gl.info.programs?.length ?? 0) > had;
       c.at = performance.now();
