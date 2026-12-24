@@ -168,6 +168,12 @@ function Outside(): React.JSX.Element {
   return <mesh ref={ref} position={[11.32, 4.325, -11.6]} rotation-y={Math.PI / 2} material={OUTSIDE} raycast={() => null}><planeGeometry args={[6.2, 2.4]} /></mesh>;
 }
 
+/** Drawn light over the table (the air, the ring, labels) belongs to the eye, not to the room: no window mirrors it. */
+const UNSEEN = ['table_globe', 'sun_track', 'rocket_models'];
+const veil = (scene: Scene, name: string): { visible: boolean } => {
+  let o: Object3D | undefined;
+  return { get visible() { o = scene.getObjectByName(name); return Boolean(o?.visible); }, set visible(v) { if (o) o.visible = v; } };
+};
 const inside = (p: Vector3): boolean => p.z < MAX.z - 0.02 && p.z > MIN.z - 0.5 && p.x > MIN.x - 0.5 && p.x < MAX.x + 0.3 && p.y > MIN.y - 0.5;
 /** While the eye is in here, shiny things see this room and not the hall; and its own screens keep their strength. */
 function RoomLight({ built }: { built: Built }): null {
@@ -191,7 +197,12 @@ function RoomLight({ built }: { built: Built }): null {
   };
   useFrame(({ camera }) => { if (inside(camera.position) !== here.current) enter(!here.current); });
   useEffect(() => () => { if (here.current) enter(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { captureRoom(); }, [built]);
+  useEffect(() => {
+    const all = UNSEEN.map((n) => veil(scene, n));
+    for (const v of all) look.hideFromCapture.add(v);
+    captureRoom();
+    return () => { for (const v of all) look.hideFromCapture.delete(v); };
+  }, [built, scene]);
   return null;
 }
 

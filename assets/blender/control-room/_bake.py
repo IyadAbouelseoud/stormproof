@@ -91,6 +91,14 @@ def guide_for(geos, size):
     return g
 
 
+def despeckle(v):
+    """A lone texel far brighter than those round it is a stray path, not light: the denoiser would smear it into a fleck."""
+    lum = v.max(2)
+    ring = np.stack([np.roll(lum, (a, b), (0, 1)) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1))])
+    top = np.maximum(np.sort(ring, 0)[5] * 1.35, 1e-4)
+    return v * np.minimum(1, top / np.maximum(lum, 1e-9))[..., None]
+
+
 def bake_mat(name):
     m = bpy.data.materials.get(name)
     if m:
@@ -147,7 +155,7 @@ def main():
         targets.append(o)
     sc.render.engine = "CYCLES"
     sc.cycles.max_bounces, sc.cycles.diffuse_bounces = 8, 6
-    sc.cycles.transparent_max_bounces, sc.cycles.sample_clamp_indirect = 8, 3.0
+    sc.cycles.transparent_max_bounces, sc.cycles.sample_clamp_indirect = 8, 1.0
     sc.cycles.use_adaptive_sampling = False
     sc.render.threads_mode, sc.render.threads = "FIXED", a.threads
     sc.render.bake.margin = 0
@@ -187,7 +195,7 @@ def main():
         v, mask = bake("DIFFUSE", a.samples, pass_filter={"DIRECT", "INDIRECT"})
         for x in lamps:
             bpy.data.objects.remove(x)
-        v = denoise(dilate(v, mask, 4), guide)
+        v = denoise(despeckle(despeckle(dilate(v, mask, 4))), guide)
         np.save(os.path.join(RAW, f"{one}.npy"), v.astype(np.float16))
         lit = v[mask].max(1)
         print(f"BAKE {one}: {time.time() - t0:.0f} s, covered {mask.mean():.2f}, median {np.median(lit):.4f}, p99 {np.percentile(lit, 99):.3f}, max {lit.max():.2f}", flush=True)
