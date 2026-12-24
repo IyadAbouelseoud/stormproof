@@ -2181,23 +2181,23 @@
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
-          0.933,
+          0.8719,
           1.3186,
-          0.8243
+          0.885
         ],
         "min": [
-          -0.7763,
-          -0.087,
-          -0.929
+          -0.7973,
+          -0.1151,
+          -0.8338
         ],
         "size": [
-          1.7093,
-          1.4056,
-          1.7533
+          1.6692,
+          1.4337,
+          1.7188
         ]
       },
-      "bytes": 35468,
-      "bytesUncompressed": 84604,
+      "bytes": 55580,
+      "bytesUncompressed": 150536,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/flora.glb",
@@ -2213,8 +2213,8 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "5a805d0fa14540af6897c835e9e00252f46272a510f0270f38ccc2c4b12d28ab",
-      "triangles": 1035
+      "sha256": "f3f97bf1d6aef05310e89ec8683cef3617dcf221718307c062bc560488d6c439",
+      "triangles": 1558
     },
     {
       "blenderVersion": "5.3.0",
@@ -2266,7 +2266,7 @@
           9307.7852
         ]
       },
-      "bytes": 860596,
+      "bytes": 865632,
       "bytesUncompressed": 3433344,
       "clips": [],
       "compress": "meshopt",
@@ -2318,7 +2318,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "7cce4227af6fe204a82adff05c9f6cb7588f7b0f4f67b5ad589775b0a745daf9",
+      "sha256": "27e6f3209342cc30d2393979db89b133fa87b8f28c2271b9a163758a99d1ef5f",
       "triangles": 153407
     },
     {
@@ -2340,7 +2340,7 @@
           11877.6172
         ]
       },
-      "bytes": 294120,
+      "bytes": 296024,
       "bytesUncompressed": 1120152,
       "clips": [],
       "compress": "meshopt",
@@ -2370,7 +2370,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "531483622b15410eacc0b4f030d0cb2ddf42db81c5121369222b1d1b8421148f",
+      "sha256": "12465f55bcd3e5de7c2fa1891bddeedcba4ffe9b02dbaf020387ca15a942bea4",
       "triangles": 41204
     },
     {
@@ -2461,7 +2461,7 @@
           345.8258
         ]
       },
-      "bytes": 242356,
+      "bytes": 241864,
       "bytesUncompressed": 808708,
       "clips": [],
       "compress": "meshopt",
@@ -2470,7 +2470,7 @@
       "nodes": [],
       "provenance": "blender-script",
       "script": "launch/roadside.py",
-      "sha256": "115ffab95f4e2fc47ab8a076c48b3e2c360a6cd6f369cdd7b6e3a0a337439f44",
+      "sha256": "761051dd0266858404b9a5fdb4228479b3e8e6154445c221c9db1ed5849badcd",
       "triangles": 14012
     },
     {

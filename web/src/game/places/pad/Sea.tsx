@@ -22,7 +22,7 @@ void main() {
   float fine = 1.0 / ( 1.0 + dist * 0.0035 ), mid = 1.0 / ( 1.0 + dist * 0.0009 );
   vec2 slope = a.xy * 0.20 * fine + b.xy * 0.24 * mid + c.xy * 0.16;
   // swell stands up as it feels the beach
-  float ph = d * 0.115 + t * 0.62 + 2.4 * texture2D( uBreak, vec2( p.y * 0.0019, 0.3 ) ).r + 1.2 * texture2D( uBreak, vec2( p.y * 0.008, t * 0.002 ) ).g;
+  float ph = d * 0.115 + t * 0.62 + 2.4 * texture2D( uBreak, vec2( p.y * 0.0019, 0.3 ), 5.0 ).r + 1.2 * texture2D( uBreak, vec2( p.y * 0.008, t * 0.002 ), 4.0 ).g;
   float shoal = smoothstep( 130.0, 12.0, d );
   slope.x += cos( ph ) * 0.20 * shoal;
   vec3 n = normalize( vec3( slope.x, 1.0, slope.y ) );
@@ -40,8 +40,8 @@ void main() {
   // foam: a crest that breaks, the sheet it leaves behind, the lace at the edge
   float crest = smoothstep( 0.80, 0.995, sin( ph ) ) * smoothstep( 74.0, 20.0, d ) * smoothstep( 2.0, 10.0, d );
   float lace = texture2D( uBreak, p * 0.12 + vec2( t * 0.012, 0.0 ) ).g, holes = texture2D( uBreak, p * 0.42 ).g;
-  float along = texture2D( uBreak, vec2( p.y * 0.006, floor( ph / 6.2832 ) * 0.37 ) ).r;
-  float run = 5.0 + 4.5 * sin( t * 0.31 + 5.0 * texture2D( uBreak, vec2( p.y * 0.0042, 0.77 ) ).r );
+  float along = texture2D( uBreak, vec2( p.y * 0.006, floor( ph / 6.2832 ) * 0.37 ), 4.0 ).r;
+  float run = 5.0 + 4.5 * sin( t * 0.31 + 5.0 * texture2D( uBreak, vec2( p.y * 0.0042, 0.77 ), 5.0 ).r );
   float wash = smoothstep( run + 1.6, run, d + 3.0 * lace ) * 0.75 + 0.55 * exp( - pow( ( d - run - 2.0 ) / 1.3, 2.0 ) );
   float back = smoothstep( 60.0, 6.0, d ) * smoothstep( 0.56, 0.78, lace * 0.7 + holes * 0.3 ) * 0.42;
   float foam = clamp( crest * smoothstep( 0.36, 0.62, along ) * ( 0.65 + 0.6 * lace ) + wash * smoothstep( 0.32, 0.60, holes * 0.6 + lace * 0.4 ) + back, 0.0, 1.0 );

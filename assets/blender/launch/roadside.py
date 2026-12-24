@@ -69,10 +69,10 @@ for x in (-1.1, 1.1):
 g.box((bx, by + 2.72, bz), (2.9, 0.14, 2.7), 0.03, "pad_navy")
 g.box((bx, by + 2.3, bz), (0.6, 0.04, 0.25), mat="flood_lens")
 g.box((bx + 0.3, by + 1.24, bz), (1.0, 0.05, 1.7), mat="steel_dark")
-lamps.append(dict(at=(bx, by + 2.2, bz), dir=(0, -1, 0), cd=12, cone=88, core=60, kind="work", size=0.1))
+lamps.append(dict(at=(bx, by + 2.2, bz), dir=(0, -1, 0), cd=5, cone=88, core=60, kind="work", size=0.1))
 g.box((bx - 1.0, by + 2.6, bz + 1.42), (0.3, 0.1, 0.2), mat="steel_dark")
 g.box((bx - 1.0, by + 2.54, bz + 1.45), (0.2, 0.03, 0.14), mat="flood_lens")
-lamps.append(dict(at=(bx - 1.0, by + 2.48, bz + 1.5), dir=tuple(unit((-0.1, -1, 0.5))), cd=13, cone=84, core=40, kind="work", size=0.1))
+lamps.append(dict(at=(bx - 1.0, by + 2.48, bz + 1.5), dir=tuple(unit((-0.1, -1, 0.5))), cd=5, cone=84, core=40, kind="work", size=0.1))
 
 # power line on concrete poles, north of the road
 last = None

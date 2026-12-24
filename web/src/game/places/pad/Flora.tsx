@@ -26,12 +26,12 @@ export const loadPlants = (): Promise<Plants> => (plants ??= fetch(`${BASE}model
 /** Which model a plant is drawn with, by kind and by how large it is on screen, and how many of each may be drawn. */
 const MODELS = ['tuft', 'oats', 'shrub', 'tuft_low', 'oats_low', 'shrub_low', 'tuft_far'] as const;
 const CAP: Record<Quality, number[]> = {
-  high: [1300, 300, 220, 5200, 700, 500, 14000],
+  high: [850, 200, 60, 4600, 600, 260, 14000],
   medium: [260, 60, 60, 1500, 200, 160, 5000],
   low: [0, 0, 0, 500, 80, 80, 2600],
 };
 /** Distances at a 40 degree lens where the models change, and where plants end. */
-const NEAR: Record<Quality, [number, number, number]> = { high: [34, 95, 420], medium: [17, 50, 260], low: [0, 34, 170] };
+const NEAR: Record<Quality, [number, number, number]> = { high: [26, 85, 420], medium: [17, 50, 260], low: [0, 34, 170] };
 
 export function Flora({ quality }: { quality: Quality }): React.JSX.Element | null {
   const model = useLoaded(() => loadModel('models/launch/flora.glb'), 'flora');

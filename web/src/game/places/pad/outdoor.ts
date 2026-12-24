@@ -127,13 +127,16 @@ const MAP: Record<Kind, string> = {
 `,
   land: /* glsl */ `
 {
-  float road = ( oUv.x - 0.5 ) * 24.0, track = oUv.y * 10.0;
+  float road = ( oUv.x - 0.5 ) * 24.0, track = abs( oUv.y - 0.5 ) * 20.0;
   vec4 a = texture2D( uBreak, oW.xz * 0.011 ), b = texture2D( uBreak, oW.zx * 0.053 + 0.21 ), c = texture2D( uBreak, oW.xz * 0.37 );
   vec2 su = oW.xz * 0.2, sx = dFdx( su ), sy = dFdy( su );
   float dist = length( oW - cameraPosition ), farther = smoothstep( 40.0, 150.0, dist );
   float k = a.g * 8.0;
-  vec3 sand = diffuseColor.rgb * 2.0 * oMix( map, su, sx, sy, k ) * mix( 0.82, 1.16, a.r ) * mix( 0.93, 1.07, c.g );
+  // from high up the grain is gone and only the large shapes are left: no tile shows
+  float grain = 1.0 - smoothstep( 90.0, 320.0, dist );
+  vec3 sand = diffuseColor.rgb * 2.0 * mix( vec3( 0.5 ), oMix( map, su, sx, sy, k ), grain ) * mix( 0.82, 1.16, a.r ) * mix( 0.93, 1.07, c.g );
   vec3 nS = oMix( normalMap, su, sx, sy, k ) * 2.0 - 1.0;
+  nS.xy *= grain;
   float damp = vColor.b;
   sand *= mix( 1.0, 0.40, damp );
   oRough = mix( 1.0, 0.42, smoothstep( 0.35, 1.0, damp ) );
@@ -153,7 +156,7 @@ const MAP: Record<Kind, string> = {
   float tar = 1.0 - smoothstep( - aa, aa, rag );
   vec2 au = oW.xz * mat2( 0.96, 0.28, -0.28, 0.96 ) * 0.2, ax = dFdx( au ), ay = dFdy( au );
   vec3 t = oMix( uAsC, au, ax, ay, a.r * 9.0 );
-  vec3 asphalt = vec3( 0.074, 0.075, 0.078 ) * 2.0 * t * mix( 0.72, 1.30, a.g ) * mix( 0.85, 1.15, b.r );
+  vec3 asphalt = vec3( 0.098, 0.091, 0.082 ) * 2.0 * mix( vec3( 0.5 ), t, grain ) * mix( 0.72, 1.30, a.g ) * mix( 0.85, 1.15, b.r );
   // paint, worn through by tyres and sand: a line along each edge, dashes down the middle
   float worn = smoothstep( 0.34, 0.60, c.g * 0.6 + b.g * 0.4 );
   float px = max( fwidth( road ), 0.004 );
@@ -290,7 +293,7 @@ irradiance += oE;
 {
   // Under a blue sky the eye calls sand white: most of the sky's blue is taken out of what it lights, not out of itself.
   float oL = dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) );
-  iblIrradiance = mix( iblIrradiance, oL * vec3( 0.88, 1.0, 1.24 ), 0.72 ) * O_SKY * oAO;
+  iblIrradiance = mix( iblIrradiance, oL * vec3( 0.95, 1.0, 1.18 ), 0.78 ) * O_SKY * oAO;
 }
 {
   float oSpec = saturate( pow( saturate( dot( geometryNormal, geometryViewDir ) ) + oAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + oAO );
@@ -350,7 +353,7 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   m.userData = { space: Boolean(x.space) };
   m.vertexColors = true;
   m.lightMap = null;
-  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: (built.floodMax * FLOOD_GAIN).toFixed(2), O_SKY: x.space ? '1.0' : '2.2', O_WORK: built.workMax.toFixed(1) };
+  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: (built.floodMax * FLOOD_GAIN).toFixed(2), O_SKY: x.space ? '1.0' : '3.0', O_WORK: built.workMax.toFixed(1) };
   for (const k of Object.keys(defines)) if (k.startsWith('LK_')) delete defines[k];
   if (kind === 'land') defines.O_LAND = 1;
   if (kind === 'grass') { defines.O_GRASS = 1; m.side = DoubleSide; }

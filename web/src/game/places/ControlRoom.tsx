@@ -202,7 +202,7 @@ export function ControlRoom(): React.JSX.Element {
   const gl = useThree((s) => s.gl);
   const launch = useDirector((s) => s.scene === 'launch');
   // For the capture scripts only.
-  useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __room: { camera, gl } }); }, [gl]);
+  useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __room: { camera, gl, scene } }); }, [gl, scene]);
   const parts = useMemo(() => (built ? nodes(built.root) : null), [built]);
   useEffect(() => {
     if (!parts) return;

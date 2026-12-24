@@ -1,7 +1,7 @@
 """The land round the pad and what grows on it. Run through `node assets/blender/build.mjs launch/ground.py`.
 
 land.glb / land-low.glb  dunes, roads and beach as one surface in blocks. uv = (signed metres to the asphalt's edge / 24 + 0.5,
-                         metres to the middle of a sand track / 10); colour = (sky seen, how thick the grass is, damp).
+                         signed metres to the middle of a sand track / 20 + 0.5); colour = (sky seen, how thick the grass is, damp).
 flora.glb                tuft, oats, shrub and their light versions, each standing at its own origin. colour = (light at the root..tip, dryness, sway)
 web/public/models/launch/scatter.bin   where each plant stands: int16 x*40, z*40, y*200, uint8 kind, uint8 size. The game draws those near the view.
 The shore and the roads are the same formulas in web/src/game/places/pad/land.ts and sea.ts."""
@@ -59,6 +59,17 @@ def poly_distance(x, z, pts):
     return best
 
 
+def signed_distance(x, z, pts):
+    """To a polyline, minus on its left: the surface between two grid points then crosses nothing where the line runs."""
+    best = np.full(np.shape(x), 1e9)
+    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+        dx, dz = bx - ax, bz - az
+        t = np.clip(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1)
+        d = np.hypot(x - ax - dx * t, z - az - dz * t) * np.where((x - ax) * dz - (z - az) * dx >= 0, 1, -1)
+        best = np.where(np.abs(d) < np.abs(best), d, best)
+    return best
+
+
 def smooth(a, lo, hi):
     t = np.clip((a - lo) / (hi - lo), 0, 1)
     return t * t * (3 - 2 * t)
@@ -71,7 +82,9 @@ TRACKS = [[tuple(p[[0, 2]]) for p in K.spline([(x, 0, z) for x, z in t], 4)] for
 def fields(x, z):
     """Everything known about a place: height, distances, how thick the grass is, how damp."""
     road = np.min([poly_distance(x, z, p) - w for p, w in ROADS], 0)
-    track = np.min([poly_distance(x, z, t) for t in TRACKS], 0)
+    sides = np.array([signed_distance(x, z, t) for t in TRACKS])
+    side = np.take_along_axis(sides, np.abs(sides).argmin(0)[None], 0)[0]
+    track = np.abs(side)
     px, pz = np.abs(x - 500), np.abs(z)
     pad = np.max([px - 62, pz - 52, (px + pz - 98) / 1.4142], 0)
     home = np.maximum(np.abs(x + 1) - 17, np.abs(z + 2) - 17)
@@ -90,7 +103,7 @@ def fields(x, z):
     h = h + 1.55 * fore
     h = h - 0.07 * np.exp(-(((track - 0.95) / 0.32) ** 2)) + 0.03 * np.exp(-((track / 0.3) ** 2))
     h = np.where(pad < 7, h + (0.17 - h) * (1 - smooth(pad, 0, 7)), h)
-    h = np.where(road < 1.0, -0.02, np.where(road < 6, -0.02 + (h + 0.02) * smooth(road, 1.0, 6), h))
+    h = np.where(road < 5.2, -0.02, np.where(road < 12, -0.02 + (h + 0.02) * smooth(road, 5.2, 12), h))
     h = np.where(home < 5, -0.12, h)
     beach = SEA - d * 0.05
     h = h + (beach - h) * smooth(d, -40, -16)
@@ -107,7 +120,7 @@ def fields(x, z):
     g = np.maximum(g, 0.85 * near * smooth(road, 3.0, 9) * blow)
     g = g * smooth(track, 1.4, 3.6) * (1 - smooth(d, -46, -30)) * smooth(road, 0.0, 1.5) * smooth(home, 1.5, 5) * smooth(pad, 0, 1)
     damp = np.maximum(smooth(d, -13, -2), 0.35 * smooth(-h, 0.4, 1.6))
-    return dict(h=h, road=road, track=track, pad=pad, home=home, grass=np.clip(g, 0, 1), damp=damp, d=d)
+    return dict(h=h, road=road, track=track, side=side, pad=pad, home=home, grass=np.clip(g, 0, 1), damp=damp, d=d)
 
 
 def axis(lo, hi, step, before, after):
@@ -144,7 +157,7 @@ def land(name, step, blocks):
     around = np.mean([fields(X + math.cos(a) * r, Z + math.sin(a) * r)["h"] for r in (3.0, 7.0) for a in np.arange(6) * math.pi / 3], 0)
     ao = np.clip(1 - 0.42 * np.clip(around - F["h"], -0.35, 1.6), 0.3, 1.0)
     C = np.stack([np.sqrt(ao), F["grass"], F["damp"]], -1)
-    U = np.stack([np.clip(F["road"] / 24 + 0.5, 0, 1), np.clip(F["track"] / 10, 0, 1)], -1)
+    U = np.stack([np.clip(F["road"] / 24 + 0.5, 0, 1), np.clip(F["side"] / 20 + 0.5, 0, 1)], -1)
     g = Geo(name, None)
     colors = {}
     # Even blocks where the grid is even, one more on each side for the outskirts: positions are stored as fractions
@@ -230,8 +243,8 @@ def plants():
                 blade(g, C, (math.cos(a) * 0.05, 0, math.sin(a) * 0.05), a, H, 0.012 if segs > 2 else 0.03, 0.5, segs + 1, 0.95, up=0.03)
                 if heads:
                     top = np.array([math.cos(a) * 0.05, 0, math.sin(a) * 0.05]) + np.array([math.cos(a) * 0.24, 0.93, math.sin(a) * 0.24]) * H
-                    for j in range(14 if segs > 2 else 3):       # drooping seed heads
-                        blade(g, C, top - np.array([math.cos(a) * 0.012 * j, 0.021 * j, math.sin(a) * 0.012 * j]) * (1 if segs > 2 else 4), a + (j % 2) * 2.4 - 1.2, 0.085 if segs > 2 else 0.2, 0.02 if segs > 2 else 0.05, 1.2, 1 if segs < 3 else 2, 1.0, root=0.8, up=1.0)
+                    for j in range(14 if segs > 2 else 6):       # drooping seed heads
+                        blade(g, C, top - np.array([math.cos(a) * 0.012 * j, 0.021 * j, math.sin(a) * 0.012 * j]) * (1 if segs > 2 else 2.2), a + (j % 2) * 2.4 - 1.2, 0.085 if segs > 2 else 0.11, 0.02 if segs > 2 else 0.032, 1.2, 1 if segs < 3 else 2, 1.0, root=0.8, up=1.0)
         cols[name] = np.concatenate(C)
 
     tuft("tuft", 26, 4, 0.13, 0.72, 0.011, 1.25)
@@ -239,23 +252,23 @@ def plants():
     tuft("tuft_far", 6, 1, 0.34, 0.66, 0.15, 0.55)
     tuft("oats", 20, 4, 0.12, 0.80, 0.011, 1.1, 5, True)
     tuft("oats_low", 7, 2, 0.14, 0.80, 0.036, 0.9, 3, True)
-    for name, n, w in (("shrub", 190, 0.10), ("shrub_low", 46, 0.24)):   # wax myrtle: a dark dome of small leaves
+    for name, n, w in (("shrub", 620, 0.075), ("shrub_low", 130, 0.15)):   # wax myrtle: a dark dome of small leaves
         C = []
         with g.node(name):
-            G = np.array([[(math.cos(a) * math.sin(b) * 0.62, 0.62 * math.cos(b) ** 0.8 * 0.92 - 0.05, math.sin(a) * math.sin(b) * 0.62) for b in np.linspace(0.02, math.pi / 2 - 0.02, 5)] for a in np.linspace(0, 2 * math.pi, 10)])
+            G = np.array([[(math.cos(a) * math.sin(b) * 0.52, 0.68 * math.cos(b) ** 0.7 - 0.05, math.sin(a) * math.sin(b) * 0.52) for b in np.linspace(0.02, math.pi / 2 - 0.02, 5)] for a in np.linspace(0, 2 * math.pi, 10)])
             k = len(g.parts)
             g.sheet(G, mat="grass", flip=True)
-            C.append(np.tile([0.22, 0.0, 0.0], (len(g.parts[k][2]), 1)))
+            C.append(np.tile([0.42, 0.0, 0.0], (len(g.parts[k][2]), 1)))
             for i in range(n):
                 a, b = r.random() * 6.283, math.acos(1 - r.random() * 0.98)
                 bump = 1 + 0.22 * math.sin(a * 3 + 1) * math.sin(b * 2) + r.uniform(-0.12, 0.14)
-                c = np.array([math.cos(a) * math.sin(b) * 0.7, 0.66 * math.cos(b), math.sin(a) * math.sin(b) * 0.7]) * bump
+                c = np.array([math.cos(a) * math.sin(b) * 0.7, 0.86 * math.cos(b), math.sin(a) * math.sin(b) * 0.7]) * bump * r.uniform(0.78, 1.04)
                 n_ = unit(c + (0, 0.2, 0))
                 t = unit(np.cross(n_, r.normal(size=3)))
                 v = unit(np.cross(n_, t) + n_ * r.uniform(-0.2, 0.9))
                 P = [c - t * w * 0.35, c + t * w * 0.35, c + v * w * 1.2]
                 g.add(P, [unit(n_ + (0, 0.5, 0))] * 3, [(0, 1, 2)], np.zeros((3, 2)), np.zeros((3, 2)), g.chart(1, 1), "grass")
-                s = 0.42 + 0.58 * max(0, c[1]) / 0.75
+                s = 0.55 + 0.45 * min(1, max(0, c[1]) / 0.85)
                 C.append(np.array([[s * 0.75, 0.05, 0.05], [s * 0.75, 0.05, 0.05], [s, 0.15 + 0.2 * r.random(), 0.12]]))
         cols[name] = np.concatenate(C)
     return export(g, lambda P, N, m, node: cols[node], "ground.py")
