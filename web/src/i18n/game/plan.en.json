@@ -28,5 +28,6 @@
   "plan.exact": "Set by numbers",
   "plan.reach": "{lo} to {hi} km",
   "plan.flag_flood": "Flood, {date}",
-  "plan.flag_days": "{days:day} needed"
+  "plan.flag_days": "{days:day} needed",
+  "sky.drawn": "The Sun is drawn 3.4 times wider than the eye would see it. The clouds are one real day's cloud map with finer shapes added, the aurora's edge follows the day's Kp but its folds are drawn, and the night side is shown seven times brighter."
 }

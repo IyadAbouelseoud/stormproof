@@ -297,7 +297,7 @@ function PassingNote(): React.JSX.Element | null {
 }
 
 function FlightOptions(): React.JSX.Element {
-  const { t } = useText();
+  const { t, cadet } = useText();
   const order = useGame((s) => s.standingOrder);
   const every = useOps((s) => s.everyStorm);
   return (
@@ -309,6 +309,7 @@ function FlightOptions(): React.JSX.Element {
         <p className="sp-small">{t('storm.standing_why')}</p>
         <Switch label={t('ops.every_storm')} on={every} onChange={setEveryStorm} testId="every-storm" />
         <p className="sp-small">{t('ops.view_note', { s: TURN_SECONDS })}</p>
+        {!cadet && <p className="sp-small">{t('sky.drawn')}</p>}
       </Panel>
     </details>
   );

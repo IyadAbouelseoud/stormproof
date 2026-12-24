@@ -194,6 +194,6 @@ function Hud(): React.JSX.Element {
 const scene: SceneModule = {
   id: 'planning', space: 'site', mood: 'control', places: ['control', 'hall'], music: 'plan', next: ['launch'],
   World, Hud, preload: () => Promise.resolve(),
-  arrival: { position: [8.62, 4.84, -9.92], target: [ROOM.globe[0] + 0.02, ROOM.globe[1] - 0.04, ROOM.globe[2]], fov: 37, keep: 0.72, look: { yaw: 0.45, pitch: 0.24 } },
+  arrival: { position: [8.62, 4.84, -9.92], target: [ROOM.globe[0] + 0.02, ROOM.globe[1] - 0.04, ROOM.globe[2]], fov: 37, keep: 0.93, look: { yaw: 0.45, pitch: 0.24 } },
 };
 export default scene;

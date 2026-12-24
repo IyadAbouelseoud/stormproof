@@ -1,4 +1,4 @@
-// The sky by itself, at chosen places and hours, as one contact sheet.  node qa/play/sky.mjs [--port=3023] [--size=1440x900] [--quality=high] [--bare] [--out=sky] [view ...]
+// The sky by itself, at chosen places and hours, as one contact sheet.  node qa/play/sky.mjs [--port=3023] [--size=1440x900] [--quality=high] [--bare] [--pace: frame times, run it through turn.sh measure] [--out=sky] [view ...]
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
@@ -41,7 +41,8 @@ for (const n of pick) {
     const scene = get().scene; scene.traverse((x) => { if ((x.isLine || x.isLine2 || x.isLineSegments2) && bare) x.visible = false; if (/satellite|ghost/i.test(x.name)) x.visible = !bare && !v.out; });
   }, { v: VIEWS[n], bare });
   await page.waitForTimeout(2600);
-  const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+  if (all.includes('--pace')) console.log(n.padEnd(11), await page.evaluate(() => new Promise((r) => { const t = []; let l = performance.now(); const go = (q) => { t.push(q - l); l = q; if (t.length < 190) requestAnimationFrame(go); else { const z = t.slice(10).sort((x, y) => x - y); r(`frame ${z[90].toFixed(1)} ms, p95 ${z[171].toFixed(1)}, worst ${z.at(-1).toFixed(0)}`); } }; requestAnimationFrame(go); })));
+  const buf = await page.screenshot({ type: 'jpeg', quality: 92, timeout: 90000 });
   if (each) fs.writeFileSync(`qa/play/shots/${out}-${n}.jpg`, buf);
   shots.push([n, buf.toString('base64')]);
 }
