@@ -168,7 +168,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           // Blue Marble is made to look bright on paper. Down to what land really gives back, and its greens and sands apart again.
           float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
           vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.32)) * vec3(0.84, 0.99, 0.66);
-          land = pow(land, vec3(1.12)) * 0.74 * exp2((stops - 0.5) * 3.2 * 1.25);
+          land = pow(land, vec3(1.42)) * 0.98 * exp2((stops - 0.5) * 3.2 * 1.25);
           land *= 1.0 + (n1.r - 0.5) * 0.22 + (n2.g - 0.5) * 0.3;
           // The sea is nearly black; what we see is a little blue from below, shallow water, and the sky in it.
           vec3 sea = vec3(0.0022, 0.0085, 0.024) + max(vec3(0.0), base - vec3(0.004, 0.018, 0.06)) * vec3(0.16, 0.34, 0.42);
@@ -213,15 +213,17 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           if (dark > 0.0) {
             float lamp = textureGrad(uLights, uv, gGx, gGy).r;
             lampGlow = textureLod(uLights, uv, 5.0).r;
-            lamp = lamp * lamp * 1.3 + 0.16 * smoothstep(0.02, 0.25, lamp);
+            float wide = textureGrad(uLights, uv, gGx * 3.0 + vec2(4e-4, 0.0), gGy * 3.0 + vec2(0.0, 4e-4)).r;
+            // A town fades out into its own glow; only a city's heart burns white.
+            lamp = 0.62 * lamp * mix(lamp, wide, 0.55) + 1.5 * pow(lamp * wide, 2.0) + 0.05 * wide * wide;
             float street = fineAt(e0.zxy, 1100.0).g;
-            lamp *= 0.30 + 1.1 * n2.g * n2.g + 0.9 * street * street;
-            col += dark * uLamps * lamp * mix(vec3(1.0, 0.56, 0.22), vec3(1.0, 0.80, 0.56), smoothstep(0.25, 0.9, lamp)) * 1.0;
+            lamp *= 0.16 + 1.2 * n2.g * n2.g + 1.7 * street * street * street;
+            col += dark * uLamps * lamp * mix(vec3(1.0, 0.50, 0.17), vec3(1.0, 0.84, 0.62), smoothstep(0.2, 1.1, lamp)) * 1.5;
             col += alb * vec3(0.0011, 0.0013, 0.0018) * dark; // starlight and airglow: only just not black
           }
         }
-        // Orbit photographs are taken through a haze filter: looking down, a third of the blue veil goes; towards the limb it is all there.
-        float haze = hit ? mix(1.0, 0.62, smoothstep(0.04, 0.5, -dot(normalize(pNear), d))) : 1.0;
+        // Orbit photographs are taken through a haze filter: looking down, half of the blue veil goes; towards the limb it is all there.
+        float haze = hit ? mix(1.0, 0.5, smoothstep(0.03, 0.34, -dot(normalize(pNear), d))) : 1.0;
         vec3 clear = haze * (hit ? vec3(0.90, 1.07, 0.98) : vec3(1.0)); // blue haze over red sand must go to white, not to pink
         S *= clear; Sc *= clear; T = pow(T, vec3(haze)); Tc = pow(Tc, vec3(haze));
         vec3 back = col * T + S * uE;
@@ -268,7 +270,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float muN = dot(normalize(pNear), s);
           back += vec3(0.0012, 0.0085, 0.0036) * band * smoothstep(-0.05, -0.2, muN) * (hit ? 0.35 + solid : 0.3)
           #ifdef FILL
-            * 9.0 // here the curtains themselves are missing
+            * 3.6 // here the curtains themselves are missing
           #endif
           ;
         }

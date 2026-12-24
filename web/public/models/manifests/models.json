@@ -1722,7 +1722,7 @@
         "max": [
           11.22,
           6,
-          -7.9
+          -8.02
         ],
         "min": [
           1.9968,
@@ -1732,10 +1732,10 @@
         "size": [
           9.2232,
           3.2521,
-          7.18
+          7.06
         ]
       },
-      "bytes": 2391328,
+      "bytes": 2392088,
       "bytesUncompressed": 7007288,
       "clips": [],
       "compress": "meshopt",
@@ -1779,7 +1779,7 @@
         "window_pad"
       ],
       "script": "control-room/room.py",
-      "sha256": "bb54c452d387fd7cdef0b41c3f8f4589be63c57ccc8d8341438c6ef2a7bbfcce",
+      "sha256": "dfa931d283249c9ab2ce873ecee1eecc4381b052f579f9a629a4e36e7170668b",
       "triangles": 134898
     },
     {

@@ -10,7 +10,7 @@ import { RoomLamp } from '../../core/RoomLamps';
 import { Etched, SEAT } from './SunTrack';
 
 /** One metre of rocket on the table. */
-const scaleOf = (id: string): number => (0.35 / 70) * (id === 'electron' ? 2.1 : 1);
+const scaleOf = (id: string): number => (0.41 / 70) * (id === 'electron' ? 2 : 1);
 const PLACES: Record<string, { a: number; r: number }> = { electron: { a: SEAT + 0.92, r: 0.63 }, 'spacex-rideshare': { a: SEAT + 1.5, r: 0.71 } };
 const LOOKS: Record<string, { body: string; band: string; nose: string }> = {
   electron: { body: '#4A4F59', band: '#C9CCD2', nose: '#3A3F48' },
@@ -51,7 +51,7 @@ export function RocketModels({ ids, picked, over, onOver, onPick, words }: { ids
   return (
     <group position={[ROOM.table[0], ROOM.table[1] + 0.014, ROOM.table[2]]} name="rocket_models">
       {ids.map((id) => <Stand key={id} id={id} on={id === picked} over={id === over} onOver={onOver} onPick={onPick} words={words(id)} />)}
-      <RoomLamp position={[Math.cos(SEAT + 0.75) * 1.25, 0.75, Math.sin(SEAT + 0.75) * 1.25]} color="#FFE2BD" intensity={1.3} distance={2.6} />
+      <RoomLamp position={[Math.cos(SEAT + 0.75) * 1.25, 0.75, Math.sin(SEAT + 0.75) * 1.25]} color="#FFE2BD" intensity={2.4} distance={2.6} />
     </group>
   );
 }
@@ -62,7 +62,7 @@ function Stand({ id, on, over, onOver, onPick, words }: { id: string; words: [st
   const h = rocketSpec(id).height * scaleOf(id);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1);
-    if (model.current) model.current.position.y = MathUtils.damp(model.current.position.y, on ? 0.022 : over ? 0.01 : 0, 10, dt);
+    if (model.current) model.current.position.y = MathUtils.damp(model.current.position.y, on ? 0.034 : over ? 0.01 : 0, 10, dt);
     if (ring.current) ring.current.opacity = MathUtils.damp(ring.current.opacity, on ? 1 : over ? 0.55 : 0.12, 10, dt);
   });
   return (

@@ -53,9 +53,9 @@
  },
  "atlas": {
   "size": 2048,
-  "scale": 1.081,
+  "scale": 1.0827,
   "charts": 4203,
-  "fill": 0.659
+  "fill": 0.658
  },
  "lamps": [
   {

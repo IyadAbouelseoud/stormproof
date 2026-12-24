@@ -3,7 +3,7 @@
 // Months this crew has flown through stand in the real Sun's colour, and no others (livedMonths).
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { BoxGeometry, CanvasTexture, Color, DoubleSide, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Plane, RingGeometry, SRGBColorSpace, Vector3, type Group } from 'three';
+import { BoxGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Plane, RingGeometry, SRGBColorSpace, Vector3, type Group } from 'three';
 import { sunMonths } from '../../../engineAdapter';
 import { camera } from '../../core/camera';
 import type { ISODate } from '../../core/contracts';
@@ -35,7 +35,9 @@ const at = (a: number, r: number, y = 0): [number, number, number] => [Math.cos(
 
 const bar = new BoxGeometry(1, 1, 1);
 bar.translate(0, 0.5, 0);
-const BARS = new MeshBasicMaterial({ toneMapped: true });
+// Lit from inside like glass: deep at the foot, bright at the lip.
+bar.setAttribute('color', new Float32BufferAttribute(Array.from({ length: bar.attributes.position!.count }, (_, i) => { const top = bar.attributes.position!.getY(i) > 0.5; const lid = bar.attributes.normal!.getY(i) > 0.5; const k = lid ? 2.1 : top ? 1.05 : 0.2; return [k, k, k]; }).flat(), 3));
+const BARS = new MeshBasicMaterial({ toneMapped: true, vertexColors: true });
 function Bars({ months, r, w, color, lit }: { months: { i: number; f107: number }[]; r: number; w: number; color: string; lit: (i: number) => number }): React.JSX.Element | null {
   const ref = useRef<InstancedMesh>(null);
   const { invalidate } = useThree();
@@ -113,6 +115,8 @@ function Flag({ i, n, color, text, h = 0.17 }: { i: number; n: number; color: st
 export interface SunTrackProps {
   months: { month: string; f107: number }[];
   date: ISODate;
+  /** The launch month in words, over the rider. */
+  name: string;
   /** The last day of the promise. */
   end: ISODate;
   /** The day the plan has to reach: the flood itself, or the launch day plus what the mission asks for. */
@@ -121,7 +125,7 @@ export interface SunTrackProps {
   canPick: () => boolean;
   onHold: (on: boolean) => void;
 }
-export function SunTrack({ months, date, end, goal, onPick, canPick, onHold }: SunTrackProps): React.JSX.Element | null {
+export function SunTrack({ months, date, name, end, goal, onPick, canPick, onHold }: SunTrackProps): React.JSX.Element | null {
   const n = months.length;
   const past = useGame((s) => s.past);
   const plan = useMemo(() => months.map((m, i) => ({ i, f107: m.f107 })), [months]);
@@ -180,12 +184,13 @@ export function SunTrack({ months, date, end, goal, onPick, canPick, onHold }: S
       <Band from={0} to={n - 1} n={n} r0={RT + 0.039} r1={RT + 0.041} color="#6F5A34" k={0.9} />
       {months.map((m, i) => (m.month.endsWith('-01') ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + 0.1} size={0.036} /> : null))}
       {months.map((m, i) => (m.month.endsWith('-01') ? <Band key={m.month} from={i - 0.06} to={i + 0.06} n={n} r0={RT + 0.034} r1={RT + 0.06} color="#C9A15A" k={0.9} /> : null))}
-      {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} />}
+      {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} h={Math.abs(monthOf(goal.date, months) - now) < 26 ? 0.25 : 0.17} />}
       <group ref={rider}>
         <mesh position-y={0.004}><boxGeometry args={[0.13, 0.008, 0.017]} /><meshStandardMaterial color="#D9B36C" metalness={0.92} roughness={0.26} emissive="#4A3212" /></mesh>
-        <mesh position={[0.062, 0.012, 0]}><cylinderGeometry args={[0.014, 0.017, 0.024, 28]} /><meshStandardMaterial color="#E3BE78" metalness={0.92} roughness={0.22} emissive="#5A3D16" /></mesh>
-        <mesh position={[-0.052, 0.075, 0]}><boxGeometry args={[0.003, 0.15, 0.0035]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+        <mesh position={[0.062, 0.012, 0]}><cylinderGeometry args={[0.02, 0.024, 0.03, 32]} /><meshStandardMaterial color="#E3BE78" metalness={0.92} roughness={0.22} emissive="#5A3D16" /></mesh>
+        <mesh position={[-0.052, 0.07, 0]}><boxGeometry args={[0.003, 0.14, 0.0035]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
       </group>
+      <Etched text={name} a={trackAngle(now, n)} r={RT - 0.052} y={0.165} size={0.046} color="#FFE0A3" stand />
       <mesh
         name="date_track" geometry={geo} rotation-x={Math.PI / 2} position-y={0.03}
         onPointerDown={down} onPointerMove={(e) => { if (held.current) point(e); }} onPointerUp={up} onPointerCancel={up}

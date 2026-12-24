@@ -156,8 +156,8 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
       </group>
       {pull && (
         <group ref={grip}>
-          <mesh renderOrder={6}><sphereGeometry args={[0.0145, 24, 16]} /><meshStandardMaterial transparent color="#D9B36C" metalness={0.9} roughness={0.28} emissive="#6B4A1C" /></mesh>
-          {[1, -1].map((s) => <mesh key={s} position-y={s * 0.026} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.009, 0.016, 16]} /><meshBasicMaterial transparent color="#FFE0A3" toneMapped={false} /></mesh>)}
+          <mesh renderOrder={6}><sphereGeometry args={[0.018, 28, 18]} /><meshStandardMaterial transparent color="#E9BE72" metalness={0.75} roughness={0.3} emissive="#C98A34" emissiveIntensity={0.85} /></mesh>
+          {[1, -1].map((s) => <mesh key={s} position-y={s * 0.032} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.011, 0.019, 16]} /><meshBasicMaterial transparent color="#FFE0A3" toneMapped={false} /></mesh>)}
         </group>
       )}
       {sat && <group ref={dot}><mesh renderOrder={6}><sphereGeometry args={[0.0088, 16, 12]} /><meshBasicMaterial transparent color="#FFF3DC" toneMapped={false} /></mesh></group>}
@@ -222,7 +222,7 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
       }
       // Over the Earth itself only a breath of it: the glow stands round the rim, where the line of sight is longest.
       float disc = smoothstep(-0.004, 0.02, g);
-      vec3 air = (1.0 - exp(-sum * step1 * 1.4)) * mix(0.42, 0.11, disc);
+      vec3 air = (1.0 - exp(-sum * step1 * 1.4)) * mix(0.26, 0.08, disc);
       gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.9, 0.9, disc), 0.0, 0.86));
       #include <colorspace_fragment>
     }`,

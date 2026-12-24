@@ -109,7 +109,7 @@ function World(): React.JSX.Element {
         />
       </TableGlobe>
       <SunTrack
-        months={months} date={design.launchDate} end={p.timeline.at(-1)!.date}
+        months={months} date={design.launchDate} name={tx.month(design.launchDate.slice(0, 7))} end={p.timeline.at(-1)!.date}
         goal={goal && { date: goal.date, met: goal.met, text: d.eventDate ? t('plan.flag_flood', { date: day(d.eventDate) }) : t('plan.flag_days', { days: num(goal.days) }) }}
         onPick={setMonth} canPick={() => ask('orbit.date')} onHold={(on) => audio.play(on ? 'plan.take' : 'plan.leave')}
       />

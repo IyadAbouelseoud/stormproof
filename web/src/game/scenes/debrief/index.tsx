@@ -1,7 +1,7 @@
 // Debrief: a moment in the control room, then a wall. On the table the flight runs again beside its promise while one
 // sentence is said in three beats. Then the sheets go up: what it was, why, the photographs, the storms, the crew.
 // One change, found by flying the alternatives under the same Sun, and one button that flies it, from the first second.
-import React, { useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
 import type { RoleId, SceneModule } from '../../core/contracts';
@@ -179,11 +179,27 @@ function WhySheet(): React.JSX.Element {
       <ul className="sp-checks">
         {r.score.requirements.map((g) => {
           const unit = (v: number): string => (g.unit === 'USD' ? tx.usd(v) : `${num(v, Math.abs(v) < 10 && v % 1 !== 0 ? 1 : 0)} ${t(`unit.${g.unit}`)}`);
-          return <li key={g.id} className={g.met ? 'is-met' : 'is-missed'}><Icon name={g.met ? 'ok' : 'close'} size={18} /><span>{t(`goal.${g.id}`)}{(!g.met || !tx.cadet) && <small>{t(g.value < 0 ? 'goal.never' : g.met ? 'goal.met' : 'goal.missed', { x: unit(g.value), target: t(`goal.${g.id}.target`, { x: unit(g.target) }) })}</small>}</span></li>;
+          return <Goal key={g.id} id={g.id} met={g.met} line={t(g.value < 0 ? 'goal.never' : g.met ? 'goal.met' : 'goal.missed', { x: unit(g.value), target: t(`goal.${g.id}.target`, { x: unit(g.target) }) })} />;
         })}
       </ul>
       {!tx.cadet && <p className="sp-small">{t('debrief.sources')}</p>}
     </Sheet>
+  );
+}
+
+/** One goal. A Cadet taps it for the name an engineer uses, the exact value and what it means. */
+function Goal({ id, met, line }: { id: string; met: boolean; line: string }): React.JSX.Element {
+  const { t, cadet, exact } = useText();
+  const [open, setOpen] = useState(false);
+  return (
+    <li className={met ? 'is-met' : 'is-missed'}>
+      <Icon name={met ? 'ok' : 'close'} size={18} />
+      <span>
+        {cadet ? <button type="button" className="sp-term" aria-expanded={open} onClick={() => { audio.play('ui.tick'); setOpen(!open); }}>{t(`goal.${id}`)}</button> : t(`goal.${id}`)}
+        {cadet && open && <small><b>{exact(`term.goal_${id}`)}.</b> {t(`why.goal_${id}`)}</small>}
+        {(!met || !cadet || open) && <small>{line}</small>}
+      </span>
+    </li>
   );
 }
 

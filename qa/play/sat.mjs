@@ -52,11 +52,11 @@ if (want.has('parts')) {
     ['computer-basic', 'computer-standard', 'computer-large', 'pointing-basic', 'pointing-standard', 'pointing-precise'], ['fuel-small', 'fuel-large']];
   const loose = []; const cell = 0.15;
   // One flat sheet, seen from the far side of the lamp: heights 0 to 4, panels lie across.
-  const Y = [-0.33, 0, -0.1, 0.09, 0.28];
+  const Y = [-0.32, 0.31, -0.1, 0.05, 0.19]; // the bench has the satellite upside down: up is -y; clear of the lamp on the left
   rows.forEach((r, j) => r.forEach((id, i) => { const panel = r === rows[1];
-    loose.push({ id, at: panel ? [-0.7 + i * 0.125, 0, 0] : [0.17 + (i - (r.length - 1) / 2) * (j === 0 ? 0.24 : 0.165), Y[j], 0], turn: panel ? [Math.PI / 2, 0, 0] : [-0.5, 0.55, Math.PI] }); }));
+    loose.push({ id, at: [-0.27 + (i - (r.length - 1) / 2) * (panel ? 0.33 : j === 0 ? 0.24 : 0.16), Y[j], 0], turn: panel ? [Math.PI / 2, Math.PI / 2, 0] : [-0.5, 0.55, Math.PI] }); }));
   await set({ ...base, lift: [0, -0.3, 0], alone: true, loose }, 4500);
-  await eye([-0.02, 0, 1.32]); await shot('parts'); await set({ ...base, lift: [0, -0.3, 0], alone: true, loose: loose.map((x) => ({ ...x, turn: x.id.startsWith('panels') ? [-Math.PI / 2, 0, 0] : [0.6, Math.PI + 0.55, Math.PI] })) }, 1500); await shot('parts-behind');
+  await eye([-0.27, 0, 1.25], [-0.27, 0, 0]); await shot('parts'); await set({ ...base, lift: [0, -0.3, 0], alone: true, loose: loose.map((x) => ({ ...x, turn: x.id.startsWith('panels') ? [-Math.PI / 2, Math.PI / 2, 0] : [0.6, Math.PI + 0.55, Math.PI] })) }, 1500); await shot('parts-behind');
 }
 const SIX = { front: [0, 0, 0.62], back: [0, 0, -0.62], right: [0.62, 0, 0], left: [-0.62, 0, 0], camera: [0.1, -0.55, 0.12], radio: [0.1, 0.55, 0.12] };
 const six = async (name, q) => {

@@ -17,8 +17,8 @@ orbit.sso | Over the poles | فوق القطبين
 orbit.iss | 51.6° | ‎51.6°
 orbit.date | Launch month | شهر الإطلاق
 orbit.continue | Go to launch | إلى الإطلاق
-air.thicker | {x} times thicker than at 500 km | أكثف {x} مرة منه عند 500 كم
-air.thinner | {x} times thinner than at 500 km | أرقّ {x} مرة منه عند 500 كم
+air.thicker | Air {x} times thicker than at 500 km | هواء أكثف {x} مرة منه عند 500 كم
+air.thinner | Air {x} times thinner than at 500 km | هواء أرقّ {x} مرة منه عند 500 كم
 air.same | About the same as at 500 km | مثل الهواء عند 500 كم تقريبًا
 rocket.electron | Small, and all yours. It goes where you ask. | صغير وكله لك، ويذهب حيث تطلب.
 rocket.spacex-rideshare | A shared seat on a big one. Cheaper, with fewer choices. | مقعد مشترك في صاروخ كبير. أرخص، وخياراته أقل.

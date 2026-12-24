@@ -12,9 +12,21 @@ from _wings import wing_nodes  # noqa: E402
 A, K, G, S, W = "alu_brushed", "anodised_black", "kapton_gold", "solar_cell", "radiator_white"
 
 
+_g = np.random.default_rng(7)
+
+
+def facing(m, n):
+    """Normals of n corners. Foil is never flat: it catches light from any side, as the creased one of the near model does."""
+    N = np.tile((0.0, 0, 1), (n, 1))
+    if m == G:
+        N[:, :2] += _g.normal(0, 0.42, (n, 2))
+        N /= np.linalg.norm(N, axis=1, keepdims=True)
+    return N
+
+
 def flat(node, m, T, loop, z=0.0):
     v, f = fill([_ccw_(loop)])
-    node.add(m, geo(np.c_[v, np.full(len(v), z)], np.tile((0, 0, 1), (len(v), 1)), f), T=T)
+    node.add(m, geo(np.c_[v, np.full(len(v), z)], facing(m, len(v)), f), T=T)
 
 
 def _ccw_(P):
@@ -25,6 +37,13 @@ def _ccw_(P):
 
 def quad(node, m, T, x, y, w, h, z=0.0):
     a, b = w / 2, h / 2
+    if m == G:  # a few creases' worth of corners
+        nx, ny = max(1, round(w / 9)), max(1, round(h / 9))
+        V = [(x - a + w * i / nx, y - b + h * j / ny, z) for i in range(nx + 1) for j in range(ny + 1)]
+        k = lambda i, j: i * (ny + 1) + j
+        F = [t for i in range(nx) for j in range(ny) for t in ((k(i, j), k(i + 1, j), k(i + 1, j + 1)), (k(i, j), k(i + 1, j + 1), k(i, j + 1)))]
+        node.add(m, geo(V, facing(m, len(V)), F), T=T)
+        return
     node.add(m, geo([(x - a, y - b, z), (x + a, y - b, z), (x + a, y + b, z), (x - a, y + b, z)], [(0, 0, 1)] * 4, [(0, 1, 2), (0, 2, 3)]), T=T)
 
 

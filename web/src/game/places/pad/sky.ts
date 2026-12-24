@@ -32,7 +32,7 @@ vec3 padSky( vec3 d, float k ) {
   // the glow that climbs out of the sea: pale gold over rose, narrower the earlier it is
   float up = mix( 11.0, 5.4, k );
   c += vec3( 0.80, 0.74, 0.62 ) * exp( - h * up ) * e5 * smoothstep( 0.05, 1.0, k );
-  c += vec3( 0.46, 0.23, 0.16 ) * exp( - pow( ( h - 0.045 ) * 17.0, 2.0 ) ) * e2 * smoothstep( 0.15, 1.0, k );
+  c += vec3( 0.72, 0.36, 0.20 ) * exp( - pow( ( h - 0.045 ) * 17.0, 2.0 ) ) * e2 * smoothstep( 0.15, 1.0, k );
   // a bank of haze lies on the horizon itself
   c = mix( c, mix( vec3( 0.075, 0.115, 0.175 ), vec3( 0.36, 0.36, 0.40 ), e5 ), 0.55 * exp( - h * 46.0 ) );
   return c * mix( 0.12, 1.12, k );
