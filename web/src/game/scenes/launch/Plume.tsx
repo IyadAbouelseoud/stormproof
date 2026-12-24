@@ -35,20 +35,23 @@ vec3 glow(vec3 p){
   // The stream's own coordinate carries the time by itself: divided by a width that changes along the jet it would comb.
   vec3 flow = vec3(p.x / w, p.y * 0.062 + uT * 1.9, p.z / w);
   float n = n1(flow) - 0.5, m = textureLod(uNoise, flow * 2.7 + 0.2, 0.0).g - 0.5;
-  // ---- in air
+  vec3 mid = vec3(1.0, 0.27, 0.022), air = vec3(0.0);
+  float thinAir = smoothstep(0.12, 0.85, uThin), jets = 1.0;
+  if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
+    float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
+  if (thinAir < 1.0) {
   float ragged = x + (n * 0.75 + m * 0.16) * smoothstep(0.0, 7.0, y) * (0.5 + 0.8 * k);
   float body = smoothstep(1.02, 0.42, ragged);
   float tail = smoothstep(1.0, 0.25, k + n * 0.5 * k);
   float wave = 3.1 + 1.6 * uThin, ph = fract(y / wave) - 0.5, die = exp(-y / 12.0) * (1.0 - smoothstep(0.1, 0.5, uThin));
   float diamond = exp(-ph * ph * 46.0) * exp(-pow(r / 0.34, 2.0)) * die * smoothstep(0.7, 1.6, y);
   float neck = exp(-pow(r / (0.62 + 0.10 * cos(6.283 * y / wave) * die + 0.022 * y), 2.0) * 1.5);
-  float jets = 1.0;
-  if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
-    float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
-  vec3 hot = vec3(1.0, 0.66, 0.26), mid = vec3(1.0, 0.27, 0.022), low = vec3(0.85, 0.11, 0.010);
-  vec3 air = hot * neck * (7.5 * exp(-k * 3.6) + 0.9) * tail * jets + vec3(1.0, 0.86, 0.66) * diamond * 11.0;
+  vec3 hot = vec3(1.0, 0.66, 0.26), low = vec3(0.85, 0.11, 0.010);
+  air = hot * neck * (7.5 * exp(-k * 3.6) + 0.9) * tail * jets + vec3(1.0, 0.86, 0.66) * diamond * 11.0;
   air += mix(mid, low, sat(k * 0.75 + (x - 0.5) * 0.7 - n * 0.7)) * body * tail * (1.7 - 0.8 * k) * mix(jets, 1.0, 0.45);
   air /= 1.0 + 0.040 * y;
+  }
+  if (thinAir <= 0.0) return air;
   // ---- in thin air: the gas spreads at once, cools, and only its skin and heart are seen
   float sp = 1.0 / (1.0 + 0.30 * y * y * (0.25 + uThin));
   // Its own slow billows, as wide as the veil itself: fine noise on a skin seen from the side reads as hair.
@@ -58,7 +61,7 @@ vec3 glow(vec3 p){
   veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
   veil += mid * (1.0 - uVac) * exp(-x * x * 5.0) * exp(-k * 5.0) * 0.32 * (0.8 + n);
   veil *= smoothstep(0.0, 0.05 + 2.6 * x * x, y);
-  return mix(air, veil, smoothstep(0.12, 0.85, uThin));
+  return mix(air, veil, thinAir);
 }
 void main(){
   vec3 rd = normalize(vP - uEye), ro = uEye;
@@ -94,7 +97,7 @@ function make(u: Uniforms, side: typeof FrontSide | typeof BackSide): ShaderMate
 
 export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second'; spec: RocketSpec; drive: React.RefObject<RocketDrive>; ground?: number }): React.JSX.Element {
   const group = useRef<Group>(null);
-  const steps = useQualitySettings((s) => (s.quality === 'high' ? 30 : s.quality === 'medium' ? 20 : 14));
+  const steps = useQualitySettings((s) => (s.quality === 'high' ? 24 : s.quality === 'medium' ? 16 : 11));
   const r = flameRadius(spec, stage);
   const u = useMemo<Uniforms>(() => {
     const n = spec.nozzles[stage];
@@ -130,7 +133,7 @@ export function Plume({ stage, spec, drive, ground }: { stage: 'first' | 'second
     u.uThin!.value = d.thin;
     u.uVac!.value = stage === 'second' ? 1 : 0;
     u.uLen!.value = flameLength(d.thin, stage);
-    u.uSteps!.value = steps;
+    u.uSteps!.value = d.thin > 0.8 ? Math.round(steps * 0.7) : steps; // the veil is smooth
     // The concrete as a plane in the flame's own axes (its scale is the same every way).
     const at = up.setFromMatrixPosition(g.matrixWorld).y;
     const low = ground !== undefined && at - ground < 80;

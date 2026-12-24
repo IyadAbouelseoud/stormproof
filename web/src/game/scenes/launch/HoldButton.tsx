@@ -78,7 +78,7 @@ export function HoldButton({ children, control, onDone, testId }: { children: Re
       >
         <span className="sp-hold__fill" aria-hidden="true" />
         {own && <StationGlyph role={own.role} size={22} />}
-        <span className="sp-key__text">{children}</span>
+        <span className="sp-key__text">{tap ? t('launch.commit_tap') : children}</span>
         {theirs && <span className="sp-key__whose">{own.whose}</span>}
       </button>
       <p id="sp-hold-how" className="sp-small sp-hold__how" role="status">{t(tap ? 'launch.tap_how' : hint ? 'launch.hold_more' : 'launch.hold_how')}</p>

@@ -100,7 +100,7 @@ function useSmoke(on: boolean, spec: RocketSpec): React.RefObject<SmokePass | nu
     void p.warm(gl);
     return () => { pass.current = null; if (look.extra === p) look.extra = null; setTimeout(() => p.dispose(), 100); };
   }, [on, gl, view]);
-  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.5 : quality === 'medium' ? 0.34 : 0.25, quality === 'high' ? 84 : quality === 'medium' ? 56 : 40); }, [quality, on, gl, view]);
+  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.36 : quality === 'medium' ? 0.3 : 0.22, quality === 'high' ? 64 : quality === 'medium' ? 44 : 30); }, [quality, on, gl, view]);
   useEffect(() => {
     const p = pass.current;
     if (!p) return;

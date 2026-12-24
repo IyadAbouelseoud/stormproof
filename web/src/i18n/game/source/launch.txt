@@ -4,6 +4,7 @@ launch.standing_by | Standing by | في الانتظار
 launch.answer | Answer | أجب
 launch.start_poll | Ask the stations | اسأل المحطات
 launch.commit | Hold to launch | اضغط مطوّلًا للإطلاق
+launch.commit_tap | Launch | أطلق
 launch.hold_how | Keep it pressed. After this nothing can be taken back. | أبقِ الضغط. بعد هذا لا رجوع.
 launch.blocked | No-go. We stop here. | توقف. لن نطلق الآن.
 launch.back_plan | Back to the orbit | عُد إلى المدار

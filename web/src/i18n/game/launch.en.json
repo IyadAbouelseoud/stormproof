@@ -5,6 +5,7 @@
   "launch.answer": "Answer",
   "launch.start_poll": "Ask the stations",
   "launch.commit": "Hold to launch",
+  "launch.commit_tap": "Launch",
   "launch.hold_how": "Keep it pressed. After this nothing can be taken back.",
   "launch.blocked": "No-go. We stop here.",
   "launch.back_plan": "Back to the orbit",

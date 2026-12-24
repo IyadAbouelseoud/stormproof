@@ -5,6 +5,7 @@
   "launch.answer": "أجب",
   "launch.start_poll": "اسأل المحطات",
   "launch.commit": "اضغط مطوّلًا للإطلاق",
+  "launch.commit_tap": "أطلق",
   "launch.hold_how": "أبقِ الضغط. بعد هذا لا رجوع.",
   "launch.blocked": "توقف. لن نطلق الآن.",
   "launch.back_plan": "عُد إلى المدار",

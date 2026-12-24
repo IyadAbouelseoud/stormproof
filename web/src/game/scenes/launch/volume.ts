@@ -39,8 +39,8 @@ float blob(vec3 p, vec3 r){ return (1.0 - length(p / r)) * min(r.x, min(r.y, r.z
 float join(float a, float b, float k){ float h = sat(0.5 + 0.5 * (a - b) / k); return mix(b, a, h) + k * h * (1.0 - h); }
 
 // ---- the cloud out of the trench: how deep inside it a point is, metres
-float gG, gH, gLift;
-void setCloud(){ gG = 1.0 - exp(-uAge / 4.2); gH = 1.0 - exp(-uAge / 5.5); gLift = max(0.0, uAge - 9.0); }
+float gG, gH, gLift, gThin;
+void setCloud(){ gThin = exp(-max(0.0, uAge - 14.0) / 26.0); gG = 1.0 - exp(-uAge / 4.2); gH = 1.0 - exp(-uAge / 5.5); gLift = max(0.0, uAge - 9.0); }
 float cloudShape(vec3 p){
   float s = mix(uS, 1.0, 0.25);
   vec3 q = p - WIND * gLift * 0.55 - vec3(0.0, uGroundY, 0.0);
@@ -81,8 +81,7 @@ Hit smokeAt(vec3 p, bool fine){
     vec3 q = (p - vec3(0.0, 0.0, 30.0) - WIND * gLift * 0.55) / (62.0 * G); q.y -= uTime * 0.012; q.z -= gG * 0.3;
     float n = noise(q).r; float d = s + amp * (n - 0.62) * 1.5;
     if (fine) { vec2 m = noise(q * 2.9 + vec3(0.13, uTime * 0.02, 0.4)); d += amp * 0.44 * (m.g - 0.5); }
-    float thin = exp(-max(0.0, uAge - 14.0) / 26.0);
-    o.dens = smoothstep(0.0, 3.4 * G, d) * 0.30 * thin / mix(uS, 1.0, 0.4); o.deep = max(d, 0.0);
+    o.dens = smoothstep(0.0, 3.4 * G, d) * 0.30 * gThin / mix(uS, 1.0, 0.4); o.deep = max(d, 0.0);
   }
   o.gap = -(s + amp);
   float ds = dustShape(p);
@@ -140,8 +139,18 @@ Hit vapourAt(vec3 p, bool fine){
 #define fieldAt smokeAt
 #endif
 
+#ifndef VAPOUR
+// Density for light only: the large shapes, one look at the noise.
+float shade(vec3 p){
+  float G = mix(uS, 1.0, 0.25) * (0.30 + 0.70 * gG), s = cloudShape(p), amp = 13.0 * G, o = 0.0;
+  if (s > -amp) { vec3 q = (p - vec3(0.0, 0.0, 30.0) - WIND * gLift * 0.55) / (62.0 * G); q.y -= uTime * 0.012; q.z -= gG * 0.3;
+    o = smoothstep(0.0, 3.4 * G, s + amp * (noise(q).r - 0.62) * 1.5) * 0.30 * gThin / mix(uS, 1.0, 0.4); }
+  float end = uTop - uTail;
+  if (uUp > 0.0 && p.y > 0.0 && p.y < end) { float age = max(0.0, uUp - whenAt(p.y)) + 0.15, r = trailR(age); o += smoothstep(0.0, r * 0.7, r * 0.9 - length(p.xz - axisAt(p.y, age))) * (1.15 * uS / (r + 1.0) + 0.012); }
+  return o;
+}
 float shadow(vec3 p, vec3 dir, float h){ // light that gets through towards 'dir', with some that finds its way round
-  float t = fieldAt(p + dir * h, false).dens * h * 1.4 + fieldAt(p + dir * h * 3.0, false).dens * h * 2.6;
+  float t = shade(p + dir * h * 1.7) * h * 3.6;
   return 0.72 * exp(-t) + 0.28 * exp(-t * 0.22);
 }
 vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
@@ -151,6 +160,7 @@ vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
   float s = shadow(p, d / l, min(h, l * 0.24));
   return L * s * mix(vec3(1.0, 0.70, 0.30), vec3(1.0), smoothstep(0.15, 0.95, s) * smoothstep(9.0 * soft, 1.5 * soft, l));
 }
+#endif
 void main(){
   float z = texture2D(tDepth, vUv).r;
   vec4 far = uInvProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); vec3 vd = far.xyz / far.w;
@@ -179,7 +189,7 @@ void main(){
     float clear = smoothstep(uTail * 1.15, uTail * 0.5, below) * step(-1.0, below);
     if (uFire.r > 1.0 && s > 0.0) t1 = mix(t1, min(t1, s), clear * smoothstep(1.0, 0.45, side / (2.0 * uS + 0.10 * max(below, 0.0) + 0.01)));
   }
-  float base = 1.1 * mix(uS, 1.0, 0.3);
+  float base = 1.5 * mix(uS, 1.0, 0.3);
 #endif
   vec3 sum = vec3(0.0); float T = 1.0;
   if (t1 > t0) {
@@ -189,7 +199,7 @@ void main(){
       if (float(i) >= uSteps || t > t1 || T < 0.02) break;
       vec3 p = ro + rd * t;
       Hit h = fieldAt(p, true);
-      float dt = max(base, t * 0.0062);
+      float dt = max(base, t * 0.0080);
 #ifndef VAPOUR
       if (h.dust > 0.9) dt *= 2.4; // thin and even: long steps do
 #endif
@@ -205,7 +215,7 @@ void main(){
         light += uEast * (0.35 + 1.6 * glow) * shadow(p, uEastDir, 5.0 * uS + 1.0);
         light += fire(p, uFireAt, uFire, 5.0 * uS + 1.0, 9.0 * uS + 1.0);
         light += vec3(1.0, 0.70, 0.45) * 1.5 * smoothstep(500.0, 1900.0, p.y); // up there the Sun has risen already
-        if (uMouth.r > 0.01) light += fire(p, uMouthAt, uMouth, 9.0, 8.0);
+        if (uMouth.r > 0.01) { vec3 d = uMouthAt - p; light += uMouth / (dot(d, d) + 81.0) * exp(-length(d) * 0.030 / uS); }
         { vec3 q = p - uFireAt; float below = uTop - p.y; float side = length(p.xz - vec2(uFireAt.x, 0.0)); float w = 2.4 * uS + 0.16 * max(below, 0.0);
           float near = smoothstep(w * 1.9, w * 0.5, side) * smoothstep(-2.0, 3.0, below) * smoothstep(uTail * 1.5, uTail * 0.6, below);
           light += normalize(uFire + 1e-5) * step(1.0, uFire.r) * near * 9.0; h.dens *= 1.0 - 0.72 * near; }
