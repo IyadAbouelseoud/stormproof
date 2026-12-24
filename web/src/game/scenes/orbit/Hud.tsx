@@ -1,6 +1,6 @@
 // Mission control over the picture. Cadet: the day, the height, the photo being filled, the Sun. Engineer: the telemetry.
 // Along the bottom, time. When something needs the player, one card with the choice and what hangs on it.
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CONSTANTS, orbitPhysics } from '../../../engineAdapter';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
@@ -26,11 +26,15 @@ function Telemetry(): React.JSX.Element {
   const { t, num, cadet } = tx;
   const day = useClock((s) => Math.floor(s.day));
   const flight = useMission((s) => s.flight)!;
-  const s = useMemo(() => skyAt(flight, day), [flight, day]);
+  // In the last minutes the height is read off between two days: the fire comes with the thick air, not before it.
+  const { mode } = useOps();
+  const at = useClock((c) => (mode === 'ending' ? Math.round(c.day * 50) / 50 : Math.floor(c.day)));
+  const s = useMemo(() => skyAt(flight, at), [flight, at]);
   const o = operations();
+  const gone = mode === 'over' && fell();
   const gap = s.ghostAltitudeKm === null ? null : s.ghostAltitudeKm - s.altitudeKm;
-  const state = s.altitudeKm < 250 ? 'danger' : gap !== null && gap > 8 ? 'lower' : gap !== null && gap < -8 ? 'higher' : 'fine';
-  const tone: Tone = state === 'danger' ? 'bad' : state === 'lower' ? 'warn' : 'plain';
+  const state = gone ? 'gone' : s.altitudeKm < 250 ? 'danger' : gap !== null && gap > 8 ? 'lower' : gap !== null && gap < -8 ? 'higher' : 'fine';
+  const tone: Tone = state === 'danger' || state === 'gone' ? 'bad' : state === 'lower' ? 'warn' : 'plain';
   const order = o && orderNow(o, day);
   const d = flight.truth.timeline[Math.min(day, flight.truth.timeline.length - 1)]!;
   const left = daysToEvent(day);
@@ -38,7 +42,7 @@ function Telemetry(): React.JSX.Element {
     <div className="sp-tele">
       <Panel kind="glass" testId="telemetry">
         <p className="sp-tele__day"><span className="sp-num">{t('ops.day', { day: num(day) })}</span> <small>{tx.date(s.date)}</small></p>
-        <Readout id="height" value={`${num(s.altitudeKm, cadet ? 0 : 1)} ${t('unit.km')}`} plain={t(`height.${state}`, { x: num(s.altitudeKm) })} tone={tone} testId="height" />
+        <Readout id="height" value={gone ? t('height.gone') : `${num(s.altitudeKm, cadet ? 0 : 1)} ${t('unit.km')}`} plain={t(`height.${state}`, { x: num(s.altitudeKm) })} tone={tone} testId="height" />
         {left !== null && <p className="sp-tele__count" data-testid="countdown"><b className="sp-num">{t('flood.countdown', { days: num(left) })}</b> <span>{t('flood.countdown_to', { date: tx.date(dressingOf(flight.design.scenarioId).eventDate!) })}</span></p>}
         {!cadet && (
           <>
@@ -80,7 +84,7 @@ function Side(): React.JSX.Element {
         {mode !== 'over' && mode !== 'ending' && <ViewKeys />}
         {mode === 'flying' && <FlightOptions />}
       </div>
-      {viewFor(mode, beat, stop?.kind, views) === 'outside' && <GapLabel km={gap} />}
+      {mode === 'flying' && viewFor(mode, beat, stop?.kind, views) !== 'down' && <GapLabel km={gap} near={viewFor(mode, beat, stop?.kind, views) === 'near'} />}
     </>
   );
 }
@@ -206,7 +210,7 @@ function FloodCard(): React.JSX.Element | null {
       <Panel label={tx.date(date)} title={eventOnly ? t('flood.day') : t(look?.usable ? 'flood.seen' : 'flood.not_seen')} testId="flood-card">
         {eventOnly && <RainHours />}
         {pic && <figure className="sp-photo"><img src={site(pic.src)} alt={t('flood.photo_alt', { date: tx.date(pic.date) })} /><figcaption>{t(radar ? 'flood.photo_radar' : 'flood.photo_caption', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></figcaption></figure>}
-        <p>{eventOnly ? t(replay?.looks.length ? 'flood.day_body' : 'flood.day_none') : look ? tx.msg(look.why) : pass ? tx.msg(pass.why) : ''}</p>
+        <p>{eventOnly ? t(replay?.looks.length ? 'flood.day_body' : 'flood.day_none') : look && (look.usable ? radar : pic) ? t(look.usable ? 'flood.why_radar' : 'flood.why_cloud') : look ? tx.msg(look.why) : pass ? tx.msg(pass.why) : ''}</p>
         {radar && <p className="sp-read__note">{t('flood.radar_note')}</p>}
       </Panel>
       <div className="sp-actions sp-actions--dock"><Button look="primary" data-autofocus control="flood.look" onClick={carryOn} testId="carry-on">{t('ops.carry_on')}</Button></div>
@@ -255,9 +259,9 @@ function LastWords(): React.JSX.Element {
   const { t, num, lang } = tx;
   const at = useOps((s) => s.fall) / FALL_SECONDS;
   const flight = useMission((s) => s.flight)!;
-  const tl = flight.truth.timeline;
+  const [first] = useState(() => skyAt(flight, lastDay() - 2 * (1 - 0.14 * 2) ** 1.5).altitudeKm);
   const lines: [number, string][] = [
-    [0.14, t('end.call_1', { x: num(tl[Math.max(0, tl.length - 3)]!.altitudeKm) })],
+    [0.14, t('end.call_1', { x: num(first) })],
     [0.36, t('end.call_2')],
     [0.58, t('end.call_3')],
   ];

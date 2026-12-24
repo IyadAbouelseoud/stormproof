@@ -32,6 +32,10 @@ export function viewFor(mode: string, beat: string | null, stopKind: string | un
 /** Behind her shoulder: the place she is turning to comes up over the edge of the Earth ahead. */
 export const COMING: CameraPose = { position: [0.34, 0.5, 1.36], target: [0.2, -0.1, -0.35], fov: 46, keep: 0.62, look: { yaw: 0.8, pitch: 0.4 } };
 /** Looking back north from the storm's edge: the aurora stands on the horizon behind her. */
+/** It arrives: low beside her, the light standing on the horizon. */
+export const ARRIVE: CameraPose = { position: [0.95, 0.1, -1.55], target: [-0.25, 0.12, 0], fov: 50, keep: 0.7, look: { yaw: 0.6, pitch: 0.3 } };
+/** Riding it out or shutting down: close on the hull. */
+export const HIT: CameraPose = { position: [0.34, 0.24, -0.86], target: [-0.03, 0.02, 0], fov: 46, keep: 0.34, look: { yaw: 0.6, pitch: 0.3 } };
 export const STORM: CameraPose = { position: [0.72, 0.44, -1.36], target: [-0.1, 0.04, 0], fov: 46, keep: 0.6, look: { yaw: 1.2, pitch: 0.4 } };
 /** Across her path, with the Sun going down behind her and room for what she leaves. */
 export const LAST: CameraPose = { position: [-1.5, 0.34, -0.92], target: [0, 0.05, 0.36], fov: 46, keep: 0.9, look: { yaw: 0.5, pitch: 0.3 } };

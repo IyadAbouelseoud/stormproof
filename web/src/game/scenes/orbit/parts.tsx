@@ -39,7 +39,7 @@ export function Photo({ order, day, size = 'm', fresh }: { order: Order; day: nu
         return (
           <li key={s.id} data-state={now} data-fresh={fresh === s.id || undefined}>
             {there && pic && <span className="sp-trip__pic" style={{ backgroundImage: `url("${site(pic.src)}")`, backgroundSize: `${order.strips.length * 100}% auto`, backgroundPosition: `${order.strips.length > 1 ? (i / (order.strips.length - 1)) * 100 : 50}% 50%` }} />}
-            <span className="sp-trip__mark"><Icon name={MARK[now]} size={size === 'l' ? 18 : 14} /><span>{t(`strip.${now}`)}</span></span>
+            <span className="sp-trip__mark"><Icon name={MARK[now]} size={size === 'l' ? 18 : 14} /><span>{t(flood && now === 'missed' ? 'strip.cloud' : `strip.${now}`)}</span></span>
           </li>
         );
       })}
@@ -109,6 +109,7 @@ export function ViewKeys(): React.JSX.Element {
   const now = viewFor(mode, beat, stop?.kind, v);
   useKeys(Object.fromEntries(VIEWS.map((x, i) => [String(i + 1), () => choose(x)])), { active: mode === 'flying' });
   return (
+    <div className="sp-viewbox">
     <div className="sp-views" role="group" aria-label={t('view.label')}>
       {VIEWS.map((x) => (
         <button key={x} type="button" aria-pressed={now === x} aria-label={t(`view.${x}`)} title={t(`view.${x}`)} disabled={mode !== 'flying'} onClick={() => { audio.play('ui.tick'); choose(x); }} data-testid={`view-${x}`}>
@@ -116,14 +117,17 @@ export function ViewKeys(): React.JSX.Element {
         </button>
       ))}
     </div>
+    <small aria-hidden="true">{t(`view.${now}`)}</small>
+    </div>
   );
 }
 /** Hangs on the line between the two paths; World moves it. */
-export function GapLabel({ km }: { km: number }): React.JSX.Element {
+export function GapLabel({ km, near }: { km: number; near: boolean }): React.JSX.Element {
   const { t, num, cadet } = useText();
   return (
     <p className="sp-gap" ref={(el) => { gapLabel.el = el; }} aria-hidden="true">
-      <b>{num(Math.abs(km), cadet ? 0 : 1)} {t('unit.km')}</b> {t(km > 0 ? 'gap.label_below' : 'gap.label_above')}
+      <b>{num(Math.abs(km), cadet ? 0 : 1)} {t('unit.km')}</b> {t(`gap.${near ? 'twin' : 'label'}_${km > 0 ? 'below' : 'above'}`)}
+      {near && <em>{t('gap.twin')}</em>}
       {!cadet && <small>{t('gap.not_scale')}</small>}
     </p>
   );
@@ -158,7 +162,7 @@ export function Finder(): React.JSX.Element | null {
       )}
       <div className="sp-finder__top">
         <p><b>{what}</b> <span>{t(beat === 'coming' ? 'finder.coming' : beat === 'framing' ? (radar ? 'finder.radar' : 'finder.frame') : framed === 'itself' ? 'finder.itself' : framed === 'centre' ? 'finder.centre' : 'finder.taken')}</span></p>
-        {beat !== 'coming' && pic && <p className="sp-finder__credit">{t(radar ? 'finder.picture_radar' : 'finder.picture', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></p>}
+        {beat !== 'coming' && pic && <p className="sp-finder__credit">{t(radar ? 'finder.picture_radar' : found ? 'finder.picture' : 'finder.picture_flood', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></p>}
       </div>
       <div className="sp-finder__press" ref={button}>
         {team && <WhoseCall control="strip.take" />}

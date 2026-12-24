@@ -275,7 +275,7 @@ export function stepOps(dt: number): number {
   const long = fell() ? FALL_SECONDS : REST_SECONDS;
   const fall = Math.min(long + HUSH_SECONDS, s.fall + dt * (reducedMotion() ? 2 : 1));
   const k = Math.min(1, fall / long);
-  if (fell()) flightClock.seek(lastDay() - 2 * (1 - Math.min(1, k * 1.15)));
+  if (fell()) flightClock.seek(lastDay() - 2 * (1 - Math.min(1, k * 2)) ** 1.5);
   // The link is cut in the middle of a word; from there on there is nothing to hear.
   if (fell() && s.fall < 0.8 * long && fall >= 0.8 * long) hushPlace(audio);
   useOps.setState({ fall });

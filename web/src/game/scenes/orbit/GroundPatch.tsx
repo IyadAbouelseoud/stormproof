@@ -40,14 +40,18 @@ export function GroundPatch({ picture, box, rain = false, show, gain = 0.62 }: {
   const geo = useMemo(() => sheet([s, w, no, ea]), [s, w, no, ea]);
   useDispose(geo);
   const mat = useMemo(() => new ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false,
+    transparent: true, depthWrite: false,
     uniforms: { uMap: { value: blank }, uSeen: { value: 0 }, uRain: { value: 0 }, uGain: { value: 0.6 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
     fragmentShader: `uniform sampler2D uMap; uniform float uSeen, uRain, uGain; varying vec2 vUv;
       void main(){ vec4 t = texture2D( uMap, vUv ); vec2 d = min( vUv, 1.0 - vUv );
         float edge = smoothstep( 0.0, 0.09, d.x ) * smoothstep( 0.0, 0.09, d.y );
         float wet = smoothstep( 0.02, 0.12, max( t.r, max( t.g, t.b ) ) );
-        gl_FragColor = vec4( t.rgb * uGain, uSeen * mix( edge, wet * 0.72, uRain ) ); }`,
+        vec3 c = mix( clamp( ( t.rgb - 0.36 ) * 1.18 + 0.36, 0.0, 1.0 ), t.rgb, uRain );
+        // the edge of what was asked for: outside it there is no estimate, which is not the same as no rain
+        float line = uRain * 0.55 * ( 1.0 - smoothstep( 0.0, 0.004, min( d.x, d.y ) ) );
+        c = mix( c, vec3( 1.0 ), line ); wet = max( wet, line );
+        gl_FragColor = vec4( c * uGain, uSeen * mix( edge, wet * 0.72, uRain ) ); }`,
   }), []);
   useDispose(mat);
   mat.uniforms.uMap!.value = picture ?? blank;

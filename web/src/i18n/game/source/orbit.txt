@@ -96,7 +96,7 @@ gap.not_scale | Gap not to scale | المسافة ليست بمقياسها
 sun.now | The Sun | الشمس
 sun.predicted | Forecast Sun | شمس متوقعة
 sun.today | Seen today | رُصدت اليوم
-sun.age | {days:day} old | قبل {days:day}
+sun.age | Picture: {days:day} old | الصورة قبل {days:day}
 sun.title | The Sun, as NASA saw it | الشمس كما رصدتها NASA
 sun.alt | NASA picture of the Sun, {date} | صورة من NASA للشمس، {date}
 sun.how | Seen in ultraviolet light. The bright patches are strong magnetic fields. Storms start there. | صورة بالأشعة فوق البنفسجية. البقع الساطعة مجالات مغناطيسية قوية، ومنها تبدأ العواصف.
@@ -145,8 +145,8 @@ storm.sinks | −{x} km | −{x} كم
 storm.passing | Geomagnetic storm, Kp {kp}. | عاصفة جيومغناطيسية، Kp {kp}.
 cadet.storm.passing | A storm in Earth's magnetic field. | عاصفة في المجال المغناطيسي للأرض.
 flood.countdown | {days:day} | {days:day}
-flood.countdown_to | to {date} | حتى {date}
-flood.rain_caption | NASA's rain estimate, {date}. No colour means no rain. | تقدير NASA للأمطار، {date}. حيث لا لون لا مطر.
+flood.countdown_to | to the flood, {date} | حتى الفيضان، {date}
+flood.rain_caption | NASA's rain estimate, {date}. Green is light, dark red is heavy. No colour inside the outline: no rain. | تقدير NASA للأمطار، {date}. الأخضر خفيف والأحمر الداكن غزير. وما لا لون له داخل الإطار لا مطر فيه.
 flood.photo_caption | What NASA's Terra satellite saw on {date}. | ما رصده القمر Terra التابع لـNASA في {date}.
 flood.photo_radar | What a camera saw that day: NASA's Terra, {date}. | ما رأته الكاميرا في ذلك اليوم: القمر Terra التابع لـNASA، {date}.
 flood.radar_note | The radar picture would go here. We have no real one of that day, so we show none. | هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم، لذلك لا نعرض أي صورة.
@@ -176,3 +176,11 @@ ev.order | New photo order: {n} of {of}. Three strips again. | طلب تصوير
 ev.sun | New picture of the Sun is in. F10.7 is {x}. | وصلت صورة جديدة للشمس. F10.7 يساوي {x}.
 cadet.ev.sun | A new picture of the Sun is in. Have a look. | وصلت صورة جديدة للشمس. ألقِ نظرة.
 ev.quiet | All quiet. Altitude {x} km. | كل شيء هادئ. الارتفاع {x} كم.
+height.gone | Burned up | احترق
+strip.cloud | Only cloud | سحب فقط
+flood.why_cloud | The storm that brought the rain hid the city. An optical camera sees only cloud. | العاصفة التي حملت المطر حجبت المدينة. الكاميرا البصرية لا ترى إلا السحب.
+flood.why_radar | Radar goes through cloud and does not need daylight. The pass counts. | الرادار يخترق السحب ولا يحتاج إلى ضوء النهار. هذا المرور محسوب.
+finder.picture_flood | What NASA's Terra saw that day: {date}. | ما رصده القمر Terra التابع لـNASA في ذلك اليوم: {date}.
+gap.twin | The 2019 forecast | توقعات 2019
+gap.twin_below | above us | فوقنا
+gap.twin_above | below us | تحتنا

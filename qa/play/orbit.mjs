@@ -1,9 +1,10 @@
 // Plays parts of a flight and hangs what it saw on one sheet.
-// node qa/play/orbit.mjs <design> "<step>" ... [--day=180] [--size=390x844] [--mode=engineer] [--lang=ar] [--crew=1] [--motion=reduced] [--quality=high] [--port=3024] [--out=orbit] [--cols=3]
+// node qa/play/orbit.mjs <design> "<step>" ... [--day=180] [--size=390x844] [--mode=engineer] [--lang=ar] [--crew=1] [--motion=reduced] [--quality=high] [--port=3024] [--out=orbit] [--cols=3] [--keep=1]
+// keep: every frame also as shots/orbit/<out>-<n>.jpg
 // design: an id from content/demo (angola-fail, angola-fix, optical-fails, lean-radar-recovery ...) or a challenge id. steps: a test id to press, wait:ms, shot,
 // at:<beat|mode> (waits for it), key:Name, js:code, day:<n> (waits until the clock has reached it), burst:<count>x<ms>
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
 const all = process.argv.slice(2);
 const flag = (n, d) => all.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
@@ -42,6 +43,7 @@ for (const s of steps) {
   if (!ok) { bad.add(`stuck at ${s}: ${await now()}`); await shoot(`STUCK ${s}`); break; }
 }
 console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s, ${await now()}`);
+if (flag('keep')) { mkdirSync(new URL('shots/orbit/', import.meta.url), { recursive: true }); shots.forEach(([, b], i) => writeFileSync(new URL(`shots/orbit/${flag('out', 'orbit')}-${i + 1}.jpg`, import.meta.url), Buffer.from(b, 'base64'))); }
 const cols = Number(flag('cols', touch ? 6 : 3));
 const sheet = await browser.newPage({ viewport: { width: 1800, height: 600 } });
 await sheet.setContent(`<body style="margin:0;background:#333;color:#fff;font:13px sans-serif;display:grid;gap:4px;grid-template-columns:repeat(${cols},1fr)">${shots.map(([n, b]) => `<div>${n}<img style="width:100%;display:block" src="data:image/jpeg;base64,${b}"></div>`).join('')}`);
