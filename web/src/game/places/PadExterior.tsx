@@ -114,7 +114,7 @@ function Weather({ lamps }: { lamps: readonly Lamp[] }): null {
     a.z = to(a.z, green, 0.7);
     // summer air is thick, winter air is clear with mist in the hollows
     a.x = to(a.x, MathUtils.lerp(1 / 7600, 1 / 3800, green), 0.9);
-    a.y = to(a.y, MathUtils.lerp(0.0062, 0.0036, green), 0.9);
+    a.y = to(a.y, MathUtils.lerp(0.0040, 0.0024, green), 0.9);
     a.w = to(a.w, p.floods, 0.25);
     first.current = false;
   });

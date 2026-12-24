@@ -69,10 +69,10 @@ for x in (-1.1, 1.1):
 g.box((bx, by + 2.72, bz), (2.9, 0.14, 2.7), 0.03, "pad_navy")
 g.box((bx, by + 2.3, bz), (0.6, 0.04, 0.25), mat="flood_lens")
 g.box((bx + 0.3, by + 1.24, bz), (1.0, 0.05, 1.7), mat="steel_dark")
-lamps.append(dict(at=(bx, by + 2.2, bz), dir=(0, -1, 0), cd=34, cone=88, core=60, kind="work", size=0.1))
+lamps.append(dict(at=(bx, by + 2.2, bz), dir=(0, -1, 0), cd=12, cone=88, core=60, kind="work", size=0.1))
 g.box((bx - 1.0, by + 2.6, bz + 1.42), (0.3, 0.1, 0.2), mat="steel_dark")
 g.box((bx - 1.0, by + 2.54, bz + 1.45), (0.2, 0.03, 0.14), mat="flood_lens")
-lamps.append(dict(at=(bx - 1.0, by + 2.48, bz + 1.5), dir=tuple(unit((-0.1, -1, 0.5))), cd=60, cone=84, core=40, kind="work", size=0.1))
+lamps.append(dict(at=(bx - 1.0, by + 2.48, bz + 1.5), dir=tuple(unit((-0.1, -1, 0.5))), cd=13, cone=84, core=40, kind="work", size=0.1))
 
 # power line on concrete poles, north of the road
 last = None
@@ -103,8 +103,8 @@ for x in np.arange(40, 436, 24.0):
     for z in (-8.4, 8.4):
         y = h(x, z)
         t = rng.uniform(-0.05, 0.05, 2)
-        g.bar((x, y - 0.1, z), (x + t[0], y + 1.02, z + t[1]), 0.1, 0.035, "pad_white", up=(1, 0, 0), caps=True)
-        g.bar((x + t[0] * 0.8, y + 0.80, z + t[1] * 0.8), (x + t[0] * 0.93, y + 0.93, z + t[1] * 0.93), 0.106, 0.04, "steel_dark", up=(1, 0, 0))
+        g.bar((x, y - 0.1, z), (x + t[0], y + 1.02, z + t[1]), 0.1, 0.035, "pad_yellow", up=(1, 0, 0), caps=True)
+        g.bar((x + t[0] * 0.8, y + 0.80, z + t[1] * 0.8), (x + t[0] * 0.93, y + 0.93, z + t[1] * 0.93), 0.106, 0.04, "pad_white", up=(1, 0, 0))
 for x in np.arange(30, 436, 3.05):
     if GATE - 3 < x < GATE + 3:
         continue

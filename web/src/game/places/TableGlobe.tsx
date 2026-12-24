@@ -3,7 +3,7 @@
 // Heights are drawn larger than life so that a few hundred kilometres can be seen and held.
 import React, { useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { AdditiveBlending, Color, DoubleSide, Euler, MathUtils, Matrix4, Plane, Quaternion, RingGeometry, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, type Camera, type Group } from 'three';
+import { AdditiveBlending, Color, CustomBlending, DoubleSide, Euler, MathUtils, Matrix4, OneFactor, OneMinusSrcAlphaFactor, Plane, Quaternion, RingGeometry, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, type Camera, type Group } from 'three';
 import { camera } from '../core/camera';
 import type { ISODate } from '../core/contracts';
 import { reducedMotion } from '../core/settings';
@@ -196,7 +196,7 @@ export function Reach({ from, to, type, own, strong }: { from: number; to: numbe
 const KNOTS = [150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750];
 const TOP = KNOTS.at(-1)!;
 const airMaterial = (): ShaderMaterial => new ShaderMaterial({
-  transparent: true, depthWrite: false, blending: AdditiveBlending,
+  transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, // it veils the bright room behind it instead of adding to it
   uniforms: { uRho: { value: KNOTS.map(() => 0) }, uEye: { value: new Vector3() }, uR: { value: R }, uHold: { value: 0 }, uKm: { value: 500 } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   // A short walk along each line of sight, adding up how thick the air is there.
@@ -221,7 +221,8 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
       }
       // Over the Earth itself only a breath of it: the glow stands round the rim, where the line of sight is longest.
       float disc = smoothstep(-0.004, 0.02, g);
-      gl_FragColor = vec4((1.0 - exp(-sum * step1 * 1.4)) * mix(0.5, 0.12, disc), 1.0);
+      vec3 air = (1.0 - exp(-sum * step1 * 1.4)) * mix(0.42, 0.11, disc);
+      gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.9, 0.9, disc), 0.0, 0.86));
       #include <colorspace_fragment>
     }`,
 });

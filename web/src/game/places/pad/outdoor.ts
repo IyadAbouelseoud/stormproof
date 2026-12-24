@@ -121,7 +121,7 @@ const MAP: Record<Kind, string> = {
     oWet = pool * ( 1.0 - blown );
     diffuseColor.rgb *= mix( 1.0, 0.62, max( film * 0.7, pool ) * ( 1.0 - blown ) );
     oRough = mix( mix( 1.0, 0.62, film ), 0.07, oWet ) + blown * 0.3;
-    oFlat = oWet;
+    oFlat = smoothstep( 0.05, 0.45, oWet );
   #endif
 }
 `,
@@ -154,6 +154,12 @@ const MAP: Record<Kind, string> = {
   vec2 au = oW.xz * mat2( 0.96, 0.28, -0.28, 0.96 ) * 0.2, ax = dFdx( au ), ay = dFdy( au );
   vec3 t = oMix( uAsC, au, ax, ay, a.r * 9.0 );
   vec3 asphalt = vec3( 0.074, 0.075, 0.078 ) * 2.0 * t * mix( 0.72, 1.30, a.g ) * mix( 0.85, 1.15, b.r );
+  // paint, worn through by tyres and sand: a line along each edge, dashes down the middle
+  float worn = smoothstep( 0.34, 0.60, c.g * 0.6 + b.g * 0.4 );
+  float px = max( fwidth( road ), 0.004 );
+  float paint = oLine( road + 0.75, 0.14, px ) * step( abs( oW.z ), 9.0 );
+  paint = max( paint, oLine( oW.z, 0.14, px ) * step( 0.55, fract( oW.x / 9.0 ) ) * step( oW.x, 430.0 ) );
+  asphalt = mix( asphalt, vec3( 0.50, 0.49, 0.45 ), paint * worn * 0.8 );
   float crumbs = smoothstep( 3.4, 0.2, rag ) * smoothstep( 0.38, 0.62, c.g + 0.1 );
   sand = mix( sand, 1.7 * asphalt + 0.045, crumbs * 0.75 );
   float drift = smoothstep( -3.4, 0.1, rag + ( b.r - 0.5 ) * 7.0 ) * smoothstep( 0.42, 0.66, b.g + 0.10 );
@@ -168,7 +174,7 @@ const MAP: Record<Kind, string> = {
   grass: /* glsl */ `
 {
   float green = clamp( uAir.z * 1.05 - vColor.g * 0.55 + ( oTint.x - 0.5 ) * 0.5, 0.0, 1.0 );
-  vec3 c = mix( vec3( 0.36, 0.285, 0.145 ), vec3( 0.105, 0.135, 0.050 ), green );
+  vec3 c = mix( vec3( 0.46, 0.375, 0.205 ), vec3( 0.150, 0.190, 0.075 ), green );
   diffuseColor.rgb = c * ( 0.7 + 0.6 * oTint.y );
 }
 `,
@@ -253,7 +259,7 @@ const HAZE = /* glsl */ `
   float dy = y1 - y0;
   float mean = abs( dy ) > 0.05 ? H * ( m1 - m0 ) / ( - dy ) : m0;
   vec2 drift = vec2( uTime * 0.0011, uTime * 0.0006 );
-  float patches = texture2D( uBreak, oW.xz * 0.0041 + drift ).r * texture2D( uBreak, ( oW.xz - d.xz * dist * 0.3 ) * 0.0093 - drift ).r * 3.4;
+  float patches = texture2D( uBreak, oW.xz * 0.0023 + drift ).r * texture2D( uBreak, ( oW.xz - d.xz * dist * 0.3 ) * 0.0051 - drift ).r * 3.4;
   float mist = 1.0 - exp( - dist * uAir.y * max( mean, 0.0 ) * patches * patches );
   vec3 airC = padAir( d, uK );
   vec3 pad = oW - vec3( 500.0, 6.0, 0.0 );
@@ -262,6 +268,9 @@ const HAZE = /* glsl */ `
   glow += vec3( 1.0, 0.55, 0.26 ) * uFire.w * 0.05 / ( 900.0 + dot( fv, fv ) );
   outgoingLight = mix( outgoingLight, airC * 0.62 + vec3( 0.022, 0.03, 0.04 ) * mix( 0.12, 1.1, uK ) + glow, saturate( mist * 0.8 ) );
   outgoingLight = mix( outgoingLight, airC, air );
+  // a lamp smaller than a pixel must not leave a hole in the picture
+  if ( ! ( dot( outgoingLight, outgoingLight ) < 1e6 ) ) outgoingLight = airC;
+  outgoingLight = min( outgoingLight, vec3( 14.0 ) );
 }
 #endif
 #include <opaque_fragment>
@@ -286,6 +295,10 @@ irradiance += oE;
 {
   float oSpec = saturate( pow( saturate( dot( geometryNormal, geometryViewDir ) ) + oAO, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + oAO );
   radiance *= oSpec;
+  #ifdef O_LAND
+    // tar and sand are too broken to mirror the low sky as a sheet of water would
+    radiance = mix( radiance, vec3( dot( radiance, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.6 ) * mix( 0.45, 1.0, vColor.b );
+  #endif
   #ifdef USE_CLEARCOAT
     clearcoatRadiance *= oSpec;
   #endif
@@ -337,7 +350,7 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   m.userData = { space: Boolean(x.space) };
   m.vertexColors = true;
   m.lightMap = null;
-  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: (built.floodMax * FLOOD_GAIN).toFixed(2), O_SKY: x.space ? '1.0' : '1.55', O_WORK: built.workMax.toFixed(1) };
+  const defines: Record<string, string | number> = { ...m.defines, O_FLOOD: (built.floodMax * FLOOD_GAIN).toFixed(2), O_SKY: x.space ? '1.0' : '2.2', O_WORK: built.workMax.toFixed(1) };
   for (const k of Object.keys(defines)) if (k.startsWith('LK_')) delete defines[k];
   if (kind === 'land') defines.O_LAND = 1;
   if (kind === 'grass') { defines.O_GRASS = 1; m.side = DoubleSide; }

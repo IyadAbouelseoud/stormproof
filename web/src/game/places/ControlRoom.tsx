@@ -120,30 +120,38 @@ const OUTSIDE = new ShaderMaterial({
       vec3 d = normalize( vW - cameraPosition );
       float el = d.y / max( d.x, 0.05 ), az = d.z / max( d.x, 0.05 );
       float up = max( el, 0.0 );
-      float glow = exp( - az * az * 1.1 );
-      vec3 c = mix( vec3( 0.150, 0.170, 0.225 ), vec3( 0.026, 0.052, 0.125 ), 1.0 - exp( - up * 4.2 ) );
-      c += vec3( 0.200, 0.095, 0.042 ) * glow * exp( - up * 15.0 );
-      float cloud = n2( vec2( az * 5.0 + 3.0, el * 46.0 ) ) * 0.6 + n2( vec2( az * 13.0, el * 95.0 ) ) * 0.4;
-      c *= 1.0 - 0.34 * smoothstep( 0.46, 0.78, cloud ) * smoothstep( 0.02, 0.07, el ) * smoothstep( 0.42, 0.12, el );
-      // the ground: dunes near, a strip of sea under the sky
-      float dune = - 0.026 - 0.010 * n1( az * 3.0 + 7.0 ) - 0.004 * n1( az * 17.0 );
-      vec3 sea = mix( vec3( 0.070, 0.082, 0.112 ), vec3( 0.150, 0.130, 0.120 ), glow * 0.55 );
-      vec3 land = vec3( 0.016, 0.018, 0.024 ) * ( 0.8 + 0.6 * n2( vec2( az * 30.0, el * 160.0 ) ) );
+      float glow = exp( - ( az - 0.25 ) * ( az - 0.25 ) * 1.6 );
+      vec3 low = vec3( 0.150, 0.182, 0.232 );
+      vec3 c = mix( low, vec3( 0.036, 0.066, 0.135 ), 1.0 - exp( - up * 3.4 ) );
+      c += vec3( 0.105, 0.052, 0.022 ) * glow * exp( - up * 11.0 );
+      float cloud = n2( vec2( az * 4.0 + 3.0, el * 38.0 ) ) * 0.6 + n2( vec2( az * 11.0, el * 85.0 ) ) * 0.4;
+      c *= 1.0 - 0.20 * smoothstep( 0.42, 0.85, cloud ) * smoothstep( 0.03, 0.10, el ) * smoothstep( 0.45, 0.12, el );
+      // the ground: mist far off, dark sand near, a strip of sea under the sky
       float px = fwidth( el );
-      c = mix( c, sea, smoothstep( px, - px, el ) );
+      float dune = - 0.008 - 0.007 * n1( az * 5.0 + 7.0 ) - 0.003 * n1( az * 23.0 );
+      float down = max( - el, 0.0 );
+      vec3 land = mix( vec3( 0.017, 0.021, 0.029 ), low * 0.62, exp( - down * 17.0 ) );
+      land *= 0.90 + 0.20 * n2( vec2( az * 9.0, log( down + 0.004 ) * 7.0 ) );
+      c = mix( c, low * 0.86, smoothstep( px, - px, el ) );
       c = mix( c, land, smoothstep( px, - px, el - dune ) );
-      // the pad, half a kilometre off: tower, rocket in its floodlights, a red light on top
+      // the pad, half a kilometre off: tower, rocket in its floodlights, lightning masts, red lights
       vec2 p = vec2( az - 0.022, el - dune ) * 500.0;
-      float w = fwidth( p.x ) * 0.7;
-      float tower = smoothstep( w, - w, abs( p.x + 6.0 ) - 2.2 ) * step( 0.0, p.y ) * smoothstep( w, - w, p.y - 64.0 );
-      float rocket = smoothstep( w, - w, abs( p.x ) - 1.9 ) * step( 0.0, p.y ) * smoothstep( w, - w, p.y - 58.0 );
-      c = mix( c, vec3( 0.030, 0.034, 0.042 ) + vec3( 0.10, 0.09, 0.07 ) * ( 1.0 - p.y / 70.0 ), tower );
-      c = mix( c, vec3( 0.62, 0.60, 0.55 ) * ( 0.45 + 0.75 * exp( - p.y * 0.03 ) ), rocket );
-      float haze = exp( - length( ( p - vec2( 0.0, 16.0 ) ) * vec2( 1.0, 0.55 ) ) * 0.042 );
-      c += vec3( 0.23, 0.22, 0.19 ) * haze * haze;
-      for ( int i = 0; i < 4; i ++ ) { vec2 q = p - vec2( - 34.0 + 23.0 * float( i ), 7.0 ); float r = length( q ); c += vec3( 1.0, 0.95, 0.82 ) * ( 0.9 * exp( - r * r * 0.35 ) + 0.10 * exp( - r * 0.30 ) ); }
-      float b = length( p - vec2( - 6.0, 66.0 ) );
-      c += vec3( 1.0, 0.07, 0.04 ) * ( 0.8 * exp( - b * b * 0.5 ) + 0.05 * exp( - b * 0.35 ) ) * smoothstep( 0.2, 0.9, 0.5 + 0.5 * sin( uT * 2.1 ) );
+      float w = fwidth( p.x ) * 0.6;
+      vec3 steel = low * 0.42;
+      for ( int i = 0; i < 4; i ++ ) {
+        float x = i == 0 ? - 46.0 : i == 1 ? - 30.0 : i == 2 ? 24.0 : 45.0, tall = 74.0 + 9.0 * h1( x );
+        float half1 = mix( 1.7, 0.35, clamp( p.y / tall, 0.0, 1.0 ) );
+        c = mix( c, steel, 0.62 * smoothstep( w, - w, abs( p.x - x ) - half1 ) * smoothstep( - w, w, p.y ) * smoothstep( w, - w, p.y - tall ) );
+        float b = length( p - vec2( x, tall ) );
+        c += vec3( 1.0, 0.08, 0.05 ) * ( 0.55 * exp( - b * b * 0.45 ) + 0.03 * exp( - b * 0.4 ) ) * smoothstep( 0.2, 0.9, 0.5 + 0.5 * sin( uT * 2.1 + x ) );
+      }
+      float rungs = 0.62 + 0.28 * smoothstep( 0.35, 0.5, abs( fract( p.y / 7.0 ) - 0.5 ) );
+      c = mix( c, steel, rungs * smoothstep( w, - w, abs( p.x + 9.5 ) - 3.4 ) * step( 0.0, p.y ) * smoothstep( w, - w, p.y - 66.0 ) );
+      float nose = 1.9 * sqrt( clamp( ( 60.0 - p.y ) / 9.0, 0.0, 1.0 ) );
+      c = mix( c, vec3( 0.36, 0.37, 0.38 ) * ( 0.62 + 0.5 * exp( - p.y * 0.05 ) ), smoothstep( w, - w, abs( p.x ) - nose ) * step( 0.0, p.y ) );
+      float haze = exp( - length( ( p - vec2( - 3.0, 10.0 ) ) * vec2( 0.8, 0.8 ) ) * 0.05 );
+      c += vec3( 0.075, 0.072, 0.062 ) * haze;
+      for ( int i = 0; i < 4; i ++ ) { float x = i == 0 ? - 36.0 : i == 1 ? - 16.0 : i == 2 ? 14.0 : 33.0; float r = length( p - vec2( x, 5.5 ) ); c += vec3( 1.0, 0.95, 0.82 ) * ( 0.8 * exp( - r * r * 0.5 ) + 0.05 * exp( - r * 0.35 ) ); }
       gl_FragColor = vec4( c * uK, 1.0 );
     }`,
 });
@@ -222,7 +230,7 @@ export function ControlRoom(): React.JSX.Element {
       <Outside />
       <LampBlock />
       {/* For what is not in the bake: the flight cards under the picture lights, and what the scenes put on the table. */}
-      {!launch && [5.25, 7.55].map((x) => <RoomLamp key={x} position={[x, 5.15, -14.1]} color="#FFC58F" intensity={0.55} distance={3} />)}
+      {!launch && [5.25, 7.55].map((x) => <RoomLamp key={x} position={[x, 5.15, -14.1]} color="#FFC58F" intensity={1.5} distance={3.2} />)}
       {!launch && <RoomLamp position={[8.3, 4.75, -12.3]} color="#FFC890" intensity={0.5} distance={3.2} />}
     </group>
   );

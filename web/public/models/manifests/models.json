@@ -1735,8 +1735,8 @@
           7.18
         ]
       },
-      "bytes": 2396572,
-      "bytesUncompressed": 7020984,
+      "bytes": 2391328,
+      "bytesUncompressed": 7007288,
       "clips": [],
       "compress": "meshopt",
       "file": "control/room.glb",
@@ -1779,8 +1779,8 @@
         "window_pad"
       ],
       "script": "control-room/room.py",
-      "sha256": "14aef6bda7a17a0c428a6ce625be0053d3fa40fb7e5ae727e44c4ab338ba3cb3",
-      "triangles": 135042
+      "sha256": "bb54c452d387fd7cdef0b41c3f8f4589be63c57ccc8d8341438c6ef2a7bbfcce",
+      "triangles": 134898
     },
     {
       "blenderVersion": "5.3.0",
@@ -2266,7 +2266,7 @@
           9307.7852
         ]
       },
-      "bytes": 860788,
+      "bytes": 860596,
       "bytesUncompressed": 3433344,
       "clips": [],
       "compress": "meshopt",
@@ -2318,7 +2318,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "b6ffaca7cb7c1800d57b8bdda98e64c30fcb6d3e544638e61883e2fc4c008f14",
+      "sha256": "7cce4227af6fe204a82adff05c9f6cb7588f7b0f4f67b5ad589775b0a745daf9",
       "triangles": 153407
     },
     {
@@ -2340,7 +2340,7 @@
           11877.6172
         ]
       },
-      "bytes": 294180,
+      "bytes": 294120,
       "bytesUncompressed": 1120152,
       "clips": [],
       "compress": "meshopt",
@@ -2370,7 +2370,7 @@
       ],
       "provenance": "blender-script",
       "script": "launch/ground.py",
-      "sha256": "8a424df7099ee8fd267d2d5677506da68bbd9c7970c6cf5b10825d5e9bf7691a",
+      "sha256": "531483622b15410eacc0b4f030d0cb2ddf42db81c5121369222b1d1b8421148f",
       "triangles": 41204
     },
     {
@@ -2461,8 +2461,8 @@
           345.8258
         ]
       },
-      "bytes": 243260,
-      "bytesUncompressed": 808992,
+      "bytes": 242356,
+      "bytesUncompressed": 808708,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/roadside.glb",
@@ -2470,7 +2470,7 @@
       "nodes": [],
       "provenance": "blender-script",
       "script": "launch/roadside.py",
-      "sha256": "18f8c64c4816e294b0fa46e0009a3b80876cf3b22e16f662182ea0bb7107b5c9",
+      "sha256": "115ffab95f4e2fc47ab8a076c48b3e2c360a6cd6f369cdd7b6e3a0a337439f44",
       "triangles": 14012
     },
     {

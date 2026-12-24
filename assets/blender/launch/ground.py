@@ -101,8 +101,8 @@ def fields(x, z):
     g = np.maximum(g, 0.75 * fore * blow)
     g = np.maximum(g, 0.30 * smooth(road, 0.5, 2.5) * (1 - smooth(road, 5, 10)) * smooth(b, 0.45, 0.7))
     # the crawlway runs between banks of turf: thick from a few metres off the edge, broken by bare sand
-    lane = smooth(road, 3.5, 9) * (1 - smooth(road, 34, 60)) * smooth(x, 40, 120) * (1 - smooth(x, 425, 450))
-    g = np.maximum(g, 0.92 * lane * smooth(fbm(x, z, 15, 91, 3), 0.36, 0.56))
+    lane = smooth(road, 3.5, 9) * (1 - smooth(road, 34, 60)) * smooth(x, 24, 60) * (1 - smooth(x, 425, 450))
+    g = np.maximum(g, lane * smooth(fbm(x, z, 13, 91, 3), 0.33, 0.50))
     g = np.maximum(g, 0.26 * smooth(pad, 0.4, 2.5) * (1 - smooth(pad, 10, 25)) * smooth(b, 0.5, 0.72))
     g = np.maximum(g, 0.85 * near * smooth(road, 3.0, 9) * blow)
     g = g * smooth(track, 1.4, 3.6) * (1 - smooth(d, -46, -30)) * smooth(road, 0.0, 1.5) * smooth(home, 1.5, 5) * smooth(pad, 0, 1)
@@ -265,7 +265,7 @@ def scatter():
     """Plants by dart throwing against the grass map: crowded near the roads and the pad where we stand, thinner far out."""
     r = np.random.default_rng(12)
     out = []
-    for (x0, x1, z0, z1), n in (((120, 440, -48, 48), 110000), ((330, 460, 30, 170), 62000), ((430, 700, -150, 150), 70000), ((20, 430, -130, 130), 60000), ((430, 710, -230, 230), 26000)):
+    for (x0, x1, z0, z1), n in (((30, 440, -56, 56), 210000), ((330, 460, 30, 170), 62000), ((430, 700, -150, 150), 70000), ((20, 430, -130, 130), 60000), ((430, 710, -230, 230), 26000)):
         x, z = r.uniform(x0, x1, n), r.uniform(z0, z1, n)
         F = fields(x, z)
         clump = smooth(fbm(x, z, 2.6, 140, 2), 0.42, 0.66)
@@ -278,7 +278,7 @@ def scatter():
         kind[(r.random(len(x)) < 0.16 * smooth(oat, 0.5, 0.68)) & (g > 0.3)] = 1
         bush = fbm(x, z, 38, 170, 2)
         kind[(r.random(len(x)) < 0.10 * smooth(bush, 0.56, 0.7)) & (g > 0.4)] = 2
-        size = np.clip(0.55 + 0.6 * g + r.normal(0, 0.16, len(x)), 0.35, 1.5)
+        size = np.clip(0.62 + 0.75 * g + r.normal(0, 0.16, len(x)), 0.35, 1.5)
         size[kind == 2] *= r.uniform(0.9, 1.7, int((kind == 2).sum()))
         out.append(np.stack([x, z, y, kind, size], 1))
     a = np.concatenate(out)
