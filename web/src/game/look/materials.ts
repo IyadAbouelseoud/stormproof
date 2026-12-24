@@ -108,7 +108,7 @@ uniform vec4 uProbe;
 #endif
 #ifdef LK_HEAT
   uniform float uHeat;
-  varying float vLead;
+  varying vec3 vHotP, vHotW, vHotN;
 #endif
 float lkAO = 1.0;
 #ifdef LK_CELL
@@ -303,10 +303,22 @@ const EMISSIVE = /* glsl */ `
   totalEmissiveRadiance *= LK_GROUP == 0 ? uGlow.x : ( LK_GROUP == 1 ? uGlow.y : uGlow.z );
 #endif
 #ifdef LK_HEAT
-  // From dull red to straw at the leading face. Illustration, not a temperature.
-  float lkH = saturate( uHeat * 1.35 - ( 1.0 - vLead ) * 0.75 );
-  totalEmissiveRadiance += ( vec3( 1.0, 0.09, 0.012 ) * smoothstep( 0.02, 0.45, lkH ) + vec3( 1.2, 0.55, 0.12 ) * smoothstep( 0.35, 1.0, lkH ) * 2.4 ) * lkH * 4.0;
-  diffuseColor.rgb *= mix( 1.0, 0.25, lkH );
+  // The air comes from ahead and below. White where a corner or an edge meets it first, orange behind that, dull red, then soot
+  // on the lee side. Illustration, not a temperature.
+  vec3 lkWind = vec3( 0.0, -0.44, -0.9 );
+  float lkFace = max( 0.0, dot( normalize( vHotN ), lkWind ) );
+  float lkFirst = smoothstep( -0.10, 0.20, dot( vHotW, lkWind ) );
+  float lkN = lkValue( vHotP.xy * 31.0 + vHotP.z * 23.0 ) * 0.6 + lkValue( vHotP.xy * 97.0 - vHotP.z * 71.0 ) * 0.4;
+  float lkRim = 1.0 - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
+  float lkT = uHeat * ( 0.10 + 0.34 * lkFace * lkFirst + 0.62 * pow( lkFirst, 3.0 ) * ( 0.35 + 0.65 * lkFace ) + 0.30 * lkFirst * lkRim * lkRim + ( lkN - 0.5 ) * 0.34 );
+  totalEmissiveRadiance += vec3( 0.9, 0.05, 0.006 ) * smoothstep( 0.10, 0.42, lkT ) * 0.7 + vec3( 1.5, 0.42, 0.06 ) * smoothstep( 0.32, 0.66, lkT ) * 1.6 + vec3( 2.2, 1.7, 1.1 ) * smoothstep( 0.62, 0.95, lkT ) * 3.0;
+  float lkSoot = smoothstep( 0.15, 0.9, uHeat ) * smoothstep( 0.1, 0.75, lkN + 0.35 * uHeat );
+  #ifdef LK_CELL
+    lkSoot = max( lkSoot, 0.9 * smoothstep( 0.1, 0.6, uHeat ) );
+  #endif
+  diffuseColor.rgb *= 1.0 - 0.92 * lkSoot;
+  roughnessFactor = mix( roughnessFactor, 0.9, lkSoot );
+  metalnessFactor *= 1.0 - 0.8 * lkSoot;
 #endif
 `;
 
@@ -316,8 +328,8 @@ function patch(shader: WebGLProgramParametersWithUniforms, v: Variant): void {
   if (v.heat) {
     shader.uniforms.uHeat = v.heat;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vLead;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLead = 0.5 - 0.5 * normalize( ( modelMatrix * vec4( normal, 0.0 ) ).xyz ).y;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHotP, vHotW, vHotN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHotP = position; vHotW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vHotN = ( modelMatrix * vec4( normal, 0.0 ) ).xyz;');
   }
   let f = shader.fragmentShader;
   const swap = (chunk: string, by: string): void => { f = f.replace(`#include <${chunk}>`, by); };

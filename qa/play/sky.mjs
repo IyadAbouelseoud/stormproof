@@ -17,6 +17,7 @@ const VIEWS = {
   down: { lat: -16, lon: 13.5, sun: 25, pose: { position: [0, -0.6, 0], target: [0, -40, -1.2], fov: 34 } }, downred: { lat: 21.5, lon: 39.2, sun: 30, pose: { position: [0, -0.6, 0], target: [0, -40, -1.2], fov: 34 } },
   outside: { lat: 5, lon: 15, sun: 20, out: 1, pose: { position: [13, 9, -22], target: [0, 0, 0], fov: 38 } }, outstorm: { lat: 40, lon: -80, sun: 100, kp: 8, out: 1, pose: { position: [6, 22, 12], target: [0, 0, 0], fov: 38 } },
 };
+Object.assign(VIEWS, { start: { lat: -28, lon: 2, sun: 34, pose: POSE }, front: { lat: -36, lon: -28, sun: 40, pose: AHEAD }, cyclone: { lat: 44, lon: -20, sun: 40, pose: AHEAD }, trades: { lat: -14, lon: -118, sun: 45, pose: AHEAD } });
 const names = all.filter((a) => !a.startsWith('--')); const pick = names.length ? names : Object.keys(VIEWS);
 const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
 const page = await b.newPage({ viewport: { width: size[0], height: size[1] } });
@@ -32,7 +33,9 @@ for (const n of pick) {
     if (!o.__pinned) { o.__pinned = { kp: 0 }; Object.defineProperty(o.view, 'kp', { get: () => o.__pinned.kp, set: () => {} }); const st = o.step.bind(o); o.step = (dt) => st(o.__run ? dt : 0); camera.hold = ((h) => (p) => { if (p.__mine) h(p); })(camera.hold.bind(camera)); }
     o.__pinned.kp = v.kp ?? 1; o.aim = null; o.noonAim = null;
     o.incl = 97.5 * R; const s = Math.max(-1, Math.min(1, Math.sin(v.lat * R) / Math.sin(o.incl))); o.u = Math.PI - Math.asin(s);
-    o.node = v.lon * R - Math.atan2(Math.cos(o.incl) * Math.sin(o.u), Math.cos(o.u)); o.noon = o.u + v.sun * R;
+    o.node = v.lon * R - Math.atan2(Math.cos(o.incl) * Math.sin(o.u), Math.cos(o.u)); const sun = o.u + v.sun * R;
+    // The flight turns the Sun to her good side by itself: here the view decides.
+    Object.defineProperty(o, 'noon', { get: () => sun, set: () => {}, configurable: true });
     if (camera.frame) camera.frame = null;
     camera.move = null; camera.shown = { yaw: 0, pitch: 0 }; camera.look = { yaw: 0, pitch: 0 };
     o.__out = Boolean(v.out);

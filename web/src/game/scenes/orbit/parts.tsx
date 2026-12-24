@@ -20,7 +20,7 @@ export const isRadar = (): boolean => useMission.getState().flight!.design.parts
 const MARK: Record<StripShown, string> = { due: 'clock', 'on-board': 'hold', home: 'ok', lost: 'fail', missed: 'close', never: 'close' };
 
 /** One order as one photo in three strips. What has not been taken yet is a hole in it. */
-export function Photo({ order, day, size = 'm', fresh }: { order: Order; day: number; size?: 's' | 'm' | 'l'; fresh?: string }): React.JSX.Element {
+export function Photo({ order, day, size = 'm', fresh, last = false }: { order: Order; day: number; last?: boolean; size?: 's' | 'm' | 'l'; fresh?: string }): React.JSX.Element {
   const { t } = useText();
   const o = operations()!;
   const st = useOps();
@@ -30,7 +30,7 @@ export function Photo({ order, day, size = 'm', fresh }: { order: Order; day: nu
   const pic = !flood ? orderPicture(id, order.opensDate) : isRadar() ? null : floodPicture(id, order.opensDate);
   const seen = order.strips.map((s) => stripShown(s, day, o, st));
   // Once anything of an order has gone down, the order is closed: what is missing stays missing.
-  const closed = !flood && seen.includes('home');
+  const closed = !flood && (last || seen.includes('home'));
   return (
     <ul className={`sp-trip sp-trip--${size}`} data-count={order.strips.length}>
       {order.strips.map((s, i) => {
@@ -105,8 +105,8 @@ const VIEW_ICON: Record<View, React.ReactNode> = {
 export function ViewKeys(): React.JSX.Element {
   const { t } = useText();
   const v = useViews();
-  const { mode, beat, stop } = useOps();
-  const now = viewFor(mode, beat, stop?.kind, v);
+  const { mode, beat } = useOps();
+  const now = viewFor(mode, beat, v);
   useKeys(Object.fromEntries(VIEWS.map((x, i) => [String(i + 1), () => choose(x)])), { active: mode === 'flying' });
   return (
     <div className="sp-viewbox">

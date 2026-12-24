@@ -27,7 +27,8 @@ export const OUTSIDE_POSE: CameraPose = { position: [13, 9, -22], target: [0, 0,
 const RAD = Math.PI / 180;
 /** Seconds the picture takes for one turn round the Earth, and the Sun's angle to the orbit (drawn, not computed). */
 export const TURN_SECONDS = 150;
-const BETA = 38 * RAD;
+/** The Sun's angle to the plane of the orbit: to the right of the way she flies, or to the left when negative. */
+export const BETA = 38 * RAD;
 
 class OrbitView {
   u = -0.5;
@@ -35,6 +36,7 @@ class OrbitView {
   incl = 97.5 * RAD;
   /** Where along the orbit the Sun stands highest. */
   noon = 0.1;
+  beta = BETA;
   pace = 1;
   /** 1 in sunlight, 0 in the Earth's shadow. */
   lit = 1;
@@ -47,6 +49,7 @@ class OrbitView {
   private aim: { u: number; node: number } | null = null;
 
   start(type: 'SSO' | 'ISS51.6', altitudeKm: number): void {
+    this.beta = BETA;
     this.incl = (type === 'SSO' ? 97.5 : 51.6) * RAD;
     this.view.altitudeKm = altitudeKm;
     this.place();
@@ -105,17 +108,17 @@ class OrbitView {
     return out.set(out.dot(right), out.dot(up) - EARTH_R_KM - this.view.altitudeKm, -out.dot(ahead));
   }
   private place(): void {
-    const { u, incl } = this;
+    const { u, incl, beta } = this;
     const v = this.view;
     v.lat = Math.asin(Math.sin(incl) * Math.sin(u)) / RAD;
     v.lon = (this.node + Math.atan2(Math.cos(incl) * Math.sin(u), Math.cos(u))) / RAD;
     v.heading = Math.atan2(Math.cos(incl), Math.sin(incl) * Math.cos(u)) / RAD;
     const a = this.noon - u;
-    v.sun.set(Math.sin(BETA), Math.cos(BETA) * Math.cos(a), -Math.cos(BETA) * Math.sin(a)).normalize();
+    v.sun.set(Math.sin(beta), Math.cos(beta) * Math.cos(a), -Math.cos(beta) * Math.sin(a)).normalize();
     const n = this.noon;
-    this.sunOut.set(Math.cos(n), Math.sin(incl) * Math.sin(n), -Math.cos(incl) * Math.sin(n)).multiplyScalar(Math.cos(BETA));
+    this.sunOut.set(Math.cos(n), Math.sin(incl) * Math.sin(n), -Math.cos(incl) * Math.sin(n)).multiplyScalar(Math.cos(beta));
     // right = ahead x up = minus the orbit's own axis
-    this.sunOut.add(new Vector3(0, -Math.cos(incl), -Math.sin(incl)).multiplyScalar(Math.sin(BETA))).normalize();
+    this.sunOut.add(new Vector3(0, -Math.cos(incl), -Math.sin(incl)).multiplyScalar(Math.sin(beta))).normalize();
     const dip = -Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + v.altitudeKm)) ** 2);
     const k = Math.max(0, Math.min(1, (v.sun.y - dip + 0.03) / 0.06));
     this.lit = k * k * (3 - 2 * k);

@@ -1,6 +1,6 @@
 // Mission control over the picture. Cadet: the day, the height, the photo being filled, the Sun. Engineer: the telemetry.
 // Along the bottom, time. When something needs the player, one card with the choice and what hangs on it.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { CONSTANTS, orbitPhysics } from '../../../engineAdapter';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
@@ -33,8 +33,9 @@ function Telemetry(): React.JSX.Element {
   const o = operations();
   const gone = mode === 'over' && fell();
   const gap = s.ghostAltitudeKm === null ? null : s.ghostAltitudeKm - s.altitudeKm;
-  const state = gone ? 'gone' : s.altitudeKm < 250 ? 'danger' : gap !== null && gap > 8 ? 'lower' : gap !== null && gap < -8 ? 'higher' : 'fine';
-  const tone: Tone = state === 'danger' || state === 'gone' ? 'bad' : state === 'lower' ? 'warn' : 'plain';
+  const burning = useOps((x) => x.mode === 'ending' && x.fall > 0.3 * FALL_SECONDS) && fell();
+  const state = gone ? 'gone' : burning ? 'burning' : s.altitudeKm < 250 ? 'danger' : gap !== null && gap > 8 ? 'lower' : gap !== null && gap < -8 ? 'higher' : 'fine';
+  const tone: Tone = state === 'danger' || state === 'burning' || state === 'gone' ? 'bad' : state === 'lower' ? 'warn' : 'plain';
   const order = o && orderNow(o, day);
   const d = flight.truth.timeline[Math.min(day, flight.truth.timeline.length - 1)]!;
   const left = daysToEvent(day);
@@ -78,7 +79,7 @@ function Telemetry(): React.JSX.Element {
 function Side(): React.JSX.Element {
   const day = useClock((s) => Math.floor(s.day));
   const flight = useMission((s) => s.flight)!;
-  const { mode, stop, beat } = useOps();
+  const { mode, beat } = useOps();
   const views = useViews();
   const s = useMemo(() => skyAt(flight, day), [flight, day]);
   const gap = s.ghostAltitudeKm === null ? 0 : s.ghostAltitudeKm - s.altitudeKm;
@@ -89,7 +90,7 @@ function Side(): React.JSX.Element {
         {mode !== 'over' && mode !== 'ending' && <ViewKeys />}
         {mode === 'flying' && <FlightOptions />}
       </div>
-      {mode === 'flying' && viewFor(mode, beat, stop?.kind, views) !== 'down' && <GapLabel km={gap} near={viewFor(mode, beat, stop?.kind, views) === 'near'} />}
+      {mode === 'flying' && viewFor(mode, beat, views) !== 'down' && <GapLabel km={gap} near={viewFor(mode, beat, views) === 'near'} />}
     </>
   );
 }
@@ -139,12 +140,12 @@ function StripCard(): React.JSX.Element | null {
   const pic = orderPicture(flight.design.scenarioId, order.opensDate);
   return (
     <Panel label={t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o.orders.length) })} title={t('strip.taken', { n: num(strip.n), of: num(order.strips.length) })} testId="strip-card">
-      <Photo order={order} day={stop.day} size="l" fresh={strip.id} />
+      <Photo order={order} day={stop.day} size="l" fresh={strip.id} last={wait === null} />
       <p>{wait === null ? t('strip.ask_last', { board: num(board) }) : t(left === 1 ? 'strip.ask_one' : 'strip.ask', { days: num(wait), left: num(left) })}</p>
-      <Choice label={t('strip.choose')} onPick={(id) => answerStrip(id as StripAction)} options={[
+      {wait === null ? <Button look="primary" icon="send" data-autofocus control="strip.send" onClick={() => answerStrip('send')} testId="strip-send">{t('strip.send')}</Button> : <Choice label={t('strip.choose')} onPick={(id) => answerStrip(id as StripAction)} options={[
         { id: 'send', control: 'strip.send', icon: 'send', title: t('strip.send'), body: t('strip.send_body', { board: num(board) }), testId: 'strip-send' },
         { id: 'hold', control: 'strip.hold', icon: 'hold', title: t('strip.hold'), body: t('strip.hold_body', { board: num(board) }), testId: 'strip-hold' },
-      ]} />
+      ]} />}
       {pic && <p className="sp-small sp-credit">{t('order.picture', { date: tx.date(pic.date) })} <bdi>{pic.credit}</bdi></p>}
     </Panel>
   );
@@ -261,12 +262,10 @@ function EndCard(): React.JSX.Element {
 /** Typed as it comes in, and cut in the middle of a word. Then nothing. */
 function LastWords(): React.JSX.Element {
   const tx = useText();
-  const { t, num, lang } = tx;
+  const { t, lang } = tx;
   const at = useOps((s) => s.fall) / FALL_SECONDS;
-  const flight = useMission((s) => s.flight)!;
-  const [first] = useState(() => skyAt(flight, lastDay() - 2 * (1 - 0.14 * 2) ** 1.5).altitudeKm);
   const lines: [number, string][] = [
-    [0.14, t('end.call_1', { x: num(first) })],
+    [0.14, t('end.call_1')],
     [0.36, t('end.call_2')],
     [0.58, t('end.call_3')],
   ];

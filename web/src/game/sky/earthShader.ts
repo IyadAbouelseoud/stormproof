@@ -60,20 +60,24 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
       // straight on, it drew a square grid over land on the equator at 0 and 90 degrees east.
       const mat3 TURN = mat3(0.4932, 0.6511, -0.5769, -0.8318, 0.5530, -0.0869, 0.2624, 0.5227, 0.8111);
       vec2 fineAt(vec3 e, float f) { e = TURN * e; return textureLod(uNoise, e * f, max(0.0, gLod + log2(f) - 0.7)).rg; }
-      /** x: how solid the cloud is, y: how high its top stands, 0 to 1. */
+      float gRift = 0.0; // where a closed deck is torn open: 0 whole, 1 down to the sea
+      float gCoast = 0.0; // the map has a thin false line of cloud along every shore
+      /**
+       * x: how solid the cloud is, y: how high its top stands, 0 to 1. The map is a real day: its fronts, streets and cells
+       * and all its greys are kept. Noise only goes on where the map's own dots end, and most of all on edges.
+       */
       vec2 cloudAt(vec3 e) {
         float c = textureGrad(uCloud, mapUv(e), gGx, gGy).r;
-        if (c < 0.003) return vec2(0.0, 0.10); // clear sky: nothing for the noise to eat
+        c = max(0.0, c - gCoast);
+        c -= 0.9 * gRift * smoothstep(0.35, 0.75, c) * c;
+        if (c < 0.05) return vec2(0.0, 0.06); // clear sky: nothing for the noise to eat
         #ifdef FINE
-          // Edges break up into smaller clouds; the middle of a deck only gets its grain.
-          vec2 a = fineAt(e + 0.004 * vec3(c, -c, c), 41.0), b = fineAt(e.zxy, 173.0);
-          float eat = 0.50 * (1.0 - a.g) + 0.34 * (1.0 - b.g) + 0.10 * (a.r - 0.5);
-          eat += 0.30 * (0.55 - fineAt(e.yzx, 611.0).g);
-          c = c * 1.28 - eat * (0.95 - 0.62 * c) * smoothstep(0.0, 0.12, c);
+          vec2 a = fineAt(e, 173.0), b = fineAt(e.yzx, 611.0);
+          float n = 0.62 * a.g + 0.38 * b.g + 0.35 * (a.r - 0.5);
+          c = clamp(c + (n - 0.52) * 0.42 * (0.12 + 3.0 * c * (1.0 - c)), 0.0, 1.0);
         #endif
-        c = max(c, 0.0);
-        float solid = min(1.0, 0.55 * smoothstep(0.02, 0.5, c) + 0.5 * smoothstep(0.2, 0.75, c)); // a thin veil round a thick heart
-        return vec2(solid, 0.10 + 0.14 * solid + 0.6 * smoothstep(0.35, 1.2, c));
+        float solid = pow(smoothstep(0.06, 1.0, c), 1.15); // from a veil one sees through to a thick heart, over the whole range
+        return vec2(solid * 0.985, 0.06 + 0.8 * c * (0.3 + 0.7 * c));
       }
       void main() {
         vec3 d = normalize(vRay), s = uSun;
@@ -97,6 +101,14 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
         vec3 sFix = uFix * s;
 
         // ---- clouds: where the ray enters them ----
+        #ifndef FILL
+          float shore = textureGrad(uWater, mapUv(e0), gGx + vec2(5e-4, 0.0), gGy + vec2(0.0, 1e-3)).r;
+          // No deck runs unbroken from edge to edge: long rifts and ponds of clear air, about a quarter of it, thinner around them.
+          vec2 r1 = fineAt(e0, 11.0), r2 = fineAt(e0.zxy, 29.0), r3 = fineAt(e0.yzx, 83.0);
+          float torn = 0.5 * r1.g + 0.3 * r2.g + 0.2 * r3.g;
+          gRift = 1.0 - smoothstep(0.28, 0.46, torn);
+          gCoast = 0.62 * smoothstep(0.15, 0.7, 4.0 * shore * (1.0 - shore));
+        #endif
         vec2 lid = shell(b, TOP);
         float solid = 0.0, high = 0.0, tc = 0.0;
         if (lid.x < 1e8 && lid.y > 0.0) {
@@ -261,13 +273,14 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           }
           #endif
           vec3 sunC = sunAir(hk + 0.3, mu) * uE;
-          sunC = mix(sunC, vec3(dot(sunC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.985, 1.0, 1.01), 0.9 * noon) * (1.0 + 0.3 * noon);
+          sunC = mix(sunC, vec3(dot(sunC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.985, 1.0, 1.01), 0.9 * noon) * (1.0 + 0.12 * noon);
           float lit = max(0.0, max(mu, 0.0) + slope * 0.42 * sqrt(max(0.0, 1.0 - mu * mu)));
           // Thin cloud lets light through, thick cloud sends it back.
-          float white = mix(0.55, 0.88, smoothstep(0.1, 0.8, high));
+          float white = mix(0.46, 0.80, smoothstep(0.1, 0.8, high));
           #ifdef FINE
-            vec2 g1 = fineAt(ec.zxy, 173.0), g2 = fineAt(ec.yzx, 611.0);
-            white *= 0.74 + 0.22 * g1.g + 0.20 * g2.g; // folds in the tops, too small to throw shadows of their own
+            vec2 g0 = fineAt(ec, 37.0), g1 = fineAt(ec.zxy, 173.0), g2 = fineAt(ec.yzx, 611.0);
+            // A solid deck is one white in the map: long swells and folds give it a surface again.
+            white *= 0.64 + 0.34 * g0.g + 0.16 * (g0.r - 0.5) + 0.18 * g1.g + 0.12 * g2.g; // folds in the tops, too small to throw shadows of their own
           #endif
           float ahead = 1.0 + 0.9 * pow(max(cs, 0.0), 4.0) * (1.0 - solid * 0.6);
           vec3 c = white / PI * (sunC * lit * mix(0.32, 1.0, open) * ahead + softAir(hk, mu) * PI * uE * (0.75 + 0.5 * high) * (1.0 + 0.5 * noon));
@@ -297,7 +310,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
         }
         float through = hit ? 0.0 : dot(T, vec3(0.3333));
         #ifdef FILL
-          back *= FILL;
+          back *= mix(FILL, FILL * 0.3, smoothstep(-0.05, 0.25, dot(normalize(uEye), s))); // by day the dark side stays dark
         #endif
         gl_FragColor = vec4(max(back, 0.0), 1.0 - through);
       }`,

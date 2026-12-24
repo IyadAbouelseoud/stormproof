@@ -243,6 +243,7 @@ export function startOps(): () => void {
   const today = Math.floor(useClock.getState().day);
   useOps.setState({ mode: phase === 'over' ? 'over' : 'ready', stop: null, beat: null, framed: null, passing: null, fall: 0 });
   useViews.setState({ chosen: null, game: 'near' });
+  track.ready();
   printed = new Set((operations()?.orders ?? []).filter((x) => finished(x, today)).map((x) => x.id));
   events = f ? smallEvents(f, lastDay()) : [];
   const offArrive = flightClock.onArrive(arrive);

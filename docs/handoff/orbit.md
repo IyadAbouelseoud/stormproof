@@ -16,6 +16,9 @@ Unverified: nobody new to the game has flown it yet.
 
 - A storm stop shows the pass that meets that day's oval: southbound over Canada (`track.storm(kp)`). Her place along the orbit is the picture's own choice, as everywhere in orbit; the day, height and Kp are the engine's.
 - The end (`World.tsx`, 21 s): fire from about 145 km, the camera comes in, the wings bend and tear one after the other, the Sun sets, the pieces burn out in the dark, then silence. The fire is an illustration, not a computed temperature.
+- Cloud (`cloudAt`): the map's own fronts, cells and greys are kept; noise is only added below the size of the map's dots, most on edges. `gRift` tears closed decks open (about a quarter), `gCoast` takes away the map's false line along shores. So the picture shows less cloud than the map in those places: art, not a measurement.
+- The Sun by day stands on the side of her the camera sees (`track.ts`: `SIDE`, `FACE`, `BACK`) and changes side at the cut from the ground back to her. Launch, storm and end keep `BETA`.
+- The finder slows and holds 8 km past the target at most (`HOLD_S`), so it stays on the sharp picture however long one waits. The card after a pass always opens beside her. With no pass left in an order the strip card has one button, Send: holding there would only leave the order open.
 - The planning globe changes its month picture only when the month rests for 0.4 s or is let go.
 
 ## Played in the browser
@@ -48,6 +51,8 @@ Owner's machine (120 Hz screen, so times come in steps of 8.3 ms), `sky.mjs --pa
 
 High sits exactly on the 16.7 ms budget, with no room to spare: about one frame in twenty takes two steps of the screen. It was 25 ms in a storm. What helped: the aurora is drawn at half size (`Aurora.tsx`), and deep in the night the Earth shader takes fewer steps through cloud and air.
 
+After the cloud round the desktop app was using the graphics chip all the time, so the budget could not be measured again. In one run, median / p95: new 16.6 / 25, a build from before the round 17 to 42 / 33 to 50, new again 33 / 33 to 42. No sign that it got slower; measure again on a quiet machine.
+
 ## Weak or not checked
 - `fell-early` (down before the flood) was replaced after the browser run by a design that really falls early; it is played only in the simulated test.
 - Land is as sharp as NASA's map (5 to 10 km a dot); over the Sahara it stays soft, and the real cloud map is clear there. No cloud was invented.
@@ -55,4 +60,5 @@ High sits exactly on the 16.7 ms budget, with no room to spare: about one frame 
 - Not in these files: "ناسا" is still in `content/text/messages.json` (disposal rule).
 
 ## Arabic to check
+`height.burning` "على ارتفاع {x} كم، وهو يحترق"; `end.call_1` "أنا منخفض جدًا الآن. ما زلت أرسل."; `finder.frame` "تتحرك الأرض بسرعتها الحقيقية، ثم يثبت القمر على الهدف.".
 `plan.tip_up` "ارفع الحلقة. من مكان أعلى ترى الكاميرا شريطًا أعرض."; `plan.tip_camera` "توجيهًا أفضل"; `plan.there` "ما زال في المدار يوم {date}" for a future date.

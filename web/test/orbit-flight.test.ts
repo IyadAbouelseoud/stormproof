@@ -251,10 +251,10 @@ describe('time', () => {
   });
   it('the game looks where it matters and gives the player their view back', () => {
     const v = { chosen: 'outside', game: 'near' } as const;
-    expect(viewFor('flying', null, 'strip', v)).toBe('outside');
-    expect(viewFor('stopped', 'framing', 'strip', v)).toBe('down');
-    expect(viewFor('stopped', 'ask', 'storm', v)).toBe('near');
-    expect(viewFor('ending', null, 'end', v)).toBe('near');
+    expect(viewFor('flying', null, v)).toBe('outside');
+    expect(viewFor('stopped', 'framing', v)).toBe('down');
+    expect(viewFor('stopped', 'ask', v)).toBe('near');
+    expect(viewFor('ending', null, v)).toBe('near');
     expect(fell).toBeTypeOf('function');
   });
 });

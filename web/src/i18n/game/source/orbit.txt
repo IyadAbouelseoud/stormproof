@@ -18,6 +18,7 @@ height.fine | {x} km up, as planned | على ارتفاع {x} كم كما خُط
 height.lower | {x} km up, lower than planned | على ارتفاع {x} كم، أدنى من الخطة
 height.higher | {x} km up, higher than planned | على ارتفاع {x} كم، أعلى من الخطة
 height.danger | {x} km up. It will fall soon | على ارتفاع {x} كم. سيسقط قريبًا
+height.burning | {x} km up, and burning | على ارتفاع {x} كم، وهو يحترق
 gap.below | {x} km under the promise | أدنى من الموعود بـ{x} كم
 gap.above | {x} km over the promise | أعلى من الموعود بـ{x} كم
 term.height | Altitude | الارتفاع
@@ -104,7 +105,7 @@ sun.forecast_why | No measurements from here on. The readings are NASA's forecas
 finder.strip | Photo order {order}, strip {n} of {of} | طلب التصوير {order}، الشريط {n} من {of}
 finder.flood | A pass over Jeddah | مرور فوق جدة
 finder.coming | The target is coming over the horizon. | الهدف يظهر فوق الأفق.
-finder.frame | The ground moves at its true speed. | الأرض تتحرك بسرعتها الحقيقية.
+finder.frame | The ground moves at its true speed. Then the satellite holds on the target. | تتحرك الأرض بسرعتها الحقيقية، ثم يثبت القمر على الهدف.
 finder.radar | The radar is ready. It works through cloud and at night. | الرادار جاهز. يعمل عبر السحب وفي الليل.
 finder.centre | Dead centre. | في المنتصف تمامًا.
 finder.taken | Got it. | تم الالتقاط.
@@ -152,7 +153,7 @@ flood.photo_radar | What a camera saw that day: NASA's Terra, {date}. | ما ر�
 flood.radar_note | The radar picture would go here. We have no real one of that day, so we show none. | هنا مكان صورة الرادار. ليست لدينا صورة حقيقية من ذلك اليوم، لذلك لا نعرض أي صورة.
 flood.day_body | You are up there on the day. Your first pass over the city comes next. | أنت هناك في هذا اليوم. مرورك الأول فوق المدينة هو التالي.
 end.still_up | The measurements stop here. The satellite does not. | تتوقف القياسات هنا، أما القمر فلا.
-end.call_1 | {x} km. Still sending. | {x} كم. ما زلت أرسل.
+end.call_1 | Very low now. Still sending. | أنا منخفض جدًا الآن. ما زلت أرسل.
 end.call_2 | The panels are shaking. Temperature is up on every side. | الألواح تهتز. الحرارة ترتفع من كل جانب.
 end.call_3 | One wing is gone. Battery is holding. I can still hear y | فقدت جناحًا. البطارية صامدة. ما زلت أسمع صو
 end.no_signal | No signal | لا إشارة

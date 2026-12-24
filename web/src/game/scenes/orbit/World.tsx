@@ -38,6 +38,8 @@ export const rainAt = (t: number, n: number): number => Math.max(0, Math.min(n -
 
 const Y = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0);
 const turn = new Quaternion();
+/** How far past the middle of the frame the target may slip before she holds it: this many seconds of ground, 8 km. */
+const HOLD_S = 1.1;
 /** Where the forecast's satellite flies while there is no gap, metres from ours. */
 const GHOST = [-1.3, 0, 0.62] as const;
 const frame = { p: new Vector3(), q: new Quaternion() };
@@ -72,11 +74,13 @@ function bracketMark(): Mesh[] {
 function sparkMaterial(): ShaderMaterial {
   return new ShaderMaterial({
     transparent: true, depthWrite: false, blending: AdditiveBlending,
-    uniforms: { uT: { value: 0 }, uHot: { value: 0 } },
-    vertexShader: `attribute vec3 seed; attribute float tail; uniform float uT, uHot; varying float vA;
+    uniforms: { uT: { value: 0 }, uHot: { value: 0 }, uWide: { value: 0.5 } },
+    vertexShader: `attribute vec3 seed; attribute float tail; uniform float uT, uHot, uWide; varying float vA;
       void main(){ float life = fract( uT * ( 0.7 + seed.y * 0.9 ) + seed.x * 17.0 ); float r = 0.07 + seed.z * 0.2 + life * 0.42 * seed.z; float a = seed.x * 6.2832;
         float back = life * life * 6.0 - tail * ( 0.05 + life * 0.5 );
-        vec3 p = vec3( cos( a ) * r, sin( a ) * r * 0.8 - life * life * 0.35, 0.05 + back );
+        // Torn from her outline: the ends of the wings, the corners of the body.
+        vec2 from = vec2( cos( a ), sin( a ) ); from /= max( abs( from.x ), abs( from.y ) );
+        vec3 p = vec3( from * vec2( uWide, 0.17 ) * ( 1.0 + life * 1.5 * seed.z ) - vec2( 0.0, life * life * 0.35 ), 0.02 + back );
         vA = ( 1.0 - life ) * ( 1.0 - tail ) * step( seed.y, uHot * 1.1 );
         gl_Position = projectionMatrix * modelViewMatrix * vec4( p, 1.0 ); }`,
     fragmentShader: 'varying float vA; void main(){ gl_FragColor = vec4( vec3( 1.0, 0.52, 0.2 ) * vA * 3.0, 1.0 ); }',
@@ -106,7 +110,7 @@ function pieceMaterial(): ShaderMaterial {
         vec4 a = modelViewMatrix * vec4( p, 1.0 ), b = modelViewMatrix * vec4( p - dir * len + vec3( 0.0, 0.10 * len, 0.0 ), 1.0 );
         vec2 along = a.xy / a.z - b.xy / b.z; along /= max( length( along ), 1e-5 );
         vec4 q = mix( a, b, at.x );
-        float w = ( 0.012 + 0.02 * seed.y ) * ( 1.0 - 0.75 * at.x ) * ( 1.0 - 0.1 * a.z );
+        float w = ( 0.007 + 0.011 * seed.y ) * min( 1.0, len * 3.0 ) * ( 1.0 - 0.75 * at.x ) * ( 1.0 - 0.1 * a.z );
         q.xy += vec2( along.y, -along.x ) * at.y * w;
         gl_Position = projectionMatrix * q; }`,
     fragmentShader: `uniform float uT, uFade; varying vec2 vAt; varying float vS;
@@ -158,7 +162,7 @@ export function World(): React.JSX.Element | null {
   const day = useClock((s) => Math.floor(s.day));
   const { mode, stop, beat } = useOps();
   const views = useViews();
-  const want = viewFor(mode, beat, stop?.kind, views);
+  const want = viewFor(mode, beat, views);
   // The picture's own view: from outside we first fly back to her, then change.
   const [from, setFrom] = useState<View>('near');
   const ghost = useRef<Group>(null);
@@ -246,7 +250,7 @@ export function World(): React.JSX.Element | null {
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want, from]);
-  useEffect(() => { if (from !== 'outside' && from !== want) setFrom(want); }, [want, from]);
+  useEffect(() => { if (from === 'outside' || from === want) return; if (from === 'down') track.face(); setFrom(want); }, [want, from]);
   const was = useRef<View>('near');
   useLayoutEffect(() => {
     const before = was.current;
@@ -290,7 +294,11 @@ export function World(): React.JSX.Element | null {
     if (track.following && s.stop && s.stop.kind !== 'storm' && s.stop.kind !== 'event') {
       const rest = -BEATS.centreAt * GROUND_SPEED;
       if (s.beat === 'coming') { const x = Math.min(1, beatClock.t / beatClock.coming); track.offset = rest - 0.09 - 0.28 * (1 - x) ** 2; }
-      else if (s.beat === 'framing') track.offset = (Math.min(beatClock.t, waits() ? BEATS.centreAt : 99) - BEATS.centreAt) * GROUND_SPEED;
+      else if (s.beat === 'framing') {
+        // At the ground's true speed up to the middle; then she turns with the place, so that it never leaves the frame.
+        const past = beatClock.t - BEATS.centreAt;
+        track.offset = (past < 0 ? past : waits() ? 0 : HOLD_S * (1 - Math.exp(-past / HOLD_S))) * GROUND_SPEED;
+      }
     }
     track.step(dt, flightClock.playing && s.mode === 'flying' ? 0.05 + 0.028 * useClock.getState().speed : 0);
 
@@ -313,7 +321,7 @@ export function World(): React.JSX.Element | null {
     // Her lights drop out twice while she is hit.
     const cut = hit > 0 && ((beatClock.t > 0.9 && beatClock.t < 1.25) || (beatClock.t > 2 && beatClock.t < 2.6));
     if (cut !== dark) setDark(cut);
-    heat.current = MathUtils.smoothstep(k, 0.24, 0.66) * 0.42;
+    heat.current = MathUtils.smoothstep(k, 0.24, 0.66);
     if (Math.abs(glow - heat.current) > 0.03) setGlow(heat.current);
     if (k > 0.3 && k < 0.95) camera.shake(dt * 1.25 * k);
     const t = clock.elapsedTime;
@@ -357,6 +365,7 @@ export function World(): React.JSX.Element | null {
       wakeMesh.current.position.set(0, 0, long - 0.24);
       spark.uniforms.uT!.value = t;
       spark.uniforms.uHot!.value = MathUtils.smoothstep(k, 0.34, 0.64) * (1 - MathUtils.smoothstep(k, 0.82, 0.9));
+      spark.uniforms.uWide!.value = MathUtils.lerp(0.46, 0.11, MathUtils.smoothstep(k, 0.58, 0.72));
       if (sparkMesh.current) sparkMesh.current.visible = hot > 0.004;
     }
 
@@ -464,7 +473,7 @@ export function World(): React.JSX.Element | null {
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={image} from={from} />
       <group ref={ship}>
         <group ref={shipTurn}>
-          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.36 ? 'off' : glow > 0.22 || asleep || dark ? 'safe' : 'on'} heat={glow}
+          <Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power={glow > 0.86 ? 'off' : glow > 0.52 || asleep || dark ? 'safe' : 'on'} heat={glow}
             onNodes={(n) => { wings.current = ['wing_px', 'wing_nx'].map((w) => n.get(w)).filter((x): x is Object3D => Boolean(x)).map((x) => ({ o: x, x: x.position.x, y: x.position.y, z: x.position.z, q: x.quaternion.clone() })); }} />
         </group>
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
@@ -473,8 +482,8 @@ export function World(): React.JSX.Element | null {
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={22} distance={12} gain={last} />
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
         <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
-        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff8038" intensity={20} distance={7} gain={flame} />
-        <RoomLamp position={[0.1, -0.75, -0.35]} color="#ff5a1e" intensity={8} distance={6} gain={flame} />
+        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff8038" intensity={6} distance={7} gain={flame} />
+        <RoomLamp position={[0.1, -0.75, -0.35]} color="#ff5a1e" intensity={7} distance={6} gain={flame} />
         <RoomLamp position={[-0.2, -2.3, 0.1]} color="#46f09a" intensity={6} distance={12} gain={green} />
       </group>
       <mesh ref={pieceMesh} geometry={pieces} material={piece} visible={false} frustumCulled={false} renderOrder={7} />

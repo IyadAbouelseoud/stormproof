@@ -20,11 +20,10 @@ export const choose = (view: View): void => useViews.setState({ chosen: view });
 export const nextView = (now: View): void => choose(VIEWS[(VIEWS.indexOf(now) + 1) % VIEWS.length]!);
 
 /** What is on screen for a state of play. */
-export function viewFor(mode: string, beat: string | null, stopKind: string | undefined, v: ViewState): View {
+export function viewFor(mode: string, beat: string | null, v: ViewState): View {
   if (mode === 'flying') return v.chosen ?? v.game;
   if (mode !== 'stopped' && mode !== 'answer') return 'near';
   if (beat === 'framing' || beat === 'shutter' || beat === 'rain') return 'down';
-  if (beat === 'told' && stopKind === 'flood-look') return 'down';
   return 'near';
 }
 
