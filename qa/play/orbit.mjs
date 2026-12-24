@@ -68,7 +68,7 @@ for (const s of steps) {
     const before = await now(); await page.goto('about:blank'); await page.goto(`http://localhost:${flag('port', '3024')}/`);
     await page.waitForFunction(() => document.querySelector('[data-testid="title-continue"], [data-testid="continue"], [data-testid="resume"]'), null, { timeout: 60000 }).catch(() => bad.add('no way back'));
     await page.evaluate(() => { delete document.documentElement.dataset.arrived; document.querySelector('[data-testid="title-continue"], [data-testid="continue"], [data-testid="resume"]')?.click(); });
-    ok = await page.waitForFunction(() => document.documentElement.dataset.arrived === 'orbit', null, { timeout: 60000 }).then(() => true, () => false);
+    ok = await page.waitForFunction(() => document.documentElement.dataset.arrived === 'orbit' && Boolean(window.__ops), null, { timeout: 60000 }).then(() => true, () => false);
     await page.waitForTimeout(1500); console.log(`reload: ${before} -> ${await now()}`);
   }
   else if (k === 'key') await page.keyboard.press(v);

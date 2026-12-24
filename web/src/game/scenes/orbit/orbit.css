@@ -61,6 +61,7 @@
 .sp-finder__top { position: absolute; inset-inline: 0; inset-block-start: calc(var(--edge-t) + 54px); display: grid; justify-items: center; gap: 4px; padding-inline: var(--edge); text-align: center; font-size: calc(16px * var(--text-scale)); } .sp-finder__top p { padding: 4px 12px; background: rgb(5 7 10 / .74); } .sp-finder__top span { color: var(--bone-2); } .sp-finder__credit { font-size: calc(13px * var(--text-scale)); color: var(--bone-2); }
 .sp-finder__press { position: absolute; inset-inline: 0; inset-block-end: calc(var(--edge-b) + 8px); display: grid; justify-items: center; gap: 8px; } .sp-finder__press > * { pointer-events: auto; } .sp-finder__press .sp-key { min-inline-size: 220px; min-block-size: 56px; }
 .sp-finder[data-beat='coming'] .sp-finder__press { inset-block-end: calc(var(--edge-b) + 78px); }
+@media (min-width: 761px) { .sp-finder[data-beat='coming'] .sp-finder__top { inset-block-start: 148px; } }
 .is-framing .sp-tele, .is-framing .sp-side, .is-framing .sp-time, .is-framing .sp-pass { opacity: 0; visibility: hidden; } .is-ending .sp-side { opacity: 0; }
 
 .is-lost .sp-tele { opacity: .28; filter: grayscale(1); }

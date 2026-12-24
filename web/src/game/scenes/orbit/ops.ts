@@ -307,7 +307,10 @@ export function stripShown(s: Strip, day: number, o: OperationsResult, st: Pick<
   // The flood: what the pass saw is told after the pass, never while it rains or while she looks.
   if ((stop?.kind === 'event' || (stop?.kind === 'flood-look' && b !== 'told')) && s.day === stop.day) return 'due';
   if (stop?.id === s.id && (mode === 'flying' || b === 'coming' || b === 'framing')) return 'due';
-  return stripNow(s, day, o, stop?.kind === 'storm' && b !== 'told' ? stop.id : null);
+  // Come back after a reload: what waits today has not been answered, so it has not happened yet either.
+  const waits = mode === 'ready' ? nextMoment(Math.floor(day) - 1) : null;
+  if (waits?.id === s.id) return 'due';
+  return stripNow(s, day, o, stop?.kind === 'storm' && b !== 'told' ? stop.id : waits?.kind === 'storm' ? waits.id : null);
 }
 export function orderNow(o: OperationsResult, day: number): Order | undefined {
   let open: Order | undefined;

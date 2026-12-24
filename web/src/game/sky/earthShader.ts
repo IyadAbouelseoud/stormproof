@@ -103,7 +103,8 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float end = hit ? ground.x : min(near, lid.y);
           vec3 at = vec3(0.0);
           float was = -1.0, wasLevel = 1.0;
-          for (int i = 0; i < CLOUD_STEPS; i++) {
+          int stride = dot(normalize(pNear), s) < -0.2 ? 3 : 1; // in the dark there is no relief to see
+          for (int i = 0; i < CLOUD_STEPS; i += stride) {
             float level = CLOUD_STEPS == 1 ? 0.35 : 1.0 - (float(i) + 0.75) / float(CLOUD_STEPS); // from the top down
             vec2 k = shell(b, level * TOP);
             float t = k.x < 1e8 ? clamp(k.x, max(lid.x, 0.0), end) : end;

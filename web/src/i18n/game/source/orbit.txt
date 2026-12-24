@@ -58,8 +58,8 @@ storm.stake_none | Nothing on board to lose. | لا شيء على متن الق�
 storm.choose | What do we do? | ماذا نفعل؟
 storm.ride_out | Keep working | واصل العمل
 storm.safe_mode | Safe mode | الوضع الآمن
-storm.ride | Keep working | واصل
-storm.safe | Safe mode | آمن
+storm.ride | Keep working | واصل العمل
+storm.safe | Safe mode | الوضع الآمن
 storm.was_safe | Safe through the storm | مرت العاصفة بسلام
 storm.was_fine | It held | صمد القمر
 storm.was_fine.body | Nothing broke, and the work went on. | لم يتعطل شيء واستمر العمل.
