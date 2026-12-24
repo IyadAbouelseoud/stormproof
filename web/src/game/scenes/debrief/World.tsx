@@ -129,7 +129,7 @@ function Sheets(): React.JSX.Element {
   const row = (px[prints[0]?.id ?? ''] ?? 250) * (PRINT_W / PRINT_L) + 0.022;
   return (
     <>
-      <Paper id="flight" w={W} layout={L} at={at('flight', HANG)} turn={0.006 * s} guess={420} after={0.7} patch={patch ? { src: `img/patches/${patch}.webp`, x: L - 52, y: 56, size: 84 } : undefined} />
+      <Paper id="flight" w={W} layout={L} at={at('flight', HANG)} turn={0.006 * s} guess={420} after={0.7} patch={patch ? { src: `img/patches/${patch}.webp`, x: L - 8, y: 10, size: 80 } : undefined} />
       {advice && <Paper id="fix" w={W} layout={L} at={at('flight', under('flight', 420))} turn={-0.012 * s} tint="blue" lift={0.004} over={0.004} guess={130} after={1.0} />}
       <Paper id="why" w={W} layout={L} at={at('why', HANG - 0.01)} turn={-0.008 * s} guess={420} after={1.35} />
       <Paper id="photos" w={W} layout={L} at={at('photos', HANG)} turn={0.004 * s} guess={96} after={1.65} />
