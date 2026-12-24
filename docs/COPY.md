@@ -2,11 +2,27 @@
 
 The English player-facing text for the game, by i18n key. It is lifted unchanged from sections 12 and 13 of the old brief (`docs/archive/rebuild-v1/GAME_REBUILD_BRIEF.md`), so section numbers are the brief's.
 
-How to use it:
-- Start from these lines. Improve, cut or add lines when a scene needs it; `docs/GAME.md` wins where the two disagree (scene names changed, and new moments have no line here yet).
-- Every new line gets English and Arabic. Mark Arabic you are unsure of for native review in `HANDOFF.md`.
-- Numbers always come from the engine through a `{placeholder}`. Never type one into the copy.
-- The game has one tone: a calm flight crew on the loop. Short, concrete, dry. Drama comes from what happens, not from adjectives.
+**The live words are in `web/src/i18n/game/source/<lane>.txt`**, one line per key: `key | English | العربية`. `cadet.<key>` overrides a line for Cadet. `node qa/play/text.mjs` builds the JSON. What follows below is the older deck: a source of ideas, not of truth. Where the two disagree, the text files win, then `docs/GAME.md`.
+
+Rules for a line:
+- One tone: a calm flight crew on the loop. Short, concrete, dry. Drama comes from what happens, not from adjectives.
+- Numbers always come from the engine through a `{placeholder}`. Never type one into the copy. A line must be true for every flight it can be shown on.
+- A counted thing is written `{n:day}`: the word then follows the number in both languages (يوم، يومان، 3 أيام، 11 يومًا). The words are in `web/src/game/core/text.ts`, `COUNTED`.
+- Arabic is written as Arabic, not translated. Speak to one player without a gender where it can be done (noun phrases, "the crew"). Jokes stay kind and never about gambling, food or looks.
+- Every new line gets both languages. List Arabic you are unsure of in your handoff note.
+
+One word for one thing:
+
+| Thing | English | Arabic |
+|---|---|---|
+| What the 2019 forecast said | promised | الموعود |
+| What happened | flown, the Sun allowed | الفعلي |
+| A storm | geomagnetic storm; Cadet: a storm in Earth's magnetic field. Never "solar storm" | عاصفة جيومغناطيسية؛ للمتدرب: عاصفة في المجال المغناطيسي للأرض |
+| 24 November 2022 in Jeddah | the flood | السيل، وسيول جدة للحدث نفسه |
+| Places | Cunene, Fonda | كونيني، فوندا |
+| The agency | NASA | NASA |
+| The archive | the black box | الصندوق الأسود |
+| One pass of the camera | strip; three strips make a photo | شريط؛ ثلاثة أشرطة تصنع صورة |
 
 ---
 

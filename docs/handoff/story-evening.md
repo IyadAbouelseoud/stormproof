@@ -12,20 +12,23 @@ We walk to a corkboard. Two missions hang side by side, and four challenges as s
 
 | | Angola | Jeddah |
 |---|---|---|
-| Pinned | The river dry (Aug 2016) and green (Mar 2018), NASA's pictures, each with its date | The city and its coast; a November 2022 calendar with the 24th ringed |
-| On the ledge | A jar of red soil, acacia pods, a dusty rain gauge | A coral stone, a tide chart without words |
+| Pinned | The river dry (Aug 2016) and green (Mar 2018), NASA's pictures, each with its date | The city and its coast, a November 2022 calendar with the 24th ringed, NASA's rain estimate of that day |
+| On the ledge | A jar of red soil, acacia pods, a dusty rain gauge | A coral stone |
 | Welcome | "The ground is dry here. We need to see how far the green goes." | "Heavy rain, and the streets filled with water." |
 | Goal, place, danger in one breath | Three years of pictures. The Cunene, southern Angola. The Sun may pull you down before they are done. | One day of pictures. Jeddah, 24 November 2022. Be too low by then, or blind through cloud, and you miss it. |
 | Tempo | Long: endurance | Pointed: one date |
 
-Tap a sheet: we lean in and it unfolds. *Take the mission*, *Read the notes*, *Back to the board*. The notes are a second sheet with the five requirements and what one small satellite cannot do.
+Tap a sheet: we lean in, the other mission's papers come off the board and this one fills it with its own things. *Take the mission*, *Read the notes*, *Back to the board*. The notes are a second sheet with the five requirements and what one small satellite cannot do.
 From the second flight on the board remembers: "Flown twice. Best so far: 1,204 days."
 
 ## Hands on
 Straight to the bench: the first sheet that matters is already in the player's hand. One prompt at a time the first evening. A prompt that has been followed once comes back only if the player hesitates.
 
 ## In flight
-The loop speaks when something is true, never to fill time. Solo hears four stations. In a crew, a station held by a person is silent on the radio: their line appears on their own badge, for them to read out.
+The loop speaks when something is true, never to fill time. From the second flight it also remembers: "Day 813. Further than last time." Solo hears four stations. In a crew, a station held by a person is silent on the radio: their line appears on their own badge, for them to read out.
+
+
+The music is one theme of four climbing notes. In orbit they come one at a time; in a storm one is left, with its neighbour rubbing on it; at the end they come down, start to climb again and stop one short.
 
 ## Coming home
 1. **At the table, about eight seconds, one key skips it.** The room is dark; the globe is lit. The flight runs again: two rings, the promise in blue, ours in white. The day counter runs with ours and stops when ours does. Blue goes on alone. One sentence arrives in three beats: *Promised 1,460 days. The Sun allowed 812. It took 648.*
