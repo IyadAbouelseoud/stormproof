@@ -19,7 +19,7 @@ housing(p, frame((12.5, -48, 19.5), (0, 0, -1), (0, 1, 0)), h=12)
 wheel(p, "wheel_y", (12.5, -48, 16.9), (0, 0, -1))
 # frame: two side cheeks, a back plate, corner posts
 for s in (-1, 1):
-    p.add("alu_machined", plate(rrect(66, 78, 3, (0, -43)), [rrect(24, 25, 4, (-17 * k, -48)) for k in (-1, 1)] + [rrect(40, 7, 3, (0, -76))], 0, 1.8, 0.35, dens=0),
+    p.add("anodised_black", plate(rrect(66, 78, 3, (0, -43)), [rrect(24, 25, 4, (-17 * k, -48)) for k in (-1, 1)] + [rrect(40, 7, 3, (0, -76))], 0, 1.8, 0.35, dens=0),
           T=frame((0, 0, s * 20.6), (0, 0, s), (0, 1, 0)))
 for x in (-31, 31):
     for z in (-20, 20):

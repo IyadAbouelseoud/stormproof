@@ -1854,7 +1854,7 @@
    "about": "radar: finned electronics box, five-panel folded array of gold patches",
    "why": "it lights the ground with its own radio waves, so night and cloud do not matter; that takes an antenna longer than the satellite is wide, and three times the power of a camera",
    "triangles": 16468,
-   "drawCalls": 38,
+   "drawCalls": 32,
    "bounds": {
     "min": [
      -0.106,
@@ -2480,7 +2480,7 @@
    "about": "two double wings folded back to back, wiring and hold-down",
    "why": "a second panel hides behind the first: twice the area from the same side of the body, for a second hinge line",
    "triangles": 43740,
-   "drawCalls": 30,
+   "drawCalls": 26,
    "bounds": {
     "min": [
      -0.0574,
@@ -2546,7 +2546,7 @@
    "about": "one spring-hinged wing each side, wiring on its back, hold-down",
    "why": "one hinge line each side swings the cells out of the body's shadow",
    "triangles": 21812,
-   "drawCalls": 18,
+   "drawCalls": 16,
    "bounds": {
     "min": [
      -0.0574,

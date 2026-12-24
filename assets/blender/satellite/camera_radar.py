@@ -40,7 +40,7 @@ def face(node, y, up, seed, x_only=False):
         node.add("carbon_black", rbox((0, z, 0.25), (PW - 8, 3.0, 0.9), 0.2), T=B)
     for i in range(4):
         for z in (-18, 18):
-            node.add("alu_machined", rbox(((i - 1.5) * 44, z, 0.35), (24, 15, 0.9), 0.25), T=B)
+            node.add("radiator_white", rbox(((i - 1.5) * 44, z, 0.35), (24, 15, 0.9), 0.25), T=B)
     node.add("kapton_gold", slab((0, 0, 0.12), (PW - 20, 7, 0.24)), T=B)
 
 
@@ -109,5 +109,5 @@ for x in (-60, 60):
         h.add("alu_machined", rbox((x, top / 2 + 0.6, s * (PD / 2 + 3.4)), (9, top - 1, 1.4), 0.3))
     h.add("brass", lathe([(3, top + 1.2), (3, top + 3), (1.6, top + 3.8), (0, top + 3.8)], 14, 0.3), T=UP_ @ move(x, 0))
 # bake occlusion with the array half open would be truer; stowed is what the hands see first
-hand_over(finish("camera-radar", "radar: finned electronics box, five-panel folded array of gold patches", "camera", tris_max=42000, screws=seats, merge={"gold_contact": "kapton_gold", "titanium_dark": "carbon_black", "brass": "kapton_gold"}, hides=["payload_plate"], hideWhenOpen=["holddown_radar"],
+hand_over(finish("camera-radar", "radar: finned electronics box, five-panel folded array of gold patches", "camera", tris_max=42000, screws=seats, merge={"gold_contact": "kapton_gold", "brass": "kapton_gold", "titanium_dark": "anodised_black", "carbon_black": "anodised_black", "plastic_white": "radiator_white"}, hides=["payload_plate"], hideWhenOpen=["holddown_radar"],
                  why="it lights the ground with its own radio waves, so night and cloud do not matter; that takes an antenna longer than the satellite is wide, and three times the power of a camera"))

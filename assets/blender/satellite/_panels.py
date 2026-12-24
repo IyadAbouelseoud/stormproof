@@ -125,5 +125,5 @@ def build(kind, ff="3U"):
              "large": "two double wings folded back to back, wiring and hold-down"}[kind]
     why = {"small": "nothing unfolds, so nothing can jam; but the cells see the Sun only when the body does", "medium": "one hinge line each side swings the cells out of the body's shadow",
            "large": "a second panel hides behind the first: twice the area from the same side of the body, for a second hinge line"}[kind]
-    hand_over(finish(f"panels-{kind}" + ("-1u" if ff == "1U" else ""), about, "panels", part=f"panels-{kind}", only_ff="1U" if ff == "1U" else None, tris_max={"small": 14000, "medium": 26000, "large": 46000}[kind], why=why,
+    hand_over(finish(f"panels-{kind}" + ("-1u" if ff == "1U" else ""), about, "panels", part=f"panels-{kind}", only_ff="1U" if ff == "1U" else None, tris_max={"small": 14000, "medium": 26000, "large": 46000}[kind], why=why, merge={"titanium_dark": "pcb_black"},
                      hides=[], hideWhenOpen=[] if kind == "small" else ["holddown_px", "holddown_nx"]))

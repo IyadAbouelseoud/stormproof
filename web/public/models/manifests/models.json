@@ -2712,8 +2712,8 @@
           0.0982
         ]
       },
-      "bytes": 213672,
-      "bytesUncompressed": 630596,
+      "bytes": 208476,
+      "bytesUncompressed": 625320,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/camera-radar.glb",
@@ -2739,7 +2739,7 @@
         "radar_nz_outer_plate",
         "holddown_radar"
       ],
-      "sha256": "cc4eb0e64ce13d9ed536d8d5902ea339476858089a6f0bf5777f723cba35f2cd",
+      "sha256": "08936e1cf6793c84e8e4d4fafb83e417c1a3c81fd6bcd35b63864f20a24c9bf4",
       "triangles": 16468
     },
     {
@@ -2941,7 +2941,7 @@
           0.2862
         ]
       },
-      "bytes": 225796,
+      "bytes": 225768,
       "bytesUncompressed": 483844,
       "clips": [],
       "compress": "meshopt",
@@ -2997,7 +2997,7 @@
         "l1_wing_nx_inner",
         "l1_wing_nx_outer"
       ],
-      "sha256": "3433a2cdf41453f91f7357f0fc0ef9ecd695a9cb64cb99a0c881b1ad5f710ee2",
+      "sha256": "5a0392207cfeb79d4ee314015b46a9cb0f6af09c465fa9b03d57e518c1b86f3d",
       "triangles": 6878
     },
     {
@@ -3107,8 +3107,8 @@
           0.1245
         ]
       },
-      "bytes": 1294428,
-      "bytesUncompressed": 3629144,
+      "bytes": 1294612,
+      "bytesUncompressed": 3629132,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/frame-6u.glb",
@@ -3131,7 +3131,7 @@
         "socket_pointing_1",
         "socket_radio_1"
       ],
-      "sha256": "5c3d821db2528142100ea5a96876158ab1601d62f9c9c706d03fdc80035cb2fd",
+      "sha256": "d8d0daccef9764c71fea9b061569e6c0a7acb932b521439f4336d773bd2e1c88",
       "triangles": 91661
     },
     {
@@ -3225,8 +3225,8 @@
           0.0989
         ]
       },
-      "bytes": 580656,
-      "bytesUncompressed": 1697056,
+      "bytes": 576756,
+      "bytesUncompressed": 1693188,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/panels-large.glb",
@@ -3249,7 +3249,7 @@
         "wing_nx_outer_fine",
         "holddown_nx"
       ],
-      "sha256": "8a0671301565f184443eead2c5eed7278608c88d4382c6bf7d52c2f049c1984f",
+      "sha256": "84291737b2b47e432f88cf9174ce77cda46354719cfddc364bba231ad2c8f0e3",
       "triangles": 43740
     },
     {
@@ -3271,8 +3271,8 @@
           0.0989
         ]
       },
-      "bytes": 287140,
-      "bytesUncompressed": 727440,
+      "bytes": 281560,
+      "bytesUncompressed": 723564,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/panels-large-1u.glb",
@@ -3295,7 +3295,7 @@
         "wing_nx_outer_fine",
         "holddown_nx"
       ],
-      "sha256": "08b0c0a056ac533f644b69699ca131b8e0688d476d1eb77a685c7971fb42662f",
+      "sha256": "6a32b888b865d33264079c8646b0bc050d26987318ee8358e8dc937950e5d74c",
       "triangles": 18584
     },
     {
@@ -3317,8 +3317,8 @@
           0.0989
         ]
       },
-      "bytes": 315980,
-      "bytesUncompressed": 845940,
+      "bytes": 312236,
+      "bytesUncompressed": 843952,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/panels-medium.glb",
@@ -3337,7 +3337,7 @@
         "wing_nx_inner_fine",
         "holddown_nx"
       ],
-      "sha256": "7a387b684f3693dc6a98ed2984d64454e10b63bd9f6da3fba44a88c0fafb8c44",
+      "sha256": "613eb812518f57ba7a44689c0b7583b5e0744c95a7c1cd8c95fb62d6a0b33bb9",
       "triangles": 21812
     },
     {
@@ -3359,8 +3359,8 @@
           0.0989
         ]
       },
-      "bytes": 167796,
-      "bytesUncompressed": 399464,
+      "bytes": 164148,
+      "bytesUncompressed": 397456,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/panels-medium-1u.glb",
@@ -3379,7 +3379,7 @@
         "wing_nx_inner_fine",
         "holddown_nx"
       ],
-      "sha256": "c6834cd1010a6ebe97d7fbd337bb7340302b96b01482e2dbc364a2b24c599087",
+      "sha256": "9f87c965ad987312b2de7a80ebcc8af668dbd406f2f70f82bf06284bdd0f049a",
       "triangles": 10252
     },
     {
@@ -3545,8 +3545,8 @@
           0.0528
         ]
       },
-      "bytes": 177012,
-      "bytesUncompressed": 562988,
+      "bytes": 177068,
+      "bytesUncompressed": 562992,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/pointing-standard.glb",
@@ -3562,7 +3562,7 @@
         "pointing_screw_3",
         "pointing_screw_4"
       ],
-      "sha256": "c87303858d2f926f911e25c32666be01673ecf49884d6243f3e532c49ebfe4a1",
+      "sha256": "d1095bd9b7c906be149cb72a180e2e889136947b7b2e17d8ddd22cf8404d70ef",
       "triangles": 18380
     },
     {

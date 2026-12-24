@@ -428,7 +428,7 @@ def _six(root, front, back, F0, B0, E, inner):
     c.add("kapton_gold", foil(22, 46, 37, 1.0, 2.0), T=F0 @ move(86, 112))
 
     # ---- payload end: the frame of the opening, and the plate that carries an optical camera (the radar takes its place)
-    T = frame((0, -E, 0), (0, -1, 0), (0, 0, 1))     # x runs towards -x of the body
+    T = frame((0, -E, 0), (0, -1, 0), (0, 0, 1))
     P = [(a * x, b * 46.2) for a in (-1, 1) for b in (-1, 1) for x in (18, 58, 92)] + [(a * 109, b * 22) for a in (-1, 1) for b in (-1, 1)]
     add("alu_brushed", plate(notched(2 * 113.15 - 2.6, 97.4, 7.2, 7.2), [rrect(202, 88, 4)] + screw_holes(P, 1.5), -3, -0.0, 0.3, dens=18, lite=True), T=T)
     for p in P:
@@ -459,7 +459,7 @@ def _six(root, front, back, F0, B0, E, inner):
     handle(p, T, 91, 0, 44)
 
     # ---- radio end
-    T = frame((0, E, 0), (0, 1, 0), (0, 0, 1))
+    T = frame((0, E, 0), (0, 1, 0), (0, 0, -1))
     P = [(a * x, b * 45.0) for a in (-1, 1) for b in (-1, 1) for x in (10, 53, 96)] + [(a * 109, b * 22) for a in (-1, 1) for b in (-1, 1)] + [(0, 0)]
     add("alu_brushed", plate(notched(2 * 113.15 - 2.6, 97.4, 7.2, 7.2), [rrect(72, 72, 5, (-53, 0)), circle(13.6, 32, (36, 14))] + screw_holes(P, 1.5), -3, 0, 0.3, dens=18, lite=True), T=T)
     for u in P:
