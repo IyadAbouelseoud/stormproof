@@ -63,11 +63,6 @@ def rot(axis, deg):
     return T
 
 
-def quat_of(T):
-    q = Matrix(T[:3, :3].tolist()).to_quaternion()
-    return [round(v, 6) + 0.0 for v in (q.x, q.y, q.z, q.w)]
-
-
 # ------------------------------------------------------------------ primitives: (V, N, UV, F)
 def geo(V, N, F, UV=None):
     V, N, F = np.asarray(V, float), np.asarray(N, float), np.asarray(F, int).reshape(-1, 3)

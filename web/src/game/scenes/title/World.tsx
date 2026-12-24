@@ -6,8 +6,7 @@ import { reducedMotion } from '../../core/settings';
 import { useGame } from '../../core/mission';
 import { MOODS, look } from '../../look';
 import { hallReady } from '../../places/Hall';
-import { preloadSatellite } from '../../satellite/Satellite';
-import { useMission } from '../../../store';
+import { FINISHED_PARTS, preloadSatellite } from '../../satellite/Satellite';
 import { BenchSet } from '../hangar/Bench';
 import { dressBench } from '../hangar/store';
 
@@ -35,7 +34,7 @@ export function TitleWorld(): React.JSX.Element {
   const clicked = useRef(false);
   /** The satellite's files are in: the lamp never comes on over an empty turntable. */
   const whole = useRef(false);
-  useEffect(() => { void preloadSatellite(useMission.getState().design.parts).catch(() => undefined).then(() => { whole.current = true; }); }, []);
+  useEffect(() => { void preloadSatellite(FINISHED_PARTS, { closed: true }).catch(() => undefined).then(() => { whole.current = true; }); }, []);
   const hum = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!lit && !reducedMotion()) {

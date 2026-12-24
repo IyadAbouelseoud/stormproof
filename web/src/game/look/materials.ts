@@ -180,8 +180,8 @@ const COLOR = /* glsl */ `
   float lkV = abs( vUv.y - 1.0 ), lkPx = length( vec2( dFdx( vUv.x ), dFdy( vUv.x ) ) ), lkPy = length( vec2( dFdx( vUv.y ), dFdy( vUv.y ) ) );
   float lkFinger = lkLine( ( fract( vUv.x / 0.0016 ) - 0.5 ) * 0.0016, 0.00011, lkPx );
   lkFinger = mix( 0.069, lkFinger, 1.0 - smoothstep( 0.00022, 0.00048, lkPx ) ); // their average, well before two pixels a line
-  float lkBar = max( lkLine( lkV - 0.0021, 0.0011, lkPy ), lkLine( lkV - 0.0325, 0.0006, lkPy ) );
-  float lkMetal = max( lkFinger * 0.4, lkBar * 0.9 );
+  float lkBar = max( lkLine( lkV - 0.0016, 0.0005, lkPy ), lkLine( lkV - 0.0325, 0.0004, lkPy ) );
+  float lkMetal = max( lkFinger * 0.4, lkBar * 0.7 );
   diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.46, 0.55 ), lkMetal );
 #endif
 `;

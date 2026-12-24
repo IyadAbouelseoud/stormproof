@@ -15,14 +15,14 @@ import { useMission } from '../../../store';
 import { Dust } from '../../look/Dust';
 import { look } from '../../look';
 import { hallNodes } from '../../places/Hall';
-import { PartObject, Satellite } from '../../satellite/Satellite';
+import { FINISHED_PARTS, PartObject, Satellite } from '../../satellite/Satellite';
 import { nextStep, start, type Corner } from './corner';
 import { LOOSE, SLOTS, act, useCorner } from './store';
 
 const FIX = new Vector3(...SITE.fixture.center);
 /** Where the loose part lies if the hall has no tray for it. */
 const TRAY = new Vector3(-1.62, 0.985, 0.16);
-/** How far over its mount a part waits: the barrel is 79 mm long and must clear the plate. */
+/** How far over its mount a part waits; a part that reaches deeper says so itself (`travelM` in sat.json). */
 const HOVER = 0.098;
 const LIFT = 0.1;
 const OPEN_SECONDS = 3.1;
@@ -30,6 +30,8 @@ const OPEN_SECONDS = 3.1;
 const PROUD = 0.0075;
 /** Seconds into part.latch at which it hits: it starts early so the hit lands as the part goes home. */
 const LATCH_HIT = 0.09;
+/** The jaws grip a 3U or 6U near its far end; a 1U sits this much lower so that they hold it too. */
+const SHORT = 0.1135;
 
 const play = (cue: string, gain = 1, at: Vector3 = FIX): void => audio.play(cue, { gain, at: at.toArray() });
 export const mayUse = (control: string): boolean => {
@@ -86,7 +88,8 @@ interface Hold {
 const FINISHED: Corner = start([], SLOTS);
 
 export function BenchSet({ live, finished = false }: { live: boolean; finished?: boolean }): React.JSX.Element {
-  const parts = useMission((s) => s.design.parts);
+  const chosen = useMission((s) => s.design.parts);
+  const parts = finished ? FINISHED_PARTS : chosen;
   const design = useMission((s) => s.design.formFactor);
   const ff = finished ? '3U' : design;
   const s = useCorner((c) => (finished ? FINISHED : c.s));
@@ -108,6 +111,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
   const ring = useRef<Mesh>(null);
   const pad = useRef<Mesh>(null);
   const names = useRef<Map<string, Object3D>>(new Map());
+  const hover = useRef(HOVER);
   const deploy = useRef(s.power === 'on' ? 1 : 0);
   const settle = useRef({ y: 0, v: 0, tilt: 0, vt: 0 });
   const hold = useRef<Hold>({ p: TRAY.clone(), v: new Vector3(), lean: new Vector2(), dLean: new Vector2(), since: 0, resting: true }).current;
@@ -144,7 +148,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
   const mountDistance = (): number => {
     const { camera: cam, size } = get();
     if (!readMount()) return 9;
-    w.a.copy(w.mount).addScaledVector(w.out, HOVER * 0.45).project(cam);
+    w.a.copy(w.mount).addScaledVector(w.out, hover.current * 0.45).project(cam);
     const m = Math.min(size.width, size.height);
     return Math.hypot(((w.a.x - point.x) * size.width) / 2, ((w.a.y - point.y) * size.height) / 2) / (m * (size.width < 700 ? 0.17 : 0.13));
   };
@@ -346,8 +350,8 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
       seat.t += dt;
       const t = seat.t;
       const T = calm ? { align: 0.01, slide: 0.12, resist: 0.14, snap: 0.16 } : { align: 0.24, slide: 0.86, resist: 1.2, snap: 1.25 };
-      let up = HOVER;
-      if (t > T.align) up = MathUtils.lerp(HOVER, 0.0042, MathUtils.smootherstep(t, T.align, T.slide));
+      let up = hover.current;
+      if (t > T.align) up = MathUtils.lerp(hover.current, 0.0042, MathUtils.smootherstep(t, T.align, T.slide));
       if (t > T.slide) {
         const k = Math.min(1, (t - T.slide) / (T.resist - T.slide));
         up = MathUtils.lerp(0.0042, 0.0014, k * k) + (calm ? 0 : 0.00012 * Math.sin(t * 95) * Math.min(1, k * 2)); // the last millimetres push back
@@ -369,17 +373,17 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         const free = point.mode === 'press' || point.mode === 'follow';
         const over = free ? mountDistance() < 1 : now.hand?.by === 'key';
         if ((now.hand!.over === loose) !== over) act({ do: 'aim', mount: over ? loose : null });
-        if (over) w.goal.copy(w.mount).addScaledVector(w.out, HOVER);
+        if (over) w.goal.copy(w.mount).addScaledVector(w.out, hover.current);
         else if (free) {
           // The hand moves in the view plane; its depth slides from the tray's to the mount's on the way over.
           const cam = st.camera;
           w.ray.setFromCamera(new Vector2(point.x, point.y), cam);
           w.a.copy(w.tray).project(cam);
-          w.b.copy(w.mount).addScaledVector(w.out, HOVER).project(cam);
+          w.b.copy(w.mount).addScaledVector(w.out, hover.current).project(cam);
           const span = Math.max(1e-3, (w.b.x - w.a.x) ** 2 + (w.b.y - w.a.y) ** 2);
           const along = MathUtils.clamp(((point.x - w.a.x) * (w.b.x - w.a.x) + (point.y - w.a.y) * (w.b.y - w.a.y)) / span, 0, 1);
           const dTray = w.a.copy(w.tray).sub(cam.position).length();
-          const dMount = w.a.copy(w.mount).addScaledVector(w.out, HOVER).sub(cam.position).length();
+          const dMount = w.a.copy(w.mount).addScaledVector(w.out, hover.current).sub(cam.position).length();
           w.goal.copy(w.ray.ray.direction).multiplyScalar(MathUtils.lerp(dTray, dMount, along) - 0.01).add(cam.position);
           w.goal.y = Math.max(w.goal.y, w.tray.y + 0.03);
         } else w.goal.copy(w.tray).add(w.a.set(0, LIFT + 0.012 * Math.sin(time * 1.6), 0));
@@ -392,7 +396,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
       const clear = w.tray.y + 0.084;
       if (removing.current && known) {
         // Straight out along the mount before it may go anywhere.
-        if (w.a.copy(hold.p).sub(w.mount).dot(w.out) < HOVER) w.goal.copy(w.mount).addScaledVector(w.out, HOVER + 0.03);
+        if (w.a.copy(hold.p).sub(w.mount).dot(w.out) < hover.current) w.goal.copy(w.mount).addScaledVector(w.out, hover.current + 0.03);
         else removing.current = false;
       } else if (carrying) {
         if (hold.p.y < clear && flat < 0.05) { w.goal.x = w.tray.x; w.goal.z = w.tray.z; w.goal.y = Math.max(w.goal.y, clear + 0.03); } // up out of the foam first
@@ -421,7 +425,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
     if (hand.current && known) {
       hand.current.position.copy(hold.p);
       // Upright in the tray and in the hand; it takes the mount's own bearing as it comes over it.
-      const near = now.seating || removing.current ? 1 : MathUtils.smoothstep(1 - (hold.p.distanceTo(w.a.copy(w.mount).addScaledVector(w.out, HOVER)) - 0.02) / 0.12, 0, 1);
+      const near = now.seating || removing.current ? 1 : MathUtils.smoothstep(1 - (hold.p.distanceTo(w.a.copy(w.mount).addScaledVector(w.out, hover.current)) - 0.02) / 0.12, 0, 1);
       w.q2.copy(REST).slerp(w.q, near);
       hand.current.quaternion.setFromAxisAngle(X, hold.lean.x).multiply(LEAN_Z.setFromAxisAngle(Z, hold.lean.y)).multiply(w.q2);
     }
@@ -461,7 +465,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
     } else if (now.power === 'opening') {
       wake.t += dt;
       const k = calm ? 1 : wake.t / OPEN_SECONDS;
-      while (wake.n < MARKS.length && k >= MARKS[wake.n]![0]) {
+      while (wake.n < MARKS.length && parts.panels !== 'panels-small' && k >= MARKS[wake.n]![0]) {
         const [, cue, g] = MARKS[wake.n++]!;
         play(cue, g);
         if (cue === 'hinge.lock') { z.vt += 0.05; camera.shake(0.06); }
@@ -499,11 +503,12 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
     <group visible={mine}>
       <group ref={sat} position={FIX}>
         {/* Camera end up: gravity helps, and the lens is what you see. */}
-        <group rotation-z={Math.PI}>
+        <group rotation-z={Math.PI} position-y={ff === '1U' ? -SHORT : 0}>
           <Satellite
-            formFactor={ff} parts={parts} drive={deploy} apart={LOOSE} tapes={false} power={s.power === 'off' ? 'off' : 'on'}
-            onNodes={(n) => {
+            formFactor={ff} parts={parts} drive={deploy} apart={finished ? undefined : LOOSE} closed={finished} tapes={false} power={s.power === 'off' ? 'off' : 'on'}
+            onNodes={(n, m) => {
               names.current = n;
+              hover.current = Math.max(HOVER, m.parts[parts[loose] ?? '']?.travelM ?? 0);
               setReady(true);
             }}
           />

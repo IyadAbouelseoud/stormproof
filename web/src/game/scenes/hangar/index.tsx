@@ -19,7 +19,7 @@ const scene: SceneModule = {
   next: ['planning'],
   preload: async () => {
     const d = useMission.getState().design;
-    await Promise.all([preloadHall(), preloadSatellite(d.parts)]);
+    await Promise.all([preloadHall(), preloadSatellite(d.parts, { ff: d.formFactor })]);
   },
   arrival: BUILD,
 };

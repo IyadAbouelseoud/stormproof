@@ -1,33 +1,22 @@
 {
  "_note": "Written by assets/blender/satellite (node assets/blender/build.mjs satellite). Do not edit by hand.",
- "schema": 1,
+ "schema": 2,
  "conventions": {
   "space": "metres, +y up, origin = body centre, camera end -y, access side +z, cells on -z, wings +x and -x",
-  "mount": "place a part's root at the mount (position, quaternion x y z w); the part's +y points out of the mount",
-  "insert": "direction the part comes in from, in the body frame",
-  "panels": "panels-medium.glb has its origin at the body centre: add it to the satellite root, not to a mount. wing_px and wing_nx inside it already sit on socket_panels_1 and _2",
-  "hinge": "node.quaternion = setFromAxisAngle(axis, degrees) ; 0 = stowed = as exported; from..to = share of the 0..1 deploy time in which it moves (ease inside it)",
+  "mount": "frames.<ff>.mounts: place a part's root at the mount (position, quaternion x y z w); the part's +y points out of the mount, its origin is its mounting face",
+  "insert": "direction, in the body frame, from which the part comes in: start at the mount plus insert * travel and go to the mount. travelM is per part",
+  "covers": "frame nodes that must be off before the part can go in; none = the mount is open to the outside",
+  "bayM": "room for a part, in the body frame; 0.5 = open to the outside. A part that does not fit its bay stands proud (proud() in satellite/manifest.ts). Every design that passes the engine's volume check fits",
+  "panels": "a pair: wing_px and wing_nx in the file sit at the 3U's socket_panels_1 and _2; put each at its own mount on another frame. files has one entry for the 1U, * is for 3U and 6U",
+  "screws": "parts.<id>.screws: nodes at the seat of each screw, local +y along the screw, drive clockwise about +y",
+  "rack": "parts.<id>.rackM: w (x), d (z), below and above the origin, lying as on its mount",
+  "connectors": "parts.<id>.connectors: where a lead plugs in, in the part's own axes (at, out, kind). The sockets are modelled; the plug that goes in is not",
+  "hides": "frame nodes that go when this part is fitted, because it takes their place",
+  "hinge": "node.quaternion = rest * setFromAxisAngle(axis, degrees); 0 = stowed = as exported; from..to = share of the 0..1 deploy time in which it moves",
+  "fine": "nodes ending in _fine: small metal to hide beyond about a metre",
+  "far": "far.glb holds one light body per frame (far_3U) and one light part per catalogue id (far_camera-sharp); wings carry the same hinge nodes",
   "uv0": "metres, 1 unit = 1 m; divide by the material's tile",
-  "ao": "COLOR_0, linear grey 0.3..1: occlusion within 14 mm. Multiply it into the base colour or use it on ambient light"
- },
- "bodyM": [
-  0.1,
-  0.3405,
-  0.1
- ],
- "rails": {
-  "sectionM": 0.0085,
-  "centreM": 0.04575,
-  "outerM": 0.05,
-  "yM": [
-   -0.17025,
-   0.17025
-  ],
-  "holdYM": [
-   0.13,
-   0.17
-  ],
-  "holdNote": "either end, |y| in this range: the fixture grips the rails on their +z and -z faces only: the wings fold over the x faces"
+  "ao": "COLOR_0, linear grey 0.3..1: occlusion within 14 mm"
  },
  "mounts": [
   {
@@ -53,6 +42,25 @@
     0,
     1
    ],
+   "covers": [
+    "cover_z"
+   ],
+   "padM": [
+    0.067,
+    0.066
+   ],
+   "bayM": {
+    "min": [
+     -0.041,
+     -0.036,
+     -0.045
+    ],
+    "max": [
+     0.041,
+     0.023,
+     0.045
+    ]
+   },
    "part": "battery-medium"
   },
   {
@@ -78,6 +86,23 @@
     -1,
     0
    ],
+   "covers": [],
+   "padM": [
+    0.083,
+    0.083
+   ],
+   "bayM": {
+    "min": [
+     -0.042,
+     -0.5,
+     -0.042
+    ],
+    "max": [
+     0.042,
+     -0.0735,
+     0.042
+    ]
+   },
    "part": "camera-standard"
   },
   {
@@ -103,6 +128,25 @@
     0,
     1
    ],
+   "covers": [
+    "cover_z"
+   ],
+   "padM": [
+    0.09,
+    0.08
+   ],
+   "bayM": {
+    "min": [
+     -0.046,
+     0.026,
+     -0.046
+    ],
+    "max": [
+     0.046,
+     0.063,
+     0.046
+    ]
+   },
    "part": "computer-standard"
   },
   {
@@ -128,6 +172,25 @@
     0,
     1
    ],
+   "covers": [
+    "cover_z"
+   ],
+   "padM": [
+    0.054,
+    0.023
+   ],
+   "bayM": {
+    "min": [
+     -0.041,
+     -0.0775,
+     -0.5
+    ],
+    "max": [
+     0.041,
+     -0.036,
+     0.047
+    ]
+   },
    "part": "fuel-small"
   },
   {
@@ -152,6 +215,11 @@
     1,
     0,
     0
+   ],
+   "covers": [],
+   "padM": [
+    0.028,
+    0.3
    ],
    "part": "panels-medium"
   },
@@ -178,6 +246,11 @@
     0,
     0
    ],
+   "covers": [],
+   "padM": [
+    0.028,
+    0.3
+   ],
    "part": "panels-medium"
   },
   {
@@ -203,6 +276,25 @@
     0,
     1
    ],
+   "covers": [
+    "cover_z"
+   ],
+   "padM": [
+    0.066,
+    0.05
+   ],
+   "bayM": {
+    "min": [
+     -0.041,
+     0.065,
+     -0.047
+    ],
+    "max": [
+     0.041,
+     0.122,
+     0.5
+    ]
+   },
    "part": "pointing-standard"
   },
   {
@@ -228,6 +320,23 @@
     1,
     0
    ],
+   "covers": [],
+   "padM": [
+    0.082,
+    0.082
+   ],
+   "bayM": {
+    "min": [
+     -0.042,
+     0.133,
+     -0.042
+    ],
+    "max": [
+     0.042,
+     0.5,
+     0.042
+    ]
+   },
    "part": "radio-standard"
   }
  ],
@@ -327,13 +436,110 @@
    "deployed": 180,
    "from": 0.1,
    "to": 1
+  },
+  {
+   "node": "antenna_3",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 160,
+   "from": 0,
+   "to": 0.7
+  },
+  {
+   "node": "antenna_3_tip",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.1,
+   "to": 1
+  },
+  {
+   "node": "antenna_4",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 160,
+   "from": 0,
+   "to": 0.7
+  },
+  {
+   "node": "antenna_4_tip",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.1,
+   "to": 1
+  },
+  {
+   "node": "radar_nz_inner",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.0,
+   "to": 0.42
+  },
+  {
+   "node": "radar_nz_outer",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.2,
+   "to": 0.6
+  },
+  {
+   "node": "radar_pz_inner",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.42,
+   "to": 0.82
+  },
+  {
+   "node": "radar_pz_outer",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "stowed": 0,
+   "deployed": 180,
+   "from": 0.6,
+   "to": 1
   }
  ],
  "wheels": {
   "nodes": [
    "wheel_x",
    "wheel_y",
-   "wheel_z"
+   "wheel_z",
+   "wheel_s"
   ],
   "axis": [
    0,
@@ -345,39 +551,1479 @@
   "led_power": "led_green",
   "led_radio": "led_blue"
  },
+ "frames": {
+  "1U": {
+   "file": "models/sat/frame-1u.glb",
+   "about": "1U body",
+   "bodyM": [
+    0.1,
+    0.1135,
+    0.1
+   ],
+   "triangles": 21452,
+   "drawCalls": 13,
+   "mounts": [
+    {
+     "id": "socket_battery_1",
+     "slot": "battery",
+     "accepts": [
+      "battery"
+     ],
+     "face": "internal",
+     "position": [
+      0.0,
+      -0.006,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.067,
+      0.066
+     ],
+     "bayM": {
+      "min": [
+       -0.041,
+       -0.01,
+       -0.045
+      ],
+      "max": [
+       0.041,
+       0.021,
+       0.045
+      ]
+     }
+    },
+    {
+     "id": "socket_camera_1",
+     "slot": "camera",
+     "accepts": [
+      "camera"
+     ],
+     "face": "-y",
+     "position": [
+      0.0,
+      -0.0502,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "insert": [
+      0,
+      -1,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.083,
+      0.083
+     ],
+     "bayM": {
+      "min": [
+       -0.042,
+       -0.5,
+       -0.042
+      ],
+      "max": [
+       0.042,
+       -0.007,
+       0.042
+      ]
+     }
+    },
+    {
+     "id": "socket_computer_1",
+     "slot": "computer",
+     "accepts": [
+      "computer"
+     ],
+     "face": "internal",
+     "position": [
+      0.0,
+      0.022,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.09,
+      0.08
+     ],
+     "bayM": {
+      "min": [
+       -0.046,
+       0.02,
+       -0.046
+      ],
+      "max": [
+       0.046,
+       0.037,
+       0.046
+      ]
+     }
+    },
+    {
+     "id": "socket_fuel_1",
+     "slot": "fuel",
+     "accepts": [
+      "fuel"
+     ],
+     "face": "-z",
+     "position": [
+      0.0,
+      -0.036,
+      -0.0476
+     ],
+     "quaternion": [
+      -0.707107,
+      0.0,
+      0.0,
+      0.707107
+     ],
+     "insert": [
+      0,
+      0,
+      -1
+     ],
+     "covers": [],
+     "padM": [
+      0.054,
+      0.023
+     ],
+     "bayM": {
+      "min": [
+       -0.041,
+       -0.046,
+       -0.5
+      ],
+      "max": [
+       0.041,
+       -0.026,
+       -0.046
+      ]
+     }
+    },
+    {
+     "id": "socket_panels_1",
+     "slot": "panels",
+     "accepts": [
+      "panels"
+     ],
+     "face": "+x",
+     "position": [
+      0.05,
+      0.0,
+      -0.0415
+     ],
+     "quaternion": [
+      0.5,
+      0.5,
+      -0.5,
+      0.5
+     ],
+     "insert": [
+      1,
+      0,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.028,
+      0.3
+     ]
+    },
+    {
+     "id": "socket_panels_2",
+     "slot": "panels",
+     "accepts": [
+      "panels"
+     ],
+     "face": "-x",
+     "position": [
+      -0.05,
+      0.0,
+      -0.0415
+     ],
+     "quaternion": [
+      0.5,
+      -0.5,
+      0.5,
+      0.5
+     ],
+     "insert": [
+      -1,
+      0,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.028,
+      0.3
+     ]
+    },
+    {
+     "id": "socket_pointing_1",
+     "slot": "pointing",
+     "accepts": [
+      "pointing"
+     ],
+     "face": "+z",
+     "position": [
+      0.0,
+      0.014,
+      0.0476
+     ],
+     "quaternion": [
+      0.707107,
+      0.0,
+      0.0,
+      0.707107
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.066,
+      0.05
+     ],
+     "bayM": {
+      "min": [
+       -0.041,
+       -0.01,
+       0.046
+      ],
+      "max": [
+       0.041,
+       0.038,
+       0.5
+      ]
+     }
+    },
+    {
+     "id": "socket_radio_1",
+     "slot": "radio",
+     "accepts": [
+      "radio"
+     ],
+     "face": "+y",
+     "position": [
+      0.0,
+      0.0502,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      1,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.082,
+      0.082
+     ],
+     "bayM": {
+      "min": [
+       -0.042,
+       0.036,
+       -0.042
+      ],
+      "max": [
+       0.042,
+       0.5,
+       0.042
+      ]
+     }
+    }
+   ],
+   "covers": [
+    "cover_z"
+   ]
+  },
+  "3U": {
+   "file": "models/sat/frame-3u.glb",
+   "about": "3U body: rails, plates, body cells, one access cover, harness",
+   "bodyM": [
+    0.1,
+    0.3405,
+    0.1
+   ],
+   "triangles": 52492,
+   "drawCalls": 18,
+   "mounts": [
+    {
+     "id": "socket_battery_1",
+     "slot": "battery",
+     "accepts": [
+      "battery"
+     ],
+     "face": "internal",
+     "position": [
+      0.0,
+      -0.032,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.067,
+      0.066
+     ],
+     "bayM": {
+      "min": [
+       -0.041,
+       -0.036,
+       -0.045
+      ],
+      "max": [
+       0.041,
+       0.023,
+       0.045
+      ]
+     }
+    },
+    {
+     "id": "socket_camera_1",
+     "slot": "camera",
+     "accepts": [
+      "camera"
+     ],
+     "face": "-y",
+     "position": [
+      0.0,
+      -0.1637,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "insert": [
+      0,
+      -1,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.083,
+      0.083
+     ],
+     "bayM": {
+      "min": [
+       -0.042,
+       -0.5,
+       -0.042
+      ],
+      "max": [
+       0.042,
+       -0.0735,
+       0.042
+      ]
+     }
+    },
+    {
+     "id": "socket_computer_1",
+     "slot": "computer",
+     "accepts": [
+      "computer"
+     ],
+     "face": "internal",
+     "position": [
+      0.0,
+      0.028,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.09,
+      0.08
+     ],
+     "bayM": {
+      "min": [
+       -0.046,
+       0.026,
+       -0.046
+      ],
+      "max": [
+       0.046,
+       0.063,
+       0.046
+      ]
+     }
+    },
+    {
+     "id": "socket_fuel_1",
+     "slot": "fuel",
+     "accepts": [
+      "fuel"
+     ],
+     "face": "-z",
+     "position": [
+      0.0,
+      -0.056,
+      -0.0476
+     ],
+     "quaternion": [
+      -0.707107,
+      0.0,
+      0.0,
+      0.707107
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.054,
+      0.023
+     ],
+     "bayM": {
+      "min": [
+       -0.041,
+       -0.0775,
+       -0.5
+      ],
+      "max": [
+       0.041,
+       -0.036,
+       0.047
+      ]
+     }
+    },
+    {
+     "id": "socket_panels_1",
+     "slot": "panels",
+     "accepts": [
+      "panels"
+     ],
+     "face": "+x",
+     "position": [
+      0.05,
+      0.0,
+      -0.0415
+     ],
+     "quaternion": [
+      0.5,
+      0.5,
+      -0.5,
+      0.5
+     ],
+     "insert": [
+      1,
+      0,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.028,
+      0.3
+     ]
+    },
+    {
+     "id": "socket_panels_2",
+     "slot": "panels",
+     "accepts": [
+      "panels"
+     ],
+     "face": "-x",
+     "position": [
+      -0.05,
+      0.0,
+      -0.0415
+     ],
+     "quaternion": [
+      0.5,
+      -0.5,
+      0.5,
+      0.5
+     ],
+     "insert": [
+      -1,
+      0,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.028,
+      0.3
+     ]
+    },
+    {
+     "id": "socket_pointing_1",
+     "slot": "pointing",
+     "accepts": [
+      "pointing"
+     ],
+     "face": "+z",
+     "position": [
+      0.0,
+      0.094,
+      0.0476
+     ],
+     "quaternion": [
+      0.707107,
+      0.0,
+      0.0,
+      0.707107
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.066,
+      0.05
+     ],
+     "bayM": {
+      "min": [
+       -0.041,
+       0.065,
+       -0.047
+      ],
+      "max": [
+       0.041,
+       0.122,
+       0.5
+      ]
+     }
+    },
+    {
+     "id": "socket_radio_1",
+     "slot": "radio",
+     "accepts": [
+      "radio"
+     ],
+     "face": "+y",
+     "position": [
+      0.0,
+      0.1637,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      1,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.082,
+      0.082
+     ],
+     "bayM": {
+      "min": [
+       -0.042,
+       0.133,
+       -0.042
+      ],
+      "max": [
+       0.042,
+       0.5,
+       0.042
+      ]
+     }
+    }
+   ],
+   "covers": [
+    "cover_z"
+   ]
+  },
+  "6U": {
+   "file": "models/sat/frame-6u.glb",
+   "about": "6U body: payload bay with its own end plate, two bus columns with two access covers, radiators, handles",
+   "bodyM": [
+    0.2263,
+    0.3405,
+    0.1
+   ],
+   "triangles": 91661,
+   "drawCalls": 32,
+   "mounts": [
+    {
+     "id": "socket_battery_1",
+     "slot": "battery",
+     "accepts": [
+      "battery"
+     ],
+     "face": "internal",
+     "position": [
+      0.053,
+      -0.008,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_battery"
+     ],
+     "padM": [
+      0.067,
+      0.066
+     ],
+     "bayM": {
+      "min": [
+       0.003,
+       -0.012,
+       -0.045
+      ],
+      "max": [
+       0.103,
+       0.073,
+       0.045
+      ]
+     }
+    },
+    {
+     "id": "socket_camera_1",
+     "slot": "camera",
+     "accepts": [
+      "camera"
+     ],
+     "face": "-y",
+     "position": [
+      0.0,
+      -0.1637,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "insert": [
+      0,
+      -1,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.083,
+      0.083
+     ],
+     "bayM": {
+      "min": [
+       -0.107,
+       -0.5,
+       -0.05
+      ],
+      "max": [
+       0.107,
+       -0.014,
+       0.05
+      ]
+     }
+    },
+    {
+     "id": "socket_computer_1",
+     "slot": "computer",
+     "accepts": [
+      "computer"
+     ],
+     "face": "internal",
+     "position": [
+      -0.053,
+      -0.008,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.09,
+      0.08
+     ],
+     "bayM": {
+      "min": [
+       -0.103,
+       -0.009,
+       -0.046
+      ],
+      "max": [
+       -0.003,
+       0.058,
+       0.046
+      ]
+     }
+    },
+    {
+     "id": "socket_fuel_1",
+     "slot": "fuel",
+     "accepts": [
+      "fuel"
+     ],
+     "face": "-z",
+     "position": [
+      0.062,
+      0.112,
+      -0.0476
+     ],
+     "quaternion": [
+      -0.707107,
+      0.0,
+      0.0,
+      0.707107
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_battery"
+     ],
+     "padM": [
+      0.054,
+      0.023
+     ],
+     "bayM": {
+      "min": [
+       0.017,
+       0.074,
+       -0.5
+      ],
+      "max": [
+       0.107,
+       0.152,
+       0.047
+      ]
+     }
+    },
+    {
+     "id": "socket_panels_1",
+     "slot": "panels",
+     "accepts": [
+      "panels"
+     ],
+     "face": "+x",
+     "position": [
+      0.11315,
+      0.0,
+      -0.0415
+     ],
+     "quaternion": [
+      0.5,
+      0.5,
+      -0.5,
+      0.5
+     ],
+     "insert": [
+      1,
+      0,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.028,
+      0.3
+     ]
+    },
+    {
+     "id": "socket_panels_2",
+     "slot": "panels",
+     "accepts": [
+      "panels"
+     ],
+     "face": "-x",
+     "position": [
+      -0.11315,
+      0.0,
+      -0.0415
+     ],
+     "quaternion": [
+      0.5,
+      -0.5,
+      0.5,
+      0.5
+     ],
+     "insert": [
+      -1,
+      0,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.028,
+      0.3
+     ]
+    },
+    {
+     "id": "socket_pointing_1",
+     "slot": "pointing",
+     "accepts": [
+      "pointing"
+     ],
+     "face": "+z",
+     "position": [
+      -0.053,
+      0.092,
+      0.0476
+     ],
+     "quaternion": [
+      0.707107,
+      0.0,
+      0.0,
+      0.707107
+     ],
+     "insert": [
+      0,
+      0,
+      1
+     ],
+     "covers": [
+      "cover_z"
+     ],
+     "padM": [
+      0.066,
+      0.05
+     ],
+     "bayM": {
+      "min": [
+       -0.094,
+       0.06,
+       -0.047
+      ],
+      "max": [
+       -0.012,
+       0.124,
+       0.5
+      ]
+     }
+    },
+    {
+     "id": "socket_radio_1",
+     "slot": "radio",
+     "accepts": [
+      "radio"
+     ],
+     "face": "+y",
+     "position": [
+      -0.053,
+      0.1637,
+      0.0
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "insert": [
+      0,
+      1,
+      0
+     ],
+     "covers": [],
+     "padM": [
+      0.082,
+      0.082
+     ],
+     "bayM": {
+      "min": [
+       -0.095,
+       0.13,
+       -0.042
+      ],
+      "max": [
+       -0.011,
+       0.5,
+       0.042
+      ]
+     }
+    }
+   ],
+   "covers": [
+    "cover_z",
+    "cover_battery"
+   ]
+  }
+ },
+ "far": {
+  "file": "models/sat/far.glb",
+  "triangles": 6878,
+  "nodes": [
+   "far_1U",
+   "far_3U",
+   "far_6U",
+   "far_camera-budget",
+   "far_camera-standard",
+   "far_camera-sharp",
+   "far_camera-radar",
+   "far_radio-slow",
+   "far_radio-standard",
+   "far_radio-fast",
+   "far_panels-small",
+   "far_panels-small_1U",
+   "far_panels-medium",
+   "far_panels-medium_1U",
+   "far_panels-large",
+   "far_panels-large_1U"
+  ]
+ },
  "parts": {
-  "battery-medium": {
-   "file": "models/sat/battery-medium.glb",
+  "battery-large": {
+   "file": "models/sat/battery-large.glb",
+   "files": {
+    "*": "models/sat/battery-large.glb"
+   },
    "slot": "battery",
-   "about": "six cells in a machined cradle, nickel straps, kapton, balance board, lead",
-   "triangles": 17476,
-   "drawCalls": 7,
+   "about": "9 round cells in a machined cradle, nickel straps, foil, balance board",
+   "why": "nine cells: enough for a power-hungry camera, with copper straps to take the heat to the frame",
+   "triangles": 16186,
+   "drawCalls": 12,
    "bounds": {
     "min": [
-     -0.0335,
-     0.0,
+     -0.0385,
+     -0.0036,
      -0.033
     ],
     "max": [
-     0.0335,
-     0.0527,
+     0.0385,
+     0.0735,
      0.0396
     ],
     "size": [
-     0.067,
-     0.0527,
+     0.077,
+     0.0771,
      0.0726
     ]
    },
-   "nodeTriangles": {
-    "battery_medium": 17476
-   }
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.077,
+    "d": 0.0726,
+    "below": 0.0036,
+    "above": 0.0735
+   },
+   "screws": [
+    "battery_screw_1",
+    "battery_screw_2",
+    "battery_screw_3",
+    "battery_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "battery_large",
+    "battery_screw_1",
+    "battery_screw_2",
+    "battery_screw_3",
+    "battery_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.012,
+      0.0717,
+      0.031
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      0.003,
+      0.0717,
+      0.031
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "battery-medium": {
+   "file": "models/sat/battery-medium.glb",
+   "files": {
+    "*": "models/sat/battery-medium.glb"
+   },
+   "slot": "battery",
+   "about": "6 round cells in a machined cradle, nickel straps, foil, balance board",
+   "why": "six cells: a night of normal work with something left over",
+   "triangles": 11896,
+   "drawCalls": 11,
+   "bounds": {
+    "min": [
+     -0.0385,
+     -0.0036,
+     -0.033
+    ],
+    "max": [
+     0.0385,
+     0.0523,
+     0.0396
+    ],
+    "size": [
+     0.077,
+     0.0559,
+     0.0726
+    ]
+   },
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.077,
+    "d": 0.0726,
+    "below": 0.0036,
+    "above": 0.0523
+   },
+   "screws": [
+    "battery_screw_1",
+    "battery_screw_2",
+    "battery_screw_3",
+    "battery_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "battery_medium",
+    "battery_screw_1",
+    "battery_screw_2",
+    "battery_screw_3",
+    "battery_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.012,
+      0.0505,
+      0.031
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      0.003,
+      0.0505,
+      0.031
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "battery-small": {
+   "file": "models/sat/battery-small.glb",
+   "files": {
+    "*": "models/sat/battery-small.glb"
+   },
+   "slot": "battery",
+   "about": "3 round cells in a machined cradle, nickel straps, foil, balance board",
+   "why": "three cells: light and low, and empty first on the night side",
+   "triangles": 7374,
+   "drawCalls": 11,
+   "bounds": {
+    "min": [
+     -0.0385,
+     -0.0036,
+     -0.0378
+    ],
+    "max": [
+     0.0385,
+     0.0276,
+     0.0373
+    ],
+    "size": [
+     0.077,
+     0.0312,
+     0.0751
+    ]
+   },
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.077,
+    "d": 0.0751,
+    "below": 0.0036,
+    "above": 0.0276
+   },
+   "screws": [
+    "battery_screw_1",
+    "battery_screw_2",
+    "battery_screw_3",
+    "battery_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "battery_small",
+    "battery_screw_1",
+    "battery_screw_2",
+    "battery_screw_3",
+    "battery_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.012,
+      0.014,
+      -0.0408
+     ],
+     "out": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "camera-budget": {
+   "file": "models/sat/camera-budget.glb",
+   "files": {
+    "*": "models/sat/camera-budget.glb"
+   },
+   "slot": "camera",
+   "about": "small fixed-focus lens on an open board stack",
+   "why": "25 mm of glass and a fixed focus: light, short, and blind to anything under 30 m",
+   "triangles": 13782,
+   "drawCalls": 14,
+   "bounds": {
+    "min": [
+     -0.0419,
+     -0.0431,
+     -0.0419
+    ],
+    "max": [
+     0.0419,
+     0.0086,
+     0.0419
+    ],
+    "size": [
+     0.0838,
+     0.0517,
+     0.0838
+    ]
+   },
+   "travelM": 0.0551,
+   "rackM": {
+    "w": 0.0838,
+    "d": 0.0838,
+    "below": 0.0431,
+    "above": 0.0086
+   },
+   "screws": [
+    "screw_1",
+    "screw_2",
+    "screw_3",
+    "screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "camera_budget",
+    "screw_1",
+    "screw_2",
+    "screw_3",
+    "screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.008,
+      -0.041,
+      -0.0165
+     ],
+     "out": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "camera-radar": {
+   "file": "models/sat/camera-radar.glb",
+   "files": {
+    "*": "models/sat/camera-radar.glb"
+   },
+   "slot": "camera",
+   "about": "radar: finned electronics box, five-panel folded array of gold patches",
+   "why": "it lights the ground with its own radio waves, so night and cloud do not matter; that takes an antenna longer than the satellite is wide, and three times the power of a camera",
+   "triangles": 16468,
+   "drawCalls": 38,
+   "bounds": {
+    "min": [
+     -0.106,
+     -0.1259,
+     -0.0491
+    ],
+    "max": [
+     0.106,
+     0.0268,
+     0.0491
+    ],
+    "size": [
+     0.212,
+     0.1527,
+     0.0982
+    ]
+   },
+   "travelM": 0.1379,
+   "rackM": {
+    "w": 0.212,
+    "d": 0.0982,
+    "below": 0.1259,
+    "above": 0.0268
+   },
+   "screws": [
+    "camera_screw_1",
+    "camera_screw_2",
+    "camera_screw_3",
+    "camera_screw_4",
+    "camera_screw_5",
+    "camera_screw_6",
+    "camera_screw_7",
+    "camera_screw_8"
+   ],
+   "hides": [
+    "payload_plate"
+   ],
+   "hinges": [
+    "radar_nz_inner",
+    "radar_nz_outer",
+    "radar_pz_inner",
+    "radar_pz_outer"
+   ],
+   "nodes": [
+    "camera_radar",
+    "camera_screw_1",
+    "camera_screw_2",
+    "camera_screw_3",
+    "camera_screw_4",
+    "camera_screw_5",
+    "camera_screw_6",
+    "camera_screw_7",
+    "camera_screw_8",
+    "radar_pz_inner",
+    "radar_pz_inner_plate",
+    "radar_pz_outer",
+    "radar_pz_outer_plate",
+    "radar_nz_inner",
+    "radar_nz_inner_plate",
+    "radar_nz_outer",
+    "radar_nz_outer_plate",
+    "holddown_radar"
+   ],
+   "hideWhenOpen": [
+    "holddown_radar"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.02,
+      -0.119,
+      -0.016
+     ],
+     "out": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "coax"
+    },
+    {
+     "at": [
+      -0.07,
+      -0.119,
+      0.024
+     ],
+     "out": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "camera-sharp": {
+   "file": "models/sat/camera-sharp.glb",
+   "files": {
+    "*": "models/sat/camera-sharp.glb"
+   },
+   "slot": "camera",
+   "about": "72 mm reflecting telescope: hood, spider, two mirrors, motor focus, finned sensor box",
+   "why": "72 mm of mirror gathers what 5 m detail needs; the long tube, the hood and the focus motor are what it costs in room and power",
+   "triangles": 25080,
+   "drawCalls": 15,
+   "bounds": {
+    "min": [
+     -0.0432,
+     -0.1456,
+     -0.0432
+    ],
+    "max": [
+     0.0432,
+     0.034,
+     0.0432
+    ],
+    "size": [
+     0.0864,
+     0.1796,
+     0.0864
+    ]
+   },
+   "travelM": 0.1576,
+   "rackM": {
+    "w": 0.0864,
+    "d": 0.0864,
+    "below": 0.1456,
+    "above": 0.034
+   },
+   "screws": [
+    "screw_1",
+    "screw_2",
+    "screw_3",
+    "screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "camera_sharp",
+    "screw_1",
+    "screw_2",
+    "screw_3",
+    "screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.008,
+      -0.144,
+      0.01
+     ],
+     "out": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "plug"
+    }
+   ]
   },
   "camera-standard": {
    "file": "models/sat/camera-standard.glb",
+   "files": {
+    "*": "models/sat/camera-standard.glb"
+   },
    "slot": "camera",
    "about": "optical module: lens with depth, focus ring, kapton, electronics housing",
-   "triangles": 49736,
+   "why": "a 47 mm lens with a focus ring and a blanket round its electronics: 10 m detail from 500 km",
+   "triangles": 31530,
    "drawCalls": 10,
    "bounds": {
     "min": [
@@ -396,26 +2042,132 @@
      0.0838
     ]
    },
-   "nodeTriangles": {
-    "camera_standard": 48032,
-    "screw_1": 426,
-    "screw_2": 426,
-    "screw_3": 426,
-    "screw_4": 426
+   "travelM": 0.1016,
+   "rackM": {
+    "w": 0.0838,
+    "d": 0.0838,
+    "below": 0.0896,
+    "above": 0.013
    },
    "screws": [
     "screw_1",
     "screw_2",
     "screw_3",
     "screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "camera_standard",
+    "screw_1",
+    "screw_2",
+    "screw_3",
+    "screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.0,
+      -0.0896,
+      0.0
+     ],
+     "out": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "plug"
+    }
    ]
   },
-  "computer-standard": {
-   "file": "models/sat/computer-standard.glb",
+  "computer-basic": {
+   "file": "models/sat/computer-basic.glb",
+   "files": {
+    "*": "models/sat/computer-basic.glb"
+   },
    "slot": "computer",
-   "about": "two boards on standoffs: processor, memory, shields, stacking and edge connectors",
-   "triangles": 21192,
-   "drawCalls": 6,
+   "about": "one bare board: a small processor, one memory chip, two connectors",
+   "why": "one board, half a watt; it fills up after a few passes",
+   "triangles": 7174,
+   "drawCalls": 10,
+   "bounds": {
+    "min": [
+     -0.045,
+     -0.0003,
+     -0.0445
+    ],
+    "max": [
+     0.045,
+     0.0109,
+     0.0356
+    ],
+    "size": [
+     0.09,
+     0.0112,
+     0.0801
+    ]
+   },
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.09,
+    "d": 0.0801,
+    "below": 0.0003,
+    "above": 0.0109
+   },
+   "screws": [
+    "computer_screw_1",
+    "computer_screw_2",
+    "computer_screw_3",
+    "computer_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "computer_basic",
+    "computer_screw_1",
+    "computer_screw_2",
+    "computer_screw_3",
+    "computer_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.02,
+      0.0083,
+      0.0356
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      0.004,
+      0.0083,
+      0.0356
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "computer-large": {
+   "file": "models/sat/computer-large.glb",
+   "files": {
+    "*": "models/sat/computer-large.glb"
+   },
+   "slot": "computer",
+   "about": "card cage: two cards in a finned box, a memory card with eight chips on a cold plate",
+   "why": "eight memory chips on a cold plate and a box that sheds their heat",
+   "triangles": 12406,
+   "drawCalls": 13,
    "bounds": {
     "min": [
      -0.045,
@@ -424,69 +2176,245 @@
     ],
     "max": [
      0.045,
-     0.0295,
+     0.0503,
+     0.0418
+    ],
+    "size": [
+     0.09,
+     0.0503,
+     0.0863
+    ]
+   },
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.09,
+    "d": 0.0863,
+    "below": 0,
+    "above": 0.0503
+   },
+   "screws": [
+    "computer_screw_1",
+    "computer_screw_2",
+    "computer_screw_3",
+    "computer_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "computer_large",
+    "computer_screw_1",
+    "computer_screw_2",
+    "computer_screw_3",
+    "computer_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.02,
+      0.0243,
+      0.0346
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      -0.02,
+      0.0243,
+      0.0346
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      0.012,
+      0.0477,
+      0.0346
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "computer-standard": {
+   "file": "models/sat/computer-standard.glb",
+   "files": {
+    "*": "models/sat/computer-standard.glb"
+   },
+   "slot": "computer",
+   "about": "two boards on stand-offs: power below, processor and memory above",
+   "why": "a second board for memory: four times the room of the basic one",
+   "triangles": 12022,
+   "drawCalls": 10,
+   "bounds": {
+    "min": [
+     -0.045,
+     0.0,
+     -0.0445
+    ],
+    "max": [
+     0.045,
+     0.0289,
      0.0356
     ],
     "size": [
      0.09,
-     0.0295,
+     0.0289,
      0.0801
     ]
    },
-   "nodeTriangles": {
-    "computer_standard": 21192
-   }
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.09,
+    "d": 0.0801,
+    "below": 0,
+    "above": 0.0289
+   },
+   "screws": [
+    "computer_screw_1",
+    "computer_screw_2",
+    "computer_screw_3",
+    "computer_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "computer_standard",
+    "computer_screw_1",
+    "computer_screw_2",
+    "computer_screw_3",
+    "computer_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.023,
+      0.0123,
+      0.0356
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      0.022,
+      0.0123,
+      0.0356
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    },
+    {
+     "at": [
+      0.026,
+      0.0263,
+      0.0356
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
   },
-  "frame-3u": {
-   "file": "models/sat/frame-3u.glb",
-   "about": "3U body: rails, plates, body cells, cover, rods, harness, mounts",
-   "triangles": 110302,
-   "drawCalls": 18,
+  "fuel-large": {
+   "file": "models/sat/fuel-large.glb",
+   "files": {
+    "*": "models/sat/fuel-large.glb"
+   },
+   "slot": "fuel",
+   "about": "two cold-gas tanks in bulkheads, cross-over line, gauge, valve block and nozzle",
+   "why": "two tanks on one nozzle: twice the push, for twice the mass",
+   "triangles": 13254,
+   "drawCalls": 11,
    "bounds": {
     "min": [
-     -0.05,
-     -0.1703,
-     -0.0537
+     -0.0416,
+     -0.0705,
+     -0.0364
     ],
     "max": [
-     0.05,
-     0.1716,
-     0.0556
+     0.0432,
+     0.0057,
+     0.0374
     ],
     "size": [
-     0.1001,
-     0.3418,
-     0.1093
+     0.0848,
+     0.0762,
+     0.0738
     ]
    },
-   "nodeTriangles": {
-    "frame_3u": 64432,
-    "led_power": 140,
-    "led_radio": 140,
-    "cover_z": 25604,
-    "harness": 19058,
-    "socket_battery_1": 0,
-    "socket_camera_1": 0,
-    "socket_computer_1": 0,
-    "socket_fuel_1": 0,
-    "socket_panels_1": 0,
-    "socket_panels_2": 0,
-    "socket_pointing_1": 0,
-    "socket_radio_1": 0,
-    "frame_fingers": 696,
-    "cover_fingers": 232
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.0848,
+    "d": 0.0738,
+    "below": 0.0705,
+    "above": 0.0057
    },
-   "hideFar": [
-    "frame_fingers",
-    "cover_fingers"
+   "screws": [
+    "fuel_screw_1",
+    "fuel_screw_2",
+    "fuel_screw_3",
+    "fuel_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "fuel_large",
+    "fuel_screw_1",
+    "fuel_screw_2",
+    "fuel_screw_3",
+    "fuel_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.0,
+      -0.008,
+      0.0109
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
    ]
   },
   "fuel-small": {
    "file": "models/sat/fuel-small.glb",
+   "files": {
+    "*": "models/sat/fuel-small.glb"
+   },
    "slot": "fuel",
    "about": "cold-gas tank, valve block, lines and nozzle",
-   "triangles": 12964,
-   "drawCalls": 5,
+   "why": "one tank: enough to climb back once or to step out of the way",
+   "triangles": 7916,
+   "drawCalls": 9,
    "bounds": {
     "min": [
      -0.035,
@@ -500,20 +2428,59 @@
     ],
     "size": [
      0.0731,
-     0.065,
+     0.0651,
      0.0336
     ]
    },
-   "nodeTriangles": {
-    "fuel_small": 12964
-   }
+   "travelM": 0.112,
+   "rackM": {
+    "w": 0.0731,
+    "d": 0.0336,
+    "below": 0.0593,
+    "above": 0.0057
+   },
+   "screws": [
+    "fuel_screw_1",
+    "fuel_screw_2",
+    "fuel_screw_3",
+    "fuel_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "fuel_small",
+    "fuel_screw_1",
+    "fuel_screw_2",
+    "fuel_screw_3",
+    "fuel_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.0,
+      -0.008,
+      0.0109
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
   },
-  "panels-medium": {
-   "file": "models/sat/panels-medium.glb",
+  "panels-large": {
+   "file": "models/sat/panels-large.glb",
+   "files": {
+    "*": "models/sat/panels-large.glb",
+    "1U": "models/sat/panels-large-1u.glb"
+   },
    "slot": "panels",
-   "about": "two double wings with spring hinges, cells both halves, wiring and hold-down",
-   "triangles": 85076,
-   "drawCalls": 24,
+   "about": "two double wings folded back to back, wiring and hold-down",
+   "why": "a second panel hides behind the first: twice the area from the same side of the body, for a second hinge line",
+   "triangles": 43740,
+   "drawCalls": 30,
    "bounds": {
     "min": [
      -0.0574,
@@ -526,73 +2493,527 @@
      0.0498
     ],
     "size": [
-     0.1149,
+     0.1148,
      0.316,
      0.0989
     ]
    },
-   "nodeTriangles": {
-    "panels_medium": 0,
-    "wing_px": 5228,
-    "wing_px_inner": 19788,
-    "wing_px_outer": 15368,
-    "wing_px_inner_fingers": 880,
-    "wing_px_outer_fingers": 880,
-    "holddown_px": 394,
-    "wing_nx": 5228,
-    "wing_nx_inner": 19788,
-    "wing_nx_outer": 15368,
-    "wing_nx_inner_fingers": 880,
-    "wing_nx_outer_fingers": 880,
-    "holddown_nx": 394
+   "travelM": 0.042,
+   "rackM": {
+    "w": 0.0989,
+    "d": 0.316,
+    "below": 0,
+    "above": 0.0074
    },
-   "hideFar": [
-    "wing_px_inner_fingers",
-    "wing_px_outer_fingers",
-    "wing_nx_inner_fingers",
-    "wing_nx_outer_fingers"
+   "screws": [],
+   "hides": [],
+   "hinges": [
+    "wing_px_inner",
+    "wing_px_outer",
+    "wing_nx_inner",
+    "wing_nx_outer"
+   ],
+   "nodes": [
+    "panels_large",
+    "wing_px",
+    "wing_px_inner",
+    "wing_px_outer",
+    "wing_px_fine",
+    "wing_px_inner_fine",
+    "wing_px_outer_fine",
+    "holddown_px",
+    "wing_nx",
+    "wing_nx_inner",
+    "wing_nx_outer",
+    "wing_nx_fine",
+    "wing_nx_inner_fine",
+    "wing_nx_outer_fine",
+    "holddown_nx"
    ],
    "hideWhenOpen": [
     "holddown_px",
     "holddown_nx"
+   ],
+   "connectors": []
+  },
+  "panels-medium": {
+   "file": "models/sat/panels-medium.glb",
+   "files": {
+    "*": "models/sat/panels-medium.glb",
+    "1U": "models/sat/panels-medium-1u.glb"
+   },
+   "slot": "panels",
+   "about": "one spring-hinged wing each side, wiring on its back, hold-down",
+   "why": "one hinge line each side swings the cells out of the body's shadow",
+   "triangles": 21812,
+   "drawCalls": 18,
+   "bounds": {
+    "min": [
+     -0.0574,
+     -0.158,
+     -0.0491
+    ],
+    "max": [
+     0.0574,
+     0.158,
+     0.0498
+    ],
+    "size": [
+     0.1148,
+     0.316,
+     0.0989
+    ]
+   },
+   "travelM": 0.042,
+   "rackM": {
+    "w": 0.0989,
+    "d": 0.316,
+    "below": 0,
+    "above": 0.0074
+   },
+   "screws": [],
+   "hides": [],
+   "hinges": [
+    "wing_px_inner",
+    "wing_nx_inner"
+   ],
+   "nodes": [
+    "panels_medium",
+    "wing_px",
+    "wing_px_inner",
+    "wing_px_fine",
+    "wing_px_inner_fine",
+    "holddown_px",
+    "wing_nx",
+    "wing_nx_inner",
+    "wing_nx_fine",
+    "wing_nx_inner_fine",
+    "holddown_nx"
+   ],
+   "hideWhenOpen": [
+    "holddown_px",
+    "holddown_nx"
+   ],
+   "connectors": []
+  },
+  "panels-small": {
+   "file": "models/sat/panels-small.glb",
+   "files": {
+    "*": "models/sat/panels-small.glb",
+    "1U": "models/sat/panels-small-1u.glb"
+   },
+   "slot": "panels",
+   "about": "cells fixed on both sides of the body on stand-offs",
+   "why": "nothing unfolds, so nothing can jam; but the cells see the Sun only when the body does",
+   "triangles": 9308,
+   "drawCalls": 10,
+   "bounds": {
+    "min": [
+     -0.0564,
+     -0.158,
+     -0.041
+    ],
+    "max": [
+     0.0564,
+     0.158,
+     0.041
+    ],
+    "size": [
+     0.1128,
+     0.316,
+     0.082
+    ]
+   },
+   "travelM": 0.042,
+   "rackM": {
+    "w": 0.082,
+    "d": 0.316,
+    "below": 0,
+    "above": 0.0064
+   },
+   "screws": [],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "panels_small",
+    "wing_px",
+    "wing_nx"
+   ],
+   "hideWhenOpen": [],
+   "connectors": []
+  },
+  "pointing-basic": {
+   "file": "models/sat/pointing-basic.glb",
+   "files": {
+    "*": "models/sat/pointing-basic.glb"
+   },
+   "slot": "pointing",
+   "about": "three magnetic coils and a compass: a flat winding, two rods",
+   "why": "coils push against the Earth's field: cheap and nothing wears out, but slow, so the camera only looks straight down",
+   "triangles": 10786,
+   "drawCalls": 12,
+   "bounds": {
+    "min": [
+     -0.0405,
+     -0.0309,
+     -0.0255
+    ],
+    "max": [
+     0.0405,
+     0.0009,
+     0.0263
+    ],
+    "size": [
+     0.081,
+     0.0318,
+     0.0518
+    ]
+   },
+   "travelM": 0.0429,
+   "rackM": {
+    "w": 0.081,
+    "d": 0.0518,
+    "below": 0.0309,
+    "above": 0.0009
+   },
+   "screws": [
+    "pointing_screw_1",
+    "pointing_screw_2",
+    "pointing_screw_3",
+    "pointing_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "pointing_basic",
+    "pointing_screw_1",
+    "pointing_screw_2",
+    "pointing_screw_3",
+    "pointing_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.005,
+      -0.0076,
+      0.0175
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "pointing-precise": {
+   "file": "models/sat/pointing-precise.glb",
+   "files": {
+    "*": "models/sat/pointing-precise.glb"
+   },
+   "slot": "pointing",
+   "about": "star camera in the window, four reaction wheels in a pyramid behind it",
+   "why": "a star camera and a fourth wheel: it knows exactly where it looks, can look twice as far to the side, and still points if one wheel stops",
+   "triangles": 25256,
+   "drawCalls": 18,
+   "bounds": {
+    "min": [
+     -0.0405,
+     -0.0903,
+     -0.0321
+    ],
+    "max": [
+     0.0405,
+     0.0046,
+     0.0321
+    ],
+    "size": [
+     0.081,
+     0.0949,
+     0.0641
+    ]
+   },
+   "travelM": 0.1023,
+   "rackM": {
+    "w": 0.081,
+    "d": 0.0642,
+    "below": 0.0903,
+    "above": 0.0046
+   },
+   "screws": [
+    "pointing_screw_1",
+    "pointing_screw_2",
+    "pointing_screw_3",
+    "pointing_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "pointing_precise",
+    "pointing_screw_1",
+    "pointing_screw_2",
+    "pointing_screw_3",
+    "pointing_screw_4",
+    "wheel_x",
+    "wheel_y",
+    "wheel_z",
+    "wheel_s"
+   ],
+   "connectors": [
+    {
+     "at": [
+      0.0,
+      -0.083,
+      -0.023
+     ],
+     "out": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "plug"
+    }
    ]
   },
   "pointing-standard": {
    "file": "models/sat/pointing-standard.glb",
+   "files": {
+    "*": "models/sat/pointing-standard.glb"
+   },
    "slot": "pointing",
    "about": "three reaction wheels in a machined frame",
-   "triangles": 23740,
-   "drawCalls": 10,
+   "why": "a wheel for each axis: spin one up and the satellite turns the other way, so the camera can look three times as far to the side",
+   "triangles": 18380,
+   "drawCalls": 13,
    "bounds": {
     "min": [
-     -0.033,
+     -0.0405,
      -0.082,
      -0.0273
     ],
     "max": [
-     0.033,
-     -0.0026,
-     0.0224
+     0.0405,
+     0.0009,
+     0.0255
     ],
     "size": [
-     0.066,
-     0.0794,
-     0.0497
+     0.081,
+     0.0829,
+     0.0528
     ]
    },
-   "nodeTriangles": {
-    "pointing_standard": 11392,
-    "wheel_z": 4116,
-    "wheel_x": 4116,
-    "wheel_y": 4116
-   }
+   "travelM": 0.094,
+   "rackM": {
+    "w": 0.081,
+    "d": 0.0528,
+    "below": 0.082,
+    "above": 0.0009
+   },
+   "screws": [
+    "pointing_screw_1",
+    "pointing_screw_2",
+    "pointing_screw_3",
+    "pointing_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "pointing_standard",
+    "wheel_z",
+    "wheel_x",
+    "wheel_y",
+    "pointing_screw_1",
+    "pointing_screw_2",
+    "pointing_screw_3",
+    "pointing_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.024,
+      -0.066,
+      -0.0243
+     ],
+     "out": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "plug"
+    }
+   ]
+  },
+  "radio-fast": {
+   "file": "models/sat/radio-fast.glb",
+   "files": {
+    "*": "models/sat/radio-fast.glb"
+   },
+   "slot": "radio",
+   "about": "sixteen gold patches as one antenna, a horn for commands, finned amplifier",
+   "why": "sixteen patches fed together make a narrow beam: twelve times the data, and more power and heat to pay for it",
+   "triangles": 5538,
+   "drawCalls": 10,
+   "bounds": {
+    "min": [
+     -0.041,
+     -0.03,
+     -0.041
+    ],
+    "max": [
+     0.041,
+     0.019,
+     0.041
+    ],
+    "size": [
+     0.082,
+     0.049,
+     0.082
+    ]
+   },
+   "travelM": 0.042,
+   "rackM": {
+    "w": 0.082,
+    "d": 0.082,
+    "below": 0.03,
+    "above": 0.019
+   },
+   "screws": [
+    "radio_screw_1",
+    "radio_screw_2",
+    "radio_screw_3",
+    "radio_screw_4"
+   ],
+   "hides": [],
+   "hinges": [],
+   "nodes": [
+    "radio_fast",
+    "radio_screw_1",
+    "radio_screw_2",
+    "radio_screw_3",
+    "radio_screw_4"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.014,
+      -0.018,
+      0.0332
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "coax"
+    },
+    {
+     "at": [
+      0.014,
+      -0.018,
+      0.0332
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "coax"
+    }
+   ]
+  },
+  "radio-slow": {
+   "file": "models/sat/radio-slow.glb",
+   "files": {
+    "*": "models/sat/radio-slow.glb"
+   },
+   "slot": "radio",
+   "about": "one bare board, matching coils, four folded tape antennas",
+   "why": "tapes that open into a cross are heard from any side, so nothing has to be aimed; the price is a trickle of data",
+   "triangles": 7104,
+   "drawCalls": 24,
+   "bounds": {
+    "min": [
+     -0.041,
+     -0.0116,
+     -0.041
+    ],
+    "max": [
+     0.041,
+     0.0077,
+     0.041
+    ],
+    "size": [
+     0.082,
+     0.0193,
+     0.082
+    ]
+   },
+   "travelM": 0.0236,
+   "rackM": {
+    "w": 0.082,
+    "d": 0.082,
+    "below": 0.0116,
+    "above": 0.0077
+   },
+   "screws": [
+    "radio_screw_1",
+    "radio_screw_2",
+    "radio_screw_3",
+    "radio_screw_4"
+   ],
+   "hides": [],
+   "hinges": [
+    "antenna_1",
+    "antenna_1_tip",
+    "antenna_2",
+    "antenna_2_tip",
+    "antenna_3",
+    "antenna_3_tip",
+    "antenna_4",
+    "antenna_4_tip"
+   ],
+   "nodes": [
+    "radio_slow",
+    "radio_screw_1",
+    "radio_screw_2",
+    "radio_screw_3",
+    "radio_screw_4",
+    "antenna_1",
+    "antenna_1_tip",
+    "antenna_4",
+    "antenna_4_tip",
+    "antenna_2",
+    "antenna_2_tip",
+    "antenna_3",
+    "antenna_3_tip"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.01,
+      -0.0098,
+      -0.024
+     ],
+     "out": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "plug"
+    }
+   ]
   },
   "radio-standard": {
    "file": "models/sat/radio-standard.glb",
+   "files": {
+    "*": "models/sat/radio-standard.glb"
+   },
    "slot": "radio",
-   "about": "shielded can on a board, patch antenna, two folded tape antennas",
-   "triangles": 9346,
-   "drawCalls": 11,
+   "about": "shielded can on a board, one patch antenna, two folded tape antennas",
+   "why": "the patch looks one way and is two hundred times quicker there; the tapes stay for commands",
+   "triangles": 5554,
+   "drawCalls": 15,
    "bounds": {
     "min": [
      -0.041,
@@ -610,45 +3031,65 @@
      0.082
     ]
    },
-   "nodeTriangles": {
-    "radio_standard": 7394,
-    "antenna_1": 540,
-    "antenna_1_tip": 436,
-    "antenna_2": 540,
-    "antenna_2_tip": 436
-   }
-  },
-  "sat-3u-far": {
-   "file": "models/sat/sat-3u-far.glb",
-   "about": "whole 3U for orbit, wings on the same hinges",
-   "triangles": 2680,
-   "drawCalls": 25,
-   "bounds": {
-    "min": [
-     -0.1633,
-     -0.1767,
-     -0.0516
-    ],
-    "max": [
-     0.1633,
-     0.2146,
-     0.0538
-    ],
-    "size": [
-     0.3267,
-     0.3913,
-     0.1054
-    ]
+   "travelM": 0.036,
+   "rackM": {
+    "w": 0.082,
+    "d": 0.082,
+    "below": 0.024,
+    "above": 0.0062
    },
-   "nodeTriangles": {
-    "sat_3u_far": 1920,
-    "wing_px": 36,
-    "wing_px_inner": 172,
-    "wing_px_outer": 172,
-    "wing_nx": 36,
-    "wing_nx_inner": 172,
-    "wing_nx_outer": 172
-   }
+   "screws": [
+    "radio_screw_1",
+    "radio_screw_2",
+    "radio_screw_3",
+    "radio_screw_4"
+   ],
+   "hides": [],
+   "hinges": [
+    "antenna_1",
+    "antenna_1_tip",
+    "antenna_2",
+    "antenna_2_tip"
+   ],
+   "nodes": [
+    "radio_standard",
+    "radio_screw_1",
+    "radio_screw_2",
+    "radio_screw_3",
+    "radio_screw_4",
+    "antenna_1",
+    "antenna_1_tip",
+    "antenna_2",
+    "antenna_2_tip"
+   ],
+   "connectors": [
+    {
+     "at": [
+      -0.014,
+      -0.015,
+      0.0332
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "coax"
+    },
+    {
+     "at": [
+      0.014,
+      -0.015,
+      0.0332
+     ],
+     "out": [
+      0,
+      0,
+      1
+     ],
+     "kind": "coax"
+    }
+   ]
   }
  }
 }
