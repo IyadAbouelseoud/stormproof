@@ -74,3 +74,30 @@ describe('satellite models', () => {
     expect(fileOf(m, 'panels-large', '1U')).not.toBe(fileOf(m, 'panels-large', '6U'));
   });
 });
+
+describe('far model', () => {
+  it('draws once per material and its pieces follow the hinges', async () => {
+    const { BoxGeometry, Group, Mesh, MeshBasicMaterial, SkinnedMesh, Vector3 } = await import('three');
+    const { bind } = await import('../src/game/satellite/build');
+    const mat = new MeshBasicMaterial();
+    const body = new Group(), wing = new Group(), tip = new Group(), cord = new Group();
+    wing.name = 'wing_px_inner'; tip.name = 'wing_px_outer'; cord.name = 'holddown_px';
+    wing.position.set(1, 0, 0); tip.position.set(1, 0, 0);
+    for (const g of [body, wing, tip, cord]) g.add(new Mesh(new BoxGeometry(0.1, 0.1, 0.1), mat));
+    body.add(wing, cord); wing.add(tip);
+    bind(body, (x) => x.name.startsWith('wing_'), (x) => x.name.startsWith('holddown_'));
+    const drawn: InstanceType<typeof Mesh>[] = [];
+    body.traverse((o) => { if ((o as InstanceType<typeof Mesh>).isMesh) drawn.push(o as InstanceType<typeof Mesh>); });
+    expect(drawn.length).toBe(2); // the bound one, and the cord that is switched off as the wings open
+    const skin = drawn.find((x) => (x as InstanceType<typeof SkinnedMesh>).isSkinnedMesh) as InstanceType<typeof SkinnedMesh>;
+    const mean = (from: number): InstanceType<typeof Vector3> => {
+      const sum = new Vector3();
+      for (let i = from; i < from + 24; i++) sum.add(skin.applyBoneTransform(i, new Vector3().fromBufferAttribute(skin.geometry.getAttribute('position'), i)));
+      return sum.divideScalar(24);
+    };
+    expect(mean(48).distanceTo(new Vector3(2, 0, 0))).toBeLessThan(1e-5);
+    wing.rotation.z = Math.PI / 2; body.position.set(5, 5, 5); body.updateMatrixWorld(true); // the scene moves the whole body too
+    expect(mean(48).distanceTo(new Vector3(1, 1, 0))).toBeLessThan(1e-5);
+    expect(mean(0).length()).toBeLessThan(1e-5);
+  });
+});

@@ -1,13 +1,17 @@
 // Puts the models together: one body with its parts for near, one light body for far. No React here.
-import { AdditiveBlending, Color, Group, Mesh, ShaderMaterial, type BufferGeometry, type IUniform, type Material, type MeshStandardMaterial, type Object3D } from 'three';
+import {
+  AdditiveBlending, BufferAttribute, Color, Group, Mesh, ShaderMaterial, Skeleton, SkinnedMesh, Sphere, Vector3,
+  type Bone, type BufferGeometry, type IUniform, type Material, type MeshStandardMaterial, type Object3D,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { FormFactor, PartSlot } from '../core/contracts';
 import { applySharedMaterials, sharedMaterial } from '../look';
-import { gather, nodes, shadows } from '../look/models';
+import { gather, nodes, plain, shadows } from '../look/models';
 import { mountOf, proud, type SatManifest } from './manifest';
 
 export interface Fitted { slot: PartSlot; id: string; scene: Group }
 export interface Built {
-  body: Group; own: Material[]; geos: BufferGeometry[]; all: Map<string, Object3D>;
+  body: Group; own: Material[]; geos: { dispose(): void }[]; all: Map<string, Object3D>;
   /** Parts behind walls, hidden while nothing can show them. */
   inside: Group | null;
   /** Screws and springs, hidden from about a metre. */
@@ -68,6 +72,51 @@ export function buildNear(m: SatManifest, ff: FormFactor, frame: Group, fitted: 
   return { body, own, geos, all, inside, hidden, fine: [...all].filter(([n]) => n.endsWith('_fine')).map(([, o]) => o), bare: !fitted.some((p) => p.slot === 'panels') };
 }
 
+/**
+ * One draw per material for the whole body, moving wings and all: every hinge node is the bone of the pieces that hang on it.
+ * `moves` names the bones, `blinks` the nodes that are switched on and off and so keep meshes of their own.
+ */
+export function bind(body: Object3D, moves: (o: Object3D) => boolean, blinks: (o: Object3D) => boolean): { dispose(): void }[] {
+  body.updateMatrixWorld(true);
+  const bones: Object3D[] = [body];
+  const sets = new Map<Material, { mesh: Mesh; bone: number }[]>();
+  body.traverse((o) => {
+    if (o !== body && moves(o)) bones.push(o);
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    let home: Object3D = mesh;
+    for (let q: Object3D | null = mesh; q && q !== body; q = q.parent) { if (blinks(q)) return; if (home === mesh && moves(q)) home = q; }
+    const list = sets.get(mesh.material as Material) ?? [];
+    list.push({ mesh, bone: home === mesh ? 0 : bones.indexOf(home) });
+    sets.set(mesh.material as Material, list);
+  });
+  const skeleton = new Skeleton(bones as Bone[]); // any node will do as a bone: only its matrix is read
+  const made: { dispose(): void }[] = [skeleton];
+  for (const [material, list] of sets) {
+    const shaded = list.some((x) => x.mesh.geometry.hasAttribute('color'));
+    const parts = list.map(({ mesh, bone }) => {
+      const g = plain(mesh.geometry, mesh.matrixWorld, shaded);
+      const n = g.getAttribute('position').count;
+      const index = new Uint16Array(n * 4), weight = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) { index[i * 4] = bone; weight[i * 4] = 1; }
+      return g.setAttribute('skinIndex', new BufferAttribute(index, 4)).setAttribute('skinWeight', new BufferAttribute(weight, 4));
+    });
+    const geo = mergeGeometries(parts);
+    for (const x of parts) x.dispose();
+    if (!geo) continue;
+    const one = new SkinnedMesh(geo, material);
+    one.name = `bound_${material.name}`;
+    one.castShadow = list.some((x) => x.mesh.castShadow);
+    one.receiveShadow = true;
+    one.boundingSphere = new Sphere(new Vector3(), 0.75); // wings, radar and tapes at full reach
+    for (const x of list) x.mesh.removeFromParent();
+    body.add(one);
+    one.bind(skeleton, body.matrixWorld);
+    made.push(geo);
+  }
+  return made;
+}
+
 export function buildFar(m: SatManifest, ff: FormFactor, far: Group, ids: [PartSlot, string][], opts: { ghost: boolean; heat: IUniform<number>; hot: boolean }): Built {
   const body = new Group();
   body.name = 'satellite_far';
@@ -105,7 +154,8 @@ export function buildFar(m: SatManifest, ff: FormFactor, far: Group, ids: [PartS
     own = applySharedMaterials(body, opts.hot ? { heat: opts.heat } : {});
     shadows(body, true);
   }
-  const geos = gather(body, (x) => MOVES.test(x.name));
+  const moves = (x: Object3D): boolean => MOVES.test(x.name);
+  const geos = opts.ghost ? gather(body, moves) : bind(body, moves, (x) => /^(holddown|tapes)_/.test(x.name));
   return { body, own, geos, all: nodes(body), inside: null, hidden: [], fine: [], bare: false };
 }
 

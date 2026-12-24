@@ -200,15 +200,20 @@ def build(ff):
     rings = {"1U": (-7, 38), "3U": (-80, -35, 24, 66, 121), "6U": (-86, -11, 60, 125)}[ff]
     for y in rings:
         for s in (-1, 1):
-            add("alu_machined", rbox((s * (X - 4.2), y, 0), (3.4, 5, 82.6), 0.4), rbox((0, y, s * 45.8), (2 * X - 17.4, 5, 3.4), 0.4))
+            add("alu_machined", rbox((s * (X - 4.2), y, 0), (3.4, 5, 82.6), 0.4))
+            if ff != "6U" or y < 0:
+                add("alu_machined", rbox((0, y, s * 45.8), (2 * X - 17.4, 5, 3.4), 0.4))
             for t in (-1, 1):
+                if ff == "6U" and s > 0 and y > 100:
+                    continue  # the tanks' plate and pipe pass here: the rods of this column end at the ring under them
                 add("alu_machined", rbox((s * (X - 9.6), y, t * 36.6), (13, 2.4, 5.4), 0.5), hexnut((s * (X - 13), y + 1.2, t * ROD), (0, 1, 0)), hexnut((s * (X - 13), y - 1.2, t * ROD), (0, -1, 0)))
     if long:
         lo, hi = (-83, 124) if ff == "3U" else (-13, 128)
         for sx in (-1, 1):
             for sz in (-1, 1):
                 T = frame((sx * (X - 13), 0, sz * ROD), (0, 1, 0))
-                add("alu_machined", lathe([(0, lo), (1.5, lo), (1.5, hi), (0, hi)], 8, 0.4), T=T)
+                top = 63 if ff == "6U" and sx > 0 else hi
+                add("alu_machined", lathe([(0, lo), (1.5, lo), (1.5, top), (0, top)], 8, 0.4), T=T)
                 if ff == "3U":
                     for a, b in ((-32, 21), (27, 35), (51.5, 63), (69, 118)):
                         add("alu_machined", lathe([(1.55, a), (2.7, a), (2.7, b), (1.55, b)], 10, 0.25), T=T)
@@ -340,6 +345,9 @@ def _six(root, front, back, F0, B0, E, inner):
     add("alu_machined", plate(rrect(84, 168, 3, (0, 74.5)), [rrect(54, 30, 8, (0, y), n=4) for y in (20, 62, 104)], -1.1, 1.1, 0.35, dens=16), T=T)
     for s in (-1, 1):
         add("alu_machined", rbox((0, 75, s * 45.0), (13, 172, 4.6), 0.5))
+    # short beams from the spars to the rails, each between two bays, so that every part of the family slides past them (_check.py)
+    for x, y, s in ((-1, 53, 1), (-1, 127.5, 1), (1, 70, 1), (-1, 60, -1), (-1, 127.5, -1), (1, 70, -1), (1, 153, -1)):
+        add("alu_machined", rbox((x * 55.4, y, s * 45.8), (98, 5, 3.4), 0.4))
     # ---- the sun side: five cell modules, the thruster's panel, and a spine with sensors
     skin(root, back, W, 320, holes=[circle(7.4, 24, (-62, 112))], dens=26)
     for i, (x, y) in enumerate(((-C, -112), (-C, 0), (-C, 112), (C, -112), (C, 0))):
@@ -434,8 +442,17 @@ def _six(root, front, back, F0, B0, E, inner):
     for p in P:
         add("alu_machined", csk(on(T, *p, 0), (0, -1, 0), 1.5))
     p = Node("payload_plate", root)
+    # round for the telescope, with four corners cut deeper for the square housing of the standard camera; both flanges cover it
+    lens_hole = []
+    for k in range(80):
+        t = 2 * math.pi * k / 80
+        a, b, h, r = abs(math.cos(t)), abs(math.sin(t)), 35.2, 6.0
+        c = h - r  # centre of the corner's rounding
+        d = min(h / max(a, b), c * (a + b) + math.sqrt(max(0, r * r - c * c * (a - b) ** 2)) if abs(a - b) * c < r else 1e9)
+        lens_hole.append((math.cos(t) * max(40.6, d), math.sin(t) * max(40.6, d)))
+    lens_hole = np.array(lens_hole)
     P = [(a * x, b * 39.6) for a in (-1, 1) for b in (-1, 1) for x in (48, 74, 97)]
-    p.add("alu_brushed", plate(rrect(201, 87, 3), [circle(40.6, 44)] + screw_holes(P, 1.6), -2.6, 0, 0.3, dens=18, lite=True), T=T)
+    p.add("alu_brushed", plate(rrect(201, 87, 3), [lens_hole] + screw_holes(P, 1.6), -2.6, 0, 0.3, dens=18, lite=True), T=T)
     for u in P:
         p.add("alu_machined", csk(on(T, *u, 0), (0, -1, 0), 1.6))
     # one side: laser retro-reflectors and a Sun sensor; the other: a horizon sensor with two eyes, foil, a handle
@@ -461,7 +478,7 @@ def _six(root, front, back, F0, B0, E, inner):
     # ---- radio end
     T = frame((0, E, 0), (0, 1, 0), (0, 0, -1))
     P = [(a * x, b * 45.0) for a in (-1, 1) for b in (-1, 1) for x in (10, 53, 96)] + [(a * 109, b * 22) for a in (-1, 1) for b in (-1, 1)] + [(0, 0)]
-    add("alu_brushed", plate(notched(2 * 113.15 - 2.6, 97.4, 7.2, 7.2), [rrect(72, 72, 5, (-53, 0)), circle(13.6, 32, (36, 14))] + screw_holes(P, 1.5), -3, 0, 0.3, dens=18, lite=True), T=T)
+    add("alu_brushed", plate(notched(2 * 113.15 - 2.6, 97.4, 7.2, 7.2), [rrect(73, 75.4, 6, (-53, 0)), circle(13.6, 32, (36, 14))] + screw_holes(P, 1.5), -3, 0, 0.3, dens=18, lite=True), T=T)
     for u in P:
         add("alu_machined", csk(on(T, *u, 0), (0, 1, 0), 1.5))
     M = T @ move(36, 14)  # umbilical
@@ -480,10 +497,10 @@ def _six(root, front, back, F0, B0, E, inner):
         add("brass", lathe([(2.2, 3.2), (2.2, 6.0), (1.2, 6.8), (0, 6.9)], 16, 0.2), T=T @ move(x, -26))
     handle(root, T, 80, -30, 40, 90)
     # ---- harness: a trunk down the web, a branch into every bay
+    # Every branch ends beside its bay, in the gap next to the web, where no part of any size has to pass (_check.py).
     hn = Node("harness", root)
     z = 39.5
-    lead(hn, [(-6, -60, 30), (-6, -30, 36), (-6.5, 0, z), (-6, 40, z), (-6.5, 80, z), (-6, 118, z), (-12, 136, 33), (-22, 140, 28)], 8, [0.1, 0.25, 0.4, 0.55, 0.7, 0.85], plugged=True, step=9)
-    lead(hn, [(6, -30, 34), (6, 0, z), (6.5, 30, z), (6, 74, z), (12, 90, 36), (22, 98, 30)], 6, [0.2, 0.5, 0.8], plugged=True, step=9)
-    for P in ([(6, 6, z), (9, 14, z), (15, 15, 39), (21, 13, 36)], [(-6, 10, z), (-10, 14, 40), (-17, 13, 41), (-24, 9, 40)], [(-6, 74, z), (-9, 80, z), (-15, 84, 38), (-19, 88, 34)]):
+    lead(hn, [(-52, -27, 6), (-47, -22, 27), (-24, -18.5, 40), (-7, -12, 41.4), (-5, 4, z), (-5, 40, z), (-5, 80, z), (-5, 118, z), (-5.6, 130, 37), (-7, 140, 31), (-7.4, 148, 25)], 7, [0.12, 0.3, 0.42, 0.54, 0.66, 0.78, 0.9], plugged=True, step=9)
+    lead(hn, [(50, -27, 12), (45, -22, 29), (24, -18.5, 40), (7, -12, 41.4), (5, 4, z), (5, 40, z), (5.4, 78, z), (8, 92, 37), (10.5, 101, 32), (12, 107, 26)], 6, [0.14, 0.34, 0.5, 0.66, 0.82], plugged=True, step=9)
+    for P in ([(5, 8, z), (6.6, 15, z), (7.6, 24, 37), (7.6, 31, 32)], [(-5, 38, z), (-8, 45, 40), (-15, 49, 39.5), (-23, 49.6, 38)], [(-5, 74, z), (-6, 82, z), (-7, 90, 37), (-7, 97, 32)]):
         lead(hn, P, 4, [0.45], plugged=True)
-    lead(hn, [(-6, -56, 31), (-14, -66, 26), (-26, -80, 24), (-34, -96, 20)], 6, [0.3, 0.7], plugged=True)

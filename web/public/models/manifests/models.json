@@ -2697,22 +2697,22 @@
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
-          0.106,
+          0.104,
           0.0268,
           0.0491
         ],
         "min": [
-          -0.106,
+          -0.104,
           -0.1259,
           -0.0491
         ],
         "size": [
-          0.212,
+          0.208,
           0.1527,
           0.0982
         ]
       },
-      "bytes": 208476,
+      "bytes": 208396,
       "bytesUncompressed": 625320,
       "clips": [],
       "compress": "meshopt",
@@ -2739,7 +2739,7 @@
         "radar_nz_outer_plate",
         "holddown_radar"
       ],
-      "sha256": "08936e1cf6793c84e8e4d4fafb83e417c1a3c81fd6bcd35b63864f20a24c9bf4",
+      "sha256": "eef323d7b634e273ca81b08685904c584a5512718805765bb42743d2e5c0d425",
       "triangles": 16468
     },
     {
@@ -3107,8 +3107,8 @@
           0.1245
         ]
       },
-      "bytes": 1294612,
-      "bytesUncompressed": 3629132,
+      "bytes": 1294472,
+      "bytesUncompressed": 3628544,
       "clips": [],
       "compress": "meshopt",
       "file": "sat/frame-6u.glb",
@@ -3131,14 +3131,14 @@
         "socket_pointing_1",
         "socket_radio_1"
       ],
-      "sha256": "d8d0daccef9764c71fea9b061569e6c0a7acb932b521439f4336d773bd2e1c88",
-      "triangles": 91661
+      "sha256": "150a65acbb6b1e88170bbcdd6040f45035d17a215294386ba14c6a262d49306c",
+      "triangles": 91755
     },
     {
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
-          0.0432,
+          0.0422,
           0.0057,
           0.0374
         ],
@@ -3148,12 +3148,12 @@
           -0.0364
         ],
         "size": [
-          0.0848,
+          0.0838,
           0.0762,
           0.0738
         ]
       },
-      "bytes": 149728,
+      "bytes": 149816,
       "bytesUncompressed": 410976,
       "clips": [],
       "compress": "meshopt",
@@ -3167,7 +3167,7 @@
         "fuel_screw_3",
         "fuel_screw_4"
       ],
-      "sha256": "8a16c802dfb03fbdab1a26308d01a8d94e28b4e2178eed4b81a619750e186ee4",
+      "sha256": "f80bf10fd7e8f70fa572a66117dfb8365846f3407cad6403684820390fd873e2",
       "triangles": 13254
     },
     {

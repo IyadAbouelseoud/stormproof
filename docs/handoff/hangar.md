@@ -17,7 +17,7 @@ Everything here comes from `web/public/models/manifests/sat.json` (metres). Read
 
 ## Seating a part
 1. Take off the frame nodes in the mount's `covers`.
-2. Start at `position + insert * travelM`, with the mount's `quaternion`; move to `position`. The way is clear of the frame over that distance by the layout, but it has not been swept for collisions.
+2. Start at `position + insert * travelM`, with the mount's `quaternion`; move to `position`. On the 6U every part slides that whole way without cutting into the frame or its leads, and no two seated parts touch: `assets/blender/satellite/_check.py` sweeps it, so run it after moving a model. The 1U and 3U are not swept.
 3. Drive the nodes in `screws`: each sits at its seat, local +y along the screw, clockwise about +y. Screws of an empty mount are not there: they come with the part.
 4. `padM` is the outline for a glow, x and z of the mount.
 5. If `proud()` is above 0 the part stands out by that much. This happens only on 1U and 3U, in designs the volume check refuses. No design on a 1U or 3U passes that check; 6U takes every part.
@@ -80,7 +80,7 @@ Rack = width x depth in mm, lying as on its mount; below/above = how far it reac
 | `radio-slow` | 24 | 4: `radio_screw_1`... | 82 x 82 | 12 / 8 | plug out -y | `antenna_1`, `antenna_1_tip`, `antenna_2`, `antenna_2_tip`, `antenna_3`, `antenna_3_tip`, `antenna_4`, `antenna_4_tip` |
 | `radio-standard` | 36 | 4: `radio_screw_1`... | 82 x 82 | 24 / 6 | coax out +z; coax out +z | `antenna_1`, `antenna_1_tip`, `antenna_2`, `antenna_2_tip` |
 
-`parts.<id>.connectors` has the place (`at`) and direction (`out`) in the part's own axes. The sockets on the parts are modelled. The loose plug and its lead are not: the bench must draw them. The frames have fixed lead ends (white with a black plug) that hang near each bay and stay there with the bay empty.
+`parts.<id>.connectors` has the place (`at`) and direction (`out`) in the part's own axes. The sockets on the parts are modelled. The loose plug and its lead are not: the bench must draw them. The frames have fixed lead ends (white with a black plug) that end beside each bay, next to the web, and stay there with the bay empty.
 
 ## Wear on fit
 The models are new and carry no fitting wear, and there is no switch for it. Suggestions if the bench adds it, as a decal or a colour change on the part's own nodes:

@@ -60,7 +60,7 @@ export function shadows(root: Object3D, cast: boolean | ((m: Mesh) => boolean), 
 }
 
 /** Plain float copy of a geometry in another space, with only the attributes our materials read. */
-function plain(g: BufferGeometry, m: Matrix4, color: boolean): BufferGeometry {
+export function plain(g: BufferGeometry, m: Matrix4, color: boolean): BufferGeometry {
   const out = new BufferGeometry();
   const n = g.getAttribute('position').count;
   for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ...(color ? [['color', 3]] : [])] as [string, number][]) {

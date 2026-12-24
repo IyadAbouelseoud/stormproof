@@ -13,7 +13,7 @@ from _screws import screws  # noqa: E402
 begin()
 c = Node("camera_radar")
 add = c.add
-PW, PD, HZ, T0 = 212.0, 90.0, 47.0, 2.6   # panel along x, across z, hinge line, thickness
+PW, PD, HZ, T0 = 208.0, 90.0, 47.0, 2.6   # panel along x, across z, hinge line, thickness
 P0 = 6.0                                    # height of the fixed panel's outer (radiating) face
 STEP = 4.0                                  # from layer to layer
 Y = {"c": P0, "pz_outer": P0 + STEP, "pz_inner": P0 + 2 * STEP, "nz_outer": P0 + 3 * STEP, "nz_inner": P0 + 4 * STEP}
