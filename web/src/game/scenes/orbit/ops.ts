@@ -127,7 +127,7 @@ function arrive(): void {
   if (stop.kind === 'end') {
     audio.music('end');
     lookAway();
-    track.sunrise(fell() ? -1.73 : 1.42);
+    track.sunrise(fell() ? -1.73 : 1.76);
     useOps.setState({ mode: 'ending', fall: 0 });
     if (fell()) { say('radio.falling', 'power-spacecraft'); audio.play('flight.fall'); }
     else say('radio.record_ends', 'science');

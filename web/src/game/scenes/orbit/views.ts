@@ -35,6 +35,8 @@ export const COMING: CameraPose = { position: [0.34, 0.5, 1.36], target: [0.2, -
 export const STORM: CameraPose = { position: [0.72, 0.44, -1.36], target: [-0.1, 0.04, 0], fov: 46, keep: 0.6, look: { yaw: 1.2, pitch: 0.4 } };
 /** Across her path, with the Sun going down behind her and room for what she leaves. */
 export const LAST: CameraPose = { position: [-1.5, 0.34, -0.92], target: [0, 0.05, 0.36], fov: 46, keep: 0.9, look: { yaw: 0.5, pitch: 0.3 } };
+/** Still at work: from behind, with the next sunrise ahead of her. */
+export const REST: CameraPose = { position: [-1.5, 0.34, 0.92], target: [0, 0.05, -0.36], fov: 46, keep: 0.9, look: { yaw: 0.5, pitch: 0.3 } };
 /** The two paths running out over the edge of the Earth. */
 export const OUTSIDE: CameraPose = { position: [2.5, 0.72, -2.1], target: [0, 0.05, 0.75], fov: 36, keep: 1.15, look: { yaw: 3.1, pitch: 0.55 } };
 /** How big she is drawn from outside, as metres to units: first as big as from near, so the cut is not seen. */

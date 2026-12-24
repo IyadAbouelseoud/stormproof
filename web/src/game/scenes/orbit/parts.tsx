@@ -1,5 +1,6 @@
 // Pieces the flight's cards share: the photo that fills strip by strip, the Sun's picture, the view keys, the finder.
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
 import { flightClock } from '../../core/clock';
@@ -14,6 +15,8 @@ import { VIEWS, choose, useViews, viewFor, type View } from './views';
 import { gapLabel, rainAt } from './World';
 
 export const site = (src: string): string => import.meta.env.BASE_URL + src;
+/** Whether she carries radar: its passes have no real picture that could be shown. */
+export const isRadar = (): boolean => useMission.getState().flight!.design.parts.camera === 'camera-radar';
 const MARK: Record<StripShown, string> = { due: 'clock', 'on-board': 'hold', home: 'ok', lost: 'fail', missed: 'close', never: 'close' };
 
 /** One order as one photo in three strips. What has not been taken yet is a hole in it. */
@@ -22,13 +25,16 @@ export function Photo({ order, day, size = 'm', fresh }: { order: Order; day: nu
   const o = operations()!;
   const st = useOps();
   const id = useMission((s) => s.flight!.design.scenarioId);
-  const pic = orderPicture(id, order.opensDate);
+  const flood = order.kind === 'flood';
+  // Of the flood there is only what a camera could see. Radar has no real picture, so its strip stays a frame with a tick.
+  const pic = !flood ? orderPicture(id, order.opensDate) : isRadar() ? null : floodPicture(id, order.opensDate);
+  const seen = order.strips.map((s) => stripShown(s, day, o, st));
+  // Once anything of an order has gone down, the order is closed: what is missing stays missing.
+  const closed = !flood && seen.includes('home');
   return (
     <ul className={`sp-trip sp-trip--${size}`} data-count={order.strips.length}>
       {order.strips.map((s, i) => {
-        const shown = stripShown(s, day, o, st);
-        // Once anything of an order has gone down, the order is closed: what is missing stays missing.
-        const now = shown === 'due' && order.strips.some((x) => x.homeDay !== null && x.homeDay <= day) ? 'never' : shown;
+        const now = seen[i] === 'due' && closed ? 'never' : seen[i]!;
         const there = now === 'on-board' || now === 'home';
         return (
           <li key={s.id} data-state={now} data-fresh={fresh === s.id || undefined}>
@@ -56,7 +62,7 @@ export function SunButton({ date, forecast }: { date: string; forecast: boolean 
         <span className="sp-sun__disc"><img key={pic.src} src={site(pic.src)} alt="" /></span>
         <span className="sp-sun__text"><b>{t(forecast ? 'sun.predicted' : 'sun.now')}</b><small>{age === 0 ? t('sun.today') : t('sun.age', { days: num(age) })}</small></span>
       </button>
-      {open && <SunPanel date={date} forecast={forecast} onClose={() => setOpen(false)} />}
+      {open && createPortal(<SunPanel date={date} forecast={forecast} onClose={() => setOpen(false)} />, document.querySelector('.sp-orbit') ?? document.body)}
     </>
   );
 }
@@ -130,7 +136,6 @@ export function Finder(): React.JSX.Element | null {
   const { stop, beat, framed } = useOps();
   const team = useMission((s) => s.teamMode);
   const id = useMission((s) => s.flight!.design.scenarioId);
-  const camera = useMission((s) => s.flight!.design.parts.camera);
   useCrew((s) => s.holder);
   const button = useRef<HTMLDivElement>(null);
   const live = beat === 'coming' || beat === 'framing';
@@ -139,9 +144,8 @@ export function Finder(): React.JSX.Element | null {
   const found = stop?.kind === 'strip' ? stripOf(stop.id) : null;
   const pass = passOf(stop);
   if (!stop || !beat || !(live || beat === 'shutter')) return null;
-  const o = operations()!;
-  const pic = found ? orderPicture(id, found.order.opensDate) : pass ? floodPicture(id, pass.date) : null;
-  const radar = camera === 'camera-radar' || (!found && o && useMission.getState().flight!.truth.eventReplay?.looks.some((l) => l.camera === 'radar'));
+  const radar = isRadar();
+  const pic = found ? orderPicture(id, found.order.opensDate) : pass ? (radar ? orderPicture(id, pass.date) : floodPicture(id, pass.date)) : null;
   const what = found ? t('finder.strip', { order: num(found.order.n), n: num(found.strip.n), of: num(found.order.strips.length) }) : t('finder.flood');
   return (
     <div className="sp-finder" data-beat={beat} data-radar={radar || undefined} style={{ '--read': `${BEATS.shutter}s`, '--of': found?.order.strips.length ?? 1, '--n': (found?.strip.n ?? 1) - 1 } as React.CSSProperties} data-testid="finder">

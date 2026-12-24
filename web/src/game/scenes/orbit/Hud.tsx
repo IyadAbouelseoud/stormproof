@@ -350,7 +350,7 @@ export function Hud(): React.JSX.Element | null {
   const card = kind === 'ready' ? <ReadyCard /> : kind === 'over' ? <EndCard /> : kind === 'storm' ? <StormCard /> : kind === 'strip' ? <StripCard /> : kind ? <FloodCard /> : null;
   const finder = beat === 'coming' || beat === 'framing' || beat === 'shutter';
   return (
-    <HudLayer className={`sp-orbit${card ? ' has-card' : ''}${finder && beat !== 'coming' ? ' is-framing' : ''}${mode === 'ending' ? ' is-ending' : ''}${lost ? ' is-lost' : ''}`}>
+    <HudLayer className={`sp-orbit${card ? ' has-card' : ''}${finder && beat !== 'coming' ? ' is-framing' : ''}${mode === 'ending' && fell() ? ' is-ending' : ''}${mode === 'over' ? ' is-over' : ''}${lost ? ' is-lost' : ''}`}>
       <Telemetry />
       <Side />
       <PassingNote />

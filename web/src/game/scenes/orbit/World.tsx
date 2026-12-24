@@ -23,7 +23,7 @@ import { PathLine, ringPoints } from './lines';
 import { beatClock, BEATS, fell, operations, passOf, stepOps, stripOf, useOps, waits } from './ops';
 import { sunUpTo } from './sun';
 import { GROUND_SPEED, track } from './track';
-import { COMING, LAST, LEAVE, ORBIT, OUTSIDE, SHIP_OUT, STORM, lens, useViews, viewFor, type View } from './views';
+import { COMING, LAST, LEAVE, REST, ORBIT, OUTSIDE, SHIP_OUT, STORM, lens, useViews, viewFor, type View } from './views';
 
 /** Metres beside the satellite for a gap in kilometres: small ones can be told apart, large ones stay in view. */
 export const gapNear = (km: number): number => Math.sign(km) * 1.25 * (1 - Math.exp(-Math.abs(km) / 60));
@@ -109,6 +109,7 @@ export function World(): React.JSX.Element | null {
   /** In the last minutes: what is left of the daylight, and the light of the air itself. */
   const last = useRef(0);
   const flame = useRef(0);
+  const rest = useRef(0);
   const pale = useRef<{ of: number; list: Color[] }>({ of: -1, list: [] });
   const outK = useRef(0);
   const restSince = useRef(0);
@@ -141,7 +142,9 @@ export function World(): React.JSX.Element | null {
   const strip = stop?.kind === 'strip' ? stripOf(stop.id) : null;
   const flood = stop?.kind === 'flood-look' ? passOf(stop) : null;
   const orderPic = strip ? orderPicture(id, strip.order.opensDate) : null;
-  const floodPic = flood ? floodPicture(id, flood.date) ?? orderPicture(id, flood.date) : null;
+  // Radar looks through the cloud, so under it lies the ground as last seen, for finding the way.
+  const radar = flight?.design.parts.camera === 'camera-radar';
+  const floodPic = flood ? (radar ? null : floodPicture(id, flood.date)) ?? orderPicture(id, flood.date) : null;
   const below = floodPic ?? orderPic;
   const belowTex = usePicture(below?.src);
   const rain = useMemo(() => (stop?.kind === 'event' && flight ? rainOfDay(id, dressingOf(id).eventDate ?? '') : []), [stop?.kind, flight, id]);
@@ -186,7 +189,7 @@ export function World(): React.JSX.Element | null {
       else { void camera.to({ ...DOWN_POSE, fov: 60 }, { seconds: 0 }); void camera.to(DOWN_POSE, { seconds: 1.8 }); }
       return;
     }
-    const pose: CameraPose = shot === 'coming' ? COMING : shot === 'storm' ? STORM : shot === 'last' ? LAST : ORBIT;
+    const pose: CameraPose = shot === 'coming' ? COMING : shot === 'storm' ? STORM : shot === 'last' ? (fell() ? LAST : REST) : ORBIT;
     // Up from the lens is a cut; between places near her the camera moves.
     void camera.to(pose, { seconds: before === 'down' ? 0 : shot === 'last' ? 4.5 : shot === 'coming' ? 1.7 : 2.1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -217,6 +220,7 @@ export function World(): React.JSX.Element | null {
     v.kp = kpNow.current;
     night.current = orbitView.from === 'outside' ? 0 : 1 - orbitView.lit;
     last.current = s.mode === 'ending' && fell() ? 1 : 0;
+    rest.current = (s.mode === 'ending' || s.mode === 'over') && !fell() ? 1 : 0;
     green.current = orbitView.from === 'outside' || v.sun.y > 0 ? 0 : MathUtils.smoothstep(v.kp, 6, 9);
 
     // ---- her own movements ----
@@ -270,12 +274,12 @@ export function World(): React.JSX.Element | null {
     L.plan.visible = L.gap.visible = out && seen;
     if (h) {
       // The pale one is a drawing, not a lamp: fainter where there is less light to see it by.
-      if (pale.current.of !== h.children.length || !pale.current.list.length) {
+      if (t - pale.current.of > 1 || t < pale.current.of) {
         const list = new Set<Color>();
         h.traverse((x) => { const c = ((x as Mesh).material as ShaderMaterial | undefined)?.uniforms?.uColor?.value as Color | undefined; if (c?.isColor) list.add(c); });
-        pale.current = { of: h.children.length, list: [...list] };
+        pale.current = { of: t, list: [...list] };
       }
-      const faint = out ? 0.8 : 0.2 + 0.32 * orbitView.lit;
+      const faint = out ? 0.8 : 0.07 + 0.45 * orbitView.lit;
       for (const c of pale.current.list) c.set('#93a6ff').multiplyScalar(faint);
       L.nearPlan.material.opacity = 0.14 + 0.26 * orbitView.lit;
       h.visible = seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
@@ -338,7 +342,7 @@ export function World(): React.JSX.Element | null {
   return (
     <>
       {/* before SpaceStage: they use the same moment of the track as the Earth does */}
-      <GroundPatch picture={belowTex} box={below?.bbox ?? [0, 0, 1, 1]} show={down && Boolean(below) && stop?.kind !== 'event'} />
+      <GroundPatch picture={belowTex} box={below?.bbox ?? [0, 0, 1, 1]} gain={(flood ?? (stop?.kind === 'strip' ? passOf(stop) : null))?.daylight === false ? 0.16 : 0.62} show={down && Boolean(below) && stop?.kind !== 'event'} />
       <GroundPatch picture={rainTex} box={rain[0]?.bbox ?? [0, 0, 1, 1]} rain show={down && beat === 'rain' && rain.length > 0} />
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={image} from={from} />
       <group ref={ship}>
@@ -349,6 +353,7 @@ export function World(): React.JSX.Element | null {
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={9} distance={12} gain={last} />
+        <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={7} distance={12} gain={rest} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={9} distance={7} gain={flame} />
         <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={2.6} distance={9} gain={green} />
       </group>
