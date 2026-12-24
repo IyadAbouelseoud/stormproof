@@ -28,6 +28,8 @@ export interface GameSettings {
   subtitles: boolean;
   /** The first-run questions have been answered. */
   setupDone: boolean;
+  /** Prompts that have been followed once: from then on they wait for a pause before they speak. */
+  taught: string[];
 }
 
 export const DEFAULTS: GameSettings = {
@@ -42,6 +44,7 @@ export const DEFAULTS: GameSettings = {
   volumes: { master: 0.8, music: 0.7, world: 0.8, effects: 0.9, voice: 1, interface: 0.6 },
   subtitles: true,
   setupDone: false,
+  taught: [],
 };
 
 const KEY = 'sp-v2-settings';
@@ -79,6 +82,7 @@ export function parseSettings(raw: string | null, base: GameSettings = DEFAULTS)
     volumes,
     subtitles: bool('subtitles'),
     setupDone: bool('setupDone'),
+    taught: Array.isArray(o.taught) ? o.taught.filter((x): x is string => typeof x === 'string').slice(0, 60) : base.taught,
   };
 }
 

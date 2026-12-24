@@ -84,6 +84,20 @@ const nameOf = (role: RoleId): string => useMission.getState().names[role]?.trim
 /** The same person at two stations: same name typed twice. */
 export const samePlayer = (a: RoleId, b: RoleId): boolean => a === b || (nameOf(a) !== '' && nameOf(a).toLocaleLowerCase() === nameOf(b).toLocaleLowerCase());
 
+/** Who sits where when fewer than four share the stations. Each seat has something to hold in every act before the flight. */
+export const SEATS: Record<2 | 3 | 4, readonly (readonly RoleId[])[]> = {
+  2: [['systems-lead', 'orbit-comms'], ['science', 'power-spacecraft']],
+  3: [['systems-lead', 'science'], ['power-spacecraft'], ['orbit-comms']],
+  4: ROLES.map((r) => [r]),
+};
+/** The people at the stations, read from the names: the same name twice is one person. */
+export function people(names: Partial<Record<RoleId, string>> = useMission.getState().names): RoleId[][] {
+  const out: RoleId[][] = [];
+  const key = (r: RoleId): string => names[r]?.trim().toLocaleLowerCase() ?? '';
+  for (const r of ROLES) { const mate = key(r) ? out.find((p) => key(p[0]!) === key(r)) : undefined; if (mate) mate.push(r); else out.push([r]); }
+  return out;
+}
+
 export function useStation(control: ControlId): StationUse {
   const crewOn = useMission((s) => s.teamMode);
   const names = useMission((s) => s.names);

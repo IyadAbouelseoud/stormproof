@@ -23,19 +23,17 @@ title.start | Start | ابدأ
 title.new | New mission | مهمة جديدة
 title.continue | Continue | متابعة
 title.resume_at | {mission}: {act} | {mission}: {act}
-setup.title | Before you start | قبل أن تبدأ
-setup.presentation | How do you want to play? | كيف تريد أن تلعب؟
+setup.title | Who is flying? | من سيطلق؟
+setup.presentation | How much shall we explain? | كم نشرح لك؟
 setup.cadet | Cadet | المتدرّب
 setup.engineer | Engineer | المهندس
 setup.cadet_desc | Plain words. Open any term to see its real name and value. | كلمات بسيطة. افتح أي مصطلح لترى اسمه العلمي وقيمته.
 setup.engineer_desc | Every measurement and margin. Same game, same score. | كل القياسات والهوامش. اللعبة نفسها والنتيجة نفسها.
-setup.players | Who is on the mission? | من سيشارك في المهمة؟
-setup.solo | Solo | لاعب واحد
-setup.crew | Crew of four | فريق من أربعة
-setup.solo_desc | You run every station. | أنت تدير جميع المحطات.
-setup.crew_desc | Four stations, one device. Two or three players can share them. | أربع محطات وجهاز واحد. يمكن للاعبين أو ثلاثة أن يتقاسموها.
+setup.players | How many of you are there? | كم عددكم؟
+setup.solo | Just me | وحدي
+setup.solo_desc | You run every station. | كل المحطات بين يديك.
+setup.crew_desc | One device, passed around. Everybody has a station and a vote. | جهاز واحد يتنقل بينكم. لكل شخص محطة وصوت.
 setup.sound | Sound | الصوت
-setup.sound_note | Better with sound on. | التجربة أفضل مع الصوت.
 setup.confirm | Begin | ابدأ
 setup.change_later | You can change all of this in Settings. | يمكنك تغيير كل هذا من الإعدادات.
 settings.language | Language | اللغة
@@ -119,16 +117,16 @@ tag.balanced | Game-balanced | موزونة للعبة
 tag.estimate | Estimate | تقدير
 tag.record | Recorded | مرصود
 vote.title | Crew vote | تصويت الطاقم
-vote.count | {count} of 4 | {count} من 4
+vote.count | {count} of {of} | {count} من {of}
 vote.none | Everyone chooses for themselves. | كلٌّ يختار بنفسه.
 vote.so_far | So far: {what} | حتى الآن: {what}
 vote.tie_lead | A tie. The Lead decides: {what} | تعادل. يحسم القائد: {what}
 vote.tie_open | A tie. The Lead has not voted yet. | تعادل. لم يصوّت القائد بعد.
 vote.apply | Do it | نفّذوا القرار
 vote.close_early | Close the vote now | أغلقوا التصويت الآن
-handover.build | The satellite is on the bench. Finish the build. | القمر على طاولة العمل. أكمل البناء.
-handover.plan | It is built. Choose its orbit, rocket and date. | اكتمل البناء. اختر المدار والصاروخ والتاريخ.
-handover.launch | The plan is ready. Take the launch poll. | الخطة جاهزة. ابدأ استطلاع الإطلاق.
+handover.build | An empty frame, and {usd} to spend. Whatever it will ever be able to do, you fit now. | هيكل فارغ وميزانية {usd}. كل ما سيقدر عليه هذا القمر يُركَّب الآن.
+handover.plan | It weighs {kg} kg and has cost {usd} so far. Now it needs an orbit, a rocket and a month. | وزنه {kg} كغ وكلّف حتى الآن {usd}. بقي أن تختار له مدارًا وصاروخًا وشهرًا.
+handover.launch | On the forecast it will live {days:day} at {km} km. After your go, nobody can change it. | حسب التوقعات سيبقى {days:day} على ارتفاع {km} كم. بعد إذنك لا يستطيع أحد تغييره.
 handover.control | This one is yours. | هذا القرار لك.
 unit.km | km | كم
 unit.m | m | م
@@ -178,3 +176,11 @@ cadet.term.air | Air up there | الهواء هناك
 why.air | Even at this height there is a little air. It slows the satellite down. | حتى على هذا الارتفاع يوجد قليل من الهواء، وهو يبطئ القمر.
 term.disposal | Time to fall after the mission | مدة السقوط بعد المهمة
 note.disposal | The FCC rule asks for five years or less. | تشترط قاعدة FCC خمس سنوات أو أقل.
+title.crew | a crew | طاقم
+crew.callsign.1 | Falcon | صقر
+crew.callsign.2 | Comet | مذنّب
+crew.callsign.3 | Dune | كثيب
+crew.and |  and  |  و
+crew.read_out | read this out | اقرأها بصوت عالٍ
+handover.build_again | The last one flew {days:day}. Look at what it was made of, and make it better. | حلّق القمر السابق {days:day}. انظر مم صُنع، واجعله أفضل.
+handover.plan_again | Last time it flew {days:day}. See what is different now, before anybody touches it. | في المرة السابقة حلّق {days:day}. انظر ما الذي تغيّر قبل أن يلمسه أحد.

@@ -20,7 +20,7 @@ export function KitPage(): React.JSX.Element {
   useEffect(() => { if (team) useCrew.setState({ holder: 'systems-lead', vote: { eventId: 'x', votes: { 'systems-lead': 'ride-out', science: 'safe-mode' }, resolve: () => undefined } }); }, [team]);
   return (
     <div className="kit">
-      <header className="kit-head"><h1>Kit</h1><DepthSwitch /><Segmented hideLabel label="Players" value={team ? 'crew' : 'solo'} onChange={(v) => useMission.getState().setTeamMode(v === 'crew')} options={[{ id: 'solo', text: t('setup.solo') }, { id: 'crew', text: t('setup.crew') }]} />
+      <header className="kit-head"><h1>Kit</h1><DepthSwitch /><Segmented hideLabel label="Players" value={team ? 'crew' : 'solo'} onChange={(v) => useMission.getState().setTeamMode(v === 'crew')} options={[{ id: 'solo', text: t('setup.solo') }, { id: 'crew', text: t('title.crew') }]} />
         <Button onClick={() => openOverlay('settings')}>{t('menu.settings')}</Button><Button onClick={() => askSetup(() => undefined)}>{t('setup.title')}</Button><Button onClick={() => openOverlay('pause')}>{t('menu.pause')}</Button></header>
       <Cell name="Panel: plate, glass, lapis, sun">
         <Panel label={t('act.planning')} title={t('plan.promise')} aside={<Tag kind="forecast" />}><p>{t('note.forecast')}</p></Panel>

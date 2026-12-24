@@ -38,3 +38,4 @@ html[lang='ar'] .sp-paper h2 { font-weight: 700; font-size: calc(28px * var(--te
 @media (max-width: 760px) { .sp-boardfoot { gap: 8px; } .sp-boardfoot > .sp-key { flex: 1 1 auto; padding-inline: 12px; } .sp-boardfoot > .sp-key--primary { flex-basis: 100%; min-inline-size: 0; } }
 @media (forced-colors: active) { .sp-paper__body { background: Canvas; color: CanvasText; } }
 .sp-patch { display: block; filter: brightness(.94) drop-shadow(0 1px 1.5px rgb(0 0 0 / .5)); }
+.sp-pager { display: flex; align-items: center; justify-content: center; gap: 12px; flex-basis: 100%; } .sp-pager > span { min-inline-size: 9em; text-align: center; font-weight: 600; text-shadow: 0 1px 8px #000; } .sp-pager .sp-round span { font: 600 26px/1 var(--ui); translate: 0 -2px; }

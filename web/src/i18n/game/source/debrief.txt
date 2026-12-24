@@ -24,19 +24,15 @@ fix.alt_up | The same satellite, under the same Sun, at {km} km instead of {old}
 fix.alt_down | The same satellite, under the same Sun, at {km} km instead of {old}. | القمر نفسه تحت الشمس نفسها، على ارتفاع {km} كم بدل {old}.
 fix.pointing | The same flight with a pointing part that can lean over and look sideways. | الرحلة نفسها مع جزء توجيه يستطيع أن يميل وينظر جانبًا.
 fix.launch | The same satellite, launched in {date}, into a different Sun. | القمر نفسه، يُطلق في {date}، تحت شمس مختلفة.
-box.title | What you have flown | ما أطلقته
+box.title | What we know now | ما نعرفه الآن
 box.empty | Nothing here yet | لا شيء هنا بعد
-box.body | Every flight stays on this wall, with the promise in blue and what happened in black. | تبقى كل رحلة على هذا الجدار: الوعد بالأزرق وما حدث بالأسود.
 box.empty_body | Every flight leaves a card on this wall. The first one is yours to make. | تترك كل رحلة بطاقة على هذا الجدار، والأولى بانتظارك.
-box.months | {n:month} | {n:month}
 box.days | {n:day} | {n:day}
 box.stars | {n} of {max} stars | {n} من {max} نجمة
 box.crew | Crew: {names} | الطاقم: {names}
-box.fly | Fly this again | أطلقه مجددًا
+box.fly | Fly number {n} again | أطلق الرحلة {n} مجددًا
 box.code | Open a design from a code | افتح تصميمًا برمز
 box.open | Open | افتح
-term.lived | Real Sun you have lived through | الشمس الحقيقية التي عشتها
-term.stormsmet | Strong storms met | العواصف القوية التي واجهتها
 term.score | Score | النتيجة
 verdict.promised | Promised | الموعود
 verdict.promised_least | Promised at least | الموعود على الأقل
@@ -123,3 +119,10 @@ did.power | Built it. The battery never fell below {n}%. | بناء القمر. 
 did.orbit | Chose {km} km, and it left on time. | اختيار {km} كم، وانطلاق في الموعد.
 did.orbit_late | Chose {km} km. The {months:month} of waiting was the rocket's idea. | اختيار {km} كم. أما التأخير {months:month} فكان فكرة الصاروخ.
 goal.never | It never happened | لم تتحقق
+box.flight | Flight {n} | الرحلة {n}
+knows.lived | {n:month} of the real Sun lived through. | عشنا تحت الشمس الحقيقية {n:month}.
+knows.storms | Days of strong storm: {n}. | أيام العواصف القوية: {n}.
+knows.longest | Longest so far: {days:day}, from {km} km, launched {month}. | أطول رحلة: {days:day}، من ارتفاع {km} كم، أُطلقت في {month}.
+knows.height | {a} km gave {x:day}. {b} km gave {y:day}. | ارتفاع {a} كم أعطى {x:day}، و{b} كم أعطى {y:day}.
+knows.sun | The strongest Sun we met was in {month}: the radio reading F10.7 averaged {f107}. | أشد شمس واجهناها كانت في {month}: بلغ متوسط القياس الراديوي F10.7 نحو {f107}.
+cadet.knows.sun | The strongest Sun we met was in {month}. | أشد شمس واجهناها كانت في {month}.

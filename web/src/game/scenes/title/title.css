@@ -6,6 +6,7 @@ html[lang='ar'] .sp-title h1 { justify-self: start; }
 .sp-title__line { font-size: calc(21px * var(--text-scale)); line-height: 1.4; max-inline-size: 26ch; text-wrap: balance; }
 .sp-title__keys { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 8px; }
 .sp-title__keys .sp-key--primary { min-inline-size: 170px; }
+.sp-title__more { display: flex; flex-wrap: wrap; gap: 4px 18px; } .sp-title__more .sp-key { padding-inline: 0; min-inline-size: 44px; }
 @media (max-width: 760px) {
   .sp-title::before, [dir='rtl'] .sp-title::before { background: linear-gradient(transparent 40%, rgb(5 7 10 / .88) 82%); }
   .sp-title__block { inset-inline: 20px; inset-block-end: max(24px, env(safe-area-inset-bottom)); gap: 12px; }

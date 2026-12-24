@@ -238,11 +238,13 @@ export const useLoop = create<{ lines: Line[] }>(() => ({ lines: [] }));
 let lineId = 1;
 /** A call on the loop: subtitle now, and its recording when there is one (cue `voice.<key>`). */
 export function say(key: string, from: RoleId | 'ground' = 'ground', params?: Params, seconds?: number): void {
+  // A station somebody sits at has no radio voice: its line is a note for that person to read out, and gets the time for it.
+  const held = from !== 'ground' && useMission.getState().teamMode;
   const words = text().t(key, params).split(/\s+/).length;
-  const ms = (seconds ?? Math.max(2.6, 1.2 + words * 0.36)) * 1000;
+  const ms = (seconds ?? Math.max(2.6, 1.2 + words * (held ? 0.5 : 0.36))) * 1000;
   const id = lineId++;
   useLoop.setState((s) => ({ lines: [...s.lines.slice(-1), { id, key, params, from }] }));
-  if (audio.has(`voice.${key}`)) audio.play(`voice.${key}`);
+  if (!held && audio.has(`voice.${key}`)) audio.play(`voice.${key}`);
   setTimeout(() => useLoop.setState((s) => ({ lines: s.lines.filter((l) => l.id !== id) })), ms);
 }
 export const hush = (): void => useLoop.setState({ lines: [] });
@@ -258,27 +260,45 @@ export function Subtitles(): React.JSX.Element | null {
 }
 export function SubtitleLine({ from, k, params }: { from: RoleId | 'ground'; k: string; params?: Params }): React.JSX.Element {
   const { t } = useText();
+  const held = useMission((s) => s.teamMode) && from !== 'ground';
+  const name = useMission((s) => (from === 'ground' ? undefined : s.names[from]?.trim()));
+  if (held) return <p className="sp-subtitle sp-subtitle--note" data-role={from}><StationGlyph role={from} size={30} /><span><span className="sp-subtitle__who">{name || t(`role.${from}.short`)}</span><small>{t('crew.read_out')}</small><br />{t(k, params)}</span></p>;
   return <p className="sp-subtitle"><span className="sp-subtitle__who">{t(from === 'ground' ? 'role.ground' : `role.${from}.short`)}</span> <span>{t(k, params)}</span></p>;
 }
 
 // ---- prompt -----------------------------------------------------------------------------------
 /** The next thing to do, in the words of the device in use: <key>.mouse, .touch, .keyboard, or plain <key>. */
-export function Prompt({ k, params }: { k: string; params?: Params }): React.JSX.Element {
+export function Prompt({ k, params }: { k: string; params?: Params }): React.JSX.Element | null {
   const { t } = useText();
   const device = useDevice((s) => s.device);
   const key = hasKey(`${k}.${device}`) ? `${k}.${device}` : k;
+  // Taught once, a prompt only comes back when the player hesitates.
+  const lesson = /prompt|finder/.test(k);
+  const [late, setLate] = useState(() => lesson && useGameSettings.getState().taught.includes(k));
+  useEffect(() => {
+    const known = lesson && useGameSettings.getState().taught.includes(k);
+    setLate(known);
+    const t0 = performance.now();
+    const id = known ? setTimeout(() => setLate(false), 7000) : undefined;
+    return () => {
+      clearTimeout(id);
+      const s = useGameSettings.getState();
+      if (lesson && !known && performance.now() - t0 > 900 && !s.taught.includes(k)) s.set({ taught: [...s.taught, k] });
+    };
+  }, [k, lesson]);
+  if (late) return null;
   return <p className="sp-prompt" role="status"><span className="sp-prompt__lamp" aria-hidden="true" />{t(key, params)}</p>;
 }
 
 // ---- small controls ---------------------------------------------------------------------------
-export function Segmented<T extends string>({ label, value, options, onChange, testId, hideLabel }: { label: string; value: T; options: { id: T; text: string }[]; onChange: (v: T) => void; testId?: string; hideLabel?: boolean }): React.JSX.Element {
+export function Segmented<T extends string>({ label, value, options, onChange, testId, hideLabel }: { label: string; value: T; options: { id: T; text: string; testId?: string }[]; onChange: (v: T) => void; testId?: string; hideLabel?: boolean }): React.JSX.Element {
   const name = useId();
   return (
     <fieldset className="sp-seg" data-testid={testId}>
       <legend className={hideLabel ? 'sp-hidden' : 'sp-engraved'}>{label}</legend>
       <div className="sp-seg__row">
         {options.map((o) => (
-          <label key={o.id} className={cx('sp-seg__key', o.id === value && 'is-on')} data-testid={testId && `${testId}-${o.id}`}>
+          <label key={o.id} className={cx('sp-seg__key', o.id === value && 'is-on')} data-testid={testId && `${testId}-${o.testId ?? o.id}`}>
             <input type="radio" name={name} value={o.id} checked={o.id === value} onChange={() => { audio.play('ui.tick'); onChange(o.id); }} />
             <span>{o.text}</span>
           </label>

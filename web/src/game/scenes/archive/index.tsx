@@ -1,110 +1,157 @@
-// The black box: the wall of what this crew has learned. A card for every past flight with its two lines, the
-// promised one and the real one; the months of Sun they have lived through; storms met.
-import React, { useMemo, useState } from 'react';
-import { BufferGeometry, Float32BufferAttribute, Line, LineBasicMaterial } from 'three';
+// The black box: the wall of the control room. Every flight a sheet with two lines, the promise in blue and what
+// happened in black; beside them one sheet with what this crew has learned. Any flight can be flown again or shared.
+import React, { useEffect, useMemo, useState } from 'react';
+import { create } from 'zustand';
 import { audio } from '../../audio';
 import type { SceneModule } from '../../core/contracts';
 import { director } from '../../core/director';
 import { flyAgain, livedMonths, openCode, pastResult, promiseOf, shareCode, useGame, type PastFlight } from '../../core/mission';
 import { useText } from '../../core/text';
-import { Button, Dock, HudLayer, Panel, Readout, SunStrip } from '../../hud';
-import { sharedMaterial } from '../../look';
-import { ROOM } from '../../places/ControlRoom';
-import { useDispose } from '../../places/build';
+import { Button, HeightChart, HudLayer, SunStrip } from '../../hud';
+import { BoardFoot, Paper, PaperSync, Sheet, poseOn, scaleOf, useBoardView, usePapers, useRoom, type Rect } from '../../hud/paper';
+import { loadControlRoom, ROOM } from '../../places/ControlRoom';
+import { flownDays, lessons, stormDays } from './knows';
+import { HANG, K, L, OnWall, W, WALL } from './wall';
 import './archive.css';
 
-const COLS = 6;
-function curve(tl: readonly { altitudeKm: number }[], span: number, w: number, h: number, color: string): Line {
-  const pts: number[] = [];
-  for (let i = 0; i <= 60; i++) {
-    const d = Math.round((i / 60) * (Math.min(tl.length, span) - 1));
-    pts.push((d / span - 0.5) * w, ((tl[d]!.altitudeKm - 100) / 600 - 0.5) * h, 0);
-  }
-  return new Line(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pts, 3)), new LineBasicMaterial({ color }));
-}
-function FlightCard({ p, i, row }: { p: PastFlight; i: number; row: number }): React.JSX.Element {
-  const { plan, real } = useMemo(() => {
-    const r = pastResult(p);
-    const q = promiseOf(p.design);
-    const n = r.timeline.findIndex((d) => d.forecast);
-    const mine = n > 0 ? r.timeline.slice(0, n) : r.timeline;
-    const span = Math.max(q.timeline.length, mine.length);
-    return { plan: curve(q.timeline, span, 0.5, 0.3, '#5166c9'), real: curve(mine, span, 0.5, 0.3, '#2a2118') };
-  }, [p]);
-  useDispose(plan.geometry);
-  useDispose(real.geometry);
-  const x = ((i % COLS) - (row - 1) / 2) * 0.72;
-  const y = 0.3 - Math.floor(i / COLS) * 0.52;
+const STEP = 0.74;
+/** Two rows in five columns fill the wall beside the first sheet. */
+const MOST = 10;
+/** `page`: on a small window 0 is what the crew knows, then one flight each; on a wide one a stretch of the wall. */
+const useWall = create<{ page: number; on: string | null }>(() => ({ page: 0, on: null }));
+const newest = (past: PastFlight[]): PastFlight[] => [...past].reverse().slice(0, MOST);
+const patchOf = (p: PastFlight): string | null => (pastResult(p).score.requirements.every((r) => r.met) ? p.design.scenarioId : null);
+const x0 = (i: number): number => (i - 2.5) * STEP;
+const isNarrow = (): boolean => scaleOf({ x: 0, y: 0, w: 2.9, h: 1.42 }) * K < 0.8;
+
+function World(): React.JSX.Element {
+  const { dir } = useText();
+  const s = dir === 'rtl' ? -1 : 1;
+  const past = useGame((q) => q.past);
+  const cards = useMemo(() => newest(past), [past]);
+  const px = usePapers((q) => q.px);
+  const { page, on } = useWall();
+  const room = useRoom();
+  const narrow = isNarrow();
+  const low = HANG - (px.knows ?? 420) * K - 0.035;
+  const place = (i: number): [number, number] => [x0(1 + Math.floor(i / 2)) * s, i % 2 ? HANG - 0.7 : HANG];
+  const tall = narrow ? (page ? (px[`card-${cards[page - 1]?.id}`] ?? 330) * K : HANG - low + (px.code ?? 110) * K) : 0;
+  const cols = 1 + Math.ceil(cards.length / 2);
+  useBoardView(() => {
+    if (narrow) {
+      const [x, y] = page ? place(page - 1) : [x0(0) * s, HANG];
+      let r: Rect = { x, y: y - tall / 2 + 0.01, w: 0.7, h: tall + 0.09 };
+      if (scaleOf(r) * K < 0.8) r = { x, y: y - 0.36, w: 0.7, h: 0.74 };
+      return poseOn(WALL, r, 0.05 * s);
+    }
+    const shown = Math.min(4, cols);
+    const first = page ? Math.max(0, cols - 4) : 0;
+    return poseOn(WALL, { x: ((x0(first) + x0(first + shown - 1)) / 2) * s, y: -0.02, w: shown * STEP + 0.12, h: 1.42 }, 0.06 * s);
+  }, [narrow, page, s, room, cols, Math.round(tall * 20)], 0.9);
   return (
-    <group position={[x, y, 0.01]} rotation-z={Math.sin(i * 7.3) * 0.025}>
-      <mesh material={sharedMaterial('paper')}><boxGeometry args={[0.6, 0.44, 0.004]} /></mesh>
-      <lineSegments position={[0, 0, 0.004]}><bufferGeometry><bufferAttribute attach="attributes-position" args={[new Float32Array([-0.25, -0.15, 0, 0.25, -0.15, 0, -0.25, -0.15, 0, -0.25, 0.15, 0]), 3]} /></bufferGeometry><lineBasicMaterial color="#8a8172" /></lineSegments>
-      <primitive object={plan} position={[0, 0, 0.005]} />
-      <primitive object={real} position={[0, 0, 0.006]} />
-      <mesh position={[0, 0.2, 0.012]} material={sharedMaterial('brass')}><sphereGeometry args={[0.01, 12, 8]} /></mesh>
-    </group>
+    <OnWall lit x={narrow ? 0 : -0.6 * s}>
+      <PaperSync />
+      <Paper id="knows" w={W} layout={L} at={[x0(0) * s, HANG]} turn={-0.006 * s} guess={420} />
+      <Paper id="code" w={W} layout={L} at={[x0(0) * s, low]} turn={0.01 * s} tint="blue" guess={110} />
+      {cards.map((p, i) => {
+        const patch = patchOf(p);
+        const id = `card-${p.id}`;
+        return <Paper key={p.id} id={id} w={W} layout={L} at={place(i)} turn={Math.sin(i * 7.3 + 1) * 0.02 * s} lift={on === p.id ? 0.05 : 0} over={on === p.id ? 0.012 : 0} guess={300} patch={patch ? { src: `img/patches/${patch}.webp`, x: L - 48, y: 52, size: 72 } : undefined} onClick={() => useWall.setState({ on: p.id })} />;
+      })}
+    </OnWall>
   );
 }
-function World(): React.JSX.Element {
+
+function Card({ p, n }: { p: PastFlight; n: number }): React.JSX.Element {
+  const tx = useText();
+  const { t, num } = tx;
+  const r = pastResult(p);
+  const plan = useMemo(() => promiseOf(p.design), [p]);
+  const names = p.crew && [...new Set(Object.values(p.crew).map((x) => x?.trim()).filter(Boolean))].join(tx.lang === 'ar' ? '، ' : ', ');
+  const days = flownDays(r);
+  const stars = r.operations?.totals;
+  return (
+    <Sheet id={`card-${p.id}`} layout={L} className="sp-pastcard" onPick={() => useWall.setState({ on: p.id })} pickLabel={`${t('box.flight', { n: num(n) })}, ${t(`mission.${p.design.scenarioId}.short`)}, ${t('box.days', { n: num(days) })}`} pickId={`flight-${n}`}>
+      <p className="sp-engraved">{t('box.flight', { n: num(n) })} · {t(`mission.${p.design.scenarioId}.short`)}</p>
+      <h2>{t('box.days', { n: num(days) })}</h2>
+      <HeightChart truth={r} plan={plan} day={days} />
+      <p className="sp-small">{num(p.design.orbit.altitudeKm)} {t('unit.km')} · {tx.month(r.timeline[0]!.date.slice(0, 7))}{stars ? ` · ${t('box.stars', { n: num(stars.stars), max: num(stars.maxStars) })}` : ''}</p>
+      {names && <p className="sp-small">{t('box.crew', { names })}</p>}
+    </Sheet>
+  );
+}
+function Knows(): React.JSX.Element {
+  const tx = useText();
+  const { t, num, month } = tx;
   const past = useGame((s) => s.past);
-  return <group position={ROOM.wall.center} name="black_box">{past.slice(-COLS * 2).map((p, i, all) => <FlightCard key={p.id} p={p} i={i} row={Math.min(all.length, COLS)} />)}</group>;
+  const months = useMemo(() => livedMonths(past).size, [past]);
+  const storms = useMemo(() => stormDays(past), [past]);
+  const learned = useMemo(() => lessons(past), [past]);
+  const last = past.at(-1);
+  if (!last) return <Sheet id="knows" layout={L} testId="archive"><h2>{t('box.empty')}</h2><p>{t('box.empty_body')}</p></Sheet>;
+  return (
+    <Sheet id="knows" layout={L} testId="archive">
+      <h2>{t('box.title')}</h2>
+      <p>{t('knows.lived', { n: num(months) })}{storms > 0 && ` ${t('knows.storms', { n: num(storms) })}`}</p>
+      <SunStrip date={last.design.launchDate} />
+      <ul className="sp-learned">
+        {learned.map((l) => <li key={l.key}>{t(l.key, Object.fromEntries(Object.entries(l.params).map(([k, v]) => [k, k === 'month' ? month(String(v)) : num(Number(v))])))}</li>)}
+      </ul>
+    </Sheet>
+  );
+}
+function CodeSlip(): React.JSX.Element {
+  const { t } = useText();
+  const [code, setCode] = useState('');
+  const [bad, setBad] = useState(false);
+  const open = (e: React.FormEvent): void => {
+    e.preventDefault();
+    if (openCode(code.trim())) { useGame.setState({ accepted: true, built: true }); void director.go('planning'); } else { audio.play('ui.warn'); setBad(true); }
+  };
+  return (
+    <Sheet id="code" layout={L} className="sp-codeslip">
+      <form onSubmit={open}>
+        <label htmlFor="code">{t('box.code')}</label>
+        <input id="code" dir="ltr" value={code} autoComplete="off" spellCheck={false} onChange={(e) => { setCode(e.target.value); setBad(false); }} placeholder="SP2-…" data-testid="code" />
+        <Button type="submit" cue="" disabled={!code.trim()} testId="code-open">{t('box.open')}</Button>
+        {bad && <p role="alert">{t('error.invalid_code')}</p>}
+      </form>
+    </Sheet>
+  );
 }
 
 function Hud(): React.JSX.Element {
-  const tx = useText();
-  const { t, num } = tx;
+  const { t, num, dir } = useText();
   const past = useGame((s) => s.past);
-  const [code, setCode] = useState('');
-  const [note, setNote] = useState<string | null>(null);
+  const cards = useMemo(() => newest(past), [past]);
+  const { page, on } = useWall();
   const [copied, setCopied] = useState<string | null>(null);
-  const months = useMemo(() => livedMonths(past), [past]);
-  const storms = useMemo(() => new Set(past.flatMap((p) => pastResult(p).timeline.filter((d) => !d.forecast && (d.stormKp ?? 0) >= 7).map((d) => d.date))).size, [past]);
-  const last = past.at(-1);
-  const open = (): void => {
-    if (openCode(code.trim())) { useGame.setState({ accepted: true, built: true }); void director.go('planning'); } else { audio.play('ui.warn'); setNote(t('error.invalid_code')); }
-  };
-  const copy = (p: PastFlight): void => { void navigator.clipboard?.writeText(shareCode(p.design)).then(() => setCopied(p.id), () => setNote(shareCode(p.design))); };
+  useRoom();
+  const narrow = isNarrow();
+  const pages = narrow ? 1 + cards.length : cards.length > 6 ? 2 : 1;
+  useEffect(() => { useWall.setState({ page: 0, on: null }); return () => useWall.setState({ page: 0, on: null }); }, []);
+  useEffect(() => { if (narrow) useWall.setState({ on: page ? cards[page - 1]?.id ?? null : null }); }, [narrow, page, cards]);
+  const sel = cards.find((p) => p.id === on);
+  // Without a clipboard the code is shown, to be copied by hand.
+  const copy = (p: PastFlight): void => { const c = shareCode(p.design); const show = (): void => { window.prompt(t('debrief.copy_code'), c); }; if (navigator.clipboard) void navigator.clipboard.writeText(c).then(() => setCopied(p.id), show); else show(); };
+  const turn = (d: number): void => { audio.play('ui.page'); useWall.setState({ page: (page + d + pages) % pages }); };
+  const arrow = (d: number): React.JSX.Element => <button type="button" className="sp-round" aria-label={t(d < 0 ? 'wall.back' : 'wall.next')} onClick={() => turn(d)} data-testid={d < 0 ? 'col-back' : 'col-next'}><span aria-hidden="true" dir="ltr">{(d < 0) === (dir === 'ltr') ? '‹' : '›'}</span></button>;
   return (
     <HudLayer>
-      <Dock wide label={t('act.archive')}>
-        <Panel label={t('act.archive')} title={t(past.length ? 'box.title' : 'box.empty')} testId="archive">
-          <p className="sp-small">{t(past.length ? 'box.body' : 'box.empty_body')}</p>
-          {last && (
-            <>
-              <Readout id="lived" value={t('box.months', { n: num(months.size) })} />
-              <Readout id="stormsmet" value={num(storms)} />
-              <SunStrip date={last.design.launchDate} />
-            </>
-          )}
-          <ul className="sp-past">
-            {[...past].reverse().map((p) => {
-              const r = pastResult(p);
-              const names = p.crew && Object.values(p.crew).filter(Boolean).join(tx.lang === 'ar' ? '، ' : ', ');
-              return (
-                <li key={p.id}>
-                  <b>{t(`mission.${p.design.scenarioId}.title`)}</b>
-                  <span>{tx.date(r.timeline[0]!.date)} · {t('box.days', { n: num(r.timeline.findIndex((d) => d.forecast) > 0 ? r.timeline.findIndex((d) => d.forecast) : r.lifetimeDays) })} · {t('box.stars', { n: num(r.operations?.totals.stars ?? 0), max: num(r.operations?.totals.maxStars ?? 0) })}</span>
-                  {names && <span>{t('box.crew', { names })}</span>}
-                  <div className="sp-actions"><Button onClick={() => void flyAgain(p.design, 'planning', p.challengeId)}>{t('box.fly')}</Button><Button look="quiet" onClick={() => copy(p)}>{t(copied === p.id ? 'debrief.code_copied' : 'debrief.copy_code')}</Button></div>
-                </li>
-              );
-            })}
-          </ul>
-          <form className="sp-code" onSubmit={(e) => { e.preventDefault(); open(); }}>
-            <label htmlFor="code" className="sp-engraved">{t('box.code')}</label>
-            <input id="code" dir="ltr" value={code} autoComplete="off" spellCheck={false} onChange={(e) => { setCode(e.target.value); setNote(null); }} placeholder="SP2-…" data-testid="code" />
-            <Button type="submit" cue="" disabled={!code.trim()}>{t('box.open')}</Button>
-            {note && <p role="alert">{note}</p>}
-          </form>
-        </Panel>
-        <div className="sp-actions sp-actions--dock"><Button look="primary" data-autofocus onClick={() => { useGame.setState({ picked: false }); void director.go('briefing'); }} testId="new-mission">{t('debrief.new_mission')}</Button></div>
-      </Dock>
+      <Knows /><CodeSlip />
+      {cards.map((p, i) => <Card key={p.id} p={p} n={past.length - i} />)}
+      <BoardFoot label={t('act.archive')}>
+        {pages > 1 && <div className="sp-pager">{arrow(-1)}<span className="sp-num" aria-live="polite">{num(page + 1)}/{num(pages)}</span>{arrow(1)}</div>}
+        {sel && <Button look="primary" onClick={() => void flyAgain(sel.design, 'planning', sel.challengeId)} testId="fly-past">{t('box.fly', { n: num(past.length - cards.indexOf(sel)) })}</Button>}
+        {sel && <Button onClick={() => copy(sel)} testId="copy-code">{t(copied === sel.id ? 'debrief.code_copied' : 'debrief.copy_code')}</Button>}
+        <Button look={sel ? 'key' : 'primary'} data-autofocus onClick={() => { useGame.setState({ picked: false }); void director.go('briefing'); }} testId="new-mission">{t('debrief.new_mission')}</Button>
+      </BoardFoot>
     </HudLayer>
   );
 }
 const scene: SceneModule = {
   id: 'archive', space: 'site', mood: 'control', places: ['control'], music: 'hall', next: ['briefing', 'planning'],
-  World, Hud, preload: () => Promise.resolve(),
-  arrival: { position: [6.4, 4.42, -11.6], target: [ROOM.wall.center[0], ROOM.wall.center[1], ROOM.wall.center[2]], fov: 40, keep: 1.4, look: { yaw: 0.3, pitch: 0.12 } },
+  World, Hud, preload: () => loadControlRoom().then(() => undefined),
+  arrival: { position: [6.0, 4.42, -11.9], target: [ROOM.wall.center[0] - 0.4, ROOM.wall.center[1], ROOM.wall.center[2]], fov: 40, keep: 1.4, look: { yaw: 0.3, pitch: 0.12 } },
 };
 export default scene;

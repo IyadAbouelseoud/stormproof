@@ -1,12 +1,12 @@
 // The frame around every scene: top bar, dock, foot, and the overlays (pause, settings, first questions, credits).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { ROLES, useMission } from '../../store';
+import { useMission } from '../../store';
 import { SKY } from '../../skyData';
 import type { RoleId } from '../core/contracts';
 import { useInset } from '../core/camera';
 import { flightClock } from '../core/clock';
-import { useCrew } from '../core/crew';
+import { SEATS, people, useCrew } from '../core/crew';
 import { director, useDirector } from '../core/director';
 import { useKeys, useModalFocus } from '../core/input';
 import { useGame } from '../core/mission';
@@ -117,17 +117,45 @@ function Sheet({ title, children, onClose, testId, wide }: { title: string; chil
   );
 }
 
+type Size = '1' | '2' | '3' | '4';
+/** How many people sit here, from the way the names are shared out. */
+const sizeOf = (on: boolean, names: Partial<Record<RoleId, string>>): Size => (on ? String(Math.max(2, people(names).length)) as Size : '1');
+function seat(n: Size, callsign: (i: number) => string): void {
+  const m = useMission.getState();
+  m.setTeamMode(n !== '1');
+  if (n === '1') return;
+  // Two or three people share stations, and the game must know who: they get a callsign until they type a name.
+  const old = people(m.names).map((p) => m.names[p[0]!]?.trim() ?? '');
+  SEATS[Number(n) as 2 | 3 | 4].forEach((roles, i) => { for (const r of roles) m.setName(r, old[i] || (n === '4' ? '' : callsign(i))); });
+}
+/** One line for each person: the badges of the stations they run, and a name if they like. */
 export function CrewNames(): React.JSX.Element {
-  const { t } = useText();
+  const { t, lang } = useText();
+  const and = lang === 'ar' ? ` ${t('crew.and')}` : ` ${t('crew.and')} `;
   const names = useMission((s) => s.names);
   const setName = useMission((s) => s.setName);
+  const n = Number(sizeOf(true, names)) as 2 | 3 | 4;
+  const [size, setSize] = useState(n);
+  const typing = useRef(false);
+  // While somebody types, two names can be equal for a moment: the seats stay as they were chosen.
+  useEffect(() => { if (!typing.current) setSize(n); }, [n]);
   return (
-    <div className="sp-names">
-      {ROLES.map((r: RoleId) => (
-        <label key={r} data-role={r}>
-          <StationGlyph role={r} size={34} />
-          <span className="sp-names__role">{t(`role.${r}`)}<small>{t(`role.${r}.does`)}</small></span>
-          <input type="text" maxLength={24} autoComplete="off" value={names[r] ?? ''} placeholder={t('crew.name')} aria-label={`${t(`role.${r}`)}: ${t('crew.name')}`} onChange={(e) => setName(r, e.target.value)} data-testid={`name-${r}`} />
+    <div className="sp-names" data-testid="seats">
+      {SEATS[size].map((roles, i) => (
+        <label key={`${size}-${i}`} data-role={roles[0]}>
+          <span className="sp-names__glyphs">{roles.map((r) => <StationGlyph key={r} role={r} size={34} />)}</span>
+          <span className="sp-names__role">{roles.map((r) => t(`role.${r}.short`)).join(and)}<small>{roles.map((r) => t(`role.${r}.does`)).join(' ')}</small></span>
+          <input
+            type="text" maxLength={24} autoComplete="off" value={names[roles[0]!] ?? ''} placeholder={size === 4 ? t('crew.name') : t(`crew.callsign.${i + 1}`)} aria-label={`${roles.map((r) => t(`role.${r}`)).join(and)}: ${t('crew.name')}`} data-testid={`name-${roles[0]}`}
+            onFocus={() => { typing.current = true; }} onChange={(e) => { for (const r of roles) setName(r, e.target.value); }}
+            onBlur={() => {
+              typing.current = false;
+              const now = useMission.getState().names;
+              const mine = now[roles[0]!]?.trim() ?? '';
+              const taken = SEATS[size].some((o, k) => k !== i && mine && now[o[0]!]?.trim().toLocaleLowerCase() === mine.toLocaleLowerCase());
+              if ((!mine && size !== 4) || taken) for (const r of roles) setName(r, taken ? `${mine} ${i + 1}` : t(`crew.callsign.${i + 1}`));
+            }}
+          />
         </label>
       ))}
       <p className="sp-small">{t('crew.names_note')}</p>
@@ -135,9 +163,10 @@ export function CrewNames(): React.JSX.Element {
   );
 }
 function PlayersChoice(): React.JSX.Element {
-  const { t } = useText();
+  const { t, num } = useText();
   const on = useMission((s) => s.teamMode);
-  return <Segmented label={t('setup.players')} value={on ? 'crew' : 'solo'} testId="players" onChange={(v) => useMission.getState().setTeamMode(v === 'crew')} options={[{ id: 'solo', text: t('setup.solo') }, { id: 'crew', text: t('setup.crew') }]} />;
+  const names = useMission((s) => s.names);
+  return <Segmented label={t('setup.players')} value={sizeOf(on, names)} testId="players" onChange={(v) => seat(v, (i) => t(`crew.callsign.${i + 1}`))} options={[{ id: '1', text: t('setup.solo'), testId: 'solo' }, { id: '2', text: num(2) }, { id: '3', text: num(3) }, { id: '4', text: num(4), testId: 'crew' }]} />;
 }
 function LanguageChoice(): React.JSX.Element {
   const { t } = useText();
@@ -145,6 +174,7 @@ function LanguageChoice(): React.JSX.Element {
   return <Segmented label={t('settings.language')} value={lang} testId="lang" onChange={(language) => useGameSettings.getState().set({ language })} options={[{ id: 'en', text: 'English' }, { id: 'ar', text: 'العربية' }]} />;
 }
 
+/** Two questions, one tap each. Everything else has a good answer already and can be changed later. */
 function Setup(): React.JSX.Element {
   const { t } = useText();
   const s = useGameSettings();
@@ -157,18 +187,17 @@ function Setup(): React.JSX.Element {
     then?.();
   };
   return (
-    <Sheet title={t('setup.title')} testId="setup" onClose={closeOverlay} wide={on}>
-      <LanguageChoice />
-      <div>
-        <Segmented label={t('setup.presentation')} value={s.presentation} testId="setup-depth" onChange={setPresentation} options={[{ id: 'cadet', text: t('setup.cadet') }, { id: 'engineer', text: t('setup.engineer') }]} />
-        <p className="sp-small">{t(`setup.${s.presentation}_desc`)}</p>
-      </div>
+    <Sheet title={t('setup.title')} testId="setup" onClose={closeOverlay}>
       <div>
         <PlayersChoice />
         <p className="sp-small">{t(on ? 'setup.crew_desc' : 'setup.solo_desc')}</p>
       </div>
       {on && <CrewNames />}
-      <Switch label={t('setup.sound')} note={t('setup.sound_note')} on={!s.muted} onChange={(v) => s.set({ muted: !v })} testId="setup-sound" />
+      <div>
+        <Segmented label={t('setup.presentation')} value={s.presentation} testId="setup-depth" onChange={setPresentation} options={[{ id: 'cadet', text: t('setup.cadet') }, { id: 'engineer', text: t('setup.engineer') }]} />
+        <p className="sp-small">{t(`setup.${s.presentation}_desc`)}</p>
+      </div>
+      <div className="sp-setup__small"><LanguageChoice /><Switch label={t('setup.sound')} on={!s.muted} onChange={(v) => s.set({ muted: !v })} testId="setup-sound" /></div>
       <div className="sp-actions">
         <Button look="primary" data-autofocus onClick={done} testId="setup-done">{t('setup.confirm')}</Button>
         <p className="sp-small">{t('setup.change_later')}</p>

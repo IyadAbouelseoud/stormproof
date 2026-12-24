@@ -1,11 +1,12 @@
 // Crew pieces. None of these is ever mounted in solo (web/test/stage-crew.test.ts holds that).
 import React, { useRef, useState } from 'react';
-import { ROLES, majority, useMission } from '../../store';
+import { majority, useMission } from '../../store';
 import { audio } from '../audio';
 import type { ControlId, RoleId, StormPolicy } from '../core/contracts';
-import { crew, stationOf, useCrew } from '../core/crew';
+import { crew, people, stationOf, useCrew } from '../core/crew';
 import { useKeys, useModalFocus } from '../core/input';
-import { useText } from '../core/text';
+import { hasFlown, pastResult, promiseOf, useGame } from '../core/mission';
+import { useText, type Text } from '../core/text';
 import { Icon, StationGlyph } from './icons';
 import { Button } from './kit';
 
@@ -55,8 +56,25 @@ export function HandoverStrip({ role, reason }: { role: RoleId; reason: string }
     </div>
   );
 }
+/** What the next person needs to know, said with this mission's own numbers. A reason without a line of its own is said as it is. */
+export function handoverLine(tx: Text, reason: string): string {
+  const design = useMission.getState().design;
+  const { past, built } = useGame.getState();
+  const p = promiseOf(design);
+  const gauge = (id: 'budget' | 'mass'): { value: number; limit: number } => p.gauges[id];
+  const again = hasFlown(design.scenarioId, past);
+  const last = past.filter((x) => x.design.scenarioId === design.scenarioId).at(-1);
+  const days = last ? pastResult(last).planVsTruth.truthLifetimeDays : 0;
+  switch (reason) {
+    case 'handover.build': return tx.t(again && built ? 'handover.build_again' : 'handover.build', { usd: tx.usd(gauge('budget').limit), days: tx.num(days) });
+    case 'handover.plan': return tx.t(again ? 'handover.plan_again' : 'handover.plan', { kg: tx.num(gauge('mass').value, 1), usd: tx.usd(gauge('budget').value), days: tx.num(days) });
+    case 'handover.launch': return tx.t('handover.launch', { days: tx.num(p.lifetimeDays), km: tx.num(design.orbit.altitudeKm) });
+    default: return tx.t(reason);
+  }
+}
 export function HandoverCard({ role, reason, onReady }: { role: RoleId; reason: string; onReady: () => void }): React.JSX.Element {
-  const { t } = useText();
+  const tx = useText();
+  const { t } = tx;
   const name = useMission((s) => s.names[role]?.trim());
   return (
     <div className="sp-handover" data-role={role}>
@@ -65,14 +83,14 @@ export function HandoverCard({ role, reason, onReady }: { role: RoleId; reason: 
         <p className="sp-engraved">{t('crew.pass')}</p>
         <h2 id="sp-handover-title">{name || t(`role.${role}`)}</h2>
         {name && <p className="sp-handover__role">{t(`role.${role}`)}</p>}
-        <p>{t(reason)}</p>
+        <p>{handoverLine(tx, reason)}</p>
       </div>
       <Button look="primary" data-autofocus onClick={onReady} testId="handover-ok">{t('crew.ready')}</Button>
     </div>
   );
 }
 
-/** Four open votes on the table. The majority decides; the Lead breaks a tie. */
+/** Open votes on the table, one for each person whatever they run. The majority decides; the Lead breaks a tie. */
 export function VotePanel(): React.JSX.Element | null {
   const v = useCrew((s) => s.vote);
   const on = useMission((s) => s.teamMode);
@@ -80,17 +98,19 @@ export function VotePanel(): React.JSX.Element | null {
   const names = useMission((s) => s.names);
   const [last, setLast] = useState<RoleId | null>(null);
   if (!on || !v) return null;
-  const cast = ROLES.filter((r) => v.votes[r]);
-  const all = cast.length === ROLES.length;
+  // One row and one vote for a person, kept under the first station they hold.
+  const voters = people(names).map((p) => p[0]!);
+  const cast = voters.filter((r) => v.votes[r]);
+  const all = cast.length === voters.length;
   const safe = cast.filter((r) => v.votes[r] === 'safe-mode').length;
   const tie = cast.length > 0 && safe * 2 === cast.length;
   const what = t(cast.length && majority(v.votes) === 'safe-mode' ? 'storm.safe' : 'storm.ride');
   const vote = (r: RoleId, p: StormPolicy): void => { audio.play('ui.vote'); crew.castVote(r, p); setLast(r); };
   return (
     <div className="sp-vote" data-testid="vote" role="group" aria-label={t('vote.title')}>
-      <p className="sp-vote__head"><span className="sp-engraved">{t('vote.title')}</span><span className="sp-num">{t('vote.count', { count: cast.length })}</span></p>
+      <p className="sp-vote__head"><span className="sp-engraved">{t('vote.title')}</span><span className="sp-num">{t('vote.count', { count: cast.length, of: voters.length })}</span></p>
       <ul>
-        {ROLES.map((r) => (
+        {voters.map((r) => (
           <li key={r} data-role={r} data-vote={v.votes[r] ?? 'none'} className={last === r ? 'is-last' : undefined}>
             <span className="sp-vote__who"><StationGlyph role={r} size={26} /><span>{names[r]?.trim() || t(`role.${r}.short`)}</span></span>
             <button type="button" aria-pressed={v.votes[r] === 'ride-out'} onClick={() => vote(r, 'ride-out')} data-testid={`vote-${r}-ride`}><Icon name="storm" />{t('storm.ride')}</button>
