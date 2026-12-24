@@ -66,6 +66,8 @@ function shadowTexture(): CanvasTexture {
   blob = new CanvasTexture(c);
   return blob;
 }
+/** Kept small at every step: a flight's id carries its whole design code, and the sum of a long one runs to infinity. */
+export const seedOf = (id: string): number => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
 /** A unit sheet hanging from one pin: the sides come forward a little, the free lower corners more, one more than the other. */
 function sheetGeometry(seed: number, curl: number): PlaneGeometry {
   const g = new PlaneGeometry(1, 1, 14, 16);
@@ -132,7 +134,7 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
   const picture = useRef<Mesh>(null);
   const hot = usePapers((s) => s.hot === id);
   const px = usePapers((s) => s.px[id]) ?? guess;
-  const seed = useMemo(() => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 997, [id]);
+  const seed = useMemo(() => seedOf(id), [id]);
   const flat = photo !== undefined;
   const geometry = useMemo(() => sheetGeometry(seed, flat ? 0.06 : 1), [seed, flat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
