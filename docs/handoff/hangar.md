@@ -1,0 +1,97 @@
+Status: working
+
+# For whoever builds the hangar next: what the satellite's models offer
+
+Everything here comes from `web/public/models/manifests/sat.json` (metres). Read it through `web/src/game/satellite/manifest.ts`; do not copy numbers. If a model changes, `assets/blender/satellite/_layout.py` rewrites the facts.
+
+## The API
+- `<Satellite parts formFactor open deploy ghost power ... />`: the whole satellite. Extra props for a bench:
+  - `apart={['battery']}` keeps those slots as their own objects, so `shown_<slot>` can be moved or hidden. Everything else is gathered into few draws.
+  - `off={['cover_z']}` takes single covers off; `open` takes all off.
+  - `tapes={false}` keeps the tape antennas rolled in, since the fixture is under them.
+  - `closed` neither loads nor draws the inside. Only for a satellite nobody opens.
+  - `onNodes(nodes, manifest)` gives every named node. It runs again after each rebuild, so take the nodes from it every time.
+  - `drive={ref}` moves the hinges without a render.
+- `<PartObject id="battery-medium" ff="6U" side="px" onReady />`: one loose part. Origin = mounting face, +y = out of the mount. A pair of panels is two objects, `side="px"` and `side="nx"`.
+- `preloadSatellite(parts, { ff })` before a scene shows them. `mountOf(m, ff, slot, n)`, `proud(m, ff, id)`, `overflow(m, ff, id)`.
+
+## Seating a part
+1. Take off the frame nodes in the mount's `covers`.
+2. Start at `position + insert * travelM`, with the mount's `quaternion`; move to `position`. The way is clear of the frame over that distance by the layout, but it has not been swept for collisions.
+3. Drive the nodes in `screws`: each sits at its seat, local +y along the screw, clockwise about +y. Screws of an empty mount are not there: they come with the part.
+4. `padM` is the outline for a glow, x and z of the mount.
+5. If `proud()` is above 0 the part stands out by that much. This happens only on 1U and 3U, in designs the volume check refuses. No design on a 1U or 3U passes that check; 6U takes every part.
+6. A part's `hides` lists frame nodes to hide while it is fitted (the radar takes the payload plate).
+
+## Mounts
+| Frame | Mount | Comes in from | Covers off first |
+|---|---|---|---|
+| 1U | `socket_battery_1` | +z | `cover_z` |
+| 1U | `socket_camera_1` | -y | none |
+| 1U | `socket_computer_1` | +z | `cover_z` |
+| 1U | `socket_fuel_1` | -z | none |
+| 1U | `socket_panels_1` | +x | none |
+| 1U | `socket_panels_2` | -x | none |
+| 1U | `socket_pointing_1` | +z | `cover_z` |
+| 1U | `socket_radio_1` | +y | none |
+| 3U | `socket_battery_1` | +z | `cover_z` |
+| 3U | `socket_camera_1` | -y | none |
+| 3U | `socket_computer_1` | +z | `cover_z` |
+| 3U | `socket_fuel_1` | +z | `cover_z` |
+| 3U | `socket_panels_1` | +x | none |
+| 3U | `socket_panels_2` | -x | none |
+| 3U | `socket_pointing_1` | +z | `cover_z` |
+| 3U | `socket_radio_1` | +y | none |
+| 6U | `socket_battery_1` | +z | `cover_battery` |
+| 6U | `socket_camera_1` | -y | none |
+| 6U | `socket_computer_1` | +z | `cover_z` |
+| 6U | `socket_fuel_1` | +z | `cover_battery` |
+| 6U | `socket_panels_1` | +x | none |
+| 6U | `socket_panels_2` | -x | none |
+| 6U | `socket_pointing_1` | +z | `cover_z` |
+| 6U | `socket_radio_1` | +y | none |
+
+Panels: `socket_panels_1` is +x, `socket_panels_2` is -x.
+
+## Parts
+Rack = width x depth in mm, lying as on its mount; below/above = how far it reaches under and over its mounting face.
+
+| Part | Travel mm | Screws | Rack mm | Below / above mm | Connectors (first one is the one to use) | Moving nodes |
+|---|---|---|---|---|---|---|
+| `battery-large` | 112 | 4: `battery_screw_1`... | 77 x 73 | 4 / 74 | plug out +z; plug out +z | - |
+| `battery-medium` | 112 | 4: `battery_screw_1`... | 77 x 73 | 4 / 52 | plug out +z; plug out +z | - |
+| `battery-small` | 112 | 4: `battery_screw_1`... | 77 x 75 | 4 / 28 | plug out -z | - |
+| `camera-budget` | 55 | 4: `screw_1`... | 84 x 84 | 43 / 9 | plug out -y | - |
+| `camera-radar` | 138 | 8: `camera_screw_1`... | 212 x 98 | 126 / 27 | coax out -y; plug out -y | `radar_nz_inner`, `radar_nz_outer`, `radar_pz_inner`, `radar_pz_outer` |
+| `camera-sharp` | 158 | 4: `screw_1`... | 86 x 86 | 146 / 34 | plug out -y | - |
+| `camera-standard` | 102 | 4: `screw_1`... | 84 x 84 | 90 / 13 | plug out -y | - |
+| `computer-basic` | 112 | 4: `computer_screw_1`... | 90 x 80 | 0 / 11 | plug out +z; plug out +z | - |
+| `computer-large` | 112 | 4: `computer_screw_1`... | 90 x 86 | 0 / 50 | plug out +z; plug out +z; plug out +z | - |
+| `computer-standard` | 112 | 4: `computer_screw_1`... | 90 x 80 | 0 / 29 | plug out +z; plug out +z; plug out +z | - |
+| `fuel-large` | 112 | 4: `fuel_screw_1`... | 85 x 74 | 70 / 6 | plug out +z | - |
+| `fuel-small` | 112 | 4: `fuel_screw_1`... | 73 x 34 | 59 / 6 | plug out +z | - |
+| `panels-large` | 42 | none, hinge blocks clip on | 99 x 316 | 0 / 7 | none | `wing_px_inner`, `wing_px_outer`, `wing_nx_inner`, `wing_nx_outer` |
+| `panels-medium` | 42 | none, hinge blocks clip on | 99 x 316 | 0 / 7 | none | `wing_px_inner`, `wing_nx_inner` |
+| `panels-small` | 42 | none, hinge blocks clip on | 82 x 316 | 0 / 6 | none | - |
+| `pointing-basic` | 43 | 4: `pointing_screw_1`... | 81 x 52 | 31 / 1 | plug out +z | - |
+| `pointing-precise` | 102 | 4: `pointing_screw_1`... | 81 x 64 | 90 / 5 | plug out -z | - |
+| `pointing-standard` | 94 | 4: `pointing_screw_1`... | 81 x 53 | 82 / 1 | plug out -z | - |
+| `radio-fast` | 42 | 4: `radio_screw_1`... | 82 x 82 | 30 / 19 | coax out +z; coax out +z | - |
+| `radio-slow` | 24 | 4: `radio_screw_1`... | 82 x 82 | 12 / 8 | plug out -y | `antenna_1`, `antenna_1_tip`, `antenna_2`, `antenna_2_tip`, `antenna_3`, `antenna_3_tip`, `antenna_4`, `antenna_4_tip` |
+| `radio-standard` | 36 | 4: `radio_screw_1`... | 82 x 82 | 24 / 6 | coax out +z; coax out +z | `antenna_1`, `antenna_1_tip`, `antenna_2`, `antenna_2_tip` |
+
+`parts.<id>.connectors` has the place (`at`) and direction (`out`) in the part's own axes. The sockets on the parts are modelled. The loose plug and its lead are not: the bench must draw them. The frames have fixed lead ends (white with a black plug) that hang near each bay and stay there with the bay empty.
+
+## Wear on fit
+The models are new and carry no fitting wear, and there is no switch for it. Suggestions if the bench adds it, as a decal or a colour change on the part's own nodes:
+
+- camera: bright rubs round the four flange screws; glass and hood stay clean.
+- panels: rub marks on the hinge blocks and at the hold-down.
+- battery: scuffed base rails; keep the foil and the straps untouched.
+- radio: bright rubs at the four corner screws.
+- computer: bright rings under the standoffs only, never on the board.
+- pointing: rubs on the plate edge that slides past the cover opening.
+- fuel: rubs under the bracket feet; tank and foil stay clean.
+
+## Looking at it
+`sh qa/play/serve.sh sat 3025`, then `sh qa/play/turn.sh gpu node qa/play/sat.mjs 3025 parts,missing,six,close`. In QA and dev builds `window.__sat({...props, loose:[{id, at, turn, side}]})` replaces whatever satellite is on screen.
