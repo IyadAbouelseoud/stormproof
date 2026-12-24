@@ -69,7 +69,7 @@ function bracketMark(): Mesh[] {
 /** Hot air piled up in front of her in the last minutes, and the tail it leaves. */
 function wakeMaterial(): ShaderMaterial {
   return new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, side: 2,
+    transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending, side: 2, // no seam where the shell meets a panel
     uniforms: { uT: { value: 0 }, uHot: { value: 0 } },
     vertexShader: 'varying vec3 vP, vN, vV; void main(){ vP = position; vec4 p = modelViewMatrix * vec4( position, 1.0 ); vN = normalize( normalMatrix * normal ); vV = normalize( - p.xyz ); gl_Position = projectionMatrix * p; }',
     fragmentShader: `uniform float uT, uHot; varying vec3 vP, vN, vV;
@@ -309,7 +309,10 @@ export function World(): React.JSX.Element | null {
       label.style.opacity = on ? '1' : '0';
       if (on && h) {
         tmp.copy(h.position).lerp(frame.p, 0.5).project(cam as PerspectiveCamera);
-        label.style.transform = `translate(${((tmp.x + 1) / 2) * size.width + 40}px, ${((1 - tmp.y) / 2) * size.height - 14}px)`;
+        // On the side with room for it: away from the telemetry, and never over the edge of a phone.
+        const x = ((tmp.x + 1) / 2) * size.width, w = label.offsetWidth, rtl = document.documentElement.dir === 'rtl';
+        const left = rtl ? x - 40 - w > 8 : x + 40 + w > size.width - 8;
+        label.style.transform = `translate(${left ? x - 40 - w : x + 40}px, ${((1 - tmp.y) / 2) * size.height - 14}px)`;
       }
     }
     if (mark.current) mark.current.visible = s.beat === 'coming' || s.beat === 'rain' || out;
@@ -345,8 +348,8 @@ export function World(): React.JSX.Element | null {
         </group>
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
-        <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={1.7} distance={9} gain={last} />
-        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={3.4} distance={7} gain={flame} />
+        <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={9} distance={12} gain={last} />
+        <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={9} distance={7} gain={flame} />
         <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={2.6} distance={9} gain={green} />
       </group>
       <group ref={ghost} position={[GHOST[0], GHOST[1], GHOST[2]]} visible={false}><Satellite formFactor={d.formFactor} parts={d.parts} deploy={1} power="off" ghost /></group>

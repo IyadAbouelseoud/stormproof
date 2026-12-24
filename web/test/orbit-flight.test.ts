@@ -94,7 +94,7 @@ describe.each(PLAYED)('flight $id, played', ({ id, code }) => {
     expect(log.seconds / 60).toBeLessThan(8.5);
     expect(Math.floor(useClock.getState().day)).toBe(lastDay());
   });
-  it('gives the bill the engine wrote', async () => {
+  it.runIf(process.env.ALL_FLIGHTS)('gives the bill the engine wrote', async () => {
     const off = launch(code);
     await play('safe-mode', 'hold', 0.2);
     const o = operations()!;
@@ -105,7 +105,7 @@ describe.each(PLAYED)('flight $id, played', ({ id, code }) => {
     off();
   });
 });
-describe.each(FLIGHTS)('flight $id', ({ code }) => {
+describe.each(process.env.ALL_FLIGHTS ? FLIGHTS : FLIGHTS.filter((f) => /fix$|lean/.test(f.id)))('flight $id', ({ code }) => {
   it('says only numbers the engine has for that day, and is never quiet for long', () => {
     const off = launch(code);
     const f = useMission.getState().flight!;
@@ -189,7 +189,8 @@ describe('the vote', () => {
     const at = useOps.getState();
     expect(at.stop?.kind).toBe('storm');
     const flight = useMission.getState().flight!;
-    for (const votes of every) {
+    // The engine runs again for each: nine of them here, all 81 with ALL_FLIGHTS=1.
+    for (const votes of every.filter((_, i) => process.env.ALL_FLIGHTS || i % 9 === 4)) {
       useMission.setState({ flight });
       useGame.setState({ votes: {} });
       useOps.setState({ ...at });
