@@ -8,6 +8,7 @@
 .sp-tele__more { inline-size: 270px; } .sp-tele__more .sp-panel__body { padding: 10px 14px; gap: 5px; } .sp-tele__more .sp-read__row { flex-wrap: nowrap; } .sp-tele__more .sp-read__value { font-size: calc(14.5px * var(--text-scale)); text-align: end; } .sp-tele__more .sp-term { font-size: calc(13.5px * var(--text-scale)); }
 .sp-tele__count { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; } .sp-tele__count b { color: var(--brass-hi); font-size: calc(18px * var(--text-scale)); font-weight: 500; white-space: nowrap; } .sp-tele__count span { color: var(--bone-2); font-size: calc(13.5px * var(--text-scale)); }
 /* The radio speaks under the strip, not across it. */
+.sp-game[data-scene='orbit'] .sp-subtitle:not(:last-child) { display: none; } /* one voice at a time over the picture */
 @media (min-width: 761px) { .sp-game[data-scene="orbit"] .sp-subtitles { inset-block-start: 148px; } }
 @media (max-width: 760px) { .sp-game[data-scene='orbit']:not(:has(.has-card)):not(:has(.sp-finder)) .sp-subtitles { inset-block-start: 62%; } }
 /* Words that ask nothing yet: no plate, only shade enough to read them by. */

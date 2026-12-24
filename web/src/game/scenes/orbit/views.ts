@@ -32,9 +32,9 @@ export function viewFor(mode: string, beat: string | null, stopKind: string | un
 /** Behind her shoulder: the place she is turning to comes up over the edge of the Earth ahead. */
 export const COMING: CameraPose = { position: [0.34, 0.5, 1.36], target: [0.2, -0.1, -0.35], fov: 46, keep: 0.62, look: { yaw: 0.8, pitch: 0.4 } };
 /** It arrives: from behind her, the way she flies. The Earth curves across the lower half and the light stands along it. */
-export const ARRIVE: CameraPose = { position: [0.22, 0.34, 1.62], target: [0.2, -0.24, 0], fov: 50, keep: 0.5, look: { yaw: 0.6, pitch: 0.3 } };
+export const ARRIVE: CameraPose = { position: [0.22, 0.34, 1.62], target: [0.2, -0.15, 0], fov: 50, keep: 0.5, look: { yaw: 0.6, pitch: 0.3 } };
 /** The question: the same view, a step to the side while it is thought over. */
-export const STORM: CameraPose = { position: [0.4, 0.33, 1.5], target: [0.16, -0.23, 0], fov: 50, keep: 0.5, look: { yaw: 1.2, pitch: 0.4 } };
+export const STORM: CameraPose = { position: [0.4, 0.33, 1.5], target: [0.16, -0.14, 0], fov: 50, keep: 0.5, look: { yaw: 1.2, pitch: 0.4 } };
 /** Riding it out or shutting down: close on the hull. */
 export const HIT: CameraPose = { position: [0.34, 0.24, 1.02], target: [0.05, -0.12, 0], fov: 50, keep: 0.4, look: { yaw: 0.6, pitch: 0.3 } };
 /** Across her path, with the Sun going down behind her and room for what she leaves. */

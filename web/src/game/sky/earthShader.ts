@@ -17,7 +17,7 @@ export interface EarthDetail { cloudSteps: number; airSteps: number; fine: boole
 export const EARTH_DETAIL = {
   high: { cloudSteps: 6, airSteps: 11, fine: true },
   medium: { cloudSteps: 3, airSteps: 9, fine: true },
-  low: { cloudSteps: 1, airSteps: 7, fine: false },
+  low: { cloudSteps: 1, airSteps: 7, fine: true },
 } satisfies Record<string, EarthDetail>;
 
 /** `fill`: for the picture of the Earth in the satellite's surfaces, this much brighter than life, as a photographer would fill the shadows. */
@@ -176,12 +176,12 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           #endif
           // Blue Marble is made to look bright on paper. Down to what land really gives back, and its greens and sands apart again.
           float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
-          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.45)) * vec3(0.88, 0.97, 0.76);
-          // What sets a place apart from the country round it, brightness and colour, is what the haze and the film take first:
-          // the map's own differences over some 200 km, drawn stronger.
+          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.12)) * vec3(0.93, 0.97, 0.86);
+          // What sets a place apart from the country round it is what the haze and the film take first: the map's own differences
+          // over some 200 km, drawn stronger. In brightness only: in colour as well it looks like a map of minerals.
           vec3 round1 = textureGrad(uDay, uv, gGx * 20.0 + vec2(5e-3, 0.0), gGy * 20.0 + vec2(0.0, 1e-2)).rgb;
-          land *= pow(clamp((base + 0.01) / (round1 + 0.01), 0.35, 2.4), vec3(0.75));
-          land = pow(land, vec3(1.42)) * 0.98 * exp2((stops - 0.5) * 3.2 * 1.9);
+          land *= pow(clamp((l + 0.01) / (dot(round1, vec3(0.2126, 0.7152, 0.0722)) + 0.01), 0.4, 2.2), 0.55);
+          land = pow(land, vec3(1.2)) * 0.8 * exp2((stops - 0.5) * 3.2 * 1.6);
           land *= 1.0 + (n1.r - 0.5) * 0.22 + (n2.g - 0.5) * 0.3;
           // The sea is nearly black; what we see is a little blue from below, shallow water, and the sky in it.
           vec3 sea = vec3(0.0022, 0.0085, 0.024) + max(vec3(0.0), base - vec3(0.004, 0.018, 0.06)) * vec3(0.16, 0.34, 0.42);

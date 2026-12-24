@@ -10,7 +10,7 @@ const AHEAD = { position: [0, 0.3, 1.6], target: [0, -0.22, 0], fov: 50 };
 const sunUp = (deg) => deg; // the Sun's angle along the orbit from overhead
 // lat, lon under the satellite; sun = degrees from overhead along the way ahead (negative: behind)
 const VIEWS = {
-  day: { lat: 20, lon: 10, sun: 30, pose: POSE }, angola: { lat: -16, lon: 13.5, sun: 25, pose: AHEAD }, redsea: { lat: 24, lon: 37, sun: 30, pose: AHEAD },
+  day: { lat: 20, lon: 10, sun: 30, pose: POSE }, angola: { lat: -16, lon: 13.5, sun: 25, pose: AHEAD }, jeddah: { lat: 21.5, lon: 39.2, sun: 30, pose: AHEAD }, redsea: { lat: 24, lon: 37, sun: 30, pose: AHEAD },
   glint: { lat: 5, lon: -30, sun: 48, pose: AHEAD }, terminator: { lat: 10, lon: 60, sun: 88, pose: AHEAD }, dusk: { lat: -5, lon: 100, sun: -84, pose: POSE },
   sunrise: { lat: 30, lon: -60, sun: 118.5, pose: AHEAD }, rise2: { lat: 30, lon: -60, sun: 114, pose: { ...AHEAD, fov: 38 } }, night: { lat: 48, lon: 8, sun: 175, pose: AHEAD }, nile: { lat: 29, lon: 33, sun: 180, pose: AHEAD },
   kp5: { lat: 60, lon: -95, sun: 180, kp: 5, pose: AHEAD }, kp7: { lat: 50, lon: -90, sun: 180, kp: 7, pose: AHEAD }, kp9: { lat: 54, lon: -92, sun: 180, kp: 9, pose: AHEAD }, kp9side: { lat: 33, lon: -92, sun: 180, kp: 9, pose: { ...AHEAD, fov: 34 } },
