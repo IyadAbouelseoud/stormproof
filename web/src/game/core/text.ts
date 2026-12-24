@@ -34,6 +34,7 @@ const COUNTED: Record<string, Record<Language, [string, string, string, string, 
   day: { en: ['# day', '# days', '# days', '# days', '# days'], ar: ['يوم واحد', 'يومين', '# أيام', '# يومًا', '# يوم'] },
   month: { en: ['# month', '# months', '# months', '# months', '# months'], ar: ['شهرًا واحدًا', 'شهرين', '# أشهر', '# شهرًا', '# شهر'] },
   year: { en: ['# year', '# years', '# years', '# years', '# years'], ar: ['سنة واحدة', 'سنتين', '# سنوات', '# سنة', '# سنة'] },
+  time: { en: ['once', 'twice', '# times', '# times', '# times'], ar: ['مرة واحدة', 'مرتين', '# مرات', '# مرة', '# مرة'] },
   more_point: { en: ['# more point', '# more points', '# more points', '# more points', '# more points'], ar: ['نقطة واحدة', 'نقطتين', '# نقاط', '# نقطة', '# نقطة'] },
 };
 const RULES: Record<Language, Intl.PluralRules> = { en: new Intl.PluralRules('en'), ar: new Intl.PluralRules('ar') };
@@ -41,7 +42,7 @@ const FORMS = ['one', 'two', 'few', 'many', 'other'];
 function counted(lang: Language, word: string, v: string | number): string {
   const n = typeof v === 'number' ? v : Number(v.replace(/[^\d.]/g, ''));
   const forms = COUNTED[word]?.[lang];
-  const i = FORMS.indexOf(RULES[lang].select(n));
+  const i = lang === 'en' && n === 2 ? 1 : FORMS.indexOf(RULES[lang].select(n));
   return forms ? forms[i < 0 ? 4 : i]!.replace('#', String(v)) : String(v);
 }
 const fill = (lang: Language, s: string, p?: Params): string => (p ? s.replace(/\{(\w+)(?::(\w+))?\}/g, (all, k: string, word?: string) => (p[k] === undefined ? all : word ? counted(lang, word, p[k]) : String(p[k]))) : s);

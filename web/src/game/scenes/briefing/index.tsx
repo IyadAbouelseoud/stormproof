@@ -1,151 +1,145 @@
-// Briefing: the board on the hall's west wall. Two missions and the challenges, pinned as cards; the one
-// picked comes forward into the light. Then the job in one breath, and "accept".
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import type { Group } from 'three';
-import { RoomLamp } from '../../core/RoomLamps';
-import { ALL_CHALLENGES, JEDDAH_CHALLENGES, type Challenge } from '../../../challenges';
-import { SCENARIO_IDS } from '../../../engineAdapter';
+// Briefing: the board on the hall's west wall. Pick a sheet, read it in one breath, take it to the bench.
+import React, { useEffect, useMemo } from 'react';
+import { ALL_CHALLENGES } from '../../../challenges';
 import { useMission } from '../../../store';
-import { audio } from '../../audio';
-import { camera, damp } from '../../core/camera';
-import { SITE, type SceneModule } from '../../core/contracts';
-import { dressingOf, pictureFor } from '../../core/dressing';
-import { acceptMission, challengeById, hasFlown, pickMission, promiseOf, useGame } from '../../core/mission';
+import type { SceneModule } from '../../core/contracts';
+import { dressingOf } from '../../core/dressing';
+import { acceptMission, pastResult, pickMission, promiseOf, useGame, type PastFlight } from '../../core/mission';
 import { useText } from '../../core/text';
-import { Button, Dock, GoalList, HudLayer, Icon, Panel, WhoseCall } from '../../hud';
-import { sharedMaterial } from '../../look';
-import { usePicture } from '../../sky/textures';
+import { Button, HudLayer, Icon, Prompt, Readout, Segmented, WhoseCall, goalLine, say } from '../../hud';
+import { BoardFoot, Sheet, poseOn, useRoom } from '../../hud/paper';
+import { preloadHall, fillHall } from '../../places/Hall';
+import { Patch } from '../../hud/Patch';
+import { BOARD, COLUMNS, L, WHOLE, isSmall, missionOf, useBoard, type Column } from './board';
+import { BoardWorld, CALENDAR, PRINT, printsOf } from './World';
 import './briefing.css';
 
-const missionOf = (c: Challenge): string => (JEDDAH_CHALLENGES.includes(c) ? 'jeddah-flood' : 'angola');
+/** Days a flight really lasted: until it fell, or until the record ends. */
+const flownDays = (p: PastFlight): number => { const r = pastResult(p); const f = r.timeline.findIndex((d) => d.forecast); return f > 0 ? f : r.lifetimeDays; };
 
-interface CardSpec { id: string; scenarioId: string; challenge: string | null; at: [number, number]; size: [number, number]; turn: number }
-const CARDS: CardSpec[] = [
-  { id: 'angola', scenarioId: 'angola', challenge: null, at: [-0.88, 0.02], size: [0.68, 0.92], turn: 0.018 },
-  { id: 'jeddah-flood', scenarioId: 'jeddah-flood', challenge: null, at: [-0.1, -0.02], size: [0.68, 0.92], turn: -0.014 },
-  ...ALL_CHALLENGES.map((c, i): CardSpec => ({ id: c.id, scenarioId: missionOf(c), challenge: c.id, at: [0.58 + (i % 2) * 0.46, 0.27 - Math.floor(i / 2) * 0.54], size: [0.38, 0.47], turn: [0.03, -0.02, -0.025, 0.015][i % 4]! })),
-];
-
-function Card({ c, on }: { c: CardSpec; on: boolean }): React.JSX.Element {
-  const ref = useRef<Group>(null);
-  const [near, setNear] = useState(false);
-  const pic = usePicture(pictureFor(c.scenarioId, dressingOf(c.scenarioId).eventDate ?? '2019-08-15')?.src);
-  useFrame((_, dt) => {
-    const g = ref.current;
-    if (!g) return;
-    const k = Math.min(dt, 0.1);
-    g.position.z = damp(g.position.z, on ? 0.1 : near ? 0.035 : 0.012, 7, k);
-    g.rotation.z = damp(g.rotation.z, on ? 0 : c.turn, 7, k);
-  });
-  const [w, h] = c.size;
-  const pick = (e: ThreeEvent<MouseEvent>): void => { e.stopPropagation(); audio.play('ui.page'); pickMission(c.scenarioId, c.challenge); };
+function Memory({ scenarioId }: { scenarioId: string }): React.JSX.Element | null {
+  const { t, num } = useText();
+  const past = useGame((s) => s.past);
+  const mine = past.filter((p) => p.design.scenarioId === scenarioId);
+  if (!mine.length) return null;
+  return <p className="sp-paper__stamp"><Icon name="ok" size={15} /> {t('board.flown', { n: num(mine.length), days: num(Math.max(...mine.map(flownDays))) })}</p>;
+}
+function MissionSheet({ id, on, first, covered }: { id: string; on: boolean; first: boolean; covered: boolean }): React.JSX.Element {
+  const tx = useText();
+  const { t } = tx;
+  const key = `mission.${id}`;
   return (
-    <group
-      ref={ref} position={[c.at[0], c.at[1], 0.012]} rotation-z={c.turn} onClick={pick}
-      onPointerOver={(e) => { e.stopPropagation(); setNear(true); document.body.style.cursor = 'pointer'; }}
-      onPointerOut={() => { setNear(false); document.body.style.cursor = ''; }}
-    >
-      <mesh material={sharedMaterial('paper')} castShadow receiveShadow><boxGeometry args={[w, h, 0.004]} /></mesh>
-      <mesh position={[0, h * 0.14, 0.003]}>
-        <planeGeometry args={[w * 0.88, h * 0.6]} />
-        {pic ? <meshStandardMaterial key="p" map={pic} roughness={0.55} /> : <meshStandardMaterial key="n" color={c.scenarioId === 'angola' ? '#6d5b41' : '#3e5a66'} roughness={0.7} />}
-      </mesh>
-      {[0, 1, 2].slice(0, c.challenge ? 2 : 3).map((i) => <mesh key={i} position={[-w * (0.03 + i * 0.05), -h * (0.27 + i * 0.07), 0.003]}><planeGeometry args={[w * (0.8 - i * 0.1), h * 0.018]} /><meshStandardMaterial color="#4b4740" roughness={0.9} /></mesh>)}
-      <mesh position={[0, h * 0.47, 0.012]} material={sharedMaterial('brass')} castShadow><sphereGeometry args={[0.012, 16, 10]} /></mesh>
-    </group>
+    <Sheet id={id} layout={L} max={402} covered={on && covered} onPick={on ? undefined : () => pickMission(id)} pickLabel={`${t(`${key}.title`)}. ${t(`${key}.card`)}`} pickId={`pick-${id}`} autoFocus={first} testId={on ? 'brief' : undefined} className="sp-mission">
+      {on && <WhoseCall control="mission.accept" />}
+      <p className="sp-engraved">{t(`${key}.place`)}</p>
+      <h2 tabIndex={-1}>{t(`${key}.title`)}</h2>
+      <p className="sp-mission__card">{t(`${key}.card`)}</p>
+      {on && <>
+        <p>{t(`${key}.danger`)}</p>
+      </>}
+      <Memory scenarioId={id} />
+    </Sheet>
   );
 }
-function World(): React.JSX.Element {
-  const picked = useGame((s) => s.picked);
-  const challengeId = useGame((s) => s.challengeId);
-  const scenarioId = useMission((s) => s.design.scenarioId);
-  const onId = picked ? challengeId ?? scenarioId : null;
-  const on = CARDS.find((c) => c.id === onId);
-  // Step up to the chosen card; step back when it is put down.
-  useEffect(() => {
-    const [bx, by] = SITE.board.center;
-    const at = on?.at ?? [0, 0];
-    void camera.to({ position: [bx + (on ? (on.challenge ? 1.35 : 1.75) : 2.75), by + at[1] * 0.8 + 0.04, -at[0]], target: [bx, by + at[1], -at[0]], fov: 38, keep: on ? 0.5 : 1.35, look: { yaw: 0.25, pitch: 0.12 } }, { seconds: 1.5 });
-  }, [on]);
+function ChallengeSlip({ id, on, covered }: { id: string; on: boolean; covered: boolean }): React.JSX.Element {
+  const tx = useText();
+  const { t } = tx;
+  const c = ALL_CHALLENGES.find((x) => x.id === id)!;
   return (
-    <group position={[SITE.board.center[0] + 0.06, SITE.board.center[1], 0]} rotation-y={Math.PI / 2} name="briefing_board">
-      <mesh material={sharedMaterial('cork')} receiveShadow><boxGeometry args={[2.7, 1.3, 0.02]} /></mesh>
-      {([[0, 0.67, 2.8, 0.06], [0, -0.67, 2.8, 0.06], [1.37, 0, 0.06, 1.4], [-1.37, 0, 0.06, 1.4]] as const).map(([x, v, w, h]) => <mesh key={`${x},${v}`} position={[x, v, 0.01]} material={sharedMaterial('wood_dark')} castShadow receiveShadow><boxGeometry args={[w, h, 0.05]} /></mesh>)}
-      {CARDS.map((c) => <Card key={c.id} c={c} on={c.id === onId} />)}
-      {/* the picture lamp over the board */}
-      <mesh position={[0, 0.86, 0.3]} material={sharedMaterial('brass')}><boxGeometry args={[1.5, 0.05, 0.09]} /></mesh>
-      <mesh position={[0, 0.832, 0.3]} material={sharedMaterial('light_lamp')}><boxGeometry args={[1.42, 0.008, 0.05]} /></mesh>
-      <RoomLamp position={[-0.6, 0.72, 0.5]} color="#FFD2A0" intensity={0.95} distance={4} />
-      <RoomLamp position={[0.7, 0.72, 0.5]} color="#FFD2A0" intensity={0.95} distance={4} />
-      <RoomLamp position={[on ? on.at[0] : 0, (on ? on.at[1] : 0) + 0.2, 0.75]} color="#FFE2BF" intensity={on ? 0.8 : 0} distance={1.6} />
-    </group>
+    <Sheet id={id} layout={L} covered={covered} onPick={on ? undefined : () => pickMission(missionOf(c), c.id)} pickLabel={`${t('mission.challenge')}: ${c.title[tx.lang]}`} pickId={`pick-${c.id}`} testId={on ? 'brief' : undefined} className="sp-slip">
+      {on && <WhoseCall control="mission.accept" />}
+      <div className="sp-slip__row">
+        <Patch id={c.id === 'jeddah-in-time' ? 'jeddah-flood' : c.id} size={on ? 92 : 74} />
+        <div><p className="sp-engraved">{t('mission.challenge')} · {t(`mission.${missionOf(c)}.short`)}</p><h3>{c.title[tx.lang]}</h3></div>
+      </div>
+      {on && <p>{c.text[tx.lang]}</p>}
+    </Sheet>
+  );
+}
+/** November 2022, one day ringed. */
+function Calendar({ iso, covered }: { iso: string; covered: boolean }): React.JSX.Element {
+  const tx = useText();
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return (
+    <Sheet id="calendar" layout={CALENDAR.layout} className="sp-calendar" covered={covered}>
+      <p className="sp-calendar__month">{tx.month(iso.slice(0, 7))}</p>
+      <div className="sp-calendar__days" role="img" aria-label={tx.t('brief.event', { date: tx.date(iso) })}>
+        {Array.from({ length: lead }, (_, i) => <i key={`x${i}`} />)}
+        {Array.from({ length: days }, (_, i) => <span key={i} data-ring={i + 1 === d || undefined}>{tx.num(i + 1)}</span>)}
+      </div>
+    </Sheet>
+  );
+}
+function Prints({ id, covered }: { id: 'angola' | 'jeddah-flood'; covered: boolean }): React.JSX.Element {
+  const { t, date } = useText();
+  return <>{printsOf(id).map((p) => <Sheet key={p.key} id={p.key} layout={PRINT[id].layout} photo={t(`board.photo.${p.key}`, { date: date(p.date) })} className="sp-print" covered={covered}><p>{date(p.date)}</p><small>NASA Worldview</small></Sheet>)}</>;
+}
+function Notes(): React.JSX.Element {
+  const tx = useText();
+  const { t } = tx;
+  const design = useMission((s) => s.design);
+  const goals = useMemo(() => promiseOf(design).requirements, [design]);
+  const d = dressingOf(design.scenarioId);
+  return (
+    <Sheet id="notes" layout={L} max={640} testId="notes-sheet" className="sp-notes">
+      <h3 tabIndex={-1}>{t('brief.objectives')}</h3>
+      {goals.map((g) => <Readout key={g.id} id={`goal_${g.id}`} value={goalLine(tx, g)} />)}
+      {d.eventDate && <p>{t('brief.event', { date: tx.date(d.eventDate) })}</p>}
+      <h3>{t('brief.limits')}</h3>
+      <ul>{Array.from({ length: d.limits }, (_, i) => <li key={i}>{t(`mission.${design.scenarioId}.limit${i + 1}`)}</li>)}</ul>
+    </Sheet>
   );
 }
 
 function Hud(): React.JSX.Element {
-  const tx = useText();
-  const { t } = tx;
+  const { t } = useText();
   const picked = useGame((s) => s.picked);
   const challengeId = useGame((s) => s.challengeId);
-  const design = useMission((s) => s.design);
-  const past = useGame((s) => s.past);
-  const c = challengeById(challengeId);
-  const goals = useMemo(() => promiseOf(design).requirements, [design]);
-  const d = dressingOf(design.scenarioId);
-  const key = `mission.${design.scenarioId}`;
-  if (!picked) {
-    return (
-      <HudLayer>
-        <Dock wide label={t('act.briefing')}>
-          <Panel label={t('act.briefing')} title={t('mission.select_title')} testId="pick">
-            <p>{t('mission.select_hint')}</p>
-            <div className="sp-pick">
-              {SCENARIO_IDS.map((id, i) => (
-                <button key={id} type="button" className="sp-pick__big" data-autofocus={i === 0 || undefined} onClick={() => { audio.play('ui.page'); pickMission(id); }} data-testid={`pick-${id}`}>
-                  <strong>{t(`mission.${id}.title`)}</strong><span>{t(`mission.${id}.card`)}</span>
-                  {hasFlown(id, past) && <small><Icon name="ok" size={14} /> {t('mission.flown')}</small>}
-                </button>
-              ))}
-            </div>
-            <h3 className="sp-engraved">{t('mission.challenges')}</h3>
-            <div className="sp-pick">
-              {ALL_CHALLENGES.map((x) => (
-                <button key={x.id} type="button" className="sp-pick__row" onClick={() => { audio.play('ui.page'); pickMission(missionOf(x), x.id); }} data-testid={`pick-${x.id}`}>
-                  <span>{x.title[tx.lang]}</span><small>{t(`mission.${missionOf(x)}.place`)}</small>
-                </button>
-              ))}
-            </div>
-          </Panel>
-        </Dock>
-      </HudLayer>
-    );
-  }
+  const scenarioId = useMission((s) => s.design.scenarioId);
+  const { col, notes } = useBoard();
+  const onId = picked ? challengeId ?? scenarioId : null;
+  useRoom();
+  const small = isSmall();
+  const jeddahNotes = notes && onId === 'jeddah-flood';
+  useEffect(() => { useBoard.setState({ notes: false }); }, [onId]);
+  // The place speaks first, once it is chosen.
+  useEffect(() => { if (onId) say(dressingOf(scenarioId).voice[0]!, 'ground'); }, [onId, scenarioId]);
+  useEffect(() => {
+    if (onId) useBoard.setState({ col: challengeId ? 'challenges' : (scenarioId as Column) });
+    document.querySelector<HTMLElement>(onId ? '[data-testid="accept"]' : '.sp-paper [data-autofocus]')?.focus({ preventScroll: true });
+  }, [onId, challengeId, scenarioId]);
   return (
-    <HudLayer>
-      <Dock wide label={t('act.briefing')}>
-        <Panel label={t(c ? 'mission.challenge' : 'act.briefing')} title={c ? c.title[tx.lang] : t(`${key}.title`)} testId="brief">
-          <WhoseCall control="mission.accept" />
-          <p>{c ? c.text[tx.lang] : t(`${key}.brief`)}</p>
-          <h3 className="sp-engraved">{t('brief.objectives')}</h3>
-          <GoalList goals={goals} />
-          {d.eventDate && <p className="sp-small">{t('brief.event', { date: tx.date(d.eventDate) })}</p>}
-          <details className="sp-more"><summary>{t('brief.limits')}</summary>
-            <ul>{Array.from({ length: d.limits }, (_, i) => <li key={i}>{t(`${key}.limit${i + 1}`)}</li>)}</ul>
-          </details>
-        </Panel>
-        <div className="sp-actions sp-actions--dock">
-          <Button look="primary" icon="arrow" data-autofocus control="mission.accept" onClick={() => void acceptMission()} testId="accept">{t('brief.accept')}</Button>
-          <Button onClick={() => useGame.setState({ picked: false })} testId="change-mission">{t('brief.change_mission')}</Button>
-        </div>
-      </Dock>
+    <HudLayer className="sp-board">
+      <div data-testid={picked ? undefined : 'pick'} style={{ display: 'contents' }}>
+        <Prints id="angola" covered={notes && onId === 'angola'} />
+        <MissionSheet id="angola" on={onId === 'angola'} first covered={notes} />
+        <Prints id="jeddah-flood" covered={jeddahNotes} />
+        <Calendar iso={dressingOf('jeddah-flood').eventDate!} covered={jeddahNotes} />
+        <MissionSheet id="jeddah-flood" on={onId === 'jeddah-flood'} first={false} covered={notes} />
+        {ALL_CHALLENGES.map((c) => <ChallengeSlip key={c.id} id={c.id} on={onId === c.id} covered={notes && Boolean(challengeId)} />)}
+        {notes && <Notes />}
+      </div>
+      <BoardFoot label={t('act.briefing')}>
+        {onId ? (
+          <>
+            <Button look="primary" icon="arrow" data-autofocus control="mission.accept" onClick={() => void acceptMission()} testId="accept">{t('brief.accept')}</Button>
+            <Button aria-pressed={notes} onClick={() => useBoard.setState({ notes: !notes })} testId="notes">{t(notes ? 'brief.notes_back' : 'brief.notes')}</Button>
+            <Button onClick={() => useGame.setState({ picked: false })} testId="change-mission">{t('brief.change_mission')}</Button>
+          </>
+        ) : small ? (
+          <Segmented hideLabel label={t('mission.select_title')} value={col} onChange={(c) => useBoard.setState({ col: c })} testId="column" options={COLUMNS.map((c) => ({ id: c, text: t(c === 'challenges' ? 'mission.challenges' : `mission.${c}.short`) }))} />
+        ) : <Prompt k="mission.select_hint" />}
+      </BoardFoot>
     </HudLayer>
   );
 }
 
 const scene: SceneModule = {
   id: 'briefing', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['hangar'],
-  World, Hud, preload: () => Promise.resolve(),
-  arrival: { position: [-9.15, 1.95, 0.05], target: [-11.8, 2, 0], fov: 40, keep: 1.0, look: { yaw: 0.18, pitch: 0.1 } },
+  World: BoardWorld, Hud,
+  preload: () => { fillHall(); return preloadHall(); },
+  get arrival() { return poseOn(BOARD, WHOLE); },
 };
 export default scene;

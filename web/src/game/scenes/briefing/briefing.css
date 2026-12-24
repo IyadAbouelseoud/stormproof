@@ -1,6 +1,13 @@
-.sp-pick { display: grid; gap: 8px; }
-.sp-pick button { text-align: start; border: 1px solid #465062; border-radius: 3px; background: linear-gradient(#29313e, #181d27); box-shadow: inset 0 1px 0 rgb(236 229 216 / .13), 0 3px 0 #07090c; transition: border-color var(--fast), transform var(--fast); }
-.sp-pick button:hover { border-color: var(--brass); } .sp-pick button:active { transform: translateY(2px); }
-.sp-pick__big { display: grid; gap: 4px; padding: 14px 16px; } .sp-pick__big strong { font-size: calc(19px * var(--text-scale)); line-height: 1.2; } .sp-pick__big span { color: var(--bone-2); font-size: calc(15px * var(--text-scale)); line-height: 1.4; } .sp-pick__big small { display: inline-flex; gap: 5px; align-items: center; color: var(--good); font-size: 13px; }
-.sp-pick__row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; min-block-size: 44px; padding: 9px 14px; line-height: 1.3; font-size: calc(15.5px * var(--text-scale)); } .sp-pick__row small { color: var(--bone-3); font-size: calc(13px * var(--text-scale)); white-space: nowrap; }
-.sp-more summary { min-block-size: 44px; align-content: center; cursor: pointer; color: var(--bone-2); text-decoration: underline dotted var(--brass); text-underline-offset: 5px; } .sp-more ul { display: grid; gap: 6px; padding-block: 6px; font-size: calc(14.5px * var(--text-scale)); color: var(--bone-2); line-height: 1.45; } .sp-more li { padding-inline-start: 12px; border-inline-start: 2px solid var(--brass-lo); }
+.sp-paper.sp-mission .sp-paper__body { padding-block-start: 30px; gap: 8px; }
+.sp-mission__card { font-size: calc(17.5px * var(--text-scale)); line-height: 1.38; }
+.sp-paper__stamp { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(14.5px * var(--text-scale)); color: #2c6b47; }
+.sp-slip .sp-paper__body { padding: 20px 20px 14px; }
+.sp-slip__row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .sp-slip__row > div { display: grid; gap: 4px; }
+.sp-print .sp-paper__body { padding: 5px 12px 9px; gap: 0; line-height: 1.3; font-size: 14px; font-weight: 600; } .sp-paper.sp-print small { font-size: 12px; font-weight: 400; }
+.sp-calendar .sp-paper__body { padding: 24px 14px 14px; gap: 8px; }
+.sp-calendar__month { font: 800 23px / 1 var(--display); text-transform: uppercase; } html[lang='ar'] .sp-calendar__month { font-weight: 700; font-size: 18px; }
+.sp-calendar__days { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 14px; line-height: 25px; text-align: center; font-variant-numeric: tabular-nums; }
+.sp-calendar__days [data-ring] { position: relative; font-weight: 600; }
+.sp-calendar__days [data-ring]::after { content: ''; position: absolute; inset: -5px -4px -4px -5px; border: 2.4px solid #2b3f9c; border-radius: 48% 52% 55% 45% / 55% 46% 54% 45%; rotate: -14deg; }
+.sp-notes ul { display: grid; gap: 8px; font-size: calc(15px * var(--text-scale)); }
+.sp-notes .sp-paper__body { gap: 11px; }

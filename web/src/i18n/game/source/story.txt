@@ -1,20 +1,17 @@
 # Briefing, planning, debrief, black box.
 mission.select_title | Choose your mission | اختر مهمتك
-mission.select_hint | Pick a job. Then build a satellite that can do it. | اختر المهمة، ثم صمّم قمرًا قادرًا على تنفيذها.
-mission.flown | Flown before | سبق أن أطلقتها
+mission.select_hint | Choose a mission from the board. | اختر مهمة من اللوحة.
 mission.challenges | Challenges | التحديات
 mission.challenge | Challenge | تحدٍّ
-mission.angola.title | Watch the Cunene | راقب منطقة كونيني
-mission.angola.place | Angola | أنغولا
-mission.angola.card | Photograph the drought in southern Angola for three years. | صوّر الجفاف في جنوب أنغولا لمدة ثلاث سنوات.
-mission.angola.brief | The Cunene needs regular pictures. Your satellite passes over, takes them and sends them to the station at Funda. How long it lasts depends on the Sun. | تحتاج منطقة كونيني إلى صور منتظمة. يمر قمرك فوقها ويصورها ويرسل الصور إلى محطة فوندا. أما مدة بقائه فتعتمد على الشمس.
+mission.angola.title | Watch the Cunene | راقب كونيني
+mission.angola.place | Southern Angola | جنوب أنغولا
+mission.angola.card | Three years of pictures of a river that comes and goes. | ثلاث سنوات من الصور لنهر يجري حينًا ويجف حينًا.
 mission.angola.limit1 | One small satellite sees a place every few days, not every hour. | يرى القمر الصغير المكان مرة كل بضعة أيام، لا كل ساعة.
 mission.angola.limit2 | Some figures and estimates come from secondary sources. | تستند بعض الأرقام والتقديرات إلى مصادر ثانوية.
 mission.angola.orders | {n} photo orders are waiting over the Cunene. Each is three strips, and each strip has to reach Funda. | ينتظرك {n} من طلبات التصوير فوق كونيني. كل طلب ثلاثة أشرطة، ويجب أن يصل كل شريط إلى فوندا.
 mission.jeddah-flood.title | Jeddah after rain | جدة بعد المطر
 mission.jeddah-flood.place | Saudi Arabia | السعودية
-mission.jeddah-flood.card | Be in orbit on 24 November 2022, and see the city after the flood. | كن في المدار يوم 24 نوفمبر 2022، وانظر إلى المدينة بعد الفيضان.
-mission.jeddah-flood.brief | Heavy rain flooded Jeddah on 24 November 2022. Be up there that day, with a camera that can bring back a useful picture. Cloud blocks an ordinary camera. | أغرقت أمطار غزيرة جدة في 24 نوفمبر 2022. كن هناك في ذلك اليوم بكاميرا تعود بصورة مفيدة. السحب تحجب الكاميرا العادية.
+mission.jeddah-flood.card | Be overhead for one day: 24 November 2022, when the streets filled with water. | كن فوقها في يوم واحد: 24 نوفمبر 2022، حين امتلأت الشوارع بالماء.
 mission.jeddah-flood.limit1 | One small satellite sees a place every few days. It cannot warn of a flood hours ahead. | يرى القمر الصغير المكان مرة كل بضعة أيام، فلا يستطيع التحذير من الفيضان قبل ساعات.
 mission.jeddah-flood.limit2 | The rain caused the flood. The Sun only decides how long the satellite stays up. | الأمطار سببت الفيضان. أما الشمس فتحدد مدة بقاء القمر في المدار فقط.
 mission.jeddah-flood.limit3 | The 6U radar camera is a design study, not a flown instrument. | كاميرا الرادار لقمر 6U دراسة تصميمية، وليست جهازًا سبق إطلاقه.
@@ -26,8 +23,8 @@ radio.jeddah.2 | We need eyes above it, and they have to see through cloud. | ن
 brief.objectives | What it must do | ما المطلوب من القمر
 brief.event | The day that counts: {date} | اليوم الحاسم: {date}
 brief.limits | What one small satellite cannot do | ما لا يستطيعه قمر صغير واحد
-brief.accept | Accept the mission | اقبل المهمة
-brief.change_mission | Choose another | اختر غيرها
+brief.accept | Take the mission | استلم المهمة
+brief.change_mission | Back to the board | عُد إلى اللوحة
 check.mass | Too heavy for the frame | أثقل مما يحتمله الهيكل
 check.volume | Too much for the frame | أكبر من سعة الهيكل
 check.power | Not enough power | الطاقة غير كافية
@@ -39,3 +36,13 @@ check.rocket-capacity | Too heavy for this rocket | أثقل مما يحمله �
 check.rocket-orbit | This rocket does not go there | هذا الصاروخ لا يصل إلى هناك
 check.launch-window | This rocket does not fly in that month | هذا الصاروخ لا ينطلق في ذلك الشهر
 check.disposal | It stays up too long after the mission | يبقى في المدار أطول مما ينبغي بعد المهمة
+mission.angola.short | Angola | أنغولا
+mission.jeddah-flood.short | Jeddah | جدة
+mission.angola.danger | The station at Funda is waiting for every one of them. The danger is the Sun: when it grows strong, it can bring a satellite down before the job is done. | محطة فوندا تنتظر كل صورة منها. والخطر هو الشمس: حين تشتد قد تُسقط القمر قبل أن يُتم عمله.
+mission.jeddah-flood.danger | Miss that day and there is no second one. Two things can stop you: a Sun that brings you down too soon, and cloud that blinds an ordinary camera. | إن فاتك ذلك اليوم فلن يتكرر. أمران قد يمنعانك: شمس تُسقط قمرك قبل الأوان، وسحب تُعمي الكاميرا العادية.
+brief.notes | Read the notes | اقرأ التفاصيل
+brief.notes_back | Put the notes back | أعد الورقة مكانها
+board.flown | Flown {n:time}. Longest so far: {days:day}. | أُطلقت {n:time}. أطول رحلة حتى الآن: {days:day}.
+board.photo.angola-print-0 | NASA satellite picture of the river in the dry season, {date} | صورة قمر صناعي من NASA للنهر في موسم الجفاف، {date}
+board.photo.angola-print-1 | NASA satellite picture of the river after the rains, {date} | صورة قمر صناعي من NASA للنهر بعد موسم المطر، {date}
+board.photo.jeddah-flood-print-0 | NASA satellite picture of Jeddah between its hills and the sea, {date} | صورة قمر صناعي من NASA لجدة بين الجبال والبحر، {date}

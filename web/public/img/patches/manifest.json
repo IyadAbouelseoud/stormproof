@@ -1,0 +1,25 @@
+{
+ "note": "Mission patches: AI-generated art from the owner's delivery (assets/incoming/gemini, see its manifest.json), cut round and made smaller. Art only: no real insignia, place or measurement.",
+ "files": [
+  {
+   "file": "angola.webp",
+   "source": "assets/incoming/gemini/patch-angola.jpeg"
+  },
+  {
+   "file": "jeddah-flood.webp",
+   "source": "assets/incoming/gemini/patch-jeddah.jpeg"
+  },
+  {
+   "file": "live-2027-budget.webp",
+   "source": "assets/incoming/gemini/patch-2027.jpeg"
+  },
+  {
+   "file": "solar-max-2024.webp",
+   "source": "assets/incoming/gemini/patch-solar-max.jpeg"
+  },
+  {
+   "file": "storm-2022.webp",
+   "source": "assets/incoming/gemini/patch-storm.jpeg"
+  }
+ ]
+}
