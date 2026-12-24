@@ -1,5 +1,5 @@
 /* Words on paper. Laid on the sheet by hud/paper.tsx; ink, not light: dark brown-black, forecast blue, and Sol for the Sun only. */
-.sp-paper { --ink: #26201a; --ink-2: #5d5344; --rule: rgb(60 44 24 / .3); --blue: #2b3f9c; --heat: #b93a0c;
+.sp-paper { --ink: #26201a; --ink-2: #453c2f; --rule: rgb(60 44 24 / .3); --blue: #2b3f9c; --heat: #b93a0c;
   position: absolute; inset-block-start: 0; left: 0; transform-origin: 0 0; color: var(--ink); visibility: hidden; opacity: 0; transition: opacity 260ms linear; font-size: calc(16px * var(--text-scale)); line-height: 1.42; }
 .sp-layer > .sp-paper { pointer-events: auto; }
 .sp-paper[data-on='true'] { visibility: visible; opacity: 1; }
@@ -19,7 +19,7 @@ html[lang='ar'] .sp-paper h2 { font-weight: 700; font-size: calc(28px * var(--te
 .sp-paper .sp-read__deep { background: rgb(120 88 32 / .1); }
 .sp-paper .sp-read__note, .sp-paper .sp-read__limit { color: var(--ink-2); }
 .sp-paper .sp-tag { color: var(--ink-2); border-color: var(--rule); } .sp-paper .sp-tag--forecast { color: var(--blue); border-color: currentcolor; }
-.sp-paper .tone-good .sp-read__value, .sp-paper .is-met .sp-icon { color: #2c6b47; } .sp-paper .tone-warn .sp-read__value, .sp-paper .is-missed .sp-icon { color: #8f4b00; }
+.sp-paper .tone-good .sp-read__value, .sp-paper .is-met .sp-icon { color: #1f5a39; } .sp-paper .tone-warn .sp-read__value, .sp-paper .is-missed .sp-icon { color: #8f4b00; }
 .sp-paper .sp-checks small { color: var(--ink-2); }
 .sp-paper .sp-goals { background: var(--rule); border-color: var(--rule); } .sp-game .sp-paper .sp-goals li { background: none; } .sp-paper .sp-goals__name { color: var(--ink-2); }
 .sp-paper .sp-chart svg { background: none; box-shadow: none; border-block-end: 1.5px solid var(--ink-2); border-inline-start: 1.5px solid var(--ink-2); block-size: 116px; }

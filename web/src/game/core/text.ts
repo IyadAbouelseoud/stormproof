@@ -35,6 +35,8 @@ const COUNTED: Record<string, Record<Language, [string, string, string, string, 
   month: { en: ['# month', '# months', '# months', '# months', '# months'], ar: ['شهرًا واحدًا', 'شهرين', '# أشهر', '# شهرًا', '# شهر'] },
   year: { en: ['# year', '# years', '# years', '# years', '# years'], ar: ['سنة واحدة', 'سنتين', '# سنوات', '# سنة', '# سنة'] },
   time: { en: ['once', 'twice', '# times', '# times', '# times'], ar: ['مرة واحدة', 'مرتين', '# مرات', '# مرة', '# مرة'] },
+  more_job: { en: ['# more job done', '# more jobs done', '# more jobs done', '# more jobs done', '# more jobs done'], ar: ['مهمة إضافية', 'مهمتان إضافيتان', '# مهام إضافية', '# مهمة إضافية', '# مهمة إضافية'] },
+  strip: { en: ['# strip', '# strips', '# strips', '# strips', '# strips'], ar: ['شريط واحد', 'شريطين', '# أشرطة', '# شريطًا', '# شريط'] },
   more_point: { en: ['# more point', '# more points', '# more points', '# more points', '# more points'], ar: ['نقطة واحدة', 'نقطتين', '# نقاط', '# نقطة', '# نقطة'] },
 };
 const RULES: Record<Language, Intl.PluralRules> = { en: new Intl.PluralRules('en'), ar: new Intl.PluralRules('ar') };

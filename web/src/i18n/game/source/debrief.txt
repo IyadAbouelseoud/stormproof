@@ -1,24 +1,13 @@
 # Debrief and black box. Owner: Story (debrief).
 debrief.line_fell | Promised {plan:day}. Flew {days}. | الموعود {plan:day}، والفعلي {days}.
 debrief.line_alive | Promised {plan:day}. {days} so far, and still up. | الموعود {plan:day}. مضى {days} وما زال في المدار.
-debrief.sun_took | The real Sun took {days:day}. | أخذت الشمس الحقيقية {days:day}.
-debrief.sun_gave | The real Sun gave {days:day} more. | منحت الشمس الحقيقية {days:day} أكثر.
-debrief.sun_even | The real Sun kept the promise. | أوفت الشمس الحقيقية بالوعد.
-debrief.by_forecast | The rest of this flight is NASA's forecast. | ما تبقى من هذه الرحلة من توقعات NASA.
 debrief.challenge_won | Challenge met | تحقق التحدي
 debrief.challenge_lost | Challenge not met | لم يتحقق التحدي
 debrief.why | Why | الأسباب
-debrief.pictures | Photos | الصور
-debrief.storms | Storms | العواصف
 story.sun | The real Sun was stronger than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية أقوى من التوقعات، فكان الهواء هناك أكثف {x} مرة مما خُطط له.
 story.sun_near | The real Sun was close to the forecast. The air up there was about as thick as planned. | كانت الشمس الحقيقية قريبة من التوقعات، فكانت كثافة الهواء هناك كما خُطط لها تقريبًا.
 story.sun_kind | The real Sun was kinder than the forecast. The air up there was {x} times as thick as planned. | كانت الشمس الحقيقية ألطف من التوقعات، فبلغت كثافة الهواء هناك {x} من المخطط.
-story.slip | The launch came {months:month} late, into a different Sun. | تأخر الإطلاق {months:month}، فواجه القمر شمسًا مختلفة.
-story.goals | It did {met} of its {of} jobs, and won {stars} of {max} stars. | أنجز {met} من مهامه الـ{of}، ونال {stars} من {max} نجمة.
 debrief.sources | Recorded F10.7 and Kp: OMNI, GFZ. Forecasts: NASA MSFC. Air: NRLMSIS 2.1. | قيم F10.7 وKp المرصودة: OMNI وGFZ. التوقعات: NASA MSFC. الهواء: NRLMSIS 2.1.
-debrief.stars | {stars} of {max} stars. {home} strips came home, {lost} were lost. | {stars} من {max} نجمة. وصل {home} من الأشرطة وفُقد {lost}.
-debrief.pictures_note | These are NASA pictures of the same place near those dates, not your satellite's. Pictures: | هذه صور NASA للمكان نفسه في تواريخ قريبة، وليست صور قمرك. الصور:
-debrief.storms_met | Strong storms met: {all}. Decisions: {calls}. | العواصف القوية: {all}. القرارات: {calls}.
 debrief.no_calls | No storm ever put a photo at risk. | لم تهدد أي عاصفة صورك.
 debrief.one_change | One change | تعديل واحد
 debrief.change_plan | Change the orbit | غيّر المدار
@@ -26,17 +15,15 @@ debrief.change_build | Change the build | غيّر البناء
 debrief.new_mission | Choose a mission | اختر مهمة
 debrief.copy_code | Copy the design code | انسخ رمز التصميم
 debrief.code_copied | Copied | نُسخ
-call.safe | Safe mode. The strips were safe, and there was no photo that day. | الوضع الآمن. سلمت الأشرطة ولم تُلتقط صورة ذلك اليوم.
-call.fine | Kept working. Nothing went wrong. | واصل العمل ولم يحدث شيء.
-call.reset | Kept working. The computer reset. Strips lost: {n}. | واصل العمل فأُعيد تشغيل الحاسوب. الأشرطة المفقودة: {n}.
-fix.working | Flying the alternatives… | نجرّب البدائل…
-fix.none | No single change does better. Try a different build. | لا يوجد تعديل واحد أفضل. جرّب بناءً مختلفًا.
-fix.alt_up | Fly higher, at {km} km. | حلّق أعلى، عند {km} كم.
-fix.alt_down | Fly lower, at {km} km. | حلّق أدنى، عند {km} كم.
-fix.pointing | Fit the better pointing part. | ركّب جزء التوجيه الأفضل.
-fix.launch | Launch in another month, on {date}. | أطلق في شهر آخر، يوم {date}.
-fix.gain | Worth {n:more_point} on the real Sun. | يضيف {n:more_point} تحت الشمس الحقيقية.
-fix.fly | Fly it | أطلقه
+call.safe | Safe mode. Everything on board came through. | الوضع الآمن. سلم كل ما على متنه.
+call.fine | Kept working, and got away with it. | واصل العمل ونجا.
+call.reset | Kept working. The computer reset and {n:strip} went with it. | واصل العمل، فأُعيد تشغيل الحاسوب وضاع {n:strip}.
+fix.working | Trying other flights under the same Sun… | نجرّب رحلات أخرى تحت الشمس نفسها…
+fix.none | No single change does better than this. The next step is on the bench. | لا يوجد تعديل واحد أفضل من هذا. الخطوة التالية على طاولة العمل.
+fix.alt_up | The same satellite, under the same Sun, at {km} km instead of {old}. | القمر نفسه تحت الشمس نفسها، على ارتفاع {km} كم بدل {old}.
+fix.alt_down | The same satellite, under the same Sun, at {km} km instead of {old}. | القمر نفسه تحت الشمس نفسها، على ارتفاع {km} كم بدل {old}.
+fix.pointing | The same flight with a pointing part that can lean over and look sideways. | الرحلة نفسها مع جزء توجيه يستطيع أن يميل وينظر جانبًا.
+fix.launch | The same satellite, launched in {date}, into a different Sun. | القمر نفسه، يُطلق في {date}، تحت شمس مختلفة.
 box.title | What you have flown | ما أطلقته
 box.empty | Nothing here yet | لا شيء هنا بعد
 box.body | Every flight stays on this wall, with the promise in blue and what happened in black. | تبقى كل رحلة على هذا الجدار: الوعد بالأزرق وما حدث بالأسود.
@@ -51,3 +38,88 @@ box.open | Open | افتح
 term.lived | Real Sun you have lived through | الشمس الحقيقية التي عشتها
 term.stormsmet | Strong storms met | العواصف القوية التي واجهتها
 term.score | Score | النتيجة
+verdict.promised | Promised | الموعود
+verdict.promised_least | Promised at least | الموعود على الأقل
+verdict.day | Day | اليوم
+verdict.allowed | The Sun allowed | سمحت الشمس بـ
+verdict.so_far | So far, and still up | حتى الآن، وما زال في المدار
+verdict.took | It took | وأخذت
+verdict.gave | It gave you more than that: | بل زادت
+verdict.took_forecast | By NASA's forecast, the Sun takes | وتأخذ الشمس بحسب توقعات NASA
+verdict.gave_forecast | By NASA's forecast, the Sun gives you | وتزيد الشمس بحسب توقعات NASA
+verdict.even | And the Sun kept the promise. | وأوفت الشمس بالوعد.
+debrief.see_why | See why | اعرف السبب
+flood.there | Were we there? | هل كنا هناك؟
+flood.see | Could we see? | هل استطعنا الرؤية؟
+flood.yes | Yes. | نعم.
+flood.no | No. | لا.
+flood.up | Still flying, {km} km up. | كان القمر في مداره، على ارتفاع {km} كم.
+flood.fell | Our satellite came down on {date}, before the rain. | سقط قمرنا يوم {date}، قبل المطر.
+flood.late | We launched on {date}. The rain had come and gone. | أطلقنا يوم {date}، بعد أن انتهى المطر.
+flood.cloud | We passed over the city, and an ordinary camera saw only cloud. | مررنا فوق المدينة، لكن الكاميرا العادية لم ترَ إلا السحب.
+flood.radar | The radar camera looked through the cloud on {date}. | نظرت كاميرا الرادار عبر السحب يوم {date}.
+flood.optical | The sky had cleared by {date}. | كانت السماء قد صفت يوم {date}.
+flood.no_pass | No pass came over the city in time. | لم نمر فوق المدينة في الوقت المناسب.
+flood.alt | NASA satellite picture of the clouds over Jeddah on {date} | صورة قمر صناعي من NASA للسحب فوق جدة يوم {date}
+flood.credit | NASA's picture of that day, not ours. | صورة NASA لذلك اليوم، وليست صورتنا.
+flood.on | And the flight? | وماذا عن الرحلة؟
+tally.stars | stars | نجمة
+tally.jobs | jobs done | مهام أُنجزت
+tally.score | score | النتيجة
+rule.kept | Down {years} years after launch. The rule allows {limit} after the mission. | يسقط بعد {years} سنة من الإطلاق. تسمح القاعدة بـ{limit} سنوات بعد المهمة.
+rule.broken | Up for {years} years. That leaves litter: the rule allows {limit} after the mission. | يبقى {years} سنة. هذا يخلّف حطامًا: تسمح القاعدة بـ{limit} سنوات بعد المهمة.
+bill.promised | Promised on the 2019 forecast | الموعود حسب توقعات 2019
+bill.sun | The real Sun | الشمس الحقيقية
+bill.slip | Launching {months:month} late | تأخر الإطلاق {months:month}
+bill.rest | Everything else | كل ما عدا ذلك
+bill.sum | Days in space | الأيام في الفضاء
+bill.sum_forecast | Days in space, the last ones by forecast | الأيام في الفضاء، وآخرها حسب التوقعات
+bill.storm | Strongest single day: Kp {kp} on {date}, {km} km lost. | أشد يوم منفرد: Kp {kp} في {date}، وخسر القمر {km} كم.
+photos.home | {home:strip} came home. | وصل {home:strip}.
+photos.none | No photo came home. | لم تصل أي صورة.
+photos.lost | {lost:strip} did not. | وفُقد {lost:strip}.
+photos.note | Shown with NASA's pictures of the same place, each with its own date. Not your satellite's. | معروضة بصور NASA للمكان نفسه، لكل منها تاريخها. ليست صور قمرك.
+photos.alt | NASA picture of the place, {date} | صورة NASA للمكان، {date}
+photos.order | Order {n} | الطلب {n}
+photos.empty | Nothing came home | لم يصل شيء
+photos.gone | We were gone by then | كان القمر قد رحل
+storms.title | Strong storms: {n} | العواصف القوية: {n}
+storms.none | No strong storm on this flight | لا عواصف قوية في هذه الرحلة
+storms.rest | Storms that put nothing at risk: {n}. | عواصف لم تهدد شيئًا: {n}.
+call.safe_pass | Safe mode. Everything on board came through, but that day's photo is gone. | الوضع الآمن. سلم كل ما على متنه، لكن صورة ذلك اليوم ضاعت.
+call.reset_free | Kept working. The computer reset, with nothing on board to lose. | واصل العمل، فأُعيد تشغيل الحاسوب ولم يكن على متنه ما يضيع.
+fix.radar | An ordinary camera cannot see through storm cloud. A radar camera can, and it needs a bigger frame. | الكاميرا العادية لا ترى عبر سحب العاصفة. كاميرا الرادار ترى، وتحتاج إلى هيكل أكبر.
+fix.camera | The same flight with a camera that sees through cloud. | الرحلة نفسها مع كاميرا ترى عبر السحب.
+fix.jobs | {n:more_job} | {n:more_job}
+fix.days | {n:day} longer in space | {n:day} أكثر في الفضاء
+fix.points | {n:more_point} | {n:more_point} إضافية
+fix.do.alt_up | Fly it at {km} km | أطلقه إلى {km} كم
+fix.do.alt_down | Fly it at {km} km | أطلقه إلى {km} كم
+fix.do.pointing | Fly it with better pointing | أطلقه بتوجيه أفضل
+fix.do.launch | Fly it in {date} | أطلقه في {date}
+fix.do.camera | Fly it with that camera | أطلقه بهذه الكاميرا
+fix.do.radar | Fit a radar camera | ركّب كاميرا رادار
+wall.flight | The flight | الرحلة
+wall.why | Why | الأسباب
+wall.photos | Photos | الصور
+wall.storms | Storms | العواصف
+wall.next | Next sheet | الورقة التالية
+wall.back | Sheet before | الورقة السابقة
+crew.called | Who called what | من قرر ماذا
+crew.together | Together the crew made the right call {right} of {of} times. | أصاب الطاقم معًا في {right} من {of}.
+crew.unanimous | And nobody ever disagreed. Suspicious. | ولم يختلف أحد قط. أمر مريب.
+award.told_you | Said so. Was outvoted. Was right. | رأي صائب خسر التصويت. قيل لكم.
+award.all_right | Never wrong about a storm. Should do the weather on television. | ولا خطأ في أي عاصفة. النشرة الجوية في الانتظار.
+award.nerve | Kept working every single time. Nerves of titanium. | مواصلة العمل في كل مرة. أعصاب من تيتانيوم.
+award.umbrella | Safe mode, every time. Owns three umbrellas. | الوضع الآمن في كل مرة. ثلاث مظلات في الحقيبة.
+award.all_wrong | Wrong every time. Next flight, do the opposite. | خطأ في كل مرة. في الرحلة القادمة، افعلوا العكس.
+award.odd_one | Voted alone, and did not blink. | صوت وحيد بلا تردد.
+award.steady | Kept a cool head. | هدوء من البداية إلى النهاية.
+award.count | {right} of {of} right. | الصواب: {right} من {of}.
+did.lead_ride | Said it before launch: keep working, whatever comes. | القرار قبل الإطلاق: نواصل العمل مهما حدث.
+did.lead_safe | Said it before launch: no risks with our photos. | القرار قبل الإطلاق: لا مخاطرة بصورنا.
+did.science | Strips brought home: {n}. Every one framed by hand. | الأشرطة التي وصلت: {n}. كل واحد منها صُوّب باليد.
+did.power | Built it. The battery never fell below {n}%. | بناء القمر. لم تهبط البطارية تحت {n}٪.
+did.orbit | Chose {km} km, and it left on time. | اختيار {km} كم، وانطلاق في الموعد.
+did.orbit_late | Chose {km} km. The {months:month} of waiting was the rocket's idea. | اختيار {km} كم. أما التأخير {months:month} فكان فكرة الصاروخ.
+goal.never | It never happened | لم تتحقق
