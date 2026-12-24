@@ -38,7 +38,7 @@ html[dir='rtl'] .sp-hold__fill { transform-origin: right; }
 
 .sp-ascent { position: absolute; isolation: isolate; inset-inline-start: var(--edge); inset-block-start: 92px; display: grid; gap: 14px; max-inline-size: 300px; text-shadow: 0 1px 3px #000; pointer-events: none; }
 /* A soft shade: white cloud lies under these words when the satellite is let go. */
-.sp-ascent::before { content: ''; position: absolute; z-index: -1; inset: 6px; background: rgb(5 7 10 / .46); box-shadow: 0 0 34px 34px rgb(5 7 10 / .46); }
+.sp-ascent::before { content: ''; position: absolute; z-index: -1; inset: -90px -130px; background: radial-gradient(closest-side, rgb(5 7 10 / .62) 30%, rgb(5 7 10 / .3) 62%, transparent); }
 .sp-ascent__count { font: 500 calc(84px * var(--text-scale)) / .95 var(--mono); letter-spacing: -.05em; direction: ltr; text-align: start; font-variant-numeric: tabular-nums; } .sp-ascent__count span { font-size: .5em; color: var(--bone-2); margin-inline-end: .1em; }
 .sp-ascent__facts { inline-size: fit-content; display: grid; gap: 4px; font-size: calc(14px * var(--text-scale)); transition: opacity 900ms linear; } .sp-ascent__facts > div { display: grid; grid-template-columns: 6em auto; gap: 10px; } .sp-ascent__facts dt { color: var(--bone-2); }
 @media (max-width: 760px) {
