@@ -1,11 +1,11 @@
 #!/bin/sh
 # One at a time: several agents share one small computer.   sh qa/play/turn.sh <gpu|blender|measure> <command ...>
-# gpu = anything that opens a browser on the game (two at once); blender = any Blender run (one);
+# gpu = anything that opens a browser on the game (one: two made the computer lag); blender = any Blender run (one);
 # measure = frame times: waits until nobody else uses the graphics chip. Waits for its turn, runs, lets go.
 kind=$1; shift
-if [ "$kind" = measure ]; then exec sh "$0" gpu-first sh "$0" gpu-second "$@"; fi
+if [ "$kind" = measure ]; then kind=gpu; fi
 slots=1; from=1
-case "$kind" in gpu) slots=2;; gpu-first) kind=gpu;; gpu-second) kind=gpu; from=2; slots=2;; esac
+case "$kind" in gpu-first|gpu-second) kind=gpu;; esac
 base="$(cd "$(dirname "$0")" && pwd)/shots"; mkdir -p "$base"
 t=0
 while :; do
