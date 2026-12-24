@@ -186,7 +186,8 @@ const MAP: Record<Kind, string> = {
   hull: /* glsl */ `
 #if defined( USE_MAP ) && defined( O_SPACE )
   // Under one hard light a repeated weave or crease shows as a pattern at once: broken up, and quieter.
-  diffuseColor.rgb *= 2.0 * mix( vec3( 0.5 ), oMix( map, vMapUv, dFdx( vMapUv ), dFdy( vMapUv ), texture2D( uBreak, vMapUv * 0.171 ).r * 9.0 ), 0.32 ) * mix( 0.90, 1.10, texture2D( uBreak, vMapUv * 0.063 ).g );
+  vec2 oS = vMapUv * O_WIDE;
+  diffuseColor.rgb *= 2.0 * mix( vec3( 0.5 ), oMix( map, oS, dFdx( oS ), dFdy( oS ), texture2D( uBreak, oS * 0.171 ).r * 9.0 ), 0.14 ) * mix( 0.90, 1.10, texture2D( uBreak, vMapUv * 0.063 ).g );
 #elif defined( USE_MAP )
   diffuseColor.rgb *= 2.0 * texture2D( map, vMapUv ).rgb;
 #endif
@@ -223,8 +224,9 @@ const NORMAL = /* glsl */ `
   }
 #elif defined( USE_NORMALMAP_TANGENTSPACE )
   #ifdef O_SPACE
-    vec3 mapN = oMix( normalMap, vNormalMapUv, dFdx( vNormalMapUv ), dFdy( vNormalMapUv ), texture2D( uBreak, vNormalMapUv * 0.171 ).r * 9.0 ) * 2.0 - 1.0;
-    mapN.xy *= 0.45;
+    vec2 oT = vNormalMapUv * O_WIDE;
+    vec3 mapN = oMix( normalMap, oT, dFdx( oT ), dFdy( oT ), texture2D( uBreak, oT * 0.171 ).r * 9.0 ) * 2.0 - 1.0;
+    mapN.xy *= O_CREASE;
   #else
     vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
   #endif
@@ -338,7 +340,7 @@ function patch(s: WebGLProgramParametersWithUniforms, kind: Kind, extra: Record<
   put('roughnessmap_fragment', `float roughnessFactor = roughness;
 #ifdef USE_ROUGHNESSMAP
   #ifdef O_SPACE
-    roughnessFactor *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g, 0.3 );
+    roughnessFactor *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g, 0.14 );
   #else
     roughnessFactor *= 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g;
   #endif
@@ -384,6 +386,14 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   if (kind === 'hull' || kind === 'land') defines.O_LAMPS = 2;
   else if (x.fine && kind !== 'grass') defines.O_LAMPS = 1;
   if (kind === 'apron' && x.yard) defines.O_YARD = 1;
+  if (x.space) {
+    // Foil in space, seen from two metres: broad soft creases, and enough scattered light that it is gold where it does not
+    // mirror anything. The silver ones are plain painted panels.
+    const foil = name === 'kapton_gold', panel = name === 'mli_silver';
+    Object.assign(defines, { O_WIDE: foil ? '0.45' : '1.0', O_CREASE: foil ? '0.60' : panel ? '0.05' : '0.35' });
+    if (foil) { m.metalness = 0.74; m.roughness = Math.max(m.roughness, 0.55); m.color.multiplyScalar(0.85); }
+    if (panel) { m.metalness = 0.05; m.roughness = 1; }
+  }
   if (x.space) defines.O_SPACE = 1; else { m.envMap = sky; m.envMapIntensity = 1; }
   m.defines = defines;
   const own: Record<string, IUniform> = {};

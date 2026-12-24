@@ -25,6 +25,8 @@ const LEVEL: Record<Quality, { msaa: number; ao: 'Low' | 'Medium' | null; aoHalf
 };
 
 const ONE = [1, 1, 1] as const;
+/** How far the first picture has come up out of black, 0..1: after a load or a lost context a scene can wait for it. */
+export const picture = { shown: 0 };
 let warm: { stage: Object3D; env: Texture | null } | null = null;
 /** Builds the shaders of a stage that is mounted but hidden for the light of open space, ahead of the cut to it.
  *  `env`: any surroundings of the size it will have there. */
@@ -71,6 +73,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     scene.environment = refl.current.black;
     built.current = { key: -1, busy: false, at: 0, first: 0 };
     const done = waiting(gl.domElement);
+    picture.shown = shown.current = 0;
     taken.current = 0; // after a context loss the room is taken again
     return () => { done(); refl.current?.dispose(); refl.current = null; scene.environment = null; };
   }, [gl, scene]);
@@ -257,6 +260,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     U.uRoomWork.value = room.current;
     // Black until the room has been seen once: nothing may stand there without its reflections.
     shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + dt / 0.5) : 0;
+    picture.shown = shown.current;
     post.grade.exposure = look.now.exposure * shown.current * shown.current;
     const b = def.balance ?? ONE;
     const db = D.balance ?? ONE;

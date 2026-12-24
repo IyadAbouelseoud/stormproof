@@ -19,7 +19,7 @@ import { skyAt } from '../../core/sky';
 import { say } from '../../hud';
 import { earthshine } from '../../core/RoomLamps';
 import { look } from '../../look';
-import { warmStage } from '../../look/LookRig';
+import { picture, warmStage } from '../../look/LookRig';
 import { skyNow } from '../../places/pad/outdoor';
 import { PAD_TOP, usePad } from '../../places/PadExterior';
 import { Rocket, flameRadius, rocketSpec, stillRocket, type RocketDrive, type RocketSpec } from '../../places/Rocket';
@@ -110,7 +110,7 @@ function useSmoke(on: boolean, spec: RocketSpec): React.RefObject<SmokePass | nu
     void p.warm(gl);
     return () => { pass.current = null; if (look.extra === p) look.extra = null; setTimeout(() => p.dispose(), 100); };
   }, [on, gl, view]);
-  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.36 : quality === 'medium' ? 0.3 : 0.22, quality === 'high' ? 64 : quality === 'medium' ? 44 : 30); }, [quality, on, gl, view]);
+  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.3 : quality === 'medium' ? 0.3 : 0.22, quality === 'high' ? 48 : quality === 'medium' ? 44 : 30); }, [quality, on, gl, view]);
   useEffect(() => {
     const p = pass.current;
     if (!p) return;
@@ -147,6 +147,7 @@ export function World(): React.JSX.Element {
   const sky = useMemo(() => (flight ? skyAt(flight, 0) : null), [flight]);
   const smoke = useSmoke(space === 'site', spec);
   const done = useRef(new Set<string>());
+  const blind = useRef(0);
   const sound = useRef<LaunchSound | null>(null);
   const fire = useMemo(() => ({ main: { current: 0 }, trench: { current: 0 }, second: { current: 0 }, bounce: { current: 0 } }), []);
   const hand = useRef({ shot: '' as string, seen: 0, speed: 0, last: 0 });
@@ -208,6 +209,9 @@ export function World(): React.JSX.Element {
     }
     const held = flightClock.held;
     if (held) { sound.current?.quiet(); return; }
+    // After a reload or a lost context the count waits for the picture, but not for ever.
+    if (picture.shown < 0.2 && blind.current < 15) { blind.current += Math.min(raw, 0.1); sound.current?.quiet(); return; }
+    if (picture.shown > 0.9) blind.current = 0;
     const dt = Math.min(raw, 0.1);
     const a = ascent;
     const calm = reducedMotion();
@@ -229,7 +233,8 @@ export function World(): React.JSX.Element {
     d.stage = gapAt(t);
     d.fairing = clamp((t - BEATS.fairing) / 6, 0, 1);
     d.frost = 1 - 0.85 * smoothstep(t, BEATS.ignition, BEATS.track);
-    d.gimbal = t > BEATS.liftoff && t < BEATS.engineOff ? 0.25 + 0.2 * Math.sin(t * 1.3) : 0;
+    // Set once: writing the engines' matrices in every frame made the graphics chip wait, for a movement nobody sees in the fire.
+    d.gimbal = t > BEATS.liftoff && t < BEATS.engineOff ? 0.25 : 0;
     const flicker = 1 + 0.05 * Math.sin(t * 13.1) + 0.035 * Math.sin(t * 21.7 + 1);
     const wantSpace = t >= BEATS.space;
     if (wantSpace !== (space === 'space')) {
@@ -276,7 +281,7 @@ export function World(): React.JSX.Element {
         p.u.uUp.value = Math.max(0, t - BEATS.liftoff);
         p.u.uTop.value = y;
         // From four kilometres the trail is drawn as wide as the winds up there spread it.
-        p.u.uS.value = size * (t < BEATS.down ? 1 : 2.6);
+        p.u.uS.value = t < BEATS.down ? size : 2.6 * Math.max(size, 0.8);
         p.u.uFar.value = t < BEATS.down ? 0 : 1;
         p.u.uTail.value = tail * 0.5;
         paintAir(p, burn * (t < BEATS.under ? 1 : 0.4), 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));

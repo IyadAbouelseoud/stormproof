@@ -34,7 +34,7 @@ export function Breath({ at, size, since, lit }: { at: Vector3Tuple; size: numbe
     transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uNoise: { value: flat }, uT: { value: 0 }, uLit: { value: 1 }, uSize: { value: 1 } },
     vertexShader: 'uniform float uSize; varying vec2 vP; void main(){ vP = position.xy; vec4 m = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); m.xy += position.xy * uSize; gl_Position = projectionMatrix * m; }',
     fragmentShader: `precision highp sampler3D; uniform sampler3D uNoise; uniform float uT, uLit; varying vec2 vP;
-      void main(){ float r = length(vP); float n = textureLod(uNoise, vec3(vP * 0.55 / (0.6 + uT), uT * 0.15), 0.0).r; float a = smoothstep(1.0, 0.0, r + (n - 0.5) * 0.45) * smoothstep(1.0, 0.55, r) * exp(-uT * 3.4) * smoothstep(0.0, 0.05, uT);
+      void main(){ float r = length(vP); float n = textureLod(uNoise, vec3(vP * 0.55 / (0.6 + uT), uT * 0.15), 0.0).r; float a = pow(max(0.0, 1.0 - r * r), 2.6) * (0.55 + 0.7 * n) * exp(-uT * 3.4) * smoothstep(0.0, 0.05, uT);
         gl_FragColor = vec4(vec3(0.72, 0.78, 0.92) * a * (0.12 + uLit) * 0.42, 1.0); }`,
   }), []);
   useDispose(mat);

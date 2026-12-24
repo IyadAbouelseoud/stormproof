@@ -62,7 +62,9 @@ vec3 glow(vec3 p){
   veil += mid * (1.0 - uVac) * exp(-x * x * 7.0) * exp(-k * 5.0) * mix(0.17, 0.30, uOpen) * (0.8 + n);
   veil *= smoothstep(0.0, 0.05 + 2.6 * x * x, y);
   // Seen from the side the rim of the bell lies along the line of sight: it thins out with the angle from the axis, or it is a cut.
-  veil *= mix(1.0, smoothstep(0.30, 0.93, (y + 0.9) / length(vec2(r, y + 0.9))), uOpen);
+  veil *= mix(1.0, smoothstep(0.38, 1.02, (y + 0.9) / length(vec2(r, y + 0.9))), uOpen);
+  // From kilometres off it is one round cloud of light that goes out into the sky.
+  veil *= mix(pow(smoothstep(1.0, 0.05, length(vec2(r * 1.15, y - 0.16 * uLen)) / (0.56 * uLen)), 1.4), 1.0, uOpen);
   return mix(air, veil, thinAir);
 }
 void main(){

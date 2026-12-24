@@ -2,6 +2,7 @@
 //   node qa/play/launch.mjs at=24.2,25,27.5 [rocket=light|big] [mission=angola|jeddah-flood] [size=1440x900] [quality=high] [out=name] [q="mode=engineer&lang=ar"]
 //   node qa/play/launch.mjs film=23:34 n=16        plays that stretch for real and takes n frames as it goes
 //   sh qa/play/turn.sh measure node qa/play/launch.mjs at=26,29,36,53,70 time=1    frame times, without waiting for the screen
+//   ... time=1 screen=1    the same at the screen's own pace: what the player gets
 // at = moments of ascent.t: each is run into for `lead` seconds (default 1.2), so that light and camera have settled.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -9,7 +10,7 @@ const { chromium } = createRequire(new URL('../../web/package.json', import.meta
 const o = { mission: 'angola', size: '1440x900', quality: 'high', port: '3022', out: 'launch', q: '', lead: '1.2', hud: '1', cols: '', ...Object.fromEntries(process.argv.slice(2).map((x) => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)])) };
 const [width, height] = o.size.split('x').map(Number);
 const dir = 'qa/play/shots/launch'; mkdirSync(dir, { recursive: true });
-const b = await chromium.launch({ channel: 'chrome', args: [...(o.time ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
+const b = await chromium.launch({ channel: 'chrome', args: [...(o.time && !o.screen ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
 const p = await b.newPage({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600 });
 const bad = new Set(); p.on('console', (m) => { if (m.type() === 'error' || /^\[|missing|WebGL/.test(m.text())) bad.add(m.text().slice(0, 900)); }); p.on('pageerror', (e) => bad.add(`! ${String(e.stack).slice(0, 500)}`));
 await p.goto(`http://localhost:${o.port}/#scene=launch&mission=${o.mission}&quality=${o.quality}&${o.q}`);
@@ -30,7 +31,7 @@ if (o.film) {
   await p.evaluate(([a, l]) => { window.__launch.ascent.t = a - l; }, [x, Number(o.lead)]);
   await p.waitForFunction((a) => window.__launch.ascent.t >= a, x, { timeout: 30000, polling: 'raf' }).catch(() => bad.add(`never reached ${x}`));
   if (x > 92) { await p.evaluate(() => { const a = window.__launch.ascent; if (!a.released) a.released = 0.001; }); await p.waitForTimeout(2500); }
-  const frames = () => p.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(); const f = (n) => { d.push(n - l); l = n; if (d.length < 70) requestAnimationFrame(f); else { d.splice(0, 5); d.sort((a, b) => a - b); ok(`median ${d[32].toFixed(1)} ms, worst twentieth ${d[61].toFixed(1)} ms`); } }; requestAnimationFrame(f); }));
+  const frames = () => p.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(); const f = (n) => { d.push(n - l); l = n; if (d.length < 185) requestAnimationFrame(f); else { d.splice(0, 5); d.sort((a, b) => a - b); ok(`mean ${(d.reduce((x, y) => x + y, 0) / d.length).toFixed(1)} ms, median ${d[90].toFixed(1)} ms, worst twentieth ${d[171].toFixed(1)} ms`); } }; requestAnimationFrame(f); }));
   if (o.time === '1') console.log(x, await frames());
   if (o.time === 'ab') { const set = (q) => p.evaluate((v) => Object.assign(window.__launch.qa, v), q); // moving against standing still, twice
     for (let k = 0; k < 2; k++) { await p.evaluate((a) => { window.__launch.ascent.t = a - 0.4; }, x); await set({ still: false }); await p.waitForTimeout(400); console.log(x, 'moving', await frames()); await set({ still: true }); await p.evaluate((a) => { window.__launch.ascent.t = a; }, x); await p.waitForTimeout(500); console.log(x, 'still', await frames()); } await set({ still: false }); }
