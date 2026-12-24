@@ -263,6 +263,12 @@ def clouds(sat: Image.Image, ground: Image.Image) -> Image.Image:
     return Image.fromarray((255 * a ** 0.85).astype(np.uint8))
 
 
+def earth_files(keep) -> list[dict]:
+    """The records already in the earth manifest that `keep` wants: earth() and detail() each write their own half."""
+    p = IMG / "earth" / "manifest.json"
+    return [f for f in json.loads(p.read_text(encoding="utf-8"))["files"] if keep(f["file"])] if p.exists() else []
+
+
 def earth() -> None:
     files = []
 
@@ -276,28 +282,11 @@ def earth() -> None:
         url = bmng_url(m)
         im = picture(fetch(url, f"earth/bmng_{m:02d}.jpg"))
         ship(im, f"day-{m:02d}.webp", 76, date=f"2004-{m:02d}", credit=CREDIT_EO, url=url)
-        if m == int(CLOUD_DAY[5:7]):
-            ground = im.resize(BIG, Image.LANCZOS)
-    url = EO + "imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
-    try:
-        night = picture(fetch(url, "earth/night_3km.jpg"))
-    except RuntimeError:
-        url = EO + "imagerecords/144000/144898/BlackMarble_2016_01deg.jpg"
-        night = picture(fetch(url, "earth/night_01deg.jpg"))
-    ship(night, "night.webp", 80, date="2016", credit=CREDIT_EO, url=url)
-
-    url = gibs_url(CLOUD_LAYER, WORLD, BIG, CLOUD_DAY)
-    sat = picture(fetch(url, f"earth/clouds_viirs_{CLOUD_DAY}.jpg"))
-    ship(clouds(sat, ground), "clouds.webp", 58, date=CLOUD_DAY, credit=CREDIT_GIBS + "; Suomi NPP VIIRS", url=url,
-         made="cloud cover worked out from the day's true-colour mosaic against the Blue Marble of the same month; white = cloud (or sea ice near the poles). The Sun's glint is taken off, and the caps the satellite did not see in daylight are filled from the rows next to them")
-
-    url = gibs_url(WATER_LAYER, WORLD, BIG, "2015-01-01", "image/png")
-    w = np.asarray(picture(fetch(url, "earth/water.png"), "RGBA"), np.int16)
-    ship(water(w, ground), "water.webp", 70, date="2015", credit=CREDIT_GIBS + "; MODIS Terra", url=url, made="white = water, black = land")
     write_manifest("earth", {
         "projection": "Plate carree (equirectangular). Left edge 180 W, centre 0, right edge 180 E; top row north pole. sRGB.",
         "sources": "Blue Marble Next Generation with topography and bathymetry; Black Marble 2016; GIBS WMS",
-        "small": "small/ holds the same maps at 2048 x 1024 for phones", "retrieved": dt.date.today().isoformat()}, files)
+        "small": "small/ holds the same maps at 2048 x 1024 for phones; detail/ holds the finer grey maps the Earth is drawn with, regions with their own box [south, west, north, east]",
+        "retrieved": dt.date.today().isoformat()}, files + earth_files(lambda f: f.startswith("detail/")))
     print("earth:", len(files), "maps,", sum(f["bytes"] for f in files) // 1024, "KB")
 
 
@@ -349,7 +338,7 @@ def detail() -> None:
         for size, folder in ((im.size, ""), *([(HALF, "small/")] if half else [])):
             rel = folder + name
             n = save(im if size == im.size else im.resize(size, Image.LANCZOS), out / rel, q)
-            files.append({"file": rel, "size": list(size), "bytes": n, **about})
+            files.append({"file": "detail/" + rel, "size": list(size), "bytes": n, **about})
             print(" ", rel, n // 1024, "KB")
 
     fine = []
@@ -361,7 +350,7 @@ def detail() -> None:
         del big
     r = np.median(np.stack(fine), 0).astype(np.float32)
     del fine
-    ship(pack_log(r), "relief.webp", 72, date="2004", credit=CREDIT_EO, url=bmng_url(1).replace("5400x2700", "21600x10800"),
+    ship(pack_log(r), "relief.webp", 60, date="2004", credit=CREDIT_EO, url=bmng_url(1).replace("5400x2700", "21600x10800"),
          made=f"what the finer Blue Marble adds to day-MM.webp, middle of four months, in stops: 2 ** ((v / 255 - 0.5) * {2 * LOG_RANGE})")
     del r
 
@@ -371,8 +360,10 @@ def detail() -> None:
         sat.paste(picture(fetch(url, f"earth/clouds_viirs_{CLOUD_DAY}_q{i}.jpg")), ((i % 2) * HALF[0], (i // 2) * HALF[1]))
     url = gibs_url(CLOUD_LAYER, WORLD, BIG, CLOUD_DAY)
     m9 = int(CLOUD_DAY[5:7])
-    ground = picture(fetch(bmng_url(m9), f"earth/bmng_{m9:02d}.jpg")).resize(DETAIL, Image.LANCZOS)
-    ship(clouds(sat, ground), "clouds.webp", 60, date=CLOUD_DAY, credit=CREDIT_GIBS + "; Suomi NPP VIIRS", url=url, made="as ../clouds.webp, twice the size")
+    ground = picture(fetch(bmng_url(m9), f"earth/bmng_{m9:02d}.jpg"))
+    sea = ground.resize(BIG, Image.LANCZOS)
+    ground = ground.resize(DETAIL, Image.LANCZOS)
+    ship(clouds(sat, ground), "clouds.webp", 36, date=CLOUD_DAY, credit=CREDIT_GIBS + "; Suomi NPP VIIRS", url=url, made="cloud cover worked out from the day's true-colour mosaic against the Blue Marble of the same month; white = cloud (or sea ice near the poles). The Sun's glint is taken off, and the caps the satellite did not see in daylight are filled from the rows next to them")
     del sat, ground
 
     url = EO + "imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
@@ -380,7 +371,8 @@ def detail() -> None:
     lamps = Image.fromarray(np.clip(a[..., 0] - a[..., 2] * 0.92, 0, 255).astype(np.uint8), "L")   # NASA lays the lamps over dim blue land: keep the lamps
     ship(lamps.resize(DETAIL, Image.LANCZOS), "lights.webp", 74, date="2016", credit=CREDIT_EO, url=url, made="lamps only, grey: red minus blue")
 
-    ship(Image.open(IMG / "earth" / "water.webp").convert("L"), "water.webp", 80, date="2015", credit=CREDIT_GIBS + "; MODIS Terra", url=gibs_url(WATER_LAYER, WORLD, BIG, "2015-01-01", "image/png"), made="white = water, black = land", half=False)
+    w = np.asarray(picture(fetch(gibs_url(WATER_LAYER, WORLD, BIG, "2015-01-01", "image/png"), "earth/water.png"), "RGBA"), np.int16)
+    ship(water(w, sea).convert("L"), "water.webp", 80, date="2015", credit=CREDIT_GIBS + "; MODIS Terra", url=gibs_url(WATER_LAYER, WORLD, BIG, "2015-01-01", "image/png"), made="white = water, black = land", half=False)
 
     for key, box in REGIONS.items():
         url = gibs_url(BM500, box, (REGION_PX, REGION_PX), None)
@@ -390,9 +382,9 @@ def detail() -> None:
         world = near.resize((round(REGION_PX * 4096 / 360 * (e - w) / REGION_PX),) * 2, Image.LANCZOS)
         ship(pack_log(ratio(grey(near), smooth_up(world, near.size))), f"region-{key}.webp", 78, half=False, date="2004", credit=CREDIT_GIBS + "; Blue Marble Next Generation, MODIS Terra", url=url, bbox=list(box),
              made="as relief.webp for the land round the target, 1 km to a dot")
-    (out / "manifest.json").write_text(json.dumps({
-        "projection": "Plate carree, as ../manifest.json; regions carry their own box [south, west, north, east]. Grey values, not colours.",
-        "retrieved": dt.date.today().isoformat(), "files": sorted(files, key=lambda f: f["file"])}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    head = json.loads((IMG / "earth" / "manifest.json").read_text(encoding="utf-8"))
+    del head["files"]
+    write_manifest("earth", {**head, "retrieved": dt.date.today().isoformat()}, earth_files(lambda f: not f.startswith("detail/")) + files)
     print("detail:", len(files), "maps,", sum(f["bytes"] for f in files) // 1024, "KB")
 
 
@@ -452,15 +444,11 @@ def bright_stars(a: np.ndarray, count: int) -> np.ndarray:
 def stars() -> None:
     files = []
     note = "linear light, exposed and gamma-encoded to sRGB"
-    for name, src, gain, q in (("stars", "starmap_2020_4k.exr", 1.5, 82), ("milkyway", "milkyway_2020_4k.exr", 1.5, 82)):
-        a = exr(fetch(SVS + src, f"sky/{src}"))
-        im = Image.fromarray((255 * np.clip(a * gain, 0, 1) ** (1 / 2.2)).astype(np.uint8))
-        for size, folder in ((BIG, ""), (SMALL, "small/")):
-            if name == "milkyway" and size == BIG:
-                continue
-            n = save(im.resize(size, Image.LANCZOS), IMG / "sky" / (folder + name + ".webp"), q)
-            files.append({"file": folder + name + ".webp", "size": list(size), "bytes": n, "date": "2020", "credit": CREDIT_STARS,
-                          "url": SVS + src, "made": f"{note}, gain {gain}"})
+    src, gain, q = "milkyway_2020_4k.exr", 1.5, 82               # the stars themselves are drawn as points from stars.bin
+    a = exr(fetch(SVS + src, f"sky/{src}"))
+    im = Image.fromarray((255 * np.clip(a * gain, 0, 1) ** (1 / 2.2)).astype(np.uint8))
+    n = save(im.resize(SMALL, Image.LANCZOS), IMG / "sky" / "small" / "milkyway.webp", q)
+    files.append({"file": "small/milkyway.webp", "size": list(SMALL), "bytes": n, "date": "2020", "credit": CREDIT_STARS, "url": SVS + src, "made": f"{note}, gain {gain}"})
     src = "hiptyc_2020_4k.exr"
     s = bright_stars(exr(fetch(SVS + src, f"sky/{src}")), STAR_COUNT)
     # Eight bytes a star: ra and dec as uint16, light as uint8 on a log scale, colour as three uint8.
@@ -546,7 +534,7 @@ def index() -> None:
     sun = {wl: sorted(f["taken"][:16] for f in man["sun"]["files"] if f["file"].startswith(wl + "/")) for wl in ("171", "hmi")}
     e = {f["file"]: f for f in man["earth"]["files"]}
     s = {f["file"]: f for f in man["sky"]["files"]}
-    near = {f["file"]: f for f in json.loads((IMG / "earth" / "detail" / "manifest.json").read_text(encoding="utf-8"))["files"]}
+    near = {n.removeprefix("detail/"): f for n, f in e.items() if n.startswith("detail/")}
     fine = lambda n: {"src": f"img/earth/detail/{n}", **({"small": f"img/earth/detail/small/{n}"} if f"small/{n}" in near else {}),
                       "date": near[n]["date"], "credit": near[n]["credit"], "link": near[n]["url"]}
     one = lambda g, f, small=True: {"src": f"img/{g}/{f['file']}", **({"small": f"img/{g}/small/{f['file']}"} if small else {}),
@@ -572,11 +560,11 @@ def index() -> None:
     out = {
         "sun": {"credit": man["sun"]["credit"], "171": sun["171"], "hmi": sun["hmi"]},
         "earthDay": [{"month": m, **one("earth", e[f"day-{m:02d}.webp"])} for m in range(1, 13)],
-        "earthNight": one("earth", e["night.webp"]), "earthClouds": one("earth", e["clouds.webp"]), "earthWater": one("earth", e["water.webp"]),
+        "earthNight": fine("lights.webp"), "earthClouds": fine("clouds.webp"), "earthWater": fine("water.webp"),
         "earthRelief": fine("relief.webp"),
         "earthDetail": {"clouds": fine("clouds.webp"), "lights": fine("lights.webp"), "water": fine("water.webp"),
                         "regions": {k: {**fine(f"region-{k}.webp"), "bbox": near[f"region-{k}.webp"]["bbox"]} for k in REGIONS}},
-        "stars": one("sky", s["stars.webp"]), "milkyWay": {**one("sky", s["small/milkyway.webp"], False)},
+        "stars": one("sky", s["small/milkyway.webp"], False), "milkyWay": one("sky", s["small/milkyway.webp"], False),
         "starList": {**one("sky", s["stars.bin"], False), "count": s["stars.bin"]["count"]},
         "target": target,
     }

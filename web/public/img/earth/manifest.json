@@ -1,21 +1,9 @@
 {
  "projection": "Plate carree (equirectangular). Left edge 180 W, centre 0, right edge 180 E; top row north pole. sRGB.",
  "sources": "Blue Marble Next Generation with topography and bathymetry; Black Marble 2016; GIBS WMS",
- "small": "small/ holds the same maps at 2048 x 1024 for phones",
- "retrieved": "2026-12-23",
+ "small": "small/ holds the same maps at 2048 x 1024 for phones; detail/ holds the finer grey maps the Earth is drawn with, regions with their own box [south, west, north, east]",
+ "retrieved": "2026-12-24",
  "files": [
-  {
-   "file": "clouds.webp",
-   "size": [
-    4096,
-    2048
-   ],
-   "bytes": 1799192,
-   "date": "2019-09-23",
-   "credit": "NASA EOSDIS GIBS / Worldview; Suomi NPP VIIRS",
-   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2019-09-23",
-   "made": "cloud cover worked out from the day's true-colour mosaic against the Blue Marble of the same month; white = cloud (or sea ice near the poles). The Sun's glint is taken off, and the caps the satellite did not see in daylight are filled from the rows next to them"
-  },
   {
    "file": "day-01.webp",
    "size": [
@@ -149,27 +137,124 @@
    "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/december/world.topo.bathy.200412.3x5400x2700.jpg"
   },
   {
-   "file": "night.webp",
+   "file": "detail/clouds.webp",
    "size": [
-    4096,
-    2048
+    8192,
+    4096
    ],
-   "bytes": 233286,
-   "date": "2016",
-   "credit": "NASA Earth Observatory",
-   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
-  },
-  {
-   "file": "small/clouds.webp",
-   "size": [
-    2048,
-    1024
-   ],
-   "bytes": 427782,
+   "bytes": 4811340,
    "date": "2019-09-23",
    "credit": "NASA EOSDIS GIBS / Worldview; Suomi NPP VIIRS",
    "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2019-09-23",
    "made": "cloud cover worked out from the day's true-colour mosaic against the Blue Marble of the same month; white = cloud (or sea ice near the poles). The Sun's glint is taken off, and the caps the satellite did not see in daylight are filled from the rows next to them"
+  },
+  {
+   "file": "detail/lights.webp",
+   "size": [
+    8192,
+    4096
+   ],
+   "bytes": 199346,
+   "date": "2016",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+   "made": "lamps only, grey: red minus blue"
+  },
+  {
+   "file": "detail/region-angola.webp",
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 348612,
+   "date": "2004",
+   "credit": "NASA EOSDIS GIBS / Worldview; Blue Marble Next Generation, MODIS Terra",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_NextGeneration&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-27.0%2C4.0%2C-7.0%2C24.0&WIDTH=2048&HEIGHT=2048",
+   "bbox": [
+    -27.0,
+    4.0,
+    -7.0,
+    24.0
+   ],
+   "made": "as relief.webp for the land round the target, 1 km to a dot"
+  },
+  {
+   "file": "detail/region-jeddah-flood.webp",
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 401478,
+   "date": "2004",
+   "credit": "NASA EOSDIS GIBS / Worldview; Blue Marble Next Generation, MODIS Terra",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_NextGeneration&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=11.5%2C29.0%2C31.5%2C49.0&WIDTH=2048&HEIGHT=2048",
+   "bbox": [
+    11.5,
+    29.0,
+    31.5,
+    49.0
+   ],
+   "made": "as relief.webp for the land round the target, 1 km to a dot"
+  },
+  {
+   "file": "detail/relief.webp",
+   "size": [
+    8192,
+    4096
+   ],
+   "bytes": 1569230,
+   "date": "2004",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/january/world.topo.bathy.200401.3x21600x10800.jpg",
+   "made": "what the finer Blue Marble adds to day-MM.webp, middle of four months, in stops: 2 ** ((v / 255 - 0.5) * 3.2)"
+  },
+  {
+   "file": "detail/small/clouds.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 1135798,
+   "date": "2019-09-23",
+   "credit": "NASA EOSDIS GIBS / Worldview; Suomi NPP VIIRS",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image%2Fjpeg&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2019-09-23",
+   "made": "cloud cover worked out from the day's true-colour mosaic against the Blue Marble of the same month; white = cloud (or sea ice near the poles). The Sun's glint is taken off, and the caps the satellite did not see in daylight are filled from the rows next to them"
+  },
+  {
+   "file": "detail/small/lights.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 53554,
+   "date": "2016",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+   "made": "lamps only, grey: red minus blue"
+  },
+  {
+   "file": "detail/small/relief.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 193088,
+   "date": "2004",
+   "credit": "NASA Earth Observatory",
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/january/world.topo.bathy.200401.3x21600x10800.jpg",
+   "made": "what the finer Blue Marble adds to day-MM.webp, middle of four months, in stops: 2 ** ((v / 255 - 0.5) * 3.2)"
+  },
+  {
+   "file": "detail/water.webp",
+   "size": [
+    4096,
+    2048
+   ],
+   "bytes": 333226,
+   "date": "2015",
+   "credit": "NASA EOSDIS GIBS / Worldview; MODIS Terra",
+   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_L3_Land_Water_Mask&STYLES=&FORMAT=image%2Fpng&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2015-01-01",
+   "made": "white = water, black = land"
   },
   {
    "file": "small/day-01.webp",
@@ -302,41 +387,6 @@
    "date": "2004-12",
    "credit": "NASA Earth Observatory",
    "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/december/world.topo.bathy.200412.3x5400x2700.jpg"
-  },
-  {
-   "file": "small/night.webp",
-   "size": [
-    2048,
-    1024
-   ],
-   "bytes": 65826,
-   "date": "2016",
-   "credit": "NASA Earth Observatory",
-   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
-  },
-  {
-   "file": "small/water.webp",
-   "size": [
-    2048,
-    1024
-   ],
-   "bytes": 107058,
-   "date": "2015",
-   "credit": "NASA EOSDIS GIBS / Worldview; MODIS Terra",
-   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_L3_Land_Water_Mask&STYLES=&FORMAT=image%2Fpng&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2015-01-01",
-   "made": "white = water, black = land"
-  },
-  {
-   "file": "water.webp",
-   "size": [
-    4096,
-    2048
-   ],
-   "bytes": 304388,
-   "date": "2015",
-   "credit": "NASA EOSDIS GIBS / Worldview; MODIS Terra",
-   "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_L3_Land_Water_Mask&STYLES=&FORMAT=image%2Fpng&CRS=EPSG%3A4326&BBOX=-90%2C-180%2C90%2C180&WIDTH=4096&HEIGHT=2048&TIME=2015-01-01",
-   "made": "white = water, black = land"
   }
  ]
 }

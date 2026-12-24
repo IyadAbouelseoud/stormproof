@@ -73,7 +73,7 @@ function Band({ from, to, n, r0, r1, color, k }: { from: number; to: number; n: 
 }
 
 /** Words lying on the glass, readable from the seat. */
-function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, y = 0.003 }: { text: string; a: number; r: number; size?: number; color?: string; stand?: boolean; y?: number }): React.JSX.Element {
+export function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, lean = stand ? 0.3 : Math.PI / 2, y = 0.003, turn = stand ? SEAT : a }: { text: string; a: number; r: number; size?: number; color?: string; stand?: boolean; /** How far it lies back; half a turn is flat. */ lean?: number; y?: number; turn?: number }): React.JSX.Element {
   const { map, w } = useMemo(() => {
     const c = document.createElement('canvas');
     const g = c.getContext('2d')!;
@@ -93,8 +93,8 @@ function Etched({ text, a, r, size = 0.036, color = '#B9B3A6', stand, y = 0.003 
   }, [text]);
   useDispose(map);
   return (
-    <group position={at(a, r, y)} rotation-y={Math.PI / 2 - (stand ? SEAT : a)}>
-      <mesh rotation-x={stand ? -0.3 : -Math.PI / 2} raycast={() => null}><planeGeometry args={[size * w, size]} /><meshBasicMaterial map={map} color={color} transparent depthWrite={false} toneMapped={false} /></mesh>
+    <group position={at(a, r, y)} rotation-y={Math.PI / 2 - turn}>
+      <mesh rotation-x={-lean} raycast={() => null}><planeGeometry args={[size * w, size]} /><meshBasicMaterial map={map} color={color} transparent depthWrite={false} toneMapped={false} /></mesh>
     </group>
   );
 }
@@ -132,12 +132,13 @@ export function SunTrack({ months, date, end, goal, onPick, canPick, onHold }: S
   }, [past, months]);
   const now = Math.floor(monthOf(date, months));
   const last = monthOf(end, months);
-  const lit = useMemo(() => (i: number): number => (i >= now && i <= last ? 1.25 : 0.34), [now, last]);
+  const lit = useMemo(() => (i: number): number => (i >= now && i <= last ? 1.0 : 0.3), [now, last]);
   const rider = useRef<Group>(null);
   const shown = useRef(now);
   const hot = useRef(0);
   const held = useRef<(() => void) | null>(null);
   const over = useRef(false);
+  const off = useRef(0);
   const geo = useMemo(() => new RingGeometry(RT - 0.12, RT + 0.115, 64, 1, SEAT - SPAN / 2 - 0.04, SPAN + 0.08), []);
   useDispose(geo);
   useEffect(() => () => { held.current?.(); document.body.style.cursor = ''; }, []);
@@ -148,16 +149,20 @@ export function SunTrack({ months, date, end, goal, onPick, canPick, onHold }: S
     if (rider.current) { rider.current.position.set(...at(a, RT, 0.004 * hot.current)); rider.current.rotation.y = -a; rider.current.scale.setScalar(1 + 0.12 * hot.current); }
   });
   if (!n) return null;
-  const point = (e: ThreeEvent<PointerEvent>): void => {
+  const month = (e: ThreeEvent<PointerEvent>): number | null => {
     const hit = e.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -(ROOM.table[1] + 0.03)), new Vector3());
-    if (hit) onPick(Math.round(trackIndex(Math.atan2(hit.z - ROOM.table[2], hit.x - ROOM.table[0]), n)));
+    return hit && trackIndex(Math.atan2(hit.z - ROOM.table[2], hit.x - ROOM.table[0]), n);
   };
+  const point = (e: ThreeEvent<PointerEvent>): void => { const i = month(e); if (i !== null) onPick(Math.round(i + off.current)); };
   const down = (e: ThreeEvent<PointerEvent>): void => {
     e.stopPropagation();
     if (!canPick()) return;
     (e.target as Element).setPointerCapture(e.pointerId);
     held.current = camera.lockLook();
     onHold(true);
+    // Taken by the rider it stays under the hand; taken elsewhere on the comb it comes to the hand.
+    const i = month(e);
+    off.current = i !== null && Math.abs(i - now) < 4 ? now - i : 0;
     point(e);
   };
   const up = (e: ThreeEvent<PointerEvent>): void => {
@@ -169,16 +174,16 @@ export function SunTrack({ months, date, end, goal, onPick, canPick, onHold }: S
   };
   return (
     <group position={[ROOM.table[0], ROOM.table[1] + 0.016, ROOM.table[2]]} name="sun_track">
-      <Bars months={plan} r={RT} w={0.024} color="#7E93F2" lit={lit} />
+      <Bars months={plan} r={RT} w={0.024} color="#6A80E8" lit={lit} />
       <Bars months={real} r={RT + 0.02} w={0.012} color="#FF7A3C" lit={lit} />
       <Band from={now} to={last} n={n} r0={RT + 0.034} r1={RT + 0.046} color="#A9B8FF" k={0.95} />
       <Band from={0} to={n - 1} n={n} r0={RT + 0.039} r1={RT + 0.041} color="#6F5A34" k={0.9} />
-      {months.map((m, i) => (m.month.endsWith('-01') ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + 0.078} size={0.034} /> : null))}
+      {months.map((m, i) => (m.month.endsWith('-01') ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + 0.1} size={0.036} /> : null))}
       {months.map((m, i) => (m.month.endsWith('-01') ? <Band key={m.month} from={i - 0.06} to={i + 0.06} n={n} r0={RT + 0.034} r1={RT + 0.06} color="#C9A15A" k={0.9} /> : null))}
       {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} />}
       <group ref={rider}>
         <mesh position-y={0.004}><boxGeometry args={[0.13, 0.008, 0.017]} /><meshStandardMaterial color="#D9B36C" metalness={0.92} roughness={0.26} emissive="#4A3212" /></mesh>
-        <mesh position={[0.072, 0.012, 0]}><cylinderGeometry args={[0.017, 0.02, 0.022, 28]} /><meshStandardMaterial color="#E3BE78" metalness={0.92} roughness={0.22} emissive="#5A3D16" /></mesh>
+        <mesh position={[0.062, 0.012, 0]}><cylinderGeometry args={[0.014, 0.017, 0.024, 28]} /><meshStandardMaterial color="#E3BE78" metalness={0.92} roughness={0.22} emissive="#5A3D16" /></mesh>
         <mesh position={[-0.052, 0.075, 0]}><boxGeometry args={[0.003, 0.15, 0.0035]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
       </group>
       <mesh

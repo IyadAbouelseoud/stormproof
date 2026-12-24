@@ -1,5 +1,6 @@
 // NASA pictures as textures, loaded once and kept while in use. A missing one resolves to null: the caller
 // shows its plain version instead of a hole.
+import noiseUrl from './cloud-noise.bin?url';
 import { useEffect, useState } from 'react';
 import { ClampToEdgeWrapping, Data3DTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RedFormat, RGFormat, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from 'three';
 
@@ -73,7 +74,7 @@ export function noiseBlock(): Data3DTexture {
   t.unpackAlignment = 1;
   t.needsUpdate = true;
   noise = t;
-  void fetch(`${import.meta.env.BASE_URL}img/earth/detail/noise.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => {
+  void fetch(noiseUrl).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => {
     if (b?.byteLength === n * n * n * 2) { t.image.data = new Uint8Array(b); t.needsUpdate = true; }
   }).catch(() => undefined);
   return t;

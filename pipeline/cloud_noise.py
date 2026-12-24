@@ -1,6 +1,6 @@
 """The fine structure of the clouds, the sea and the aurora: a small block of noise that repeats without a seam.
 
-    uv run python cloud_noise.py      # writes web/public/img/earth/detail/noise.bin
+    uv run python cloud_noise.py      # writes web/src/game/sky/cloud-noise.bin
 
 Made, not measured: it sharpens NASA's maps below the size of their dots, and the game says that the clouds are
 illustrative. 64 x 64 x 64, two bytes each: smooth noise (Perlin, three octaves) and billows (cells, three octaves).
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 N = 64
-OUT = Path(__file__).resolve().parent.parent / "web" / "public" / "img" / "earth" / "detail" / "noise.bin"
+OUT = Path(__file__).resolve().parent.parent / "web" / "src" / "game" / "sky" / "cloud-noise.bin"
 rng = np.random.default_rng(20190923)
 axis = (np.arange(N) + 0.5) / N
 P = np.stack(np.meshgrid(axis, axis, axis, indexing="ij"), -1)       # z, y, x

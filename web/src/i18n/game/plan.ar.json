@@ -24,7 +24,8 @@
   "rocket.detail": "{kg} كغ، من {lo} إلى {hi} كم",
   "disposal.years": "{x:year}",
   "plan.pull": "اسحب الحلقة",
-  "plan.more": "الهواء والأهداف والتخلّص",
+  "plan.exact": "اضبط بالأرقام",
+  "plan.reach": "من {lo} إلى {hi} كم",
   "plan.flag_flood": "السيل، {date}",
   "plan.flag_days": "المطلوب {days:day}"
 }

@@ -24,7 +24,8 @@
   "rocket.detail": "{kg} kg, {lo} to {hi} km",
   "disposal.years": "{x:year}",
   "plan.pull": "Pull the ring",
-  "plan.more": "Air, goals and disposal",
+  "plan.exact": "Set by numbers",
+  "plan.reach": "{lo} to {hi} km",
   "plan.flag_flood": "Flood, {date}",
   "plan.flag_days": "{days:day} needed"
 }

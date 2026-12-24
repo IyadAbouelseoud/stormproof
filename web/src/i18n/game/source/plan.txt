@@ -24,6 +24,7 @@ rocket.spacex-rideshare | A shared seat on a big one. Cheaper, with fewer choice
 rocket.detail | {kg} kg, {lo} to {hi} km | {kg} كغ، من {lo} إلى {hi} كم
 disposal.years | {x:year} | {x:year}
 plan.pull | Pull the ring | اسحب الحلقة
-plan.more | Air, goals and disposal | الهواء والأهداف والتخلّص
+plan.exact | Set by numbers | اضبط بالأرقام
+plan.reach | {lo} to {hi} km | من {lo} إلى {hi} كم
 plan.flag_flood | Flood, {date} | السيل، {date}
 plan.flag_days | {days:day} needed | المطلوب {days:day}

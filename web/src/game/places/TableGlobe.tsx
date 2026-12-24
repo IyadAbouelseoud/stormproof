@@ -39,15 +39,15 @@ const ringMaterial = (): ShaderMaterial => new ShaderMaterial({
   fragmentShader: `uniform vec3 uC; uniform float uSat, uDrag, uHold, uFade, uTrail; varying float vA;
     void main(){
       float back = fract(uSat - vA);
-      float t = uTrail * exp(-back * mix(26.0, 5.0, uDrag)) * (0.25 + 1.5 * uDrag);
-      vec3 hot = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.50, 0.20), smoothstep(0.0, 0.35, back + (1.0 - uDrag) * 0.1));
-      vec3 c = uC * (0.62 + 0.9 * uHold) + hot * t * 2.6;
+      float t = uTrail * exp(-back * mix(26.0, 7.0, uDrag)) * (0.25 + 1.5 * uDrag);
+      vec3 hot = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.40, 0.10), smoothstep(0.0, 0.35, back + (1.0 - uDrag) * 0.1));
+      vec3 c = uC * (0.55 + 0.35 * uHold) * (1.0 - 0.6 * min(1.0, t)) + hot * t * 0.62;
       gl_FragColor = vec4(c, uFade * min(1.0, 0.55 + 0.4 * uHold + t));
       #include <colorspace_fragment>
     }`,
 });
 
-/** Where the hand holds the ring: read by the scene's label, and by nobody else. */
+/** What the hand holds, and where the ring's label stands (outside every orbit, on the grip's side): read by the scene's label, and by nobody else. */
 export interface RingHold { km: number; held: boolean; at: Vector3 }
 interface Ring { km: number; type: OrbitKind; color?: string; dim?: boolean; sat?: boolean }
 export interface PullProps {
@@ -113,7 +113,7 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
       grip.current.position.set(Math.cos(at) * r, Math.sin(at) * r, 0);
       grip.current.rotation.z = at - Math.PI / 2;
       grip.current.scale.setScalar(1 + 0.35 * (u.uHold!.value as number));
-      if (hold) { hold.km = shown.current; hold.held = Boolean(g); hold.at.copy(plane.x).multiplyScalar(Math.cos(at) * r).addScaledVector(plane.y, Math.sin(at) * r).add(GLOBE_AT); }
+      if (hold) { hold.km = shown.current; hold.held = Boolean(g); const far = ringR(725); hold.at.copy(plane.x).multiplyScalar(Math.cos(at) * far).addScaledVector(plane.y, Math.sin(at) * far).add(GLOBE_AT); }
     }
   });
   // Distance of the pointer from the globe's centre, on a plane through it that faces the viewer.
@@ -155,8 +155,8 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
       </group>
       {pull && (
         <group ref={grip}>
-          <mesh renderOrder={6}><sphereGeometry args={[0.0125, 20, 14]} /><meshStandardMaterial color="#D9B36C" metalness={0.9} roughness={0.28} emissive="#6B4A1C" /></mesh>
-          {[1, -1].map((s) => <mesh key={s} position-y={s * 0.026} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.0075, 0.013, 16]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>)}
+          <mesh renderOrder={6}><sphereGeometry args={[0.0145, 24, 16]} /><meshStandardMaterial color="#D9B36C" metalness={0.9} roughness={0.28} emissive="#6B4A1C" /></mesh>
+          {[1, -1].map((s) => <mesh key={s} position-y={s * 0.026} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.009, 0.016, 16]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>)}
         </group>
       )}
       {sat && <group ref={dot}><mesh renderOrder={6}><sphereGeometry args={[0.0078, 16, 12]} /><meshBasicMaterial color="#FFF3DC" toneMapped={false} /></mesh></group>}
@@ -175,7 +175,7 @@ const bandMaterial = (): ShaderMaterial => new ShaderMaterial({
       float edge = max(smoothstep(px, 0.0, abs(r - uA)), smoothstep(px, 0.0, abs(r - uB)));
       edge *= mix(step(0.5, fract(a * 14.3239)), 1.0, uOwn); // the other rocket's edges are dashed
       float fill = step(uA, r) * step(r, uB);
-      gl_FragColor = vec4(uC * uK * (edge * mix(0.55, 0.9, uOwn) + fill * mix(0.035, 0.085, uOwn)), 1.0);
+      gl_FragColor = vec4(uC * uK * (edge * mix(0.55, 0.9, uOwn) + fill * mix(0.02, 0.045, uOwn)), 1.0);
     }`,
 });
 export function Reach({ from, to, type, own, strong }: { from: number; to: number; type: OrbitKind; own: boolean; strong?: boolean }): React.JSX.Element {
@@ -215,11 +215,13 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
         float r = length(uEye + d * (t0 + (float(i) + jit) * step1));
         float km = (r / uR - 1.0) * ${(6371 / HEIGHT_DRAWN).toFixed(3)};
         float k = airAt(km) * smoothstep(${TOP}.0, ${TOP - 90}.0, km);
-        vec3 col = mix(vec3(0.10, 0.24, 0.78), vec3(0.62, 0.80, 1.0), k * k);
-        sum += col * k * k * (0.35 + 3.4 * k * k);
-        sum += vec3(0.55, 0.62, 0.9) * uHold * (0.12 + k) * exp(-pow((km - uKm) / 16.0, 2.0)); // the height in the hand
+        vec3 col = mix(vec3(0.06, 0.16, 0.62), vec3(0.26, 0.50, 1.0), k * k);
+        sum += col * k * k * k * (0.25 + 2.6 * k * k);
+        sum += vec3(0.55, 0.62, 0.9) * uHold * (0.5 + 1.5 * k) * exp(-pow((km - uKm) / 16.0, 2.0)); // the height in the hand
       }
-      gl_FragColor = vec4(1.0 - exp(-sum * step1 * 2.4), 1.0);
+      // Over the Earth itself only a breath of it: the glow stands round the rim, where the line of sight is longest.
+      float disc = smoothstep(-0.004, 0.02, g);
+      gl_FragColor = vec4((1.0 - exp(-sum * step1 * 1.4)) * mix(0.5, 0.12, disc), 1.0);
       #include <colorspace_fragment>
     }`,
 });
@@ -243,10 +245,10 @@ function Air({ type, date, hold }: { type: OrbitKind; date: ISODate; hold?: Ring
   return <mesh material={m} geometry={geo} scale={ringR(TOP)} renderOrder={3} raycast={() => null} />;
 }
 
-export function TableGlobe({ target, date, type, air = true, hold, children }: { target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; hold?: RingHold; children?: React.ReactNode }): React.JSX.Element {
+export function TableGlobe({ target, date, type, air = true, seat = -0.165, hold, children }: { /** Which way the viewer sits, from x towards z: the target turns to them. */ seat?: number; target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; hold?: RingHold; children?: React.ReactNode }): React.JSX.Element {
   return (
     <group position={GLOBE_AT} name="table_globe">
-      <Globe radius={R} lat={target.lat} lon={target.lon} month={Number(date.slice(5, 7))} />
+      <group rotation-y={Math.PI / 2 - seat}><Globe radius={R} lat={target.lat} lon={target.lon} month={Number(date.slice(5, 7))} mark /></group>
       <mesh position-y={-R - LIFT / 2}><cylinderGeometry args={[0.007, 0.011, LIFT + 0.03, 16]} /><meshStandardMaterial color="#B98F4B" metalness={0.92} roughness={0.32} /></mesh>
       {air && <Air type={type} date={date} hold={hold} />}
       {children}

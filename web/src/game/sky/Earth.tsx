@@ -157,7 +157,7 @@ function globeMaterial(): ShaderMaterial {
   });
 }
 /** The Earth on the control room table: a lit globe, turned to show a place. */
-export function Globe({ radius, lat, lon, month = 6 }: { radius: number; lat: number; lon: number; month?: number }): React.JSX.Element {
+export function Globe({ radius, lat, lon, month = 6, mark }: { radius: number; lat: number; lon: number; month?: number; /** A pin at the place itself. */ mark?: boolean }): React.JSX.Element {
   const ground = useMemo(globeMaterial, []);
   useDispose(ground);
   const day = usePicture(monthMap(month), true);
@@ -166,5 +166,10 @@ export function Globe({ radius, lat, lon, month = 6 }: { radius: number; lat: nu
   const goal = useMemo(() => new Quaternion(), []);
   goal.copy(new Quaternion().setFromUnitVectors(placeDir(0, lon), new Vector3(0, 0, 1))).premultiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), lat * 0.5 * RAD));
   useFrame((_, dt) => { spin.current?.quaternion.slerp(goal, 1 - Math.exp(-2.5 * Math.min(dt, 0.1))); });
-  return <group name="globe"><group ref={spin}><mesh geometry={SPHERE} material={ground} scale={radius} /></group></group>;
+  return <group name="globe"><group ref={spin}><mesh geometry={SPHERE} material={ground} scale={radius} />
+    {mark && <group position={placeDir(lat, lon).multiplyScalar(radius * 1.003)} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), placeDir(lat, lon))}>
+      <mesh><circleGeometry args={[radius * 0.012, 24]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+      <mesh><ringGeometry args={[radius * 0.028, radius * 0.035, 40]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+    </group>}
+  </group></group>;
 }
