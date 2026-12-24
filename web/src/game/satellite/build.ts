@@ -38,6 +38,7 @@ export function buildNear(m: SatManifest, ff: FormFactor, frame: Group, fitted: 
   const { apart, opens, heat, hot } = opts;
   const body = new Group();
   body.name = 'satellite_body';
+  body.userData.ff = ff;
   const f = frame.clone(true);
   body.add(f);
   const names = nodes(f);
@@ -45,6 +46,7 @@ export function buildNear(m: SatManifest, ff: FormFactor, frame: Group, fitted: 
   for (const { slot, id, scene } of fitted) {
     const o = scene.clone(true);
     o.name = `shown_${slot}`;
+    o.userData.part = id;
     for (const h of m.parts[id]!.hides) { const node = names.get(h); if (node && apart.includes(slot)) hidden.push({ node, slot }); else node?.removeFromParent(); }
     if (slot === 'panels') { placeWings(o, m, ff); body.add(o); continue; }
     o.position.y += proud(m, ff, id);

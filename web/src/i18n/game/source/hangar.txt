@@ -2,53 +2,123 @@
 hangar.wait.files | Opening the hangar: {n} of {of} files | نفتح الحظيرة: {n} من {of} ملفًا
 hangar.wait.light | Setting the light | نضبط الإضاءة
 hangar.panel | Work bench | طاولة العمل
-hangar.step.pick.label | One part left | بقي مكوّن واحد
-hangar.step.pick.title | {part} | {part}
-hangar.step.pick.body | Everything else is fitted and checked. The camera goes on the top plate, lens to the sky. | كل المكونات الأخرى مثبتة ومفحوصة. مكان الكاميرا على اللوح العلوي، وعدستها إلى السماء.
-cadet.hangar.step.pick.body | Everything else is in. The camera goes on top, lens up. | كل شيء آخر في مكانه. الكاميرا توضع في الأعلى، والعدسة نحو السقف.
+hangar.slots | The seven mounts | نقاط التثبيت السبع
+hangar.empty | empty | فارغ
+hangar.frame | Frame | الهيكل
+hangar.frame.1U | 1U frame | هيكل 1U
+hangar.frame.3U | 3U frame | هيكل 3U
+hangar.frame.6U | 6U frame | هيكل 6U
+hangar.slot.panels | Solar panels | الألواح الشمسية
+hangar.slot.battery | Battery | البطارية
+hangar.slot.computer | Computer | الحاسوب
+hangar.slot.pointing | Pointing | التوجيه
+cadet.hangar.slot.pointing | Turning wheels | عجلات التوجيه
+hangar.slot.fuel | Fuel tank | خزان الوقود
+hangar.slot.camera | Camera | الكاميرا
+hangar.slot.radio | Radio | الراديو
+hangar.what.panels | They feed everything else. Bigger wings bring more power, and cost more. | تغذّي كل ما في القمر. كلما كبرت زادت الطاقة وزادت الكلفة.
+hangar.what.battery | Carries the satellite through Earth's shadow on every orbit. | تشغّل القمر وهو في ظل الأرض، مرة في كل دورة.
+hangar.what.computer | Holds the pictures until the ground station is in sight. | يحفظ الصور حتى تظهر المحطة الأرضية.
+hangar.what.pointing | Reaction wheels. They set how far off its track the camera can look. | عجلات رد الفعل. تحدد كم تستطيع الكاميرا أن تنظر بعيدًا عن مسارها.
+cadet.hangar.what.pointing | Small spinning wheels that turn the satellite, so the camera can look to the side. | عجلات صغيرة تدور فتدير القمر، لتنظر الكاميرا إلى الجانب.
+hangar.what.fuel | Pushes it back up when the air has pulled it down. | يرفع القمر من جديد حين يسحبه الهواء إلى أسفل.
+hangar.what.camera | The reason it flies. | السبب الذي نطلق القمر من أجله.
+hangar.what.radio | Sends the pictures home. It sits at the other end, so the satellite turns over. | يرسل الصور إلى الأرض. مكانه في الطرف الآخر، لذلك ينقلب القمر.
+hangar.spec.camera | {x} m | {x} م
+cadet.hangar.spec.camera | sees {x} m | ترى {x} م
+hangar.spec.panels | {x} W | {x} واط
+hangar.spec.battery | {x} Wh | {x} واط·ساعة
+hangar.spec.computer | {x} GB | {x} غ.ب
+hangar.spec.radio | {x} MB a pass | {x} م.ب في المرور
+hangar.spec.pointing | {x}× reach | مدى ×{x}
+hangar.spec.fuel | +{x} km | +{x} كم
+hangar.mass_value | {kg} kg | {kg} كغ
+hangar.step.pick.label | {n} of 7 fitted | رُكّب {n} من 7
+hangar.step.swap.label | Change a part | غيّر مكوّنًا
 hangar.step.place.label | In hand | في يدك
 hangar.step.place.title | {part} | {part}
-hangar.step.place.body | Hold it over the lit mount. It lines itself up when it is close. | أمسكها فوق نقطة التثبيت المضيئة. ستنضبط وحدها حين تقترب.
+hangar.step.place.body | Hold it at the lit mount. It lines itself up when it is close. | قرّبها من الموضع المضيء. ستنضبط وحدها حين تقترب.
 hangar.step.wait.label | Stand by | انتظر
 hangar.step.wait.title | Hands clear | ارفع يديك
-hangar.step.wait.body | Let it finish moving. | اتركه حتى يتوقف عن الحركة.
+hangar.step.wait.body | Let it finish moving. | انتظر حتى تتوقف الحركة.
 hangar.step.power.label | Build complete | اكتمل التجميع
 hangar.step.power.title | Power-on test | اختبار التشغيل
 hangar.step.power.body | Close the main relay. The computer starts, the wheels spin up, then the hold-down lets the wings go. | أغلق المرحّل الرئيسي. يبدأ الحاسوب، ثم تدور عجلات التوجيه، ثم يحرر القفل الأجنحة.
 cadet.hangar.step.power.body | Switch it on. The lights come up, the wheels start to spin, then the wings open. | شغّله. تضيء المصابيح، وتبدأ العجلات بالدوران، ثم تنفتح الأجنحة.
 hangar.step.done.label | Test passed | نجح الاختبار
 hangar.step.done.title | It is awake | استيقظ القمر
-hangar.step.done.body | Power is good, the wheels are turning and both wings are locked. Next: where it flies, and when. | الطاقة سليمة، والعجلات تدور، والجناحان مقفلان في وضع الفتح. الخطوة التالية: أين يطير، ومتى.
-cadet.hangar.step.done.body | The power is on, the wheels are turning and the wings are locked open. Next: where it flies, and when. | يعمل القمر، والعجلات تدور، والجناحان مفتوحان ومقفلان. الخطوة التالية: أين يطير، ومتى.
-hangar.do.pick | Pick up the camera | ارفع الكاميرا
-hangar.do.place | Fit it to the mount | ثبّتها في مكانها
-hangar.do.back | Put it back | أعدها إلى مكانها
+hangar.step.done.body | The main relay is closed and the wheels are turning. Next: where it flies, and when. | المرحّل الرئيسي مغلق والعجلات تدور. الخطوة التالية: أين يطير، ومتى.
+cadet.hangar.step.done.body | The power is on and the wheels are turning. Next: where it flies, and when. | القمر يعمل والعجلات تدور. الخطوة التالية: أين يطير، ومتى.
+hangar.all_good | Every check and every goal is met on the forecast. | كل الفحوص والأهداف محققة حسب التوقعات.
+hangar.may_fly | You may fly it like this. The orbit and the date can still change the forecast. | يمكنك إطلاقه هكذا. المدار والموعد قد يغيّران التوقعات.
+hangar.change | Change: {slot} | غيّر: {slot}
+hangar.do.pick | Pick up | ارفع
+hangar.do.remove | Take off | أزل
+hangar.do.place | Fit it | ثبّته
+hangar.do.turn | Turn it | أدره
+hangar.do.back | Put it back | أعده
 hangar.do.power | Power on | شغّل القمر
 hangar.do.undo | Undo | تراجع
+hangar.do.redo | Redo | أعد الخطوة
 hangar.do.done | Plan the orbit | خطّط المدار
-hangar.gsd_value | {m} m | {m} م
-hangar.mass_value | {kg} kg | {kg} كغ
-term.bench_gsd | Ground resolution, 500 km | الدقة الأرضية من 500 كم
-cadet.term.bench_gsd | Smallest thing it can see | أصغر شيء تراه
-why.bench_gsd | Measured from 500 km up. Fly lower and the picture gets sharper. | القياس من ارتفاع 500 كم. كلما انخفض القمر صارت الصورة أوضح.
-term.bench_mass | Mass | الكتلة
-cadet.term.bench_mass | Weight | الوزن
-hangar.prompt.pick.mouse | Drag the camera to the satellite. Drag anywhere else to turn the table. | اسحب الكاميرا إلى القمر. اسحب في أي مكان آخر لتدير الطاولة.
-hangar.prompt.pick.touch | Drag the camera to the satellite, or tap it. Swipe to turn the table. | اسحب الكاميرا إلى القمر أو المسها. مرّر إصبعك لتدير الطاولة.
-hangar.prompt.pick.keyboard | Press Enter to pick up the camera. Left and right arrows turn the table. | اضغط Enter لرفع الكاميرا. السهمان الأيمن والأيسر يديران الطاولة.
-hangar.prompt.pick | Move the camera to the satellite. | انقل الكاميرا إلى القمر.
-hangar.prompt.place.mouse | Let go over the lit mount. | اتركها فوق نقطة التثبيت المضيئة.
-hangar.prompt.place.touch | Let go over the lit mount, or tap it. | اتركها فوق نقطة التثبيت المضيئة، أو المس النقطة.
-hangar.prompt.place.keyboard | Press Enter to fit it. Escape puts it back. | اضغط Enter لتثبيتها. زر Escape يعيدها.
-hangar.prompt.place | Let go over the lit mount. | اتركها فوق نقطة التثبيت المضيئة.
-hangar.prompt.power | Switch it on. | شغّله.
-hangar.prompt.done | Turn the table and have a look. | أدر الطاولة وتأمّله.
-hangar.note.lifted | {part} in hand. | {part} في يدك.
-hangar.note.returned | {part} back in its tray. | عادت {part} إلى مكانها.
-hangar.note.wrong | It does not fit there. {part} back in its tray. | لا تناسب هذا الموضع. عادت {part} إلى مكانها.
-hangar.note.latched | {part} fitted and screwed down. | ثُبّتت {part} وشُدّت براغيها.
-hangar.note.removed | {part} taken off, back in its tray. | أُزيلت {part} وعادت إلى مكانها.
-hangar.note.power-early | Fit the camera first. | ثبّت الكاميرا أولًا.
+hangar.strip.mass | Mass | الكتلة
+hangar.strip.power | Power margin | هامش القدرة
+hangar.strip.energy | Energy margin | هامش الطاقة
+hangar.strip.volume | Volume | الحجم
+hangar.strip.cost | Cost | الكلفة
+# why this mount is wrong
+hangar.why.panels | The panels clip on to the two long sides. | تُركّب الألواح على الجانبين الطويلين.
+hangar.why.battery | The battery needs the bay with the four rails. | تحتاج البطارية إلى الحجرة ذات السكك الأربع.
+hangar.why.computer | The computer slides into the card bay behind the cover. | يدخل الحاسوب في حجرة البطاقات خلف الغطاء.
+hangar.why.pointing | The wheels hang in the bay beside the computer. | مكان العجلات في الحجرة المجاورة للحاسوب.
+hangar.why.fuel | The tank goes by the back wall, where its nozzle looks out. | مكان الخزان عند الجدار الخلفي، حيث تطل فوهته إلى الخارج.
+hangar.why.camera | The camera needs the round opening at the end, with a clear view. | تحتاج الكاميرا إلى الفتحة المستديرة في الطرف، حيث الرؤية مفتوحة.
+hangar.why.radio | The radio goes at the far end, away from the camera. | مكان الراديو في الطرف البعيد عن الكاميرا.
+# what a part gives, puts right or breaks: numbers from the engine
+hangar.gives.camera | From {km} km it can tell apart things {m} m across. | من ارتفاع {km} كم تميّز أشياء عرضها {m} م.
+hangar.gives.radar | It sees things {m} m across, by day, by night and through cloud. | ترى أشياء عرضها {m} م، نهارًا وليلًا ومن خلال الغيوم.
+hangar.gives.panels | The wings bring in {gen} W. What is fitted so far needs {load} W. | يولّد الجناحان {gen} واط. وما رُكّب حتى الآن يحتاج {load} واط.
+hangar.gives.battery | {usable} Wh to use in the dark. Each orbit has {min} minutes of it. | {usable} واط·ساعة للاستعمال في الظلام، وهو {min} دقيقة في كل دورة.
+hangar.gives.computer | Room for {gb} GB of pictures between two calls home. | يتسع لـ {gb} غ.ب من الصور بين اتصال وآخر بالأرض.
+hangar.gives.pointing | The camera can now reach a strip {wide} km wide. | تستطيع الكاميرا الآن أن تغطي شريطًا عرضه {wide} كم.
+hangar.gives.pointing_blind | It will let the camera reach {x} times its own width. | ستتيح للكاميرا مدى يساوي عرض صورتها ×{x}.
+hangar.gives.fuel | Fuel to climb back {climb} km in all. | وقود يكفي لاستعادة {climb} كم من الارتفاع في المجموع.
+hangar.gives.radio | {mb} MB home on an average pass of {min} minutes. | يرسل {mb} م.ب في مرور متوسطه {min} دقيقة.
+hangar.fixed.volume | Now everything fits: {units} of {unitsMax} U. | صار كل شيء يتسع: {units} من {unitsMax} U.
+hangar.fixed.mass | Light enough again: {kg} of {kgMax} kg. | عاد الوزن مقبولًا: {kg} من {kgMax} كغ.
+hangar.fixed.budget | Back inside the budget: {usd} of {usdMax}. | عدنا إلى حدود الميزانية: {usd} من {usdMax}.
+hangar.fixed.power | Now the panels carry it all: {gen} W for a need of {load} W. | صارت الألواح تكفي الجميع: {gen} واط لحاجة قدرها {load} واط.
+hangar.fixed.energy | Now it lasts through the dark: {usable} Wh for a need of {need} Wh. | صارت البطارية تكفي للظلام: {usable} واط·ساعة لحاجة قدرها {need}.
+hangar.broke.volume | Too full now: the parts need {units} U and this frame has {unitsMax} U. | امتلأ أكثر من اللازم: تحتاج المكونات {units} U وفي الهيكل {unitsMax} U.
+hangar.broke.mass | Too heavy now: {kg} kg, and the limit is {kgMax} kg. | صار أثقل من اللازم: {kg} كغ والحد {kgMax} كغ.
+hangar.broke.budget | Over the budget now: {usd} of {usdMax}. | تجاوزنا الميزانية: {usd} من أصل {usdMax}.
+hangar.broke.power | The panels can no longer feed it safely: {gen} W for a need of {load} W. | لم تعد الألواح تكفي بأمان: {gen} واط لحاجة قدرها {load} واط.
+hangar.broke.energy | The battery is too small for the dark now: {usable} Wh for a need of {need} Wh. | لم تعد البطارية تكفي للظلام: {usable} واط·ساعة لحاجة قدرها {need}.
+hangar.trouble.volume | The parts do not all fit in this frame. | لا يتسع هذا الهيكل لكل المكونات.
+hangar.trouble.mass | It is too heavy for this frame. | وزنه أكبر مما يسمح به هذا الهيكل.
+hangar.trouble.budget | It costs more than the budget. | كلفته أعلى من الميزانية.
+hangar.trouble.power | The panels do not bring enough power, with some to spare. | لا تولّد الألواح ما يكفي من الطاقة مع هامش أمان.
+hangar.trouble.energy | The battery does not last through the dark, with some to spare. | لا تكفي البطارية لفترة الظلام مع هامش أمان.
+hangar.prompt.pick.mouse | Drag a part to the lit mount. Drag anywhere else to turn the table. | اسحب مكوّنًا إلى الموضع المضيء. اسحب في أي مكان آخر لتدير الطاولة.
+hangar.prompt.pick.touch | Drag a part to the lit mount, or tap it. Swipe to turn the table. | اسحب مكوّنًا إلى الموضع المضيء أو المسه. مرّر إصبعك لتدير الطاولة.
+hangar.prompt.pick.keyboard | Choose a part and press Enter. Left and right arrows turn the table. | اختر مكوّنًا واضغط Enter. السهمان الأيمن والأيسر يديران الطاولة.
+hangar.prompt.pick | Move a part to the lit mount. | انقل مكوّنًا إلى الموضع المضيء.
+hangar.prompt.place.mouse | Let go at the lit mount. | اتركه عند الموضع المضيء.
+hangar.prompt.place.touch | Let go at the lit mount, or tap the mount. | اتركه عند الموضع المضيء، أو المس الموضع.
+hangar.prompt.place.keyboard | Press Enter to fit it. Escape puts it back. | اضغط Enter لتثبيته. زر Escape يعيده.
+hangar.prompt.place | Let go at the lit mount. | اتركه عند الموضع المضيء.
+hangar.note.opened | {slot}: its parts are in the tray. | {slot}: المكونات في الصينية.
+hangar.note.lifted | In hand: {part}. | في يدك: {part}.
+hangar.note.turned | Turned a quarter. | دار ربع دورة.
+hangar.note.returned | Back in the tray: {part}. | عاد إلى الصينية: {part}.
+hangar.note.home | Fitted and screwed down: {part}. | ثُبّت وشُدّت براغيه: {part}.
+hangar.note.removed | Taken off: {part}. | أُزيل: {part}.
+hangar.note.undone | One step back. {slot}. | خطوة إلى الوراء. {slot}.
+hangar.note.redone | One step forward. {slot}. | خطوة إلى الأمام. {slot}.
+hangar.note.framed | New frame locked in. Every part came along. | ثُبّت الهيكل الجديد، وانتقلت إليه كل المكونات.
+hangar.note.frame_returned | Back in the tray: {slot}. In this frame it would block something that has to open. | عاد إلى الصينية: {slot}. في هذا الهيكل سيعيق جزءًا يجب أن ينفتح.
+hangar.note.power-early | Not yet. Still empty: {slot}. | ليس بعد. ما زال فارغًا: {slot}.
+hangar.note.power-refused | It would not stay alive like this. Change this first: {slot}. | لن يعمل القمر هكذا. ابدأ بتغيير: {slot}.
 hangar.note.power | Power on. | بدأ التشغيل.
-hangar.note.locked | Wings open and locked. The satellite is awake. | انفتح الجناحان وأُقفلا. استيقظ القمر.
-hangar.note.power-off | Power off. Wings folded. | أُطفئ القمر وطُوي الجناحان.
+hangar.note.locked | The satellite is awake. | استيقظ القمر.
+hangar.note.power-off | Power off. | أُطفئ القمر.

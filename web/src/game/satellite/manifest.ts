@@ -18,6 +18,8 @@ export interface Hinge { node: string; axis: V3; stowed: number; deployed: numbe
 export interface PartFacts {
   file: string; files: Record<string, string>; slot: PartSlot; about: string; why: string; triangles: number; drawCalls: number;
   bounds: { min: V3; max: V3 }; travelM: number; rackM: { w: number; d: number; below: number; above: number }; screws: string[]; hides: string[]; hinges: string[]; nodes: string[];
+  /** Where a lead plugs in, in the part's own axes. The first one is the one to use; panels have none. */
+  connectors?: { at: V3; out: V3; kind: 'plug' | 'coax' }[];
 }
 export interface SatManifest {
   frames: Record<FormFactor, { file: string; bodyM: V3; triangles: number; mounts: Mount[]; covers: string[] }>;

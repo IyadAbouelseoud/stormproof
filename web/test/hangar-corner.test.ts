@@ -1,69 +1,193 @@
-import { describe, expect, it } from 'vitest';
-import { canPower, canUndo, corner, nextStep, start, type Act, type Corner } from '../src/game/scenes/hangar/corner';
+// The bench: what is on it is always the design the engine receives, whatever the player does and in whatever order.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { realEngine } from './helpers/engine';
 import { hingeAt, hingeSwing } from '../src/game/satellite/motion';
+import type { Act, Corner } from '../src/game/scenes/hangar/corner';
+import type { PartSlot } from '../src/game/core/contracts';
 
-const run = (s: Corner, ...acts: Act[]): Corner => acts.reduce(corner, s);
-const fresh = (): Corner => start(['camera'], ['battery', 'radio']);
+type C = typeof import('../src/game/scenes/hangar/corner');
+type S = typeof import('../src/game/scenes/hangar/store');
+type N = typeof import('../src/game/scenes/hangar/numbers');
+let c: C, st: S, n: N, a: typeof import('../src/engineAdapter'), mi: typeof import('../src/game/core/mission'), m: typeof import('../src/store'), cr: typeof import('../src/game/core/crew');
+beforeAll(async () => {
+  a = await realEngine();
+  m = await import('../src/store'); mi = await import('../src/game/core/mission'); cr = await import('../src/game/core/crew');
+  c = await import('../src/game/scenes/hangar/corner'); st = await import('../src/game/scenes/hangar/store'); n = await import('../src/game/scenes/hangar/numbers');
+}, 30_000);
 
-describe('the bench', () => {
-  it('goes from tray to alive by dragging', () => {
-    let s = run(fresh(), { do: 'pick', slot: 'camera', by: 'drag' });
-    expect(s.hand?.slot).toBe('camera');
-    expect(nextStep(s)).toBe('place');
-    s = run(s, { do: 'aim', mount: 'camera' });
-    expect(s.note.kind).toBe('near');
+const run = (s: Corner, ...acts: Act[]): Corner => acts.reduce(c.corner, s);
+const fit = (id: string, slot: PartSlot): Act[] => [{ do: 'open', slot }, { do: 'pick', id, by: 'tap' }, { do: 'place', mount: slot }, { do: 'seated' }, { do: 'home' }];
+const now = (): Corner => st.useCorner.getState().s;
+const begin = (sc: string): void => { mi.fixtureMission('hangar', sc); st.dressBench(false); };
+const build = (parts: Record<string, string>): void => { for (const slot of c.ORDER) for (const x of fit(parts[slot]!, slot)) st.act(x); };
+
+describe('one part', () => {
+  it('goes from tray to home, by drag, by tap and by key alike', () => {
+    const s0 = c.start(c.emptyDoc('6U'));
+    let s = run(s0, { do: 'pick', id: 'panels-large', by: 'drag' }, { do: 'aim', mount: 'panels' });
+    expect([s.note.kind, c.nextStep(s)]).toEqual(['near', 'place']);
     s = run(s, { do: 'drop' });
-    expect(s.seating).toBe('camera');
-    expect(canPower(s)).toBe(false);
+    expect([s.seating?.id, s.doc.installed.panels, c.nextStep(s)]).toEqual(['panels-large', null, 'wait']);
     s = run(s, { do: 'seated' });
-    expect(s.fitted).toEqual(['battery', 'radio', 'camera']);
-    // Not complete while the screws still stand out.
-    expect([canPower(s), canUndo(s), nextStep(s)]).toEqual([false, false, 'wait']);
-    expect(run(s, { do: 'power' }, { do: 'undo' })).toBe(s);
+    expect([s.doc.installed.panels?.partId, s.securing, c.canUndo(s)]).toEqual(['panels-large', 'panels', false]);
     s = run(s, { do: 'home' });
-    expect([canPower(s), nextStep(s), s.note.kind]).toEqual([true, 'power', 'home']);
-    s = run(s, { do: 'power' }, { do: 'powered' }, { do: 'locked' });
-    expect(s.power).toBe('on');
-    expect(nextStep(s)).toBe('done');
+    for (const by of ['tap', 'key'] as const) expect(run(s0, { do: 'pick', id: 'panels-large', by }, { do: 'place', mount: 'panels' }, { do: 'seated' }, { do: 'home' }).doc).toEqual(s.doc);
   });
-  it('tap then tap, and key then key, end in the same place as dragging', () => {
-    const tap = run(fresh(), { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'camera' }, { do: 'seated' });
-    const key = run(fresh(), { do: 'pick', slot: 'camera', by: 'key' }, { do: 'place', mount: 'camera' }, { do: 'seated' });
-    expect(tap.fitted).toEqual(key.fitted);
-    expect(tap.tray).toEqual([]);
+  it('a wrong mount says so while the part is still in the hand, and letting go costs nothing', () => {
+    const s0 = c.start(c.emptyDoc('6U'));
+    for (const slot of c.ORDER) for (const mount of c.ORDER) {
+      if (slot === mount) continue;
+      const id = a.partsFor(slot, 'jeddah-flood')[0]!.id;
+      const held = run(s0, { do: 'open', slot }, { do: 'pick', id, by: 'drag' }, { do: 'aim', mount });
+      expect([held.note.kind, held.note.slot]).toEqual(['against', mount]);
+      const let_go = run(held, { do: 'drop' });
+      expect([let_go.note.kind, let_go.hand, let_go.seating, let_go.doc]).toEqual(['wrong', null, null, s0.doc]);
+    }
   });
-  it('a drop in the open or on the wrong mount returns the part and costs nothing', () => {
-    const open = run(fresh(), { do: 'pick', slot: 'camera', by: 'drag' }, { do: 'drop' });
-    expect(open.note.kind).toBe('returned');
-    const wrong = run(fresh(), { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'radio' });
-    expect(wrong.note.kind).toBe('wrong');
-    for (const s of [open, wrong]) expect([s.tray, s.fitted, s.hand]).toEqual([['camera'], ['battery', 'radio'], null]);
+  it('taking another part for a filled mount empties it first, and one undo brings the old one back', () => {
+    let s = run(c.start(c.emptyDoc('6U')), ...fit('battery-small', 'battery'), { do: 'open', slot: 'battery' });
+    expect(run(s, { do: 'pick', id: 'battery-small', by: 'tap' })).toBe(s);
+    s = run(s, { do: 'pick', id: 'battery-large', by: 'tap' });
+    expect([s.doc.installed.battery, s.hand?.id]).toEqual([null, 'battery-large']);
+    s = run(s, { do: 'drop' }, { do: 'undo' });
+    expect(s.doc.installed.battery?.partId).toBe('battery-small');
   });
-  it('ignores what makes no sense: twice, too early, in the wrong order', () => {
-    const s0 = fresh();
-    for (const a of [{ do: 'drop' }, { do: 'seated' }, { do: 'home' }, { do: 'powered' }, { do: 'locked' }, { do: 'aim', mount: 'camera' }, { do: 'place', mount: 'camera' }] as Act[]) expect(corner(s0, a)).toBe(s0);
-    const seating = run(s0, { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'camera' });
-    for (const a of [{ do: 'pick', slot: 'camera', by: 'tap' }, { do: 'undo' }, { do: 'power' }, { do: 'drop' }] as Act[]) expect(corner(seating, a)).toBe(seating);
-    const early = run(s0, { do: 'power' });
-    expect([early.power, early.note.kind]).toEqual(['off', 'power-early']);
-    const on = run(seating, { do: 'seated' }, { do: 'home' }, { do: 'power' });
-    expect(corner(on, { do: 'power' })).toBe(on);
-    expect(corner(on, { do: 'pick', slot: 'camera', by: 'tap' })).toBe(on);
+  it('turns only what looks the same from four sides', () => {
+    const pick = (id: string, slot: PartSlot): Corner => run(c.start(c.emptyDoc('6U')), { do: 'open', slot }, { do: 'pick', id, by: 'key' }, { do: 'turn' });
+    expect([pick('camera-sharp', 'camera').hand?.step, pick('camera-radar', 'camera').hand?.step, pick('battery-small', 'battery').hand?.step]).toEqual([1, 0, 0]);
+    expect(run(pick('radio-fast', 'radio'), { do: 'place', mount: 'radio' }, { do: 'seated' }).doc.installed.radio?.step).toBe(1);
   });
-  it('undo steps back one thing at a time and always reaches the tray', () => {
-    let s = run(fresh(), { do: 'pick', slot: 'camera', by: 'tap' }, { do: 'place', mount: 'camera' }, { do: 'seated' }, { do: 'home' }, { do: 'power' }, { do: 'powered' }, { do: 'locked' });
+});
+
+describe('the whole bench', () => {
+  it('always equals the design the engine receives: 300 random sittings', () => {
+    let seed = 7;
+    const r = (k: number): number => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * k); };
+    // The engine's flight is not what is tested here: write the design without flying it.
+    const real = m.useMission.getState().setBuild;
+    m.useMission.setState({ setBuild: (parts, ff) => m.useMission.setState((x) => ({ design: { ...x.design, parts: { ...x.design.parts, ...parts }, formFactor: ff ?? x.design.formFactor } })) });
+    let changes = 0;
+    for (let run_ = 0; run_ < 300; run_++) {
+      if (run_ === 0) begin('jeddah-flood');
+      if (run_ === 150) begin('angola');
+      st.act({ do: 'reset', doc: c.emptyDoc('6U') });
+      const sc = m.useMission.getState().design.scenarioId;
+      const kinds: (() => Act)[] = [
+        () => ({ do: 'open', slot: c.ORDER[r(7)]! }), () => { const o = a.partsFor(now().slot, sc); return { do: 'pick', id: o[r(o.length)]!.id, by: 'drag' }; },
+        () => { const o = a.partsFor(now().slot, sc); return { do: 'pick', id: o[r(o.length)]!.id, by: 'key' }; },
+        () => ({ do: 'aim', mount: r(3) ? now().slot : c.ORDER[r(7)]! }), () => ({ do: 'drop' }), () => ({ do: 'place', mount: r(4) ? now().slot : c.ORDER[r(7)]! }), () => ({ do: 'turn' }),
+        () => ({ do: 'seated' }), () => ({ do: 'home' }), () => ({ do: 'seated' }), () => ({ do: 'home' }), () => ({ do: 'remove', slot: c.ORDER[r(7)]! }),
+        () => ({ do: 'frame', ff: (['1U', '3U', '6U'] as const)[r(3)]! }), () => ({ do: 'framed' }), () => ({ do: 'undo' }), () => ({ do: 'redo' }), () => ({ do: 'power' }), () => ({ do: 'powered' }), () => ({ do: 'locked' }),
+      ];
+      for (let i = 0; i < 170; i++) {
+        const before = now();
+        st.act(kinds[r(kinds.length)]!());
+        const s = now();
+        if (s.doc !== before.doc) changes++;
+        const d = m.useMission.getState().design;
+        expect(s.doc.formFactor).toBe(d.formFactor);
+        for (const slot of c.ORDER) if (s.doc.installed[slot]) expect(d.parts[slot]).toBe(s.doc.installed[slot]!.partId);
+        if (s.power !== 'off') expect(c.missing(s.doc)).toEqual([]);
+      }
+      // Undo all the way back is an empty frame again; redo all the way is where we were.
+      for (const x of [{ do: 'aim', mount: null }, { do: 'drop' }, { do: 'seated' }, { do: 'home' }, { do: 'framed' }, { do: 'powered' }, { do: 'locked' }] as Act[]) st.act(x);
+      if (now().power !== 'off') st.act({ do: 'undo' });
+      const end = now().doc;
+      let back = 0;
+      while (now().past.length) { st.act({ do: 'undo' }); st.act({ do: 'framed' }); back++; }
+      expect(c.missing(now().doc)).toHaveLength(7);
+      while (back--) { st.act({ do: 'redo' }); st.act({ do: 'framed' }); }
+      expect(now().doc).toEqual(end);
+      expect(st.inStep(now().doc)).toBe(true);
+    }
+    expect(changes).toBeGreaterThan(1500);
+    m.useMission.setState({ setBuild: real });
+  }, 30_000);
+  it('changing the frame keeps the parts and is one step to undo', () => {
+    let s = run(c.start(c.emptyDoc('6U')), ...fit('panels-large', 'panels'), ...fit('battery-large', 'battery'), { do: 'frame', ff: '1U' });
+    expect([s.framing?.to, c.nextStep(s), c.canUndo(s)]).toEqual(['1U', 'wait', false]);
+    s = run(s, { do: 'framed' });
+    expect([s.doc.formFactor, s.doc.installed.battery?.partId]).toEqual(['1U', 'battery-large']);
     s = run(s, { do: 'undo' });
-    expect([s.power, s.fitted.length]).toEqual(['off', 3]);
-    s = run(s, { do: 'undo' });
-    expect([s.tray, s.note.kind]).toEqual([['camera'], 'removed']);
-    expect(canUndo(s, ['camera'])).toBe(false); // the rest was fitted before the player came
-    s = run(s, { do: 'pick', slot: 'camera', by: 'drag' }, { do: 'undo' });
-    expect([s.hand, s.note.kind]).toEqual([null, 'returned']);
-    expect(canUndo(start(['camera']))).toBe(false);
+    expect([s.framing?.to, s.doc.formFactor]).toEqual(['6U', '6U']);
   });
-  it('every event is a new one, even the same thing twice', () => {
-    const a = run(fresh(), { do: 'power' });
-    expect(run(a, { do: 'power' }).note.n).toBe(a.note.n + 1);
+  it('will not wake with a gap or with a design that cannot work, and says where to look', () => {
+    begin('angola');
+    st.pressPower();
+    expect([now().power, now().note.kind, now().note.slot]).toEqual(['off', 'power-early', 'panels']);
+    build({ panels: 'panels-small', battery: 'battery-large', computer: 'computer-large', pointing: 'pointing-precise', fuel: 'fuel-large', camera: 'camera-sharp', radio: 'radio-fast' });
+    st.pressPower();
+    expect([now().power, now().note.kind]).toEqual(['off', 'power-refused']);
+    expect(n.troubles(now().doc, m.useMission.getState().design, a.partsFor).some((t) => t.check === 'power' && t.slot === 'panels')).toBe(true);
+  });
+  it('comes back whole after a flight, and stays as it was left otherwise', () => {
+    begin('angola');
+    expect(c.missing(now().doc)).toHaveLength(7);
+    st.act({ do: 'pick', id: 'panels-medium', by: 'tap' }); st.act({ do: 'place', mount: 'panels' }); st.act({ do: 'seated' }); st.act({ do: 'home' });
+    st.dressBench(false);
+    expect(now().doc.installed.panels?.partId).toBe('panels-medium');
+    mi.fixtureMission('planning', 'angola', { flown: true });
+    st.dressBench(true);
+    expect([c.missing(now().doc), now().power]).toEqual([[], 'off']);
+  });
+});
+
+describe('two satellites worth flying, built by hand', () => {
+  const passes = (goals: string[] = []): void => {
+    const d = m.useMission.getState().design;
+    const p = mi.promiseOf(d);
+    const real = a.simulate({ ...d, mode: 'truth' });
+    expect(real.fit.filter((f) => !f.pass)).toEqual([]);
+    expect(real.score.requirements.filter((x) => !x.met).map((x) => x.id)).toEqual(goals);
+    // Before the flight only the orbit is still open (the plan's work), never the build.
+    expect(p.fit.filter((f) => !f.pass && f.check !== 'disposal')).toEqual([]);
+    st.pressPower();
+    expect(now().power).toBe('starting');
+    // The strip on the bench shows the engine's own gauges.
+    const t = n.tally(now().doc, d);
+    expect([t.kg.toFixed(1), t.loadW.toFixed(1), t.genW.toFixed(1), Math.round(t.usd)]).toEqual([p.gauges.mass.value.toFixed(1), p.gauges.power.value.toFixed(1), p.gauges.power.limit.toFixed(1), p.gauges.budget.value]);
+  };
+  it('an Angola imager', () => {
+    begin('angola');
+    build({ panels: 'panels-large', battery: 'battery-medium', computer: 'computer-standard', pointing: 'pointing-precise', fuel: 'fuel-small', camera: 'camera-standard', radio: 'radio-fast' });
+    passes();
+  });
+  it('a Jeddah radar in the 6U', () => {
+    begin('jeddah-flood');
+    build({ panels: 'panels-medium', battery: 'battery-small', computer: 'computer-basic', pointing: 'pointing-standard', fuel: 'fuel-small', camera: 'camera-radar', radio: 'radio-fast' });
+    // Every check passes. How often it comes by is a matter of the orbit and of finer pointing, which this body has no room for.
+    passes(['revisit']);
+  });
+  it('says what a part broke and what the next one put right', () => {
+    begin('jeddah-flood');
+    build({ panels: 'panels-small', battery: 'battery-small', computer: 'computer-basic', pointing: 'pointing-basic', fuel: 'fuel-small', camera: 'camera-budget', radio: 'radio-slow' });
+    st.act({ do: 'open', slot: 'camera' }); st.act({ do: 'pick', id: 'camera-radar', by: 'tap' }); st.act({ do: 'place', mount: 'camera' }); st.act({ do: 'seated' });
+    expect(st.useCorner.getState().said?.key).toBe('hangar.broke.power');
+    for (const x of fit('panels-large', 'panels').slice(0, 4)) { if (x.do === 'open') st.act({ do: 'home' }); st.act(x); }
+    expect(st.useCorner.getState().said?.key).toBe('hangar.fixed.power');
+  });
+});
+
+describe('crew', () => {
+  it('only the owner works a control; the bench changes hands twice, then lies on the table', () => {
+    mi.fixtureMission('hangar', 'angola', { crew: true });
+    st.dressBench(false);
+    cr.useCrew.setState({ holder: 'power-spacecraft', handovers: 0 });
+    expect(c.controlOf(now(), { do: 'open', slot: 'camera' })).toBeNull();
+    const ids: Record<PartSlot, string> = { panels: 'panels-large', battery: 'battery-medium', computer: 'computer-standard', pointing: 'pointing-standard', fuel: 'fuel-small', camera: 'camera-standard', radio: 'radio-fast' };
+    for (const slot of c.ORDER) {
+      st.hand({ do: 'open', slot });
+      if (!st.hand({ do: 'pick', id: ids[slot], by: 'tap' })) {
+        expect(now().hand).toBeNull();
+        cr.crew.confirmHandover();
+        expect(st.hand({ do: 'pick', id: ids[slot], by: 'tap' })).toBe(true);
+      }
+      st.hand({ do: 'place', mount: slot }); st.act({ do: 'seated' }); st.act({ do: 'home' });
+    }
+    expect([cr.useCrew.getState().handovers, cr.useCrew.getState().holder]).toEqual([2, 'table']);
+    st.pressPower();
+    expect(now().power).toBe('starting');
+    mi.fixtureMission('hangar', 'angola', { crew: false });
   });
 });
 
