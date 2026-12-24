@@ -31,5 +31,6 @@
   "plan.flag_days": "{days:day} needed",
   "sky.drawn": "The Sun is drawn 3.4 times wider than the eye would see it. The clouds are one real day's cloud map with finer shapes added, the aurora's edge follows the day's Kp but its folds are drawn, and the night side is shown seven times brighter.",
   "plan.tip_up": "Pull the ring up. From higher, the camera sees a wider strip.",
-  "plan.tip_camera": "Higher helps, but not enough. In the hangar, pick a wider camera or better pointing."
+  "plan.tip_camera": "Higher helps, but not enough. In the hangar, pick a wider camera or better pointing.",
+  "plan.tip_trade": "No single change fixes this without giving up something else. You may fly it like this."
 }

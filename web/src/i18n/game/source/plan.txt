@@ -32,3 +32,4 @@ plan.flag_days | {days:day} needed | المطلوب {days:day}
 sky.drawn | The Sun is drawn 3.4 times wider than the eye would see it. The clouds are one real day's cloud map with finer shapes added, the aurora's edge follows the day's Kp but its folds are drawn, and the night side is shown seven times brighter. | تُرسم الشمس أعرض 3.4 مرة مما تراه العين. والغيوم خريطة ليوم حقيقي أُضيفت إليها أشكال أدق، وحافة الشفق تتبع Kp اليوم لكن طيّاته مرسومة، ويظهر الجانب الليلي أسطع سبع مرات.
 plan.tip_up | Pull the ring up. From higher, the camera sees a wider strip. | ارفع الحلقة. من مكان أعلى ترى الكاميرا شريطًا أعرض.
 plan.tip_camera | Higher helps, but not enough. In the hangar, pick a wider camera or better pointing. | الارتفاع يساعد لكنه لا يكفي. اختر في الحظيرة كاميرا أوسع أو توجيهًا أفضل.
+plan.tip_trade | No single change fixes this without giving up something else. You may fly it like this. | لا يوجد تغيير واحد يحل هذا من دون التخلي عن شيء آخر. يمكنك إطلاقه كما هو.

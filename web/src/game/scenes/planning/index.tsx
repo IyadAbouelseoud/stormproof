@@ -5,7 +5,7 @@ import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useSt
 import { useFrame } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { create } from 'zustand';
-import { rocketById, rockets } from '../../../engineAdapter';
+import { partsFor, rocketById, rockets } from '../../../engineAdapter';
 import { rocketName } from '../../../content';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
@@ -151,6 +151,12 @@ function Hud(): React.JSX.Element {
   // What would help, tried in the engine: the same satellite as high as this rocket goes.
   const rare = p.requirements.some((r) => r.id === 'revisit' && !r.met);
   const higher = useMemo(() => rare && promiseOf({ ...slow, orbit: { ...slow.orbit, altitudeKm: rocketById(slow.rocketId)!.maxAltKm } }).requirements.some((r) => r.id === 'revisit' && r.met), [rare, slow]);
+  // Or one other camera or pointing that breaks nothing else. For the radar there is none: better pointing costs more than the budget.
+  const cure = useMemo(() => rare && !higher && (['pointing', 'camera'] as const).some((slot) => partsFor(slot, slow.scenarioId).some((x) => {
+    if (x.id === slow.parts[slot] || (slot === 'camera' && (x.id === 'camera-radar') !== (slow.parts.camera === 'camera-radar'))) return false;
+    const q = promiseOf({ ...slow, parts: { ...slow.parts, [slot]: x.id } });
+    return q.fit.every((f) => f.pass || p.fit.some((g) => g.check === f.check && !g.pass)) && q.requirements.every((n) => n.met || (n.id !== 'revisit' && p.requirements.some((o) => o.id === n.id && !o.met)));
+  })), [rare, higher, slow, p]);
   const missed = p.requirements.filter((r) => !r.met && !(r.id === 'lifetime' && !event));
   // The table does the work; the scales behind this fold are for keys and exact values, and open by themselves for a keyboard.
   const keys = useDevice((s) => s.device === 'keyboard');
@@ -168,7 +174,7 @@ function Hud(): React.JSX.Element {
           <p className="sp-promise"><strong className="sp-num">{count}</strong> <span>{t('plan.days')}</span></p>
           {goal && <p className="sp-small plan-goal" data-met={goal.met}>{t(event ? (goal.met ? (p.lowerBound ? 'plan.there_on' : 'plan.there') : 'plan.not_there') : goal.met ? 'plan.enough' : 'plan.short', { target: num(goal.days), date: event ? tx.date(event) : '', end: tx.date(p.timeline.at(-1)!.date) })}</p>}
           {cadet && missed.length > 0 && <GoalGauges goals={missed} />}
-          {rare && <p className="sp-small plan-tip">{t(higher ? 'plan.tip_up' : 'plan.tip_camera')}</p>}
+          {rare && <p className="sp-small plan-tip">{t(higher ? 'plan.tip_up' : cure ? 'plan.tip_camera' : 'plan.tip_trade')}</p>}
           <p className="sp-small plan-rocket"><b>{rocketName(rocket.id, tx.lang, rocket.name)}</b> <span>{t('plan.reach', { lo: num(rocket.minAltKm), hi: num(rocket.maxAltKm) })}</span></p>
           {fails.map((f) => <Warning key={f.check} level="caution" title={t(`check.${f.check}`)} live={false}>{tx.msg(f.reason)}</Warning>)}
           {rocket.orbits.length > 1 && <Segmented label={t('orbit.type')} value={design.orbit.type} onChange={(v) => m.setOrbitType(v)} testId="orbit-type" options={rocket.orbits.map((o) => ({ id: o, text: t(o === 'SSO' ? 'orbit.sso' : 'orbit.iss') }))} />}
