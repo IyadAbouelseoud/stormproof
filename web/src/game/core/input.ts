@@ -28,7 +28,7 @@ export function startInput(): void {
     setDevice('keyboard');
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     const el = e.target as HTMLElement | null;
-    const typing = Boolean(el?.closest?.('input:not([type=range]):not([type=checkbox]), textarea, [contenteditable]'));
+    const typing = Boolean(el?.closest?.('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable]'));
     for (let i = layers.length - 1; i >= 0; i--) {
       const l = layers[i]!;
       const fn = l.map.current[e.key] ?? l.map.current[e.code];

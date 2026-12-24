@@ -314,19 +314,24 @@ function FlightOptions(): React.JSX.Element {
   );
 }
 
-/** A card takes the keyboard when it asks for something, and gives it back to where it was when it has its answer. */
+/** A card takes the keyboard when it asks for something. Afterwards the keyboard is back on the control it left, or on play. */
 function useCardFocus(card: string | null): void {
-  const before = useRef<{ el: HTMLElement; id: string | null } | null>(null);
+  const control = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (card) {
-      const el = document.activeElement as HTMLElement | null;
-      if (el && el !== document.body && !el.closest('.sp-dock, .sp-finder')) before.current = { el, id: el.id || null };
-      document.querySelector<HTMLElement>('.sp-dock [data-autofocus], .sp-dock .sp-opt, .sp-dock .sp-vote button')?.focus({ preventScroll: true });
-      return;
-    }
-    const was = before.current;
-    before.current = null;
-    if (was?.el.isConnected && document.activeElement === document.body) was.el.focus({ preventScroll: true });
+    // Remembered as it happens: the bar is hidden while she looks through the camera, and a hidden control loses its focus.
+    const on = (e: FocusEvent): void => { const el = e.target as HTMLElement; if (el.closest('.sp-time, .sp-side, .sp-tele')) control.current = el; };
+    document.addEventListener('focusin', on);
+    return () => document.removeEventListener('focusin', on);
+  }, []);
+  useEffect(() => {
+    if (card) { document.querySelector<HTMLElement>('.sp-dock [data-autofocus], .sp-dock .sp-opt, .sp-dock .sp-vote button')?.focus({ preventScroll: true }); return; }
+    const back = requestAnimationFrame(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body && !now.closest('.sp-dock, .sp-finder')) return;
+      const el = control.current?.isConnected && control.current.getClientRects().length ? control.current : document.querySelector<HTMLElement>('.sp-time__play:not(:disabled)');
+      el?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(back);
   }, [card]);
 }
 

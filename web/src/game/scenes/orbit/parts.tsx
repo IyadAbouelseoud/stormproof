@@ -135,7 +135,7 @@ export function Finder(): React.JSX.Element | null {
   const button = useRef<HTMLDivElement>(null);
   const live = beat === 'coming' || beat === 'framing';
   useKeys({ ' ': () => take(), Enter: () => take() }, { active: live });
-  useEffect(() => { if (beat === 'framing' && document.activeElement === document.body) button.current?.querySelector('button')?.focus({ preventScroll: true }); }, [beat]);
+  useEffect(() => { if (beat === 'framing') button.current?.querySelector('button')?.focus({ preventScroll: true }); }, [beat]);
   const found = stop?.kind === 'strip' ? stripOf(stop.id) : null;
   const pass = passOf(stop);
   if (!stop || !beat || !(live || beat === 'shutter')) return null;
