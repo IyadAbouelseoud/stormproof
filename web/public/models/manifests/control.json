@@ -11,8 +11,8 @@
   }
  },
  "file": {
-  "triangles": 135042,
-  "meshes": 57,
+  "triangles": 134898,
+  "meshes": 56,
   "nodes": [
    "acacia_pods",
    "calendar_ringed",
@@ -53,9 +53,9 @@
  },
  "atlas": {
   "size": 2048,
-  "scale": 1.0773,
-  "charts": 4239,
-  "fill": 0.657
+  "scale": 1.081,
+  "charts": 4203,
+  "fill": 0.659
  },
  "lamps": [
   {

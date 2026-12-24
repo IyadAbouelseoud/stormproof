@@ -20,7 +20,7 @@ def plaster(f: Field):
     # 1.5 m to the tile. Rolled paint over plaster: orange peel, a trowel's low waves. Marks of use are baked per wall, not tiled.
     peel, wave = f.noise(26, 170, 0.55), f.noise(1, 7, 1.4)
     c = 0.5 + 0.010 * peel + 0.012 * wave
-    return c[::2, ::2], normal(peel * 0.55 + wave * 5.0, 0.20), (0.5 + 0.05 * wave + 0.02 * peel)[::4, ::4]
+    return c[::2, ::2], normal(peel * 0.55 + wave * 5.0, 0.20), (0.5 + 0.018 * wave + 0.012 * peel)[::4, ::4]
 
 
 def ceilingtile(f: Field):
@@ -40,10 +40,10 @@ def carpettile(f: Field):
     loop = np.clip(1 - np.hypot((lx % 1 - 0.5) * 1.9, (ly % 1 - 0.5) * 1.5), 0, 1) ** 0.7
     streak = f.noise(6, 200, 0.5, sx=0.05) * 0.6 + f.noise(3, 60, 0.8, sx=0.12) * 0.5
     band = rise(f.noise(2, 26, 0.9, sx=0.16), -0.7, 1.1)
-    c = (0.30 + 0.30 * loop) * (1 + 0.20 * streak * band)
+    c = (0.33 + 0.24 * loop) * (1 + 0.13 * streak * band)
     c = c * (0.5 / c.mean())
-    c = tint(c, (rise(streak, 1.0, 2.2) * band * 0.45, (0.80, 0.77, 0.74)), (rise(-streak, 0.8, 2.0) * 0.35, (0.28, 0.29, 0.33)))
-    return c, normal(gaussian_filter(loop * 2.2, 0.5, mode="wrap") + streak * 0.35, 0.55), np.full((SMALL, SMALL), 0.5)
+    c = tint(c, (rise(streak, 1.0, 2.2) * band * 0.26, (0.72, 0.77, 0.74)), (rise(-streak, 0.8, 2.0) * 0.20, (0.30, 0.31, 0.35)))
+    return c, normal(gaussian_filter(loop * 2.2, 0.5, mode="wrap") + streak * 0.12, 0.42), np.full((SMALL, SMALL), 0.5)
 
 
 # ---- printed things ------------------------------------------------------------------------------

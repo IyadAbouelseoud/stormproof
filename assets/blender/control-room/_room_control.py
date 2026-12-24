@@ -147,7 +147,7 @@ def windows(g):
         g.box(((a + b) / 2, y0 - 0.012, -0.075), (b - a + 0.10, 0.032, 0.29), 0.007, mat=PUTTY)
         n = -0.15
         third = (b - a) / 3
-        with g.at(mat="alu_extrusion"):
+        with g.at(mat="steel_paint_grey"):
             for s in (a + 0.025, a + third, b - third, b - 0.025):
                 g.box((s, (y0 + y1) / 2, n), (0.050, y1 - y0, 0.075), 0.004)
             for y in (y0 + 0.028, y1 - 0.025):
@@ -164,8 +164,8 @@ def windows(g):
             l, r = a + third * k + 0.035, a + third * (k + 1) - 0.035
             with g.at(d=70):
                 g.box(((l + r) / 2, y1 - 0.028, -0.060), (r - l, 0.036, 0.050), 0.003, mat=PUTTY)
-                drop = (0.13, 0.15, 0.13)[k]
-                m = 17
+                drop = (0.070, 0.078, 0.070)[k]
+                m = 13
                 for q in range(m):
                     y = y1 - 0.052 - drop * (q + 0.5) / m
                     g.box(((l + r) / 2 + 0.002 * math.sin(q * 2.3), y, -0.060 + 0.0015 * math.sin(q * 1.7)), (r - l - 0.02, 0.0018, 0.046), 0, mat=PUTTY)
@@ -322,16 +322,16 @@ def table(g):
             a = math.radians(deg)
             return T(math.cos(a) * r, 0.0025, math.sin(a) * r) @ R("y", yaw)
         # the front third stays clear: planning lays its track of the Sun there (SEAT in scenes/planning/SunTrack.tsx) and the rocket models
-        with g.at(on(136, 0.77, 40)):
+        with g.at(on(206, 0.77, 70)):
             P.mug(g)
         with g.at(on(163, 0.755, 70), d=140):
             P.paper(g, "plot", 0.36, 0.27, (0, 0, 0), 0, 0.010, seed=4)
             with g.at(T(0.05, 0.002, -0.02) @ R("y", 40)):
                 P.dividers(g, 26)
             P.pencil(g, (-0.12, 0.0055, 0.10), (-0.02, 0.0055, 0.06))
-        with g.at(on(222, 0.76, 200), d=130):
+        with g.at(on(229, 0.76, 205), d=130):
             P.paper(g, "strip", 0.34, 0.125, (0, 0, 0), 0, 0.02, seed=9)
-        with g.at(on(248, 0.77, 25), d=130):
+        with g.at(on(254, 0.77, 25), d=130):
             P.clipboard(g, (0, 0, 0), 0)
         with g.at(on(278, 0.78)):
             P.pens(g)
@@ -682,7 +682,7 @@ def dress_angola(g):
             with g.at(T(0.02, -0.33, 0)):
                 P.pinned(g, "log_b", 0.22, 0.28, curl=0.022, seed=3)
         tx, ty, tz = TABLE
-        with g.at(T(tx - 0.765, ty + 0.0028, tz - 0.10) @ R("y", 86), d=130):
+        with g.at(T(tx - 0.76, ty + 0.0028, tz - 0.05) @ R("y", 86), d=130):
             P.paper(g, "log", 0.21, 0.28, (0, 0, 0), 0, 0.012, seed=5)
             p = np.stack([0.05 * np.cos(np.linspace(0, 3.4, 16)), 0.007 + 0 * np.linspace(0, 1, 16), 0.05 * np.sin(np.linspace(0, 3.4, 16))], 1)
             g.tube(p, 0.0062 * (0.4 + 0.6 * np.sin(np.pi * np.linspace(0.05, 0.95, 16)) ** 0.4), 8, mat=WOOD)
@@ -722,7 +722,7 @@ def dress_jeddah(g):
             with g.at(T(0, 0, 0.0055)):
                 P.pinned(g, "calendar", 0.35, 0.394, curl=0.016, pins=((0, 0.485),))
         tx, ty, tz = TABLE
-        with g.at(T(tx - 0.765, ty + 0.0028, tz - 0.10) @ R("y", 86), d=130):
+        with g.at(T(tx - 0.76, ty + 0.0028, tz - 0.05) @ R("y", 86), d=130):
             P.paper(g, "tide", 0.34, 0.1275, (0, 0, 0), 0, 0.012, seed=5)
             P.pencil(g, (-0.08, 0.0055, 0.03), (0.02, 0.0055, -0.02), NAVY)
 

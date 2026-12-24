@@ -525,7 +525,7 @@ def socket(g, n=2):
 def conduit(g, pts, r=0.0125, boxes=(), n=(0, 0, 1)):
     """Bent steel conduit on a wall with straps and couplings; pts already on the wall's axis line."""
     p = fillet(pts, 0.09, 6)
-    g.tube(p, r, 9, mat="alu_extrusion")
+    g.tube(p, r, 9, mat=PUTTY)
     pts = [V(*q) for q in pts]
     n = V(*n)
     for a, b in zip(pts, pts[1:]):
@@ -534,8 +534,8 @@ def conduit(g, pts, r=0.0125, boxes=(), n=(0, 0, 1)):
         for t in np.arange(0.35, L - 0.2, 0.9):
             c = a + u * t
             s = np.cross(n, u)
-            g.beam(c - u * 0.009, c + u * 0.009, rect(0.030, 0.030), up=n, mat="alu_extrusion")
-            g.beam(c - s * 0.034 - n * r * 0.8, c + s * 0.034 - n * r * 0.8, rect(0.018, 0.003), up=n, mat="alu_extrusion")
+            g.beam(c - u * 0.009, c + u * 0.009, rect(0.030, 0.030), up=n, mat=PUTTY)
+            g.beam(c - s * 0.034 - n * r * 0.8, c + s * 0.034 - n * r * 0.8, rect(0.018, 0.003), up=n, mat=PUTTY)
 
 
 def lead(g, *pts, r=0.0032, mat=RUB, k=6):

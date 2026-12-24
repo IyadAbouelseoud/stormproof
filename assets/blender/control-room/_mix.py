@@ -18,7 +18,7 @@ RAW = os.path.join(ROOT, "qa/play/shots/control/bake")
 OUT = os.path.join(ROOT, "web", "public", "models", "control", "light")
 # light: strength. group: map size, and the value the brightest places close in on: a soft shoulder, as an eye in this room has,
 # so a desk right under its lamp keeps its shape while the walls stay readable
-MIX = {"night": {"sky": 5.0, "hall": 5.0}, "lamp": {"desk": 3.0, "picture": 1.7}, "work": {"earth": 4.0, "sun": 5.0}}
+MIX = {"night": {"sky": 5.0, "hall": 5.0}, "lamp": {"desk": 3.0, "picture": 1.4}, "work": {"earth": 4.0, "sun": 5.0}}
 KEEP = {"night": (1024, 0.9), "lamp": (2048, 1.3), "work": (1024, 0.8)}
 room = _scene._room
 
