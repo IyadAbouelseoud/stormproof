@@ -6,25 +6,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useMission } from '../../../store';
 import { RoomLamp } from '../../core/RoomLamps';
 import { SITE } from '../../core/contracts';
-import { dressingOf } from '../../core/dressing';
 import { pickMission, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
-import { Paper, PaperSync, poseOn, useBoardView, usePapers, useRoom } from '../../hud/paper';
+import { Paper, PaperSync, poseOn, useBoardView, usePapers, useRoom, type PaperProps } from '../../hud/paper';
 import { sharedMaterial } from '../../look';
 import { Solids, once } from '../../places/build';
 import { ALL_CHALLENGES } from '../../../challenges';
-import { BOARD, L, NOTES_TOP, TOP, W, hung, look, missionOf, useBoard, xOf } from './board';
-
-/** The two pictures of each mission: the river without and with water, the city by its sea. */
-export function printsOf(id: string): { key: string; src: string; date: string; credit: string }[] {
-  const all = dressingOf(id).targetImages.filter((p) => p.kind === 'optical');
-  const pick = id === 'angola'
-    ? [all.find((p) => p.place === 'river' && p.date === '2017-10-07'), all.find((p) => p.place === 'river' && p.date === '2018-03-11')]
-    : [all.find((p) => p.place === 'target')];
-  return pick.flatMap((p, i) => (p ? [{ key: `${id}-print-${i}`, src: p.src, date: p.date, credit: p.credit }] : []));
-}
-export const PRINT = { angola: { w: 0.352, layout: 200 }, 'jeddah-flood': { w: 0.3, layout: 176 } } as const;
-export const CALENDAR = { w: 0.372, layout: 220 };
+import { BOARD, CALENDAR, L, PRINTS, SHEET_IDS, W, isSmall, look, missionOf, spots, useBoard } from './board';
 
 // ---- things on the ledge --------------------------------------------------------------------------
 const LEDGE = -0.643;
@@ -76,8 +64,9 @@ function Coral(): React.JSX.Element {
   return <mesh geometry={g} position={[0, 0.026, 0]} material={sharedMaterial('coral_stone')} castShadow receiveShadow />;
 }
 
+export const patchOf = (id: string): string => `img/patches/${id === 'jeddah-in-time' ? 'jeddah-flood' : id}.webp`;
 export function BoardWorld(): React.JSX.Element {
-  const { dir, lang } = useText();
+  const { dir } = useText();
   const rtl = dir === 'rtl';
   const picked = useGame((s) => s.picked);
   const challengeId = useGame((s) => s.challengeId);
@@ -86,36 +75,33 @@ export function BoardWorld(): React.JSX.Element {
   const onId = picked ? challengeId ?? scenarioId : null;
   const height = usePapers((s) => s.px[notes ? 'notes' : onId ?? '']);
   const room = useRoom();
-  useBoardView(() => poseOn(BOARD, look(onId, notes, col, rtl), rtl ? -0.1 : 0.1), [onId, notes, col, rtl, height, room]);
-  const all = hung(rtl);
-  const on = all.find((h) => h.id === onId);
+  const small = isSmall();
+  useBoardView(() => poseOn(BOARD, look(onId, notes, col, rtl), rtl ? -0.1 : 0.1), [onId, notes, col, rtl, small && height, room]);
+  const at = spots(onId, small, rtl, notes);
   const s = rtl ? -1 : 1;
-  const ax = xOf('angola', rtl);
-  const jx = xOf('jeddah-flood', rtl);
-  const near = on ?? all.find((h) => h.col === col)!;
+  const card = onId ? at[onId]! : null;
+  const taken = (id: string): Partial<PaperProps> => (id === onId ? { lift: 0.022, over: 0.012 } : {});
+  // The ledge carries the things of the missions that hang above it.
+  const only = onId ? scenarioId : null;
   return (
     <group position={SITE.board.center} rotation-y={Math.PI / 2} name="briefing_board">
       <PaperSync />
-      {printsOf('angola').map((p, i) => <Paper key={p.key} id={p.key} {...PRINT.angola} photo={p.src} at={[ax + s * (i ? 0.172 : -0.176), TOP - (i ? 0.048 : 0)]} over={i ? 0.002 : 0} turn={i ? -0.022 : 0.014} guess={225} />)}
-      {printsOf('jeddah-flood').map((p) => <Paper key={p.key} id={p.key} {...PRINT['jeddah-flood']} photo={p.src} at={[jx - s * 0.2, TOP]} turn={0.011} guess={224} />)}
-      <Paper id="calendar" {...CALENDAR} at={[jx + s * 0.155, TOP - 0.03]} turn={-0.012} guess={230} />
-      {all.map((h) => (
-        <Paper
-          key={`${h.id}-${lang}`} id={h.id} w={W} layout={L} at={[h.x, h.top]} turn={h.turn} lift={h.id === onId ? 0.03 : 0} over={h.id === onId ? 0.012 : 0} guess={ALL_CHALLENGES.some((c) => c.id === h.id) ? 130 : 220}
-          onClick={() => { const c = ALL_CHALLENGES.find((x) => x.id === h.id); if (h.id !== onId) pickMission(c ? missionOf(c) : h.id, c?.id ?? null); }}
-        />
-      ))}
-      <Paper id="notes" w={W} layout={L} at={[on?.x ?? 0, NOTES_TOP]} turn={-0.005} lift={notes ? 0.045 : 0} over={0.02} shown={notes} guess={440} />
+      {PRINTS.map((p) => <Paper key={p.key} id={p.key} layout={p.layout} photo={p.src} guess={230} {...at[p.key]!} />)}
+      <Paper id="calendar" layout={CALENDAR} guess={230} {...at.calendar!} />
+      {SHEET_IDS.map((id) => {
+        const c = ALL_CHALLENGES.find((x) => x.id === id);
+        return <Paper key={id} id={id} layout={L} guess={c ? 130 : 220} {...at[id]!} {...taken(id)} patch={c && { src: patchOf(id), x: 58, y: 66, size: 82 }} onClick={() => { if (id !== onId) pickMission(c ? missionOf(c) : id, c?.id ?? null); }} />;
+      })}
+      <Paper id="notes" w={W} layout={L} at={[card?.at[0] ?? 0, 0.585]} turn={-0.006 * s} lift={0.03} over={0.034} away={!notes} guess={440} />
       <group position={[0, LEDGE, 0.03]}>
-        <group position={[ax + s * 0.12, 0, 0]} scale={1.45}><Solids of={angolaThings()} /></group>
-        <group position={[ax + s * 0.12 + 0.1, 0, 0.012]} scale={1.45}><Pods /></group>
-        <group position={[jx + s * 0.24, 0, 0.002]} scale={1.35}><Solids of={jeddahThings()} /><group position={[0, 0.008, 0]}><Coral /></group></group>
+        {only !== 'jeddah-flood' && <group position={[(only ? -0.56 : -0.62) * s, 0, 0]} scale={only ? 1.8 : 1.45}><Solids of={angolaThings()} /><group position={[-0.075 * s, 0, 0.008]}><Pods /></group></group>}
+        {only !== 'angola' && <group position={[(only ? -0.56 : 0.24) * s, 0, 0.002]} scale={only ? 1.7 : 1.35}><Solids of={jeddahThings()} /><group position={[0, 0.008, 0]}><Coral /></group></group>}
       </group>
-      {/* the hall's own picture lamp, lit */}
+      {/* The hall's own picture lamp, lit: close to the top edge, so the light falls away down the board. */}
       <mesh position={[0, 0.858, 0.2]} material={sharedMaterial('light_lamp')}><boxGeometry args={[0.66, 0.006, 0.026]} /></mesh>
-      <RoomLamp position={[-0.62, 0.8, 0.52]} color="#FFE0BE" intensity={1.0} distance={4} />
-      <RoomLamp position={[0.62, 0.8, 0.52]} color="#FFE0BE" intensity={1.0} distance={4} />
-      <RoomLamp position={[near.x, near.top - 0.1, 0.85]} color="#FFEBD2" intensity={on ? 0.75 : 0.35} distance={1.8} />
+      <RoomLamp position={[-0.5, 0.86, 0.36]} color="#FFDDB4" intensity={0.62} distance={4} />
+      <RoomLamp position={[0.5, 0.86, 0.36]} color="#FFDDB4" intensity={0.62} distance={4} />
+      <RoomLamp position={[card ? card.at[0] + 0.25 * s : 0, 0.1, 1.25]} color="#FFEBD2" intensity={1.15} distance={3.2} />
     </group>
   );
 }

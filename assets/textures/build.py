@@ -351,13 +351,16 @@ def foam(f: Field):
 
 def cork(f: Field):
     wx, wy = f.noise(8, 60, 1) * 0.004, f.noise(8, 60, 1) * 0.004
-    d, d2, i = f.cells(2600)
-    tone = f.warp(f.r.normal(0, 1, 2600)[i], wx, wy)
-    seam = 1 - rise(f.warp(d2 - d, wx, wy) * 51, 0.0, 0.22)
-    dark = f.warp((f.r.random(2600)[i] > 0.93).astype(float), wx, wy)
+    # 0.5 m to the tile, granules of 2 to 5 mm.
+    n = 21000
+    wx, wy = wx * 0.35, wy * 0.35
+    d, d2, i = f.cells(n)
+    tone = f.warp(f.r.normal(0, 1, n)[i], wx, wy)
+    seam = 1 - rise(f.warp(d2 - d, wx, wy) * 145, 0.0, 0.3)
+    dark = f.warp((f.r.random(n)[i] > 0.955).astype(float), wx, wy)
     pins = f.marks([(np.tile(p, (2, 1)) + [[0, 0], [0.001, 0]], 2.4, 1.0) for p in f.r.random((26, 2))], 0.5)
-    c = tint(0.5 + 0.06 * tone, (seam * 0.4, (0.30, 0.26, 0.22)), (dark * 0.6, (0.22, 0.18, 0.14)), (pins, (0.08, 0.07, 0.06)))
-    return c, normal(tone * 0.35 - seam * 0.9 - pins * 2.5 + 0.3 * f.noise(40, 240, 0.4), 0.4), 0.5 + 0.02 * tone
+    c = tint(0.5 + 0.034 * tone + 0.018 * f.noise(1, 7, 1.2), (seam * 0.22, (0.34, 0.30, 0.26)), (dark * 0.42, (0.22, 0.18, 0.14)), (pins, (0.08, 0.07, 0.06)))
+    return c, normal(tone * 0.22 - seam * 0.55 - pins * 2.5 + 0.3 * f.noise(40, 240, 0.4), 0.4), 0.5 + 0.02 * tone
 
 
 def concrete(f: Field):
@@ -404,7 +407,7 @@ SETS = {  # name: (maker, size, quality of color / normal / rough)
     "steel": (steel, 512, (88, 88, 88)), "kapton": (kapton, 1024, (88, 96, 86)), "pcb": (pcb, 1024, (88, 92, 80)),
     "plastic": (plastic, 512, (86, 86, 86)), "vinyl": (vinyl, 512, (86, 96, 88)), "epoxy": (epoxy, 1024, (92, 92, 90)),
     "paint": (paint, 1024, (90, 86, 86)), "paintworn": (paintworn, 512, (90, 88, 86)), "laminate": (laminate, 1024, (86, 78, 86)),
-    "rubber": (rubber, 512, (84, 88, 74)), "foam": (foam, 512, (84, 86, 0)), "cork": (cork, 512, (90, 86, 0)),
+    "rubber": (rubber, 512, (84, 88, 74)), "foam": (foam, 512, (84, 86, 0)), "cork": (cork, 1024, (62, 58, 0)),
     "concrete": (concrete, 512, (90, 88, 74)), "sand": (sand, 512, (84, 88, 0)), "carpet": (carpet, 512, (86, 86, 0)),
     "wood": (wood, 512, (92, 88, 86)),
 }

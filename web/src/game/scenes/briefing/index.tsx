@@ -9,9 +9,8 @@ import { useText } from '../../core/text';
 import { Button, HudLayer, Icon, Prompt, Readout, Segmented, WhoseCall, goalLine, say } from '../../hud';
 import { BoardFoot, Sheet, poseOn, useRoom } from '../../hud/paper';
 import { preloadHall, fillHall } from '../../places/Hall';
-import { Patch } from '../../hud/Patch';
-import { BOARD, COLUMNS, L, WHOLE, isSmall, missionOf, useBoard, type Column } from './board';
-import { BoardWorld, CALENDAR, PRINT, printsOf } from './World';
+import { BOARD, CALENDAR, COLUMNS, L, PRINTS, isSmall, missionOf, useBoard, wholeBoard, type Column, type PrintSpec } from './board';
+import { BoardWorld } from './World';
 import './briefing.css';
 
 /** Days a flight really lasted: until it fell, or until the record ends. */
@@ -49,7 +48,7 @@ function ChallengeSlip({ id, on, covered }: { id: string; on: boolean; covered: 
     <Sheet id={id} layout={L} covered={covered} onPick={on ? undefined : () => pickMission(missionOf(c), c.id)} pickLabel={`${t('mission.challenge')}: ${c.title[tx.lang]}`} pickId={`pick-${c.id}`} testId={on ? 'brief' : undefined} className="sp-slip">
       {on && <WhoseCall control="mission.accept" />}
       <div className="sp-slip__row">
-        <Patch id={c.id === 'jeddah-in-time' ? 'jeddah-flood' : c.id} size={on ? 92 : 74} />
+        <span className="sp-slip__patch" />
         <div><p className="sp-engraved">{t('mission.challenge')} · {t(`mission.${missionOf(c)}.short`)}</p><h3>{c.title[tx.lang]}</h3></div>
       </div>
       {on && <p>{c.text[tx.lang]}</p>}
@@ -57,13 +56,13 @@ function ChallengeSlip({ id, on, covered }: { id: string; on: boolean; covered: 
   );
 }
 /** November 2022, one day ringed. */
-function Calendar({ iso, covered }: { iso: string; covered: boolean }): React.JSX.Element {
+function Calendar({ iso }: { iso: string }): React.JSX.Element {
   const tx = useText();
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
   const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return (
-    <Sheet id="calendar" layout={CALENDAR.layout} className="sp-calendar" covered={covered}>
+    <Sheet id="calendar" layout={CALENDAR} className="sp-calendar">
       <p className="sp-calendar__month">{tx.month(iso.slice(0, 7))}</p>
       <div className="sp-calendar__days" role="img" aria-label={tx.t('brief.event', { date: tx.date(iso) })}>
         {Array.from({ length: lead }, (_, i) => <i key={`x${i}`} />)}
@@ -72,9 +71,9 @@ function Calendar({ iso, covered }: { iso: string; covered: boolean }): React.JS
     </Sheet>
   );
 }
-function Prints({ id, covered }: { id: 'angola' | 'jeddah-flood'; covered: boolean }): React.JSX.Element {
+function Print({ p }: { p: PrintSpec }): React.JSX.Element {
   const { t, date } = useText();
-  return <>{printsOf(id).map((p) => <Sheet key={p.key} id={p.key} layout={PRINT[id].layout} photo={t(`board.photo.${p.key}`, { date: date(p.date) })} className="sp-print" covered={covered}><p>{date(p.date)}</p><small>NASA Worldview</small></Sheet>)}</>;
+  return <Sheet id={p.key} layout={p.layout} photo={t(`board.photo.${p.rain ? 'rain' : p.mission}`, { date: date(p.date) })} className="sp-print"><p>{date(p.date)}{p.rain && ` · ${t('board.rain')}`}</p><small>NASA {p.rain ? 'GPM IMERG' : 'Worldview'}</small></Sheet>;
 }
 function Notes(): React.JSX.Element {
   const tx = useText();
@@ -102,7 +101,6 @@ function Hud(): React.JSX.Element {
   const onId = picked ? challengeId ?? scenarioId : null;
   useRoom();
   const small = isSmall();
-  const jeddahNotes = notes && onId === 'jeddah-flood';
   useEffect(() => { useBoard.setState({ notes: false }); }, [onId]);
   // The place speaks first, once it is chosen.
   useEffect(() => { if (onId) say(dressingOf(scenarioId).voice[0]!, 'ground'); }, [onId, scenarioId]);
@@ -113,10 +111,9 @@ function Hud(): React.JSX.Element {
   return (
     <HudLayer className="sp-board">
       <div data-testid={picked ? undefined : 'pick'} style={{ display: 'contents' }}>
-        <Prints id="angola" covered={notes && onId === 'angola'} />
+        {PRINTS.map((p) => <Print key={p.key} p={p} />)}
         <MissionSheet id="angola" on={onId === 'angola'} first covered={notes} />
-        <Prints id="jeddah-flood" covered={jeddahNotes} />
-        <Calendar iso={dressingOf('jeddah-flood').eventDate!} covered={jeddahNotes} />
+        <Calendar iso={dressingOf('jeddah-flood').eventDate!} />
         <MissionSheet id="jeddah-flood" on={onId === 'jeddah-flood'} first={false} covered={notes} />
         {ALL_CHALLENGES.map((c) => <ChallengeSlip key={c.id} id={c.id} on={onId === c.id} covered={notes && Boolean(challengeId)} />)}
         {notes && <Notes />}
@@ -140,6 +137,6 @@ const scene: SceneModule = {
   id: 'briefing', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['hangar'],
   World: BoardWorld, Hud,
   preload: () => { fillHall(); return preloadHall(); },
-  get arrival() { return poseOn(BOARD, WHOLE); },
+  get arrival() { return poseOn(BOARD, wholeBoard); },
 };
 export default scene;

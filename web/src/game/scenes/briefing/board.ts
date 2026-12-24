@@ -1,8 +1,10 @@
-// What hangs on the board and where, in metres from its middle. Three columns: a mission, a mission, the challenges.
-// The columns change sides for a right-to-left reader.
+// What hangs on the board and where, in metres from its middle. At first everything: two missions side by side and the
+// challenges as slips. Once a mission is taken up the rest is taken down and the board becomes that mission's own corner,
+// with more of its pictures. Mirrored for a right-to-left reader.
 import { create } from 'zustand';
 import { ALL_CHALLENGES, JEDDAH_CHALLENGES, type Challenge } from '../../../challenges';
 import { SITE } from '../../core/contracts';
+import { dressingOf } from '../../core/dressing';
 import { usePapers, type BoardFrame, type Rect, scaleOf } from '../../hud/paper';
 
 export const BOARD: BoardFrame = { center: SITE.board.center, right: [0, 0, -1], normal: [1, 0, 0] };
@@ -10,50 +12,98 @@ export const W = 0.62;
 export const L = 340;
 /** Metres to a layout pixel on every sheet of this board. */
 export const K = W / L;
-export const TOP = 0.605;
+const TOP = 0.6;
 /** Top edge of the mission sheets, under their pictures. */
-export const CARD_TOP = 0.105;
-/** The long notes hang from the top and cover the pictures. */
-export const NOTES_TOP = 0.6;
+const CARD_TOP = 0.095;
 export const missionOf = (c: Challenge): string => (JEDDAH_CHALLENGES.includes(c) ? 'jeddah-flood' : 'angola');
 export const COLUMNS = ['angola', 'jeddah-flood', 'challenges'] as const;
 export type Column = (typeof COLUMNS)[number];
-export const xOf = (c: Column, rtl: boolean): number => (COLUMNS.indexOf(c) - 1) * 0.765 * (rtl ? -1 : 1);
+export type MissionId = 'angola' | 'jeddah-flood';
 
 /** `col`: the column a small screen looks at. `notes`: the long notes are out. */
 export const useBoard = create<{ col: Column; notes: boolean }>(() => ({ col: 'angola', notes: false }));
 
-export interface Hung { id: string; col: Column; x: number; top: number; turn: number }
-/** Mission sheets first, then the challenge slips one under the other. */
-export function hung(rtl: boolean): Hung[] {
-  const cx = xOf('challenges', rtl);
-  return [
-    { id: 'angola', col: 'angola', x: xOf('angola', rtl), top: CARD_TOP, turn: 0.008 },
-    { id: 'jeddah-flood', col: 'jeddah-flood', x: xOf('jeddah-flood', rtl), top: CARD_TOP, turn: -0.007 },
-    ...ALL_CHALLENGES.map((c, i): Hung => ({ id: c.id, col: 'challenges', x: cx + [0.008, -0.006, 0.004, -0.009][i % 4]!, top: TOP - i * 0.302, turn: [0.012, -0.01, 0.006, -0.013][i % 4]! })),
-  ];
+export interface PrintSpec { key: string; src: string; date: string; credit: string; mission: MissionId; layout: number; rain?: boolean }
+const PICK: { mission: MissionId; date: string; place: string; layout: number }[] = [
+  { mission: 'angola', place: 'river', date: '2017-10-07', layout: 200 },
+  { mission: 'angola', place: 'river', date: '2018-03-11', layout: 200 },
+  { mission: 'angola', place: 'river', date: '2016-08-23', layout: 200 },
+  { mission: 'angola', place: 'river', date: '2024-01-29', layout: 200 },
+  { mission: 'jeddah-flood', place: 'target', date: '2018-06-16', layout: 176 },
+  { mission: 'jeddah-flood', place: 'region', date: '2022-11-24', layout: 200 },
+];
+export const PRINTS: PrintSpec[] = PICK.flatMap((p, i) => {
+  const all = dressingOf(p.mission).targetImages.filter((x) => x.place === p.place && x.date === p.date);
+  const x = all[Math.floor(all.length / 2)];
+  return x ? [{ key: `print-${i}`, src: x.src, date: x.date, credit: x.credit, mission: p.mission, layout: p.layout, rain: x.kind === 'rain' }] : [];
+});
+export const CALENDAR = 220;
+
+export interface Spot { at: [number, number]; w: number; turn: number; over?: number; away?: boolean }
+export const SHEET_IDS = ['angola', 'jeddah-flood', ...ALL_CHALLENGES.map((c) => c.id)] as const;
+/** Every sheet's place for what is taken up now. */
+export function spots(onId: string | null, small: boolean, rtl: boolean, notes = false): Record<string, Spot> {
+  const s = rtl ? -1 : 1;
+  const out: Record<string, Spot> = {};
+  const put = (id: string, x: number, y: number, w: number, turn: number, more: Partial<Spot> = {}): void => { out[id] = { at: [x * s, y], w, turn: turn * s, ...more }; };
+  const c = ALL_CHALLENGES.find((x) => x.id === onId);
+  const mission = (c ? missionOf(c) : onId) as MissionId | null;
+  const gone = { away: true };
+  // the whole board
+  const aw: Partial<Spot> = mission && mission !== 'angola' ? gone : {};
+  const jw: Partial<Spot> = mission && mission !== 'jeddah-flood' ? gone : {};
+  put('angola', -0.765, CARD_TOP, W, 0.008, { ...aw, away: Boolean(c) || Boolean(aw.away) });
+  put('jeddah-flood', 0, CARD_TOP, W, -0.007, { ...jw, away: Boolean(c) || Boolean(jw.away) });
+  ALL_CHALLENGES.forEach((x, i) => put(x.id, 0.765 + [0.008, -0.006, 0.004, -0.009][i % 4]!, TOP - i * 0.302, W, [0.012, -0.01, 0.006, -0.013][i % 4]!, { away: Boolean(mission) && x.id !== onId }));
+  put('print-0', -0.94, TOP, 0.352, 0.014, aw);
+  put('print-1', -0.592, TOP - 0.045, 0.352, -0.022, { over: 0.003, ...aw });
+  put('print-2', -0.765, TOP, 0.3, 0.02, gone);
+  put('print-3', -0.765, TOP, 0.3, -0.02, gone);
+  put('print-4', -0.2, TOP, 0.3, 0.011, jw);
+  put('print-5', 0.1, TOP, 0.3, -0.02, gone);
+  put('calendar', 0.155, TOP - 0.03, 0.372, -0.012, jw);
+  if (!mission || !onId) return out;
+  // one mission's corner
+  if (small) {
+    put(onId, 0, CARD_TOP + 0.01, W, 0.004);
+    // The long notes lie where the pictures hang.
+    if (notes) { for (const k of ['print-0', 'print-1', 'print-4', 'calendar']) out[k] = { ...out[k]!, away: true }; return out; }
+    if (mission === 'angola') { put('print-0', -0.17, TOP, 0.35, 0.014); put('print-1', 0.17, TOP - 0.04, 0.35, -0.02, { over: 0.003 }); }
+    else { put('print-4', -0.2, TOP, 0.3, 0.011); put('calendar', 0.155, TOP - 0.03, 0.372, -0.012); }
+    return out;
+  }
+  put(onId, -0.5, 0.52, W, 0.005);
+  if (mission === 'angola') {
+    put('print-0', 0.075, TOP - 0.02, 0.43, 0.012);
+    put('print-1', 0.53, TOP - 0.05, 0.43, -0.014, { over: 0.003 });
+    put('print-2', 0.1, 0.012, 0.35, -0.02, { over: 0.005 });
+    put('print-3', 0.49, -0.025, 0.35, 0.016, { over: 0.007 });
+  } else {
+    put('print-4', 0.12, TOP - 0.02, 0.52, 0.007);
+    put('calendar', 0.6, TOP - 0.035, 0.36, -0.016, { over: 0.003 });
+    put('print-5', 0.58, 0.16, 0.39, 0.02, { over: 0.005 });
+  }
+  return out;
 }
 const READABLE = 0.82;
 /** Can the words of a sheet be read when this part of the board fills the window? */
 const reads = (r: Rect): boolean => scaleOf(r) * K >= READABLE;
-export const WHOLE: Rect = { x: 0, y: -0.02, w: 2.5, h: 1.4 };
+const WHOLE: Rect = { x: 0, y: -0.02, w: 2.52, h: 1.42 };
+export const wholeBoard = WHOLE;
 export const isSmall = (): boolean => !reads(WHOLE);
 /** The part of the board to look at. */
 export function look(onId: string | null, notes: boolean, col: Column, rtl: boolean): Rect {
+  const small = isSmall();
+  const s = rtl ? -1 : 1;
   if (!onId) {
-    if (reads(WHOLE)) return WHOLE;
-    const x = xOf(col, rtl);
+    if (!small) return WHOLE;
+    const x = (COLUMNS.indexOf(col) - 1) * 0.765 * s;
     const column = { x, y: 0, w: 0.71, h: 1.34 };
     return reads(column) ? column : { x, y: col === 'challenges' ? 0.2 : 0.02, w: 0.7, h: 0.8 };
   }
-  const h = hung(rtl).find((x) => x.id === onId)!;
+  if (!small) return { x: 0, y: 0.035, w: 1.75, h: 1.2 };
+  const at = notes ? TOP : CARD_TOP + 0.01;
   const tall = (usePapers.getState().px[notes ? 'notes' : onId] ?? 380) * K;
-  const pin = notes ? NOTES_TOP : h.top;
-  const top = notes || h.col === 'challenges' ? pin + 0.05 : TOP + 0.03;
-  const card: Rect = { x: h.x, y: pin - tall / 2 + 0.01, w: 0.7, h: tall + 0.08 };
-  const withPictures: Rect = { x: h.x, y: (top + pin - tall - 0.05) / 2, w: 0.78, h: top - (pin - tall) + 0.07 };
-  const r = reads({ ...withPictures, h: withPictures.h * 1.02 }) ? withPictures : card;
-  // No closer than print that would look like a poster.
-  const zoom = (scaleOf(r) * K) / 1.5;
-  return zoom > 1 ? { ...r, w: r.w * zoom, h: r.h * zoom } : r;
+  const all = { x: 0, y: (TOP + 0.05 + at - tall - 0.04) / 2, w: 0.72, h: TOP + 0.05 - (at - tall) + 0.04 };
+  return reads(all) ? all : { x: 0, y: at - tall / 2 + 0.01, w: 0.7, h: tall + 0.08 };
 }

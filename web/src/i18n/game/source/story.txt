@@ -43,6 +43,7 @@ mission.jeddah-flood.danger | Miss that day and there is no second one. Two thin
 brief.notes | Read the notes | اقرأ التفاصيل
 brief.notes_back | Put the notes back | أعد الورقة مكانها
 board.flown | Flown {n:time}. Longest so far: {days:day}. | أُطلقت {n:time}. أطول رحلة حتى الآن: {days:day}.
-board.photo.angola-print-0 | NASA satellite picture of the river in the dry season, {date} | صورة قمر صناعي من NASA للنهر في موسم الجفاف، {date}
-board.photo.angola-print-1 | NASA satellite picture of the river after the rains, {date} | صورة قمر صناعي من NASA للنهر بعد موسم المطر، {date}
-board.photo.jeddah-flood-print-0 | NASA satellite picture of Jeddah between its hills and the sea, {date} | صورة قمر صناعي من NASA لجدة بين الجبال والبحر، {date}
+board.photo.angola | NASA satellite picture of the river, {date} | صورة قمر صناعي من NASA للنهر، {date}
+board.photo.jeddah-flood | NASA satellite picture of Jeddah by the sea, {date} | صورة قمر صناعي من NASA لجدة على البحر، {date}
+board.photo.rain | NASA map of the rain around Jeddah, {date} | خريطة من NASA للأمطار حول جدة، {date}
+board.rain | rain | المطر

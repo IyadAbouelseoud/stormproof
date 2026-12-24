@@ -43,7 +43,8 @@
   "brief.notes": "Read the notes",
   "brief.notes_back": "Put the notes back",
   "board.flown": "Flown {n:time}. Longest so far: {days:day}.",
-  "board.photo.angola-print-0": "NASA satellite picture of the river in the dry season, {date}",
-  "board.photo.angola-print-1": "NASA satellite picture of the river after the rains, {date}",
-  "board.photo.jeddah-flood-print-0": "NASA satellite picture of Jeddah between its hills and the sea, {date}"
+  "board.photo.angola": "NASA satellite picture of the river, {date}",
+  "board.photo.jeddah-flood": "NASA satellite picture of Jeddah by the sea, {date}",
+  "board.photo.rain": "NASA map of the rain around Jeddah, {date}",
+  "board.rain": "rain"
 }

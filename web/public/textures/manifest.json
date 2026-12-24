@@ -17,23 +17,21 @@
     "laminate": 1024,
     "rubber": 512,
     "foam": 512,
-    "cork": 512,
+    "cork": 1024,
     "concrete": 512,
     "sand": 512,
     "carpet": 512,
     "wood": 512,
+    "plaster": 512,
+    "ceilingtile": 512,
+    "carpettile": 512,
+    "sheets": 512,
     "asphalt": 1024,
     "padconcrete": 1024,
     "hull": 1024,
     "carbon": 512,
     "weathered": 1024,
     "sea": 512,
-    "breakup": 512,
-    "plaster": 512,
-    "ceilingtile": 512,
-    "carpettile": 512,
-    "sheets": 512,
-    "monitors": 1024
-  },
-  "control": "sheets/color holds four NASA pictures (HLS, NASA EOSDIS GIBS / Worldview; HLS: NASA/USGS Harmonized Landsat Sentinel-2): Cunene 2017-10-07 and 2018-04-25, Jeddah 2022-04-11 and 2020-01-07; monitors/color traces its coastline from NASA's Blue Marble. The rest is drawn by assets/textures/control.py."
+    "breakup": 512
+  }
 }

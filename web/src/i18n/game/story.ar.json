@@ -43,7 +43,8 @@
   "brief.notes": "اقرأ التفاصيل",
   "brief.notes_back": "أعد الورقة مكانها",
   "board.flown": "أُطلقت {n:time}. أطول رحلة حتى الآن: {days:day}.",
-  "board.photo.angola-print-0": "صورة قمر صناعي من NASA للنهر في موسم الجفاف، {date}",
-  "board.photo.angola-print-1": "صورة قمر صناعي من NASA للنهر بعد موسم المطر، {date}",
-  "board.photo.jeddah-flood-print-0": "صورة قمر صناعي من NASA لجدة بين الجبال والبحر، {date}"
+  "board.photo.angola": "صورة قمر صناعي من NASA للنهر، {date}",
+  "board.photo.jeddah-flood": "صورة قمر صناعي من NASA لجدة على البحر، {date}",
+  "board.photo.rain": "خريطة من NASA للأمطار حول جدة، {date}",
+  "board.rain": "المطر"
 }

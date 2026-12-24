@@ -2,7 +2,7 @@
 .sp-mission__card { font-size: calc(17.5px * var(--text-scale)); line-height: 1.38; }
 .sp-paper__stamp { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(14.5px * var(--text-scale)); color: #2c6b47; }
 .sp-slip .sp-paper__body { padding: 20px 20px 14px; }
-.sp-slip__row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .sp-slip__row > div { display: grid; gap: 4px; }
+.sp-slip__row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .sp-slip__patch { inline-size: 82px; block-size: 92px; } .sp-slip__row > div { display: grid; gap: 4px; }
 .sp-print .sp-paper__body { padding: 5px 12px 9px; gap: 0; line-height: 1.3; font-size: 14px; font-weight: 600; } .sp-paper.sp-print small { font-size: 12px; font-weight: 400; }
 .sp-calendar .sp-paper__body { padding: 24px 14px 14px; gap: 8px; }
 .sp-calendar__month { font: 800 23px / 1 var(--display); text-transform: uppercase; } html[lang='ar'] .sp-calendar__month { font-weight: 700; font-size: 18px; }

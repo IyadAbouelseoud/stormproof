@@ -5,7 +5,7 @@
 //   World: <PaperSync /> once, and a <Paper id> for each sheet.   Hud: a <Sheet id> with the words.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { CanvasTexture, Matrix4, PlaneGeometry, Vector4, type Group, type Mesh, type PerspectiveCamera, type Vector3Tuple } from 'three';
+import { CanvasTexture, CircleGeometry, DoubleSide, Matrix4, MeshStandardMaterial, PlaneGeometry, Vector4, type Texture, type Group, type Mesh, type PerspectiveCamera, type Vector3Tuple } from 'three';
 import { create } from 'zustand';
 import { audio } from '../audio';
 import { camera, damp, useInset } from '../core/camera';
@@ -66,24 +66,31 @@ function shadowTexture(): CanvasTexture {
   blob = new CanvasTexture(c);
   return blob;
 }
-/** A unit sheet hanging from its top edge, the lower corners lifting a little from the wall. */
+/** A unit sheet hanging from one pin: the sides come forward a little, the free lower corners more, one more than the other. */
 function sheetGeometry(seed: number, curl: number): PlaneGeometry {
-  const g = new PlaneGeometry(1, 1, 8, 10);
+  const g = new PlaneGeometry(1, 1, 14, 16);
   const p = g.getAttribute('position');
-  const lean = Math.sin(seed * 12.9) * 0.5;
+  const lean = Math.sin(seed * 12.9) * 0.65;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i);
     const y = p.getY(i) - 0.5;
-    const down = -y;
-    p.setXYZ(i, x, y, curl * down ** 2.4 * (0.004 + 0.008 * Math.abs(x * 2) ** 2 * (1 + lean * Math.sign(x))));
+    const side = Math.abs(x * 2);
+    p.setXYZ(i, x, y, curl * (0.0035 * side ** 2 + (-y) ** 2.6 * (0.005 + 0.021 * side ** 2.2 * (1 + lean * Math.sign(x)))));
   }
   g.computeVertexNormals();
   return g;
+}
+/** A photograph on matt paper: NASA's surface pictures are measured light, pale by nature; a print has depth. The same curve for every dot. */
+function printMaterial(map: Texture): MeshStandardMaterial {
+  const m = new MeshStandardMaterial({ map, roughness: 0.62 });
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.7)) * 1.25;'); };
+  return m;
 }
 /** Clear of the heads of the brass pins that are in the cork already. */
 const PAPER_Z = 0.0075;
 /** Words are set this much larger and brought back by the projection: a browser draws text in perspective at its own size and then stretches it. */
 const FINE = 2;
+const DISC = new CircleGeometry(0.5, 64);
 
 export interface PaperProps {
   id: string;
@@ -91,7 +98,7 @@ export interface PaperProps {
   w: number;
   /** The same width in layout pixels: must match its <Sheet>. */
   layout: number;
-  /** Where the pin goes in: centre of the top edge, metres on the board. */
+  /** Where the pin goes in: centre of the top edge, metres on the board. A new place is glided to. */
   at: [number, number];
   /** Radians. Straightens when the sheet is taken up. */
   turn?: number;
@@ -100,40 +107,46 @@ export interface PaperProps {
   /** Lies on top of its neighbours. */
   over?: number;
   photo?: string | null;
-  tint?: 'paper' | 'paper_blue';
+  /** An embroidered patch sewn on: the centre and size in layout pixels, the start side counted from the reading edge. */
+  patch?: { src: string; x: number; y: number; size: number };
+  tint?: 'paper' | 'blue';
   pin?: boolean;
   /** Height in layout pixels until the words are there. */
   guess?: number;
-  shown?: boolean;
+  /** Taken down: it drops out of the picture, and is pinned up again when this ends. */
+  away?: boolean;
   /** Seconds before it is pinned up, for a wall that fills while you watch. */
   after?: number;
   onClick?: () => void;
 }
-export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, tint = 'paper', pin = true, guess = 200, shown = true, after, onClick }: PaperProps): React.JSX.Element {
+const blue = new MeshStandardMaterial({ color: '#A9B6DC', roughness: 0.9, side: DoubleSide });
+export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick }: PaperProps): React.JSX.Element {
   const group = useRef<Group>(null);
+  const inner = useRef<Group>(null);
   const sheet = useRef<Mesh>(null);
   const shade = useRef<Mesh>(null);
   const picture = useRef<Mesh>(null);
   const hot = usePapers((s) => s.hot === id);
-  const px = usePapers((s) => s.px[id]);
+  const px = usePapers((s) => s.px[id]) ?? guess;
   const seed = useMemo(() => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 997, [id]);
-  const geometry = useMemo(() => sheetGeometry(seed, photo === undefined ? 1 : 0.1), [seed, photo === undefined]) // eslint-disable-line react-hooks/exhaustive-deps;
+  const flat = photo !== undefined;
+  const geometry = useMemo(() => sheetGeometry(seed, flat ? 0.06 : 1), [seed, flat]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const tex = usePicture(photo);
-  const k = w / layout;
-  const goal = (px ?? guess) * k;
-  const state = useRef({ h: goal, z: after === undefined ? 0 : 0.35, wait: after ?? 0, up: after === undefined ? 1 : 0 });
+  const print = useMemo(() => (tex ? printMaterial(tex) : null), [tex]);
+  useEffect(() => () => print?.dispose(), [print]);
+  const badge = usePicture(patch?.src);
+  const state = useRef({ x: at[0], y: at[1], w, h: px, z: after === undefined ? 0 : 0.35, wait: after ?? 0, fall: 0, gone: away });
   useEffect(() => {
     const image = tex?.image as { width: number; height: number } | undefined;
     if (image?.width) usePapers.setState((s) => ({ aspect: { ...s.aspect, [id]: image.width / image.height } }));
   }, [tex, id]);
   const aspect = usePapers((s) => s.aspect[id]) ?? 1;
   useEffect(() => {
-    const g = group.current!;
-    const a: Anchor = { group: g, w, open: 1 };
+    const a: Anchor = { group: group.current!, w: state.current.w, open: 1 };
     anchors.set(id, a);
     return () => { if (anchors.get(id) === a) anchors.delete(id); };
-  }, [id, w]);
+  }, [id]);
   useFrame((_, raw) => {
     const g = group.current;
     const a = anchors.get(id);
@@ -141,35 +154,53 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
     const dt = Math.min(raw, 0.1);
     const calm = reducedMotion();
     const s = state.current;
+    const to = (from: number, goal: number, rate: number): number => (calm ? goal : damp(from, goal, rate, dt));
     if (s.wait > 0) { s.wait -= dt; if (s.wait > 0 && !calm) { g.visible = false; return; } s.wait = 0; audio.play('board.pin'); }
-    s.up = calm ? 1 : damp(s.up, 1, 11, dt);
-    s.h = calm ? goal : damp(s.h, goal, 9, dt);
-    s.z = calm ? lift : damp(s.z, lift + (hot ? 0.012 : 0), 9, dt);
-    g.visible = shown;
-    g.position.set(at[0], at[1], PAPER_Z + over + s.z);
-    g.rotation.z = calm ? turn : damp(g.rotation.z, lift > 0.02 || hot ? turn * 0.25 : turn, 8, dt);
-    a.open = Math.min(1, s.h / goal);
-    sheet.current?.scale.set(w, s.h, 1);
-    const spread = 1.31 + s.z * 1.2;
-    shade.current?.scale.set(w * spread, s.h * spread, 1);
-    shade.current?.position.set(0.004, -s.h / 2 - 0.006 - s.z * 0.35, -s.z - over * 0.6 - 0.0015);
-    if (picture.current) picture.current.visible = s.h > (w - 2 * BORDER * k) / aspect;
+    if (away) {
+      // The pin is out: it falls.
+      if (!s.gone) { s.fall += (calm ? 99 : 7.5) * dt; s.y -= s.fall * dt; s.z += 0.12 * dt; if (s.y < at[1] - 1.7 || calm) { s.gone = true; s.fall = 0; } }
+      g.visible = !s.gone;
+      if (s.gone) return;
+      g.position.y = s.y; g.position.z = PAPER_Z + over + s.z; g.rotation.z += dt * 0.25 * Math.sign(turn || 1);
+      return;
+    }
+    if (s.gone) { s.gone = false; s.x = at[0]; s.y = at[1]; s.w = w; s.h = px; s.z = calm ? 0 : 0.28; g.rotation.z = turn; }
+    s.fall = 0;
+    s.x = to(s.x, at[0], 6.5); s.y = to(s.y, at[1], 6.5); s.w = to(s.w, w, 6.5); s.h = to(s.h, px, 9);
+    s.z = to(s.z, lift + (hot ? 0.014 : 0), 9);
+    const k = s.w / layout;
+    const h = s.h * k;
+    g.visible = true;
+    g.position.set(s.x, s.y, PAPER_Z + over + s.z);
+    g.rotation.z = to(g.rotation.z, lift > 0.02 || hot ? turn * 0.25 : turn, 8);
+    a.w = s.w;
+    a.open = Math.min(1, s.h / px);
+    inner.current?.scale.set(k, k, 1);
+    sheet.current?.scale.set(s.w, h, 1);
+    const spread = 1.33 + s.z * 1.3;
+    shade.current?.scale.set(s.w * spread, h * spread, 1);
+    shade.current?.position.set(0.006 * Math.sin(seed * 12.9), -h / 2 - 0.013 - s.z * 0.5, -s.z - over * 0.6 - 0.003);
+    if (picture.current) picture.current.visible = s.h > (layout - 2 * BORDER) / aspect;
   });
-  const pw = w - 2 * BORDER * k;
+  const pw = layout - 2 * BORDER;
   const ph = pw / aspect;
   return (
     <group
-      ref={group} position={[at[0], at[1], PAPER_Z + over]} rotation-z={turn} name={`paper_${id}`}
+      ref={group} position={[at[0], at[1], PAPER_Z + over]} rotation-z={turn} name={`paper_${id}`} visible={!away}
       onClick={onClick && ((e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onClick(); })}
     >
-      <mesh ref={shade} renderOrder={1}><planeGeometry /><meshBasicMaterial color="#000" alphaMap={shadowTexture()} transparent opacity={0.6} depthWrite={false} /></mesh>
-      <mesh ref={sheet} geometry={geometry} material={sharedMaterial(tint)} receiveShadow />
-      {photo !== undefined && (
-        <mesh ref={picture} position={[0, -BORDER * k - ph / 2, 0.0022]}>
-          <planeGeometry args={[pw, ph]} />
-          {tex ? <meshStandardMaterial key="p" map={tex} roughness={0.42} /> : <meshStandardMaterial key="n" color="#5b5a55" roughness={0.6} />}
-        </mesh>
-      )}
+      <mesh ref={shade} renderOrder={1} rotation-z={0.012 * Math.sin(seed * 12.9)}><planeGeometry /><meshBasicMaterial color="#000" alphaMap={shadowTexture()} transparent opacity={0.7} depthWrite={false} /></mesh>
+      <mesh ref={sheet} geometry={geometry} material={tint === 'blue' ? blue : sharedMaterial('paper')} receiveShadow />
+      {/* in layout pixels */}
+      <group ref={inner} scale={[w / layout, w / layout, 1]}>
+        {photo !== undefined && <mesh ref={picture} position={[0, -BORDER - ph / 2, 0.0022]}><planeGeometry args={[pw, ph]} />{print ? <primitive object={print} attach="material" /> : <meshStandardMaterial color="#5b5a55" roughness={0.6} />}</mesh>}
+        {patch && badge && (
+          <group position={[(document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar' ? -1 : 1) * (patch.x - layout / 2), -patch.y, 0.0042]}>
+            <mesh geometry={DISC} position={[1, -2.5, -0.0014]} scale={patch.size * 1.05}><meshBasicMaterial color="#1a1208" transparent opacity={0.5} depthWrite={false} /></mesh>
+            <mesh geometry={DISC} scale={patch.size}><meshStandardMaterial map={badge} transparent roughness={0.96} color="#c9bfae" /></mesh>
+          </group>
+        )}
+      </group>
       {pin && (
         <group position={[0, -0.014, 0.004]}>
           <mesh position={[0, 0, 0.007]} material={sharedMaterial('brass')} scale={[1, 1, 0.55]}><sphereGeometry args={[0.0085, 20, 14]} /></mesh>
@@ -284,7 +315,7 @@ export function BoardFoot({ children, label }: { children: React.ReactNode; labe
     const measure = (): void => {
       const h = window.innerHeight;
       const r = el.getBoundingClientRect();
-      const next = { left: 0, right: 0, top: (h < 520 ? 52 : 66) / h, bottom: Math.min(0.5, (h - r.top + 8) / h) };
+      const next = { left: 0, right: 0, top: (h < 520 ? 52 : 74) / h, bottom: Math.min(0.5, (h - r.top + 8) / h) };
       const was = useInset.getState();
       if (Math.abs(was.bottom - next.bottom) + Math.abs(was.top - next.top) > 0.002) useInset.setState(next);
     };
