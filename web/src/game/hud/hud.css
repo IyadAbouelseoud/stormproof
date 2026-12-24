@@ -243,11 +243,11 @@ html[data-motion='reduced'] .sp-game *, html[data-motion='reduced'] .sp-game *::
 .sp-checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; line-height: 1.3; font-size: calc(15.5px * var(--text-scale)); } .sp-checks small { display: block; color: var(--bone-2); font-size: calc(13.5px * var(--text-scale)); }
 .sp-checks .is-met .sp-icon { color: var(--good); } .sp-checks .is-missed .sp-icon { color: var(--amber); }
 .sp-game figure { margin: 0; }
-.sp-sun svg { display: block; inline-size: 100%; block-size: 48px; border-block-end: 1px solid var(--bone-3); }
-.sp-sun__plan { fill: var(--lapis); opacity: .55; } .sp-sun__real { fill: var(--sol); opacity: .85; } .sp-sun__now { fill: var(--bone); } .sp-sun__span { fill: rgb(236 229 216 / .1); }
-.sp-sun, .sp-sun__years { direction: ltr; } .sp-sun__years { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; color: var(--bone-3); }
-.sp-sun figcaption, .sp-chart figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-block-start: 4px; font-size: calc(13px * var(--text-scale)); color: var(--bone-2); }
-html[lang='ar'] .sp-sun figcaption, html[lang='ar'] .sp-chart figcaption { direction: rtl; }
+.sp-sunstrip svg { display: block; inline-size: 100%; block-size: 48px; border-block-end: 1px solid var(--bone-3); }
+.sp-sunstrip__plan { fill: var(--lapis); opacity: .55; } .sp-sunstrip__real { fill: var(--sol); opacity: .85; } .sp-sunstrip__now { fill: var(--bone); } .sp-sunstrip__span { fill: rgb(236 229 216 / .1); }
+.sp-sunstrip, .sp-sunstrip__years { direction: ltr; } .sp-sunstrip__years { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; color: var(--bone-3); }
+.sp-sunstrip figcaption, .sp-chart figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-block-start: 4px; font-size: calc(13px * var(--text-scale)); color: var(--bone-2); }
+html[lang='ar'] .sp-sunstrip figcaption, html[lang='ar'] .sp-chart figcaption { direction: rtl; }
 .sp-key-dot { display: inline-flex; align-items: center; gap: 7px; } .sp-key-dot::before { content: ''; inline-size: 14px; block-size: 3px; background: currentcolor; }
 .sp-key-dot--plan::before { background: var(--lapis); } .sp-key-dot--real::before { background: var(--sol); } .sp-key-dot--bone::before { background: var(--bone); }
 .sp-chart { --tall: 120px; position: relative; direction: ltr; } .sp-chart svg { display: block; inline-size: 100%; block-size: var(--tall); background: #090c11; border-radius: 2px; box-shadow: inset 0 1px 4px #000; }

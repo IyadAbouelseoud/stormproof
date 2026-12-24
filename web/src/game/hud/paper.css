@@ -24,9 +24,9 @@ html[lang='ar'] .sp-paper h2 { font-weight: 700; font-size: calc(28px * var(--te
 .sp-paper .sp-goals { background: var(--rule); border-color: var(--rule); } .sp-game .sp-paper .sp-goals li { background: none; } .sp-paper .sp-goals__name { color: var(--ink-2); }
 .sp-paper .sp-chart svg { background: none; box-shadow: none; border-block-end: 1.5px solid var(--ink-2); border-inline-start: 1.5px solid var(--ink-2); } .sp-paper .sp-chart { --tall: 116px; }
 .sp-paper .sp-chart__plan { stroke: var(--blue); } .sp-paper .sp-chart__real { stroke: var(--ink); stroke-width: 2.6; } .sp-paper .sp-chart__rule { stroke: rgb(60 44 24 / .16); } .sp-paper .sp-chart__storm { stroke: var(--heat); } .sp-paper .sp-chart__picture { stroke: #2c6b47; }
-.sp-paper .sp-chart__top { color: var(--ink-2); } .sp-paper .sp-chart figcaption, .sp-paper .sp-sun figcaption { color: var(--ink-2); }
+.sp-paper .sp-chart__top { color: var(--ink-2); } .sp-paper .sp-chart figcaption, .sp-paper .sp-sunstrip figcaption { color: var(--ink-2); }
 .sp-paper .sp-key-dot--plan::before { background: var(--blue); } .sp-paper .sp-key-dot--bone::before { background: var(--ink); } .sp-paper .sp-key-dot--real::before { background: var(--heat); }
-.sp-paper .sp-sun svg { border-color: var(--ink-2); } .sp-paper .sp-sun__plan { fill: var(--blue); opacity: .4; } .sp-paper .sp-sun__real { fill: var(--heat); opacity: .95; } .sp-paper .sp-sun__now { fill: var(--ink); } .sp-paper .sp-sun__span { fill: rgb(60 44 24 / .12); } .sp-paper .sp-sun__years { color: var(--ink-2); }
+.sp-paper .sp-sunstrip svg { border-color: var(--ink-2); } .sp-paper .sp-sunstrip__plan { fill: var(--blue); opacity: .4; } .sp-paper .sp-sunstrip__real { fill: var(--heat); opacity: .95; } .sp-paper .sp-sunstrip__now { fill: var(--ink); } .sp-paper .sp-sunstrip__span { fill: rgb(60 44 24 / .12); } .sp-paper .sp-sunstrip__years { color: var(--ink-2); }
 .sp-paper .sp-glyph__plate { fill: #26201a; }
 .sp-paper .sp-scale { background: repeating-linear-gradient(90deg, rgb(60 44 24 / .5) 0 1px, transparent 1px 10%) 0 0 / 100% 5px no-repeat, linear-gradient(#cbbfa5, #d8cdb6) 0 9px / 100% 8px no-repeat; }
 .sp-paper .sp-scale__fill { background: #6e6250; } .sp-paper .sp-scale__limit { background: var(--ink); } .sp-paper .sp-scale__needle { background: var(--ink); }

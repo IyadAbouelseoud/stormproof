@@ -31,10 +31,10 @@ html[dir='rtl'] .sp-hold__fill { transform-origin: right; }
 .sp-calendar { font-size: calc(32px * var(--text-scale)); line-height: 1.15; letter-spacing: -.02em; }
 .sp-slip__sun { margin: 0; inline-size: 132px; } .sp-slip__sun img { display: block; inline-size: 132px; block-size: 132px; border-radius: 50%; background: #000; }
 .sp-slip__sun figcaption { margin-block-start: 7px; font-size: calc(13px * var(--text-scale)); line-height: 1.35; text-align: center; color: var(--bone-2); } .sp-slip__sun small { display: block; font-size: calc(12px * var(--text-scale)); color: var(--bone-3); }
-.sp-gap { display: grid; gap: 5px; padding: 11px 13px; border: 1px solid rgb(147 166 255 / .34); border-radius: 3px; background: rgb(147 166 255 / .07); }
-.sp-gap__date { color: var(--bone-2); font-size: calc(14px * var(--text-scale)); } .sp-gap__days { font-weight: 600; font-size: calc(18px * var(--text-scale)); line-height: 1.3; font-variant-numeric: tabular-nums; }
-.sp-gap__bar { display: block; block-size: 4px; border-radius: 2px; background: #232b38; } .sp-gap__bar i { display: block; block-size: 100%; border-radius: 2px; background: var(--lapis); }
-.sp-gap[data-late] { border-color: rgb(255 138 128 / .5); background: rgb(255 138 128 / .08); }
+.sp-untilflood { display: grid; gap: 5px; padding: 11px 13px; border: 1px solid rgb(147 166 255 / .34); border-radius: 3px; background: rgb(147 166 255 / .07); }
+.sp-untilflood__date { color: var(--bone-2); font-size: calc(14px * var(--text-scale)); } .sp-untilflood__days { font-weight: 600; font-size: calc(18px * var(--text-scale)); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.sp-untilflood__bar { display: block; block-size: 4px; border-radius: 2px; background: #232b38; } .sp-untilflood__bar i { display: block; block-size: 100%; border-radius: 2px; background: var(--lapis); }
+.sp-untilflood[data-late] { border-color: rgb(255 138 128 / .5); background: rgb(255 138 128 / .08); }
 
 .sp-ascent { position: absolute; isolation: isolate; inset-inline-start: var(--edge); inset-block-start: 92px; display: grid; gap: 14px; max-inline-size: 300px; text-shadow: 0 1px 3px #000; pointer-events: none; }
 /* A soft shade: white cloud lies under these words when the satellite is let go. */

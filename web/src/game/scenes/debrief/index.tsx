@@ -189,7 +189,7 @@ function WhySheet(): React.JSX.Element {
   return (
     <Sheet id="why" layout={L}>
       <h3>{t('debrief.why')}</h3>
-      <table className="sp-bill"><tbody>
+      <table className="sp-tally"><tbody>
         <tr><th scope="row">{t('bill.promised')}</th><td>{p.planIsLowerBound ? '≥ ' : ''}{num(p.planLifetimeDays)}</td></tr>
         {rows.map((x) => <tr key={x.key} className={x.sun ? 'is-sun' : undefined}><th scope="row">{t(x.key, { months: num(x.months ?? 0) })}</th><td><bdi>{signed(x.days)}</bdi></td></tr>)}
         <tr className="is-sum"><th scope="row">{t(fell ? 'bill.sum' : 'bill.sum_forecast')}</th><td>{num(p.truthLifetimeDays)}</td></tr>

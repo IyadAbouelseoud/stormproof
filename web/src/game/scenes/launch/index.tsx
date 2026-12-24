@@ -180,11 +180,11 @@ function Slip(): React.JSX.Element {
           <SunOfDay date={shown} />
         </div>
         {event && gap !== null && (
-          <div className="sp-gap" data-late={gap <= 0 ? '' : undefined} data-testid="event-gap">
-            <p className="sp-gap__date">{t('launch.event_day', { date: tx.date(event.date as never) })}</p>
-            <p className="sp-gap__days">{gap > 0 ? t('launch.event_left', { days: gap }) : t('launch.event_past', { days: -gap })}</p>
+          <div className="sp-untilflood" data-late={gap <= 0 ? '' : undefined} data-testid="event-gap">
+            <p className="sp-untilflood__date">{t('launch.event_day', { date: tx.date(event.date as never) })}</p>
+            <p className="sp-untilflood__days">{gap > 0 ? t('launch.event_left', { days: gap }) : t('launch.event_past', { days: -gap })}</p>
             {/* A year of road: the marker walks towards the day that cannot move. */}
-            <span className="sp-gap__bar" aria-hidden="true"><i style={{ inlineSize: `${Math.max(0, Math.min(100, (gap / 730) * 100))}%` }} /></span>
+            <span className="sp-untilflood__bar" aria-hidden="true"><i style={{ inlineSize: `${Math.max(0, Math.min(100, (gap / 730) * 100))}%` }} /></span>
           </div>
         )}
         {!running && <p>{months ? t('launch.slipped', { months, planned: tx.date(flight.design.launchDate) }) : t('launch.on_time')}</p>}

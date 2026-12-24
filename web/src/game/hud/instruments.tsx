@@ -65,14 +65,14 @@ export function SunStrip({ date, end, all }: { date: ISODate; end?: ISODate; all
   const seen = real?.filter((m) => !m.forecast && (all || lived.has(m.month))) ?? [];
   const x = (d: string): number => { const i = plan.findIndex((m) => m.month === d.slice(0, 7)); return i < 0 ? plan.length : i + (Number(d.slice(8, 10) || 1) - 1) / 31; };
   return (
-    <figure className="sp-sun">
+    <figure className="sp-sunstrip">
       <svg viewBox={`0 0 ${plan.length} 48`} preserveAspectRatio="none" aria-hidden="true">
-        {end && <rect className="sp-sun__span" x={x(date)} width={Math.max(0.5, x(end) - x(date))} y={0} height={48} />}
-        {plan.map((m, i) => <rect key={m.month} className="sp-sun__plan" x={i + 0.12} width={0.76} y={48 - h(m.f107)} height={h(m.f107)} />)}
-        {seen.map((m) => <rect key={m.month} className="sp-sun__real" x={x(m.month) + 0.12} width={0.76} y={48 - h(m.f107)} height={h(m.f107)} />)}
-        <rect className="sp-sun__now" x={x(date)} width={0.6} y={0} height={48} />
+        {end && <rect className="sp-sunstrip__span" x={x(date)} width={Math.max(0.5, x(end) - x(date))} y={0} height={48} />}
+        {plan.map((m, i) => <rect key={m.month} className="sp-sunstrip__plan" x={i + 0.12} width={0.76} y={48 - h(m.f107)} height={h(m.f107)} />)}
+        {seen.map((m) => <rect key={m.month} className="sp-sunstrip__real" x={x(m.month) + 0.12} width={0.76} y={48 - h(m.f107)} height={h(m.f107)} />)}
+        <rect className="sp-sunstrip__now" x={x(date)} width={0.6} y={0} height={48} />
       </svg>
-      <div className="sp-sun__years sp-num" aria-hidden="true">{['2015', '2018', '2021', '2024'].map((y) => <span key={y}>{y}</span>)}</div>
+      <div className="sp-sunstrip__years sp-num" aria-hidden="true">{['2015', '2018', '2021', '2024'].map((y) => <span key={y}>{y}</span>)}</div>
       <figcaption>
         <span className="sp-key-dot sp-key-dot--plan">{tx.t('sun.forecast')}</span>
         {seen.length > 0 && <span className="sp-key-dot sp-key-dot--real">{tx.t('sun.real')}</span>}
