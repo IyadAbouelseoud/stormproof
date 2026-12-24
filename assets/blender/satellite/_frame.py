@@ -429,13 +429,13 @@ def _six(root, front, back, F0, B0, E, inner):
 
     # ---- payload end: the frame of the opening, and the plate that carries an optical camera (the radar takes its place)
     T = frame((0, -E, 0), (0, -1, 0), (0, 0, 1))     # x runs towards -x of the body
-    P = [(a * x, b * 45.0) for a in (-1, 1) for b in (-1, 1) for x in (18, 58, 96)] + [(a * 109, b * 22) for a in (-1, 1) for b in (-1, 1)]
-    add("alu_brushed", plate(notched(2 * 113.15 - 2.6, 97.4, 7.2, 7.2), [rrect(202, 80, 4)] + screw_holes(P, 1.5), -3, -0.0, 0.3, dens=18, lite=True), T=T)
+    P = [(a * x, b * 46.2) for a in (-1, 1) for b in (-1, 1) for x in (18, 58, 92)] + [(a * 109, b * 22) for a in (-1, 1) for b in (-1, 1)]
+    add("alu_brushed", plate(notched(2 * 113.15 - 2.6, 97.4, 7.2, 7.2), [rrect(202, 88, 4)] + screw_holes(P, 1.5), -3, -0.0, 0.3, dens=18, lite=True), T=T)
     for p in P:
         add("alu_machined", csk(on(T, *p, 0), (0, -1, 0), 1.5))
     p = Node("payload_plate", root)
-    P = [(a * x, b * 36) for a in (-1, 1) for b in (-1, 1) for x in (48, 74, 97)]
-    p.add("alu_brushed", plate(rrect(201, 79, 3), [rrect(68, 68, 5)] + screw_holes(P, 1.6), -2.6, 0, 0.3, dens=18, lite=True), T=T)
+    P = [(a * x, b * 39.6) for a in (-1, 1) for b in (-1, 1) for x in (48, 74, 97)]
+    p.add("alu_brushed", plate(rrect(201, 87, 3), [circle(40.6, 44)] + screw_holes(P, 1.6), -2.6, 0, 0.3, dens=18, lite=True), T=T)
     for u in P:
         p.add("alu_machined", csk(on(T, *u, 0), (0, -1, 0), 1.6))
     # one side: laser retro-reflectors and a Sun sensor; the other: a horizon sensor with two eyes, foil, a handle

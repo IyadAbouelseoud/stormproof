@@ -50,8 +50,8 @@ def barrel(node, y, z, xs, ln, m="titanium_dark"):
 
 
 # ---- the box
-S = [(a * x, 0.0, b * 36) for a in (-1, 1) for b in (-1, 1) for x in (48, 97)]
-add("alu_machined", plate(rrect(201, 79, 3), [], -3.0, 0, 0.35, dens=24), T=UP_)
+S = [(a * x, 0.0, b * 40) for a in (-1, 1) for b in (-1, 1) for x in (48, 97)]
+add("alu_machined", plate(rrect(201, 87, 3), [], -3.0, 0, 0.35, dens=24), T=UP_)
 seats = screws(c, "camera", S, 1.6)
 add("anodised_black", rbox((0, -58, 0), (190, 108, 72), 1.4))
 for a in (-1, 1):  # finned heat sinks front and back, white covers between them
@@ -109,5 +109,5 @@ for x in (-60, 60):
         h.add("alu_machined", rbox((x, top / 2 + 0.6, s * (PD / 2 + 3.4)), (9, top - 1, 1.4), 0.3))
     h.add("brass", lathe([(3, top + 1.2), (3, top + 3), (1.6, top + 3.8), (0, top + 3.8)], 14, 0.3), T=UP_ @ move(x, 0))
 # bake occlusion with the array half open would be truer; stowed is what the hands see first
-hand_over(finish("camera-radar", "radar: finned electronics box, five-panel folded array of gold patches", "camera", tris_max=42000, screws=seats, hides=["payload_plate"], hideWhenOpen=["holddown_radar"],
+hand_over(finish("camera-radar", "radar: finned electronics box, five-panel folded array of gold patches", "camera", tris_max=42000, screws=seats, merge={"gold_contact": "kapton_gold", "titanium_dark": "carbon_black", "brass": "kapton_gold"}, hides=["payload_plate"], hideWhenOpen=["holddown_radar"],
                  why="it lights the ground with its own radio waves, so night and cloud do not matter; that takes an antenna longer than the satellite is wide, and three times the power of a camera"))
