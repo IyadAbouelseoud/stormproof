@@ -172,6 +172,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
   const settle = useRef({ y: 0, v: 0, tilt: 0, vt: 0 });
   const slide = useRef({ x: 1, v: 0 }).current;
   const roll = useRef(0);
+  const rollWait = useRef(0);
   const frame = useRef({ stage: 0, t: 0, skip: false, sink: 0, done: 0, wait: 0, from: [] as { p: Vector3; q: Quaternion }[], groups: [] as (Group | null)[] }).current;
   /** Pointer in normalised device coordinates, and how the part is being carried. */
   const point = useRef({ x: 0, y: 0, mode: 'none' as 'none' | 'press' | 'follow' | 'float', t0: 0, x0: 0, y0: 0, id: -1 }).current;
@@ -240,9 +241,9 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
     const m = mountOf(man, ff, slot);
     const eye = get().camera.position;
     const az = Math.atan2(eye.x - FIX.x, eye.z - FIX.z);
-    if (slot === 'panels') table.goal = az + 0.12;
+    if (slot === 'panels') table.goal = az - 0.35;
     else if (Math.abs(m.insert[1]) > 0.5) table.goal = -0.42;
-    else table.goal = az - 0.22 + (m.insert[2] < 0 ? Math.PI : 0);
+    else table.goal = az - 0.5 + (m.insert[2] < 0 ? Math.PI : 0);
     if (table.goal !== null) table.goal = table.angle + wrap(table.goal - table.angle);
   };
   useEffect(() => { if (lookIn && mine) aimTable(s.slot); }, [s.slot, lookIn, ff, mine, man]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -456,7 +457,10 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
     if (turn) turn.rotation.y = table.angle;
 
     // ---- the satellite turns over for its radio, which sits on the far end ----
-    const over = !finished && lookIn && now.slot === 'radio' ? 1 : 0;
+    let over = !finished && lookIn && now.slot === 'radio' ? 1 : 0;
+    // The last part is in: let the light turn green and the camera step back before it turns over again.
+    if (over) rollWait.current = calm ? 0 : 1.3;
+    else if (rollWait.current > 0 && roll.current === 1 && now.note.kind === 'home') { rollWait.current -= dt; over = 1; moving = true; }
     if (roll.current !== over) {
       const was = roll.current;
       roll.current = calm ? over : MathUtils.clamp(was + Math.sign(over - was) * (dt / 1.05), 0, 1);
@@ -641,8 +645,8 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
             w.goal.y = Math.max(w.goal.y, w.home.y + 0.03);
             if (under) { // the wrong mount pushes it off, and it quivers
               readMount(ff, under);
-              w.a.copy(w.mount).addScaledVector(w.ins, 0.13);
-              w.goal.lerp(w.a, 0.55);
+              w.a.copy(w.mount).addScaledVector(w.ins, 0.085);
+              w.goal.lerp(w.a, 0.7);
               if (!calm) w.goal.x += 0.0016 * Math.sin(time * 58);
               readMount(ff, l.slot, 1, l.id);
             }
@@ -728,7 +732,7 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
         // Leads that end up behind the part go in first; the ones that face the player go in last, where they can be seen.
         const ask = now.seating ? (facing ? 0 : MathUtils.clamp((seat.t - 0.02) / Math.max(0.05, T.align), 0, 1)) : now.securing ? (screws.t < 0 ? 1 : facing ? MathUtils.clamp((screws.t - 0.05) / 0.3, 0, 1) : 1) : 1;
         lead.k = ask;
-        if (!lead.clicked && ask >= 1) { lead.clicked = true; play(audio.has('lead.click') ? 'lead.click' : 'part.near', 0.9); }
+        if (!lead.clicked && ask >= 1) { lead.clicked = true; play('relay.click', 0.45); }
         const side = m.position[0] > 0 ? -1 : 1;
         if (front) w.a.set(m.position[0] + side * (m.padM[0]! / 2 + 0.004), m.position[1] + 0.012, 0.03);
         else w.a.set(0.028, m.position[1] - Math.sign(m.position[1]) * 0.075, 0.02);

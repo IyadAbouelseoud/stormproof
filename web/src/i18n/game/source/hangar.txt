@@ -78,6 +78,7 @@ hangar.why.radio | The radio goes at the far end, away from the camera. | مكا
 hangar.gives.camera | From {km} km it can tell apart things {m} m across. | من ارتفاع {km} كم تميّز أشياء عرضها {m} م.
 hangar.gives.radar | It sees things {m} m across, by day, by night and through cloud. | ترى أشياء عرضها {m} م، نهارًا وليلًا ومن خلال الغيوم.
 hangar.gives.panels | The wings bring in {gen} W. What is fitted so far needs {load} W. | يولّد الجناحان {gen} واط. وما رُكّب حتى الآن يحتاج {load} واط.
+hangar.gives.panels_first | The wings bring in {gen} W. Nothing uses it yet. | يولّد الجناحان {gen} واط. لا شيء يستهلكها بعد.
 hangar.gives.battery | {usable} Wh to use in the dark. Each orbit has {min} minutes of it. | {usable} واط·ساعة للاستعمال في الظلام، وهو {min} دقيقة في كل دورة.
 hangar.gives.computer | Room for {gb} GB of pictures between two calls home. | يتسع لـ {gb} غ.ب من الصور بين اتصال وآخر بالأرض.
 hangar.gives.pointing | The camera can now reach a strip {wide} km wide. | تستطيع الكاميرا الآن أن تغطي شريطًا عرضه {wide} كم.

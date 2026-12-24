@@ -106,7 +106,8 @@ export function dressBench(built: boolean): void {
   const c = useCorner.getState();
   const key = `${d.scenarioId}|${g.past.length}`;
   if (c.key === key && inStep(c.s.doc)) return;
-  const draft = c.key === '' ? loadDraft(box).draft : null;
+  // With nothing saved, loadDraft answers with a whole example: that is not this player's bench.
+  const draft = c.key === '' && box?.getItem(KEY) ? loadDraft(box).draft : null;
   const kept = c.key !== 'new' && c.key !== '' ? c.s.doc : draft?.scenarioId === d.scenarioId ? draft.doc : null;
   const whole = built || (g.fixedSeed && !g.challengeId);
   // A flown satellite comes back complete, even if the kept bench had gaps.

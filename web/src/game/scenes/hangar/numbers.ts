@@ -65,7 +65,7 @@ export function consequence(before: AssemblyDoc, after: AssemblyDoc, slot: PartS
   const camera = after.installed.camera && partById(after.installed.camera.partId);
   const gives: Record<PartSlot, () => [string, Record<string, number>]> = {
     camera: () => [part.cameraType === 'radar' ? 'radar' : 'camera', { m: groundResolutionM(part, km), wide: photoWidthKm(part, km), km }],
-    panels: () => ['panels', { gen: b.genW, load: b.loadW }],
+    panels: () => (b.loadW > 0 ? ['panels', { gen: b.genW, load: b.loadW }] : ['panels_first', { gen: b.genW }]),
     battery: () => ['battery', { usable: b.usableWh, min: b.eclipseMin }],
     computer: () => ['computer', { gb: (part.storageMB ?? 0) / 1000 }],
     radio: () => ['radio', { mb: mbPerPass(part, design), min: orbitPhysics(design).passMin }],

@@ -76,6 +76,7 @@
   "hangar.gives.camera": "من ارتفاع {km} كم تميّز أشياء عرضها {m} م.",
   "hangar.gives.radar": "ترى أشياء عرضها {m} م، نهارًا وليلًا ومن خلال الغيوم.",
   "hangar.gives.panels": "يولّد الجناحان {gen} واط. وما رُكّب حتى الآن يحتاج {load} واط.",
+  "hangar.gives.panels_first": "يولّد الجناحان {gen} واط. لا شيء يستهلكها بعد.",
   "hangar.gives.battery": "{usable} واط·ساعة للاستعمال في الظلام، وهو {min} دقيقة في كل دورة.",
   "hangar.gives.computer": "يتسع لـ {gb} غ.ب من الصور بين اتصال وآخر بالأرض.",
   "hangar.gives.pointing": "تستطيع الكاميرا الآن أن تغطي شريطًا عرضه {wide} كم.",

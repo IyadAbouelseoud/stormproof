@@ -110,7 +110,8 @@ function Strip(): React.JSX.Element {
   const doc = useCorner((c) => c.s.doc);
   const design = useMission((m) => m.design);
   const x = useMemo(() => tally(doc, design), [doc, design]);
-  const pct = (v: number): string => `${v > 0 ? '+' : ''}${num(v)}%`;
+  // With two parts fitted the margin runs to thousands of percent: that is no reading, only "plenty".
+  const pct = (v: number): string => (v > 999 ? `> ${num(999)}%` : `${v > 0 ? '+' : ''}${num(v)}%`);
   const none = (): string => '–';
   const bad = (c: keyof typeof x.fit): boolean => x.fit[c] !== undefined && !x.fit[c]!.pass;
   return (
@@ -215,7 +216,7 @@ export function HangarHud(): React.JSX.Element {
         </Panel>
       </Dock>
       <Foot>
-        {here && line ? <p className={`sp-said is-${line.tone}`} key={`${line.text}`} data-testid="bench-said"><Icon name={line.tone === 'bad' ? 'warn' : line.tone === 'good' ? 'ok' : 'pin'} size={20} /><span>{line.text}</span></p>
+        {here && line ? <p className={`sp-did is-${line.tone}`} key={`${line.text}`} data-testid="bench-said"><Icon name={line.tone === 'bad' ? 'warn' : line.tone === 'good' ? 'ok' : 'pin'} size={20} /><span>{line.text}</span></p>
           : here && step !== 'wait' && step !== 'power' && step !== 'done' && <Prompt k={`hangar.prompt.${step}`} />}
         {!cadet && <Strip />}
       </Foot>

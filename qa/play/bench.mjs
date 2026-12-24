@@ -46,6 +46,9 @@ try {
       const t = Date.now(); await till((x) => !x.framing, 'framed'); console.log('frame change', 2050 + Date.now() - t, 'ms'); await p.waitForTimeout(300); await shot('3U');
       await p.getByTestId('bench-undo').click(); await p.waitForTimeout(120); await p.mouse.click(30, 400); await till((x) => !x.framing, 'frame undone'); continue;
     }
+    if (step === 'early') { await p.getByTestId('power-on').count() ? await p.getByTestId('power-on').click() : 0; await p.waitForTimeout(300); await shot('early'); continue; }
+    if (step === 'refuse') { await p.waitForTimeout(1500); await p.getByTestId('frame-3U').click(); await till((x) => !x.framing, 'framed'); await p.waitForTimeout(400); await p.getByTestId('power-on').click(); await crewOk(); await p.waitForTimeout(500); await shot(`refused ${(await s()).note.kind}`); await p.getByTestId('bench-undo').click(); await till((x) => !x.framing, 'undone'); continue; }
+    if (step === 'reload') { const was = JSON.stringify((await s()).doc.installed); await p.reload(); await p.waitForFunction(() => window.__bench && window.__bench.still(), null, { timeout: 60000 }); console.log('reload keeps the bench', JSON.stringify((await s()).doc.installed) === was); continue; }
     if (step === 'power') {
       await p.waitForTimeout(1500); await shot('before power'); await p.getByTestId('power-on').click(); await crewOk(); await till((x) => x.power !== 'off', 'power'); await p.waitForTimeout(3600); await shot('opening'); await till((x) => x.power === 'on', 'on'); await p.waitForTimeout(3300); await shot('awake'); continue;
     }

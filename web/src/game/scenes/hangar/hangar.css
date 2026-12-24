@@ -36,10 +36,10 @@
 .sp-part.is-theirs { border-style: dashed; }
 
 /* what it did */
-.sp-said { display: flex; gap: 12px; align-items: center; max-inline-size: min(620px, 100%); padding: 11px 18px; border-radius: 3px; border: 1px solid var(--line); border-inline-start: 3px solid var(--brass); background: rgb(13 16 22 / .93); font-size: calc(17px * var(--text-scale)); line-height: 1.4; animation: sp-in 260ms var(--out) both; }
-.sp-said .sp-icon { flex: none; }
-.sp-said.is-good { border-inline-start-color: var(--good); } .sp-said.is-good .sp-icon { color: var(--good); }
-.sp-said.is-bad { border-inline-start-color: var(--amber); } .sp-said.is-bad .sp-icon { color: var(--amber); }
+.sp-did { display: flex; gap: 12px; align-items: center; max-inline-size: min(620px, 100%); padding: 11px 18px; border-radius: 3px; border: 1px solid var(--line); border-inline-start: 3px solid var(--brass); background: rgb(13 16 22 / .93); font-size: calc(17px * var(--text-scale)); line-height: 1.4; animation: sp-in 260ms var(--out) both; }
+.sp-did .sp-icon { flex: none; }
+.sp-did.is-good { border-inline-start-color: var(--good); } .sp-did.is-good .sp-icon { color: var(--good); }
+.sp-did.is-bad { border-inline-start-color: var(--amber); } .sp-did.is-bad .sp-icon { color: var(--amber); }
 .sp-bench__ok { display: flex; gap: 8px; align-items: center; } .sp-bench__ok .sp-icon { color: var(--good); }
 .sp-bench__checks { display: grid; gap: 8px; font-size: calc(14.5px * var(--text-scale)); line-height: 1.4; }
 .sp-bench__checks li { display: flex; gap: 9px; } .sp-bench__checks .sp-icon { flex: none; margin-block-start: 2px; color: var(--amber); }
@@ -71,7 +71,7 @@
   .sp-part.is-theirs .sp-part__do { display: inline-flex; grid-row: 3; grid-column: 1; }
   .sp-strip { order: -1; inline-size: 100%; padding: 5px 8px; } .sp-strip dl { inline-size: 100%; justify-content: space-between; } .sp-strip .sp-tag, .sp-strip dd small { display: none; }
   .sp-strip__cell { padding-inline: 4px; border: 0; } .sp-strip dt { font-size: 10.5px; } .sp-strip dd { font-size: 12.5px; gap: 3px; }
-  .sp-said { font-size: calc(14.5px * var(--text-scale)); padding: 8px 12px; }
+  .sp-did { font-size: calc(14.5px * var(--text-scale)); padding: 8px 12px; }
 }
 @media (max-height: 520px) and (min-width: 761px) { .sp-bench__what { display: none; } }
-@media (forced-colors: active) { .sp-slot, .sp-part, .sp-said, .sp-strip { border: 1px solid; } .sp-slot[aria-pressed='true'], .sp-frames [aria-pressed='true'] { outline: 2px solid; } }
+@media (forced-colors: active) { .sp-slot, .sp-part, .sp-did, .sp-strip { border: 1px solid; } .sp-slot[aria-pressed='true'], .sp-frames [aria-pressed='true'] { outline: 2px solid; } }

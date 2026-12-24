@@ -76,6 +76,7 @@
   "hangar.gives.camera": "From {km} km it can tell apart things {m} m across.",
   "hangar.gives.radar": "It sees things {m} m across, by day, by night and through cloud.",
   "hangar.gives.panels": "The wings bring in {gen} W. What is fitted so far needs {load} W.",
+  "hangar.gives.panels_first": "The wings bring in {gen} W. Nothing uses it yet.",
   "hangar.gives.battery": "{usable} Wh to use in the dark. Each orbit has {min} minutes of it.",
   "hangar.gives.computer": "Room for {gb} GB of pictures between two calls home.",
   "hangar.gives.pointing": "The camera can now reach a strip {wide} km wide.",
