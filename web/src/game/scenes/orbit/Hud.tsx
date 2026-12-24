@@ -40,15 +40,15 @@ function Telemetry(): React.JSX.Element {
   const left = daysToEvent(day);
   return (
     <div className="sp-tele">
-      <div className="sp-strip" data-testid="telemetry">
-        <p className="sp-strip__day"><b className="sp-num">{t('ops.day', { day: num(day) })}</b>
+      <div className="sp-reads" data-testid="telemetry">
+        <p className="sp-reads__day"><b className="sp-num">{t('ops.day', { day: num(day) })}</b>
           {cadet && left !== null
             ? <small data-testid="countdown"><b className="sp-num">{t('flood.countdown', { days: num(left) })}</b> {t('flood.countdown_to', { date: tx.date(dressingOf(flight.design.scenarioId).eventDate!) })}</small>
             : <small>{tx.date(s.date)}</small>}
         </p>
         <Readout id="height" value={gone ? t('height.gone') : `${num(s.altitudeKm, cadet ? 0 : 1)} ${t('unit.km')}`} plain={t(`height.${state}`, { x: num(s.altitudeKm) })} tone={tone} testId="height" />
         {order && (
-          <div className="sp-strip__order" data-testid="order">
+          <div className="sp-reads__order" data-testid="order">
             <Photo order={order} day={day} size="s" />
             <p><b>{t(order.kind === 'flood' ? 'order.flood' : 'order.n', { n: num(order.n), of: num(o!.orders.length) })}</b>
               {cadet && <small data-testid="pictures">{t('ops.home', { n: num(homeSoFar(o!, day)) })}</small>}</p>
@@ -232,7 +232,7 @@ function ReadyCard(): React.JSX.Element {
   const id = flight.design.scenarioId;
   return (
     <>
-      <Panel kind="glass" className="sp-said" title={t(day > 0 ? 'ops.back_title' : 'ops.ready_title')} testId="ready-card">
+      <Panel kind="glass" className="sp-spoken" title={t(day > 0 ? 'ops.back_title' : 'ops.ready_title')} testId="ready-card">
         <p>{t(day > 0 ? 'ops.back_body' : `mission.${id}.orders`, { day: num(day), n: num(o?.orders.length ?? 0), e: num(e ?? 0) })}</p>
         {day === 0 && <p className="sp-small sp-lapis">{t('ops.ghost_is')}</p>}
       </Panel>
@@ -248,7 +248,7 @@ function EndCard(): React.JSX.Element {
   const gone = out.kind === 'reentered';
   return (
     <>
-      <Panel kind="glass" className="sp-said" label={tx.date(f.truth.timeline[lastDay()]!.date)} title={t(gone ? 'end.fell' : 'end.record')} testId="end-card">
+      <Panel kind="glass" className="sp-spoken" label={tx.date(f.truth.timeline[lastDay()]!.date)} title={t(gone ? 'end.fell' : 'end.record')} testId="end-card">
         <p>{gone ? t('end.fell_body', { days: num(f.truth.lifetimeDays) }) : out.kind === 'alive' ? t('end.alive_body', { days: num(lastDay()), date: tx.date(out.predictedReentry) }) : t('end.long_body', { days: num(lastDay()), years: num(out.minYears, 1) })}</p>
         {!gone && <Tag kind="forecast" />}
       </Panel>

@@ -134,6 +134,8 @@ export function World(): React.JSX.Element | null {
   const last = useRef(0);
   const flame = useRef(0);
   const rest = useRef(0);
+  /** The bright ground on her back while the camera stands behind her and a place comes up. */
+  const back = useRef(0);
   const pale = useRef<{ of: number; list: Color[] }>({ of: -1, list: [] });
   const outK = useRef(0);
   const restSince = useRef(0);
@@ -253,6 +255,7 @@ export function World(): React.JSX.Element | null {
     night.current = orbitView.from === 'outside' ? 0 : 1 - orbitView.lit;
     last.current = s.mode === 'ending' && fell() ? 1 : 0;
     rest.current = (s.mode === 'ending' || s.mode === 'over') && !fell() ? 1 : 0;
+    back.current = damp(back.current, s.beat === 'coming' ? orbitView.lit : 0, 3, dt);
     green.current = orbitView.from === 'outside' || v.sun.y > 0 ? 0 : MathUtils.smoothstep(v.kp, 6, 9);
 
     // ---- her own movements ----
@@ -396,8 +399,9 @@ export function World(): React.JSX.Element | null {
         <mesh ref={wakeMesh} geometry={wakeShape} material={wake} visible={false} frustumCulled={false} renderOrder={5} />
         <lineSegments ref={sparkMesh} geometry={sparks} material={spark} visible={false} frustumCulled={false} renderOrder={6} />
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
-        <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={9} distance={12} gain={last} />
+        <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={22} distance={12} gain={last} />
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
+        <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff9152" intensity={9} distance={7} gain={flame} />
         <RoomLamp position={[-0.4, -1.6, 1.7]} color="#46f09a" intensity={11} distance={12} gain={green} />
       </group>

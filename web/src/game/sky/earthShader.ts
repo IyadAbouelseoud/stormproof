@@ -189,6 +189,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           }
           #endif
           vec3 sunG = sunAir(0.0, mu) * uE;
+          sunG = mix(sunG, vec3(dot(sunG, vec3(0.2126, 0.7152, 0.0722))), 0.6 * smoothstep(0.10, 0.42, mu)); // the daylight setting, see below
           // Low light picks out the ground: noise leans towards or away from it.
           #ifdef FINE
             float lean = (fineAt(e0 + st * 0.0012, 389.0).r - fineAt(e0 - st * 0.0012, 389.0).r) * (1.0 - wet);
@@ -206,7 +207,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float var = 0.003 + 0.00512 * wind;
           float facet = exp(-(1.0 - c2h) / (c2h * var)) / (PI * var * c2h * c2h);
           float fres = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(h, s)), 5.0);
-          float gl = facet * fres / (4.0 * max(muV, 0.12));
+          float gl = facet * fres / (4.0 * max(muV, 0.12)) * max(mu, 0.0) / (max(mu, 0.0) + 0.22); // low light: the waves stand in each other's shadow
           col += wet * shade * sunG * gl / (1.0 + gl * 1.3) * smoothstep(-0.01, 0.06, mu) * (0.75 + 0.5 * n2.g);
           float skyF = 0.02 + 0.98 * pow(1.0 - muV, 5.0) * 0.35;
           col += wet * skyF * softAir(2.0, mu) * uE * 1.4;

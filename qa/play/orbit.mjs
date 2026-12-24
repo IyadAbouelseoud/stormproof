@@ -3,7 +3,7 @@
 // keep: every frame also as shots/orbit/<out>-<n>.jpg
 // design: short, fell-early, too-late, an id from content/demo (angola-fail, angola-fix, optical-fails, lean-radar-recovery ...) or a challenge id. steps: a test id to press, wait:ms, shot,
 // play:<speed> (plays to the end by itself, at 0.25 1 3 or 8, answering every card after about 2.5 s; keys:<speed> does it with the keyboard only) and says how long it took and the longest stretch in which nothing was asked, said or shown,
-// at:<beat|mode> (waits for it), key:Name, js:code, day:<n> (waits until the clock has reached it), burst:<count>x<ms>
+// at:<beat|mode> (waits for it), key:Name, reload, js:code, day:<n> (waits until the clock has reached it), burst:<count>x<ms>
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
@@ -11,7 +11,7 @@ const all = process.argv.slice(2);
 const flag = (n, d) => all.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
 const [design, ...steps] = all.filter((a) => !a.startsWith('--'));
 const [w, h] = flag('size', '1440x900').split('x').map(Number);
-const EDGES = { short: 'SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1wcmVjaXNlfmZ1ZWwtc21hbGx-NlV-U34zNTB-ZWxlY3Ryb25-MjAyMy0wNS0xNX50fjIwMjMwNDE1fn4', 'fell-early': 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-MzUwfmVsZWN0cm9ufjIwMjItMDMtMTV-dH4xfn4', 'too-late': 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NTAwfmVsZWN0cm9ufjIwMjMtMDMtMTV-dH4xfn4' };
+const EDGES = { short: 'SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1wcmVjaXNlfmZ1ZWwtc21hbGx-NlV-U34zNTB-ZWxlY3Ryb25-MjAyMy0wNS0xNX50fjIwMjMwNDE1fn4', 'fell-early': 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-MzUwfmVsZWN0cm9ufjIwMjEtMTEtMTV-dH4xfn4', 'too-late': 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NTAwfmVsZWN0cm9ufjIwMjMtMDMtMTV-dH4xfn4' };
 const read = (f) => JSON.parse(readFileSync(new URL(`../../content/demo/${f}.json`, import.meta.url), 'utf8'));
 const code = EDGES[design] ?? [...read('angola-demo').missions, ...read('jeddah-demo').missions].find((m) => m.id === design)?.code
   ?? read('challenges').challenges.flatMap((c) => [[c.id, c.start], [`${c.id}+`, c.solution]]).find(([id]) => id === design)?.[1] ?? design;
@@ -64,6 +64,13 @@ for (const s of steps) {
   else if (s === 'shot') await shoot(await now());
   else if (k === 'at') ok = await page.waitForFunction((x) => { const o = window.__ops.getState(); return o.beat === x || o.mode === x || o.stop?.kind === x && o.mode === 'stopped'; }, v, { timeout: 60000 }).then(() => true, () => false);
   else if (k === 'day') ok = await page.waitForFunction((x) => window.__flight.clock.getState().day >= x, Number(v), { timeout: 90000 }).then(() => true, () => false);
+  else if (s === 'reload') { // closes the page and comes back to it, as a player would, by the button on the title
+    const before = await now(); await page.goto('about:blank'); await page.goto(`http://localhost:${flag('port', '3024')}/`);
+    await page.waitForFunction(() => document.querySelector('[data-testid="title-continue"], [data-testid="continue"], [data-testid="resume"]'), null, { timeout: 60000 }).catch(() => bad.add('no way back'));
+    await page.evaluate(() => { delete document.documentElement.dataset.arrived; document.querySelector('[data-testid="title-continue"], [data-testid="continue"], [data-testid="resume"]')?.click(); });
+    ok = await page.waitForFunction(() => document.documentElement.dataset.arrived === 'orbit', null, { timeout: 60000 }).then(() => true, () => false);
+    await page.waitForTimeout(1500); console.log(`reload: ${before} -> ${await now()}`);
+  }
   else if (k === 'key') await page.keyboard.press(v);
   else if (k === 'js') console.log(JSON.stringify(await page.evaluate(v)));
   else if (k === 'play' || k === 'keys') ok = await playOn(Number(v), k === 'keys');
