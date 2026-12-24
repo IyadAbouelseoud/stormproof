@@ -1,0 +1,78 @@
+// The two rockets as desk models on the glass, both to one scale, so the small one is small. Pick one up and the globe
+// shows what it can reach.
+import React, { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { LatheGeometry, MathUtils, Vector2, type Group, type MeshBasicMaterial } from 'three';
+import { ROOM } from '../../places/ControlRoom';
+import { rocketSpec } from '../../places/Rocket';
+import { useDispose } from '../../places/build';
+import { SEAT } from './SunTrack';
+
+/** One metre of rocket on the table. */
+const SCALE = 0.31 / 70;
+const PLACES: Record<string, { a: number; r: number }> = { electron: { a: SEAT + 0.93, r: 0.6 }, 'spacex-rideshare': { a: SEAT + 1.2, r: 0.72 } };
+const LOOKS: Record<string, { body: string; band: string; nose: string }> = {
+  electron: { body: '#17191D', band: '#2A2D33', nose: '#1D2025' },
+  'spacex-rideshare': { body: '#E9E6DF', band: '#1A1C20', nose: '#F1EEE8' },
+};
+
+function Model({ id }: { id: string }): React.JSX.Element {
+  const s = rocketSpec(id);
+  const c = LOOKS[id] ?? LOOKS['spacex-rideshare']!;
+  const parts = useMemo(() => {
+    const lathe = (pts: [number, number][]): LatheGeometry => new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), 36);
+    const nose: [number, number][] = [[s.r, s.fairing - 0.6 * s.r], [s.rf, s.fairing + 0.3 * s.r]];
+    const from = s.fairing + (s.height - s.fairing) * 0.42;
+    nose.push([s.rf, from]);
+    for (let i = 1; i <= 14; i++) { const u = i / 14; nose.push([s.rf * Math.sqrt(Math.max(0, 1 - u ** 1.7)), from + (s.height - from) * u]); }
+    return {
+      body: lathe([[0, 0], [s.r, 0], [s.r, s.split - s.r], [s.r, s.split - s.r]]),
+      band: lathe([[s.r * 1.004, s.split - s.r], [s.r * 1.004, s.split + s.r * 1.6]]),
+      upper: lathe([[s.r, s.split + s.r * 1.6], [s.r, s.fairing - 0.6 * s.r]]),
+      nose: lathe(nose),
+      skirt: lathe([[s.r * 0.55, -s.r * 0.5], [s.r * 0.95, -s.r * 0.1], [s.r * 1.02, s.r * 1.4]]),
+    };
+  }, [s]);
+  useDispose(useMemo(() => ({ dispose: () => Object.values(parts).forEach((g) => g.dispose()) }), [parts]));
+  const paint = (color: string): React.JSX.Element => <meshPhysicalMaterial color={color} roughness={0.34} metalness={0.02} clearcoat={0.7} clearcoatRoughness={0.2} />;
+  return (
+    <group scale={SCALE} position-y={0.03}>
+      <mesh geometry={parts.body} castShadow>{paint(c.body)}</mesh>
+      <mesh geometry={parts.band}>{paint(c.band)}</mesh>
+      <mesh geometry={parts.upper}>{paint(c.body)}</mesh>
+      <mesh geometry={parts.nose}>{paint(c.nose)}</mesh>
+      <mesh geometry={parts.skirt}>{paint('#121316')}</mesh>
+    </group>
+  );
+}
+
+export function RocketModels({ ids, picked, over, onOver, onPick }: { ids: string[]; picked: string; over: string | null; onOver: (id: string | null) => void; onPick: (id: string) => void }): React.JSX.Element {
+  return (
+    <group position={[ROOM.table[0], ROOM.table[1] + 0.014, ROOM.table[2]]} name="rocket_models">
+      {ids.map((id) => <Stand key={id} id={id} on={id === picked} over={id === over} onOver={onOver} onPick={onPick} />)}
+    </group>
+  );
+}
+function Stand({ id, on, over, onOver, onPick }: { id: string; on: boolean; over: boolean; onOver: (id: string | null) => void; onPick: (id: string) => void }): React.JSX.Element {
+  const p = PLACES[id] ?? { a: SEAT + 1.4, r: 0.7 };
+  const model = useRef<Group>(null);
+  const ring = useRef<MeshBasicMaterial>(null);
+  const h = rocketSpec(id).height * SCALE;
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.1);
+    if (model.current) model.current.position.y = MathUtils.damp(model.current.position.y, on ? 0.022 : over ? 0.01 : 0, 10, dt);
+    if (ring.current) ring.current.opacity = MathUtils.damp(ring.current.opacity, on ? 1 : over ? 0.55 : 0.12, 10, dt);
+  });
+  return (
+    <group position={[Math.cos(p.a) * p.r, 0, Math.sin(p.a) * p.r]}>
+      <mesh position-y={0.011} receiveShadow><cylinderGeometry args={[0.052, 0.056, 0.022, 48]} /><meshStandardMaterial color="#2B1E14" roughness={0.42} /></mesh>
+      <mesh position-y={0.0235} rotation-x={-Math.PI / 2}><ringGeometry args={[0.041, 0.047, 48]} /><meshBasicMaterial ref={ring} color="#FFD58A" transparent opacity={0.12} toneMapped={false} /></mesh>
+      <mesh position-y={0.036}><cylinderGeometry args={[0.0035, 0.0035, 0.05, 10]} /><meshStandardMaterial color="#C79D55" metalness={0.92} roughness={0.3} /></mesh>
+      <group ref={model}><Model id={id} /></group>
+      <mesh
+        name={`rocket_${id}`} position-y={(h + 0.06) / 2} onClick={(e) => { e.stopPropagation(); onPick(id); }}
+        onPointerOver={(e) => { e.stopPropagation(); onOver(id); document.body.style.cursor = 'pointer'; }} onPointerOut={() => { onOver(null); document.body.style.cursor = ''; }}
+      ><cylinderGeometry args={[0.062, 0.062, h + 0.08, 12]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} /></mesh>
+    </group>
+  );
+}

@@ -1,5 +1,18 @@
-.sp-promise { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sp-promise strong { font-weight: 500; font-size: calc(46px * var(--text-scale)); line-height: 1; letter-spacing: -.03em; color: var(--lapis); } .sp-promise span { font-size: calc(18px * var(--text-scale)); }
-.sp-date { display: grid; gap: 6px; }
+.sp-promise { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sp-promise strong { font-family: var(--ui); font-weight: 500; font-size: calc(46px * var(--text-scale)); line-height: 1; letter-spacing: -.03em; color: var(--lapis); } .sp-promise span { font-size: calc(18px * var(--text-scale)); }
 .sp-dock > .sp-actions--dock { flex: none; }
-@media (max-width: 760px) { .sp-promise strong { font-size: calc(30px * var(--text-scale)); } [data-testid='promise'] .sp-panel__head { padding-block-start: 10px; } }
-.sp-promise strong { font-family: var(--ui); }
+.plan .sp-dock { inline-size: min(330px, 30vw); }
+.plan .sp-opt { padding: 9px 11px; } .plan .sp-opt__detail { font-size: calc(12.5px * var(--text-scale)); }
+.plan-goal { padding-inline-start: 12px; border-inline-start: 3px solid var(--amber); } .plan-goal[data-met='true'] { border-color: var(--good); }
+.plan-note { color: var(--bone-3); font-size: calc(12.5px * var(--text-scale)); }
+.plan-more { display: grid; gap: 12px; } .plan-more summary { cursor: pointer; min-block-size: 32px; display: flex; align-items: center; gap: 8px; color: var(--brass-hi); font-weight: 600; font-size: calc(14px * var(--text-scale)); } .plan-more[open] > :not(summary) { margin-block-end: 12px; }
+.plan-more summary::before { content: '+'; font-family: var(--mono); } .plan-more[open] summary::before { content: '\2212'; }
+/* The height beside the ring, on the side away from the globe. The scene moves it: physical directions on purpose. */
+.sp-layer > .plan-label { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; pointer-events: none; will-change: transform; }
+.plan-label > span { position: absolute; right: 14px; bottom: -6px; display: grid; justify-items: end; white-space: nowrap; text-align: end; text-shadow: 0 1px 6px #000, 0 0 2px #000; direction: ltr; }
+.plan-label b { font-weight: 500; font-size: calc(21px * var(--text-scale)); line-height: 1.15; color: var(--bone); transition: color var(--fast); } .plan-label small { font-size: calc(13.5px * var(--text-scale)); color: var(--bone-2); }
+.plan-label[data-held='true'] b { color: var(--brass-hi); }
+@media (max-width: 760px) {
+  .plan .sp-dock { inline-size: auto; max-block-size: 47dvh; }
+  .sp-promise strong { font-size: calc(30px * var(--text-scale)); } [data-testid='promise'] .sp-panel__head { padding-block-start: 10px; }
+  .plan-label b { font-size: calc(18px * var(--text-scale)); } .plan-label small { display: none; } .plan-label > span { right: 6px; bottom: 6px; }
+}

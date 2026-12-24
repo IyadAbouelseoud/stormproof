@@ -6,10 +6,10 @@
   "plan.short": "Too short. The mission needs {target:day}.",
   "plan.there": "On this forecast it is still up on {date}. It would fall about {end}.",
   "plan.not_there": "On this plan it is not in orbit on {date}.",
-  "plan.forecast_2019": "The band is the Sun as forecast in 2019. Nobody has seen the real one yet.",
+  "plan.forecast_2019": "The comb on the table is the Sun as forecast in 2019. Nobody has seen the real one yet.",
   "plan.wall_2019": "On the wall: the real Sun on {date}.",
   "plan.wall_real": "On the wall: the real Sun on {date}, which you have flown through.",
-  "plan.drawn": "Heights on the table globe are drawn four times taller than life.",
+  "plan.drawn": "Heights on the table globe are drawn five times taller than life.",
   "orbit.altitude": "Height",
   "orbit.type": "Path",
   "orbit.sso": "Over the poles",
@@ -22,5 +22,9 @@
   "rocket.electron": "Small, and all yours. It goes where you ask.",
   "rocket.spacex-rideshare": "A shared seat on a big one. Cheaper, with fewer choices.",
   "rocket.detail": "{kg} kg, {lo} to {hi} km",
-  "disposal.years": "{x:year}"
+  "disposal.years": "{x:year}",
+  "plan.pull": "Pull the ring",
+  "plan.more": "Air, goals and disposal",
+  "plan.flag_flood": "Flood, {date}",
+  "plan.flag_days": "{days:day} needed"
 }

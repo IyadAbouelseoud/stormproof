@@ -6,10 +6,10 @@ plan.enough | Long enough. The mission needs {target:day}. | مدة كافية. 
 plan.short | Too short. The mission needs {target:day}. | مدة قصيرة. تحتاج المهمة إلى {target:day}.
 plan.there | On this forecast it is still up on {date}. It would fall about {end}. | حسب هذه التوقعات يكون في المدار يوم {date}، ويسقط نحو {end}.
 plan.not_there | On this plan it is not in orbit on {date}. | حسب هذه الخطة لا يكون في المدار يوم {date}.
-plan.forecast_2019 | The band is the Sun as forecast in 2019. Nobody has seen the real one yet. | الشريط هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
+plan.forecast_2019 | The comb on the table is the Sun as forecast in 2019. Nobody has seen the real one yet. | المشط على الطاولة هو الشمس كما توقّعوها في 2019. لم يرَ أحد الشمس الحقيقية بعد.
 plan.wall_2019 | On the wall: the real Sun on {date}. | على الجدار: الشمس الحقيقية يوم {date}.
 plan.wall_real | On the wall: the real Sun on {date}, which you have flown through. | على الجدار: الشمس الحقيقية يوم {date}، وقد حلّقت تحتها من قبل.
-plan.drawn | Heights on the table globe are drawn four times taller than life. | الارتفاعات على كرة الطاولة مرسومة أربعة أضعاف حقيقتها.
+plan.drawn | Heights on the table globe are drawn five times taller than life. | الارتفاعات على كرة الطاولة مرسومة خمسة أضعاف حقيقتها.
 orbit.altitude | Height | الارتفاع
 orbit.type | Path | المسار
 orbit.sso | Over the poles | فوق القطبين
@@ -23,3 +23,7 @@ rocket.electron | Small, and all yours. It goes where you ask. | صغير وكل
 rocket.spacex-rideshare | A shared seat on a big one. Cheaper, with fewer choices. | مقعد مشترك في صاروخ كبير. أرخص، وخياراته أقل.
 rocket.detail | {kg} kg, {lo} to {hi} km | {kg} كغ، من {lo} إلى {hi} كم
 disposal.years | {x:year} | {x:year}
+plan.pull | Pull the ring | اسحب الحلقة
+plan.more | Air, goals and disposal | الهواء والأهداف والتخلّص
+plan.flag_flood | Flood, {date} | السيل، {date}
+plan.flag_days | {days:day} needed | المطلوب {days:day}

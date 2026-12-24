@@ -167,7 +167,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           #endif
           // Blue Marble is made to look bright on paper. Down to what land really gives back, and its greens and sands apart again.
           float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
-          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.32)) * vec3(0.88, 0.95, 0.70);
+          vec3 land = max(vec3(0.0), mix(vec3(l), base, 1.32)) * vec3(0.84, 0.99, 0.66);
           land = pow(land, vec3(1.12)) * 0.74 * exp2((stops - 0.5) * 3.2 * 1.25);
           land *= 1.0 + (n1.r - 0.5) * 0.22 + (n2.g - 0.5) * 0.3;
           // The sea is nearly black; what we see is a little blue from below, shallow water, and the sky in it.
@@ -222,7 +222,8 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
         }
         // Orbit photographs are taken through a haze filter: looking down, a third of the blue veil goes; towards the limb it is all there.
         float haze = hit ? mix(1.0, 0.62, smoothstep(0.04, 0.5, -dot(normalize(pNear), d))) : 1.0;
-        S *= haze; Sc *= haze; T = pow(T, vec3(haze)); Tc = pow(Tc, vec3(haze));
+        vec3 clear = haze * (hit ? vec3(0.90, 1.07, 0.98) : vec3(1.0)); // blue haze over red sand must go to white, not to pink
+        S *= clear; Sc *= clear; T = pow(T, vec3(haze)); Tc = pow(Tc, vec3(haze));
         vec3 back = col * T + S * uE;
 
         // ---- the clouds themselves ----

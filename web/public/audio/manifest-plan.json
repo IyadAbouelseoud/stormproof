@@ -1,0 +1,115 @@
+{
+ "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's AI-generated delivery, edited. 48 kHz.",
+ "files": [
+  {
+   "file": "plan-air-1.mp3",
+   "cue": "plan.air-1",
+   "seconds": 6.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -36.6,
+   "peakDb": -24.7,
+   "bytes": 48404,
+   "made": "assets/audio/plan.py: the air the ring is pulled through: thin"
+  },
+  {
+   "file": "plan-air-2.mp3",
+   "cue": "plan.air-2",
+   "seconds": 6.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -32.3,
+   "peakDb": -22.1,
+   "bytes": 48404,
+   "made": "assets/audio/plan.py: the air the ring is pulled through: in between"
+  },
+  {
+   "file": "plan-air-3.mp3",
+   "cue": "plan.air-3",
+   "seconds": 6.0,
+   "channels": 1,
+   "loop": true,
+   "lufs": -27.5,
+   "peakDb": -19.2,
+   "bytes": 48404,
+   "made": "assets/audio/plan.py: the air the ring is pulled through: thick"
+  },
+  {
+   "file": "plan-click-1.mp3",
+   "cue": "plan.click",
+   "seconds": 0.09,
+   "channels": 1,
+   "loop": false,
+   "lufs": null,
+   "peakDb": -15.4,
+   "bytes": 1172,
+   "made": "assets/audio/plan.py: one month on the slide: a small spring falls into its notch"
+  },
+  {
+   "file": "plan-click-2.mp3",
+   "cue": "plan.click",
+   "seconds": 0.09,
+   "channels": 1,
+   "loop": false,
+   "lufs": null,
+   "peakDb": -16.4,
+   "bytes": 1172,
+   "made": "assets/audio/plan.py: one month on the slide: a small spring falls into its notch"
+  },
+  {
+   "file": "plan-click-3.mp3",
+   "cue": "plan.click",
+   "seconds": 0.09,
+   "channels": 1,
+   "loop": false,
+   "lufs": null,
+   "peakDb": -15.7,
+   "bytes": 1172,
+   "made": "assets/audio/plan.py: one month on the slide: a small spring falls into its notch"
+  },
+  {
+   "file": "plan-leave.mp3",
+   "cue": "plan.leave",
+   "seconds": 0.9,
+   "channels": 1,
+   "loop": false,
+   "lufs": -30.2,
+   "peakDb": -14.5,
+   "bytes": 9620,
+   "made": "assets/audio/plan.py: and let it go: it rings a little longer"
+  },
+  {
+   "file": "plan-rocket.mp3",
+   "cue": "plan.rocket",
+   "seconds": 0.75,
+   "channels": 1,
+   "loop": false,
+   "lufs": -35.2,
+   "peakDb": -10.6,
+   "bytes": 8180,
+   "made": "assets/audio/plan.py: a desk model lifted off its stand and set down"
+  },
+  {
+   "file": "plan-stop.mp3",
+   "cue": "plan.stop",
+   "seconds": 0.4,
+   "channels": 1,
+   "loop": false,
+   "lufs": -31.8,
+   "peakDb": -9.3,
+   "bytes": 4580,
+   "made": "assets/audio/plan.py: the end of what the rocket can reach: a felt-covered stop"
+  },
+  {
+   "file": "plan-take.mp3",
+   "cue": "plan.take",
+   "seconds": 0.5,
+   "channels": 1,
+   "loop": false,
+   "lufs": -36.2,
+   "peakDb": -13.3,
+   "bytes": 5540,
+   "made": "assets/audio/plan.py: fingers close on a brass ring"
+  }
+ ]
+}
