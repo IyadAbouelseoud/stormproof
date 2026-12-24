@@ -71,9 +71,9 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
   if (t < BEATS.down) {
     // From the dunes a kilometre up the coast, on a very long lens. The flame leads the eye up; the trail hangs below.
     const from = new Vector3(PX - 560, 9, PZ - 1050);
-    const at = new Vector3(PX + e, PY + seen - mix(8, 22, b), PZ);
+    const at = new Vector3(PX + e, PY + seen + mix(-3, -6, b), PZ);
     const d = from.distanceTo(at);
-    const high = mix(64, 190, b) * mix(1, 1.35, ss(t, BEATS.track, BEATS.down));
+    const high = mix(44, 146, b) * mix(1, 1.3, ss(t, BEATS.track, BEATS.down));
     return { id: 'track', hand: 1.6, pose: { position: from.toArray() as Vector3Tuple, target: at.toArray() as Vector3Tuple, fov: 2 * MathUtils.radToDeg(Math.atan(high / 2 / d)), keep: mix(10, 26, b), look: LOCK } };
   }
   // Four kilometres back, everything in one picture: the dark land, the glow in the east, the trail, and the flame

@@ -56,12 +56,12 @@ export function FarLand(): React.JSX.Element {
   const mesh = useRef<Mesh>(null);
   const geo = useMemo(() => {
     const at: number[] = [], tint: number[] = [], idx: number[] = [];
-    const rows: [number, number, string][] = [[45, 5.1, '#05070b'], [110, 6, '#080b12'], [260, 11, '#0e131e'], [640, 20, '#182031'], [1600, 30, '#263246']];
-    rows.forEach(([far, high, c], r) => {
+    const rows: [number, number, string][] = [[45, -4.6, '#06080c'], [110, -2.7, '#0b0f17'], [260, -1.1, '#131a27'], [640, 0.1, '#1f2a3c'], [1600, 1.0, '#334257']];
+    rows.forEach(([far, rise, c], r) => {
       const col = new Color(c);
       for (let i = 0; i <= 160; i++) {
         const a = (i / 160 - 0.5) * 2.4, s = a * (9 + r * 3) + r * 5.1;
-        const y = 6.2 + 0.016 * far + (high - 5) * 0.16 + Math.min(high * 1.6, 0.6 + far * 0.055) * (0.16 * Math.sin(s) + 0.1 * Math.sin(s * 2.3 + 1.3) + 0.05 * Math.sin(s * 5.1 + r));
+        const y = 5.8 + far * (rise * 0.01745 + 0.010 * Math.sin(s) + 0.006 * Math.sin(s * 2.3 + 1.3) + 0.003 * Math.sin(s * 5.1 + r)); // `rise`: degrees over the eye
         for (const [yy, dim] of [[y, 1], [-40 - far * 0.05, 0.6]] as const) { at.push(VEIL_FROM[0] - PAD_TOP[0] + Math.cos(a) * far, yy, VEIL_FROM[2] - PAD_TOP[2] + Math.sin(a) * far); tint.push(col.r * dim, col.g * dim, col.b * dim); }
         if (i < 160) { const n = r * 322 + i * 2; idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
       }

@@ -39,9 +39,11 @@ import { bigness, cloudSize, siteShot, spaceShot, standPose, sway, windowPose, t
 import { LaunchSound } from './sound';
 import { SmokePass } from './volume';
 
+/** Switches for measuring what each part costs. */
+const QA = { still: false, smoke: true, flame: true, site: true };
 // For looking and measuring (qa/play/launch.mjs), never in the shipped game.
 if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __launch: {
-  ascent, BEATS, look, orbitView,
+  ascent, BEATS, look, orbitView, qa: QA,
   setRocket: (rocketId: string) => useMission.setState((s) => ({ design: { ...s.design, rocketId } })),
   go: () => { commitLaunch(); setPhase('ascent'); },
 } });
@@ -195,7 +197,7 @@ export function World(): React.JSX.Element {
     const a = ascent;
     const calm = reducedMotion();
     const before = a.t;
-    advance(a, dt);
+    if (!QA.still) advance(a, dt);
     const { t } = a;
     const beat = beatAt(a);
     const b = useBeat.getState();
@@ -207,7 +209,7 @@ export function World(): React.JSX.Element {
 
     const d = drive.current;
     const late = metres / 343;
-    d.burn = burnAt(t, !flashes);
+    d.burn = QA.flame ? burnAt(t, !flashes) : 0;
     d.thin = thinAt(t);
     d.stage = gapAt(t);
     d.fairing = clamp((t - BEATS.fairing) / 6, 0, 1);
@@ -230,12 +232,12 @@ export function World(): React.JSX.Element {
       const pad = usePad.getState();
       const arms = t > BEATS.wide - 3 ? 1 : 0;
       if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
-      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.track + 3 ? 0.36 : 0.30;
+      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.track + 3 ? 0.36 : 0.62;
       // In the far view the flame is drawn as large as it looks to those who have seen one: kilometres of lit gas.
-      light.grow = t < BEATS.down ? 1 : lerp(6, 19, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
+      light.grow = t < BEATS.down ? 1 : lerp(8, 25, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
       if (t >= BEATS.down) d.thin = lerp(0.55, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
       if (useDawn.getState().goal !== dawn) useDawn.setState({ goal: dawn });
-      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.86 : 1.0;
+      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.62 : t < BEATS.down ? 0.9 : 0.8;
       look.contact = t < BEATS.stand;
 
       // ---- flame, smoke and what they light
@@ -250,7 +252,7 @@ export function World(): React.JSX.Element {
       light.fire.value.set(1, 0.37, 0.04).multiplyScalar(2100 * strong * burn);
       if (p) {
         const lit = t >= BEATS.ignition;
-        p.enabled = true;
+        p.enabled = QA.smoke;
         p.kind = lit ? 'smoke' : 'vapour';
         p.u.uTime.value = t;
         p.u.uAge.value = Math.max(0, t - BEATS.ignition);
@@ -260,7 +262,7 @@ export function World(): React.JSX.Element {
         p.u.uS.value = size * (t < BEATS.down ? 1 : 2.6);
         p.u.uTail.value = tail * 0.5;
         paintAir(p, burn * (t < BEATS.under ? 1 : 0.4), 1 - 0.9 * smoothstep(t, BEATS.ignition - 1.5, BEATS.ignition));
-        p.u.uMouth.value.set(1, 0.34, 0.03).multiplyScalar(3600 * strong * burn * low);
+        p.u.uMouth.value.set(1, 0.34, 0.03).multiplyScalar(2900 * strong * burn * low);
       }
 
       // ---- camera
@@ -386,9 +388,9 @@ function Eye({ drive }: { drive: React.RefObject<RocketDrive> }): null {
     if (t < BEATS.space || ascent.released > 0) return;
     const dark = 1 - smoothstep(t, BEATS.sunrise - 0.2, BEATS.sunrise + 1.3);
     const open = t < BEATS.staging ? lerp(5, 1.6, drive.current.burn) : lerp(5, 2.6, drive.current.burn);
-    const bright = lerp(0.46, 1, smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff + 0.5));
+    const bright = lerp(0.34, 1, smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff + 0.5));
     look.exposure = open * dark + bright * (1 - dark);
-    earthshine.value += 0.075 * dark;
+    earthshine.value += 0.085 * dark + 0.5 * (1 - dark) * (1 - smoothstep(t, BEATS.sunrise + 5, BEATS.cutoff));
   });
   return null;
 }
@@ -403,7 +405,7 @@ function paintAir(p: SmokePass, burn: number, vent: number): void {
   u.uEast.value.setRGB(0.50, 0.335, 0.235).multiplyScalar(0.15 + 0.85 * dawnNow);
   light.sky.value.copy(u.uSky.value);
   // Next to a fire this bright the sky's own light all but disappears.
-  u.uSky.value.multiplyScalar(1 - 0.5 * burn);
+  u.uSky.value.multiplyScalar(1 - 0.2 * burn);
   u.uEast.value.multiplyScalar(1 - 0.35 * burn);
   u.uVent.value = vent;
   if (p.kind === 'vapour') u.uFire.value.set(0.30, 0.28, 0.25);

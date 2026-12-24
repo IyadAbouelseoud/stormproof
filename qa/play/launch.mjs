@@ -29,7 +29,16 @@ if (o.film) {
   await p.evaluate(([a, l]) => { window.__launch.ascent.t = a - l; }, [x, Number(o.lead)]);
   await p.waitForFunction((a) => window.__launch.ascent.t >= a, x, { timeout: 30000, polling: 'raf' }).catch(() => bad.add(`never reached ${x}`));
   if (x > 92) { await p.evaluate(() => { const a = window.__launch.ascent; if (!a.released) a.released = 0.001; }); await p.waitForTimeout(2500); }
-  if (o.time) console.log(x, await p.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(); const f = (n) => { d.push(n - l); l = n; if (d.length < 70) requestAnimationFrame(f); else { d.splice(0, 5); d.sort((a, b) => a - b); ok(`median ${d[32].toFixed(1)} ms, worst twentieth ${d[61].toFixed(1)} ms`); } }; requestAnimationFrame(f); })));
+  const frames = () => p.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(); const f = (n) => { d.push(n - l); l = n; if (d.length < 70) requestAnimationFrame(f); else { d.splice(0, 5); d.sort((a, b) => a - b); ok(`median ${d[32].toFixed(1)} ms, worst twentieth ${d[61].toFixed(1)} ms`); } }; requestAnimationFrame(f); }));
+  if (o.time === '1') console.log(x, await frames());
+  if (o.time === 'ab') { const set = (q) => p.evaluate((v) => Object.assign(window.__launch.qa, v), q); // moving against standing still, twice
+    for (let k = 0; k < 2; k++) { await p.evaluate((a) => { window.__launch.ascent.t = a - 0.4; }, x); await set({ still: false }); await p.waitForTimeout(400); console.log(x, 'moving', await frames()); await set({ still: true }); await p.evaluate((a) => { window.__launch.ascent.t = a; }, x); await p.waitForTimeout(500); console.log(x, 'still', await frames()); } await set({ still: false }); }
+  if (o.time === 'parts') { // time stands still, one part is left out at a time
+    const set = (q) => p.evaluate((v) => Object.assign(window.__launch.qa, v), q);
+    await set({ still: true }); await p.waitForTimeout(600); console.log(x, 'all', await frames());
+    for (const k of ['smoke', 'flame']) { await set({ [k]: false }); await p.waitForTimeout(400); console.log(x, `without ${k}`, await frames()); await set({ [k]: true }); }
+    await set({ smoke: false, flame: false }); await p.waitForTimeout(400); console.log(x, 'without both', await frames()); await set({ smoke: true, flame: true, still: false });
+  }
   if (o.info) console.log(x, JSON.stringify(await p.evaluate(() => { const { look, orbitView: v } = window.__launch; return { exposure: +look.exposure.toFixed(2), sunGain: +look.sunGain.toFixed(2), sun: look.sunFrom?.map((k) => +k.toFixed(2)), km: Math.round(v.view.altitudeKm) }; })));
   const s = await snap(String(x)); if (o.keep) writeFileSync(`${dir}/${o.out}-${x}.jpg`, s);
 }

@@ -40,7 +40,7 @@ vec3 glow(vec3 p){
   if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
     float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
   if (thinAir < 1.0) {
-  float ragged = x + (n * 0.75 + m * 0.16) * smoothstep(0.0, 7.0, y) * (0.5 + 0.8 * k);
+  float ragged = x + (n * 0.75 + m * 0.16) * smoothstep(0.0, 7.0, y) * (0.5 + 0.8 * k) * (1.0 - 0.6 * smoothstep(0.02, 0.3, uThin));
   float body = smoothstep(1.02, 0.42, ragged);
   float tail = smoothstep(1.0, 0.25, k + n * 0.5 * k);
   float wave = 3.1 + 1.6 * uThin, ph = fract(y / wave) - 0.5, die = exp(-y / 12.0) * (1.0 - smoothstep(0.1, 0.5, uThin));
@@ -57,9 +57,9 @@ vec3 glow(vec3 p){
   // Its own slow billows, as wide as the veil itself: fine noise on a skin seen from the side reads as hair.
   float wn = n1(vec3(p.x, p.y * 0.8 + uT * 2.2, p.z) / 32.0) - 0.5; n = wn * 1.3;
   float skin = exp(-pow((x - 0.74 - n * 0.22) / 0.27, 2.0)), fill = exp(-x * x * 2.2);
-  vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.40 + fill * 0.34) * (0.80 + 1.1 * n) * (0.016 + 0.42 * sp) * pow(smoothstep(1.0, 0.0, k), 1.4) * smoothstep(1.30, 0.70, x);
+  vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.13 + fill * 0.42) * (0.80 + 1.1 * n) * (0.018 + 0.42 * sp) * pow(smoothstep(1.0, 0.0, k), 1.7) * smoothstep(1.42, 0.15, x) * mix(2.4, 1.0, uOpen);
   veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
-  veil += mid * (1.0 - uVac) * exp(-x * x * 5.0) * exp(-k * 5.0) * 0.32 * (0.8 + n);
+  veil += mid * (1.0 - uVac) * exp(-x * x * 7.0) * exp(-k * 5.0) * mix(0.17, 0.30, uOpen) * (0.8 + n);
   veil *= smoothstep(0.0, 0.05 + 2.6 * x * x, y);
   return mix(air, veil, thinAir);
 }
