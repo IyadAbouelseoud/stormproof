@@ -144,10 +144,14 @@ def land(name, step, blocks):
     U = np.stack([np.clip(F["road"] / 24 + 0.5, 0, 1), np.clip(F["track"] / 10, 0, 1)], -1)
     g = Geo(name, None)
     colors = {}
-    ix = np.linspace(0, len(xs) - 1, blocks[0] + 1).astype(int)
-    iz = np.linspace(0, len(zs) - 1, blocks[1] + 1).astype(int)
-    for a in range(blocks[0]):
-        for b in range(blocks[1]):
+    # Even blocks where the grid is even, one more on each side for the outskirts: positions are stored as fractions
+    # of a block, so a block kilometres wide is only good to half a metre. Curtains hang below every edge to hide that.
+    def cuts(v, lo, hi, n):
+        i0, i1 = int(np.searchsorted(v, lo - 0.01)), int(np.searchsorted(v, hi + 0.01)) - 1
+        return sorted({0, len(v) - 1, *np.linspace(i0, i1, n + 1).astype(int).tolist()})
+    ix, iz = cuts(xs, 20, 716, blocks[0]), cuts(zs, -215, 215, blocks[1])
+    for a in range(len(ix) - 1):
+        for b in range(len(iz) - 1):
             s = np.s_[ix[a]:ix[a + 1] + 1, iz[b]:iz[b + 1] + 1]
             P = np.stack([X[s], H[s], Z[s]], -1)
             nu, nv = P.shape[:2]
@@ -158,10 +162,17 @@ def land(name, step, blocks):
             tri = tri[~((y[tri] < -8.5).all(1))]
             if not len(tri):
                 continue
+            ring = np.concatenate([np.arange(nv), np.arange(1, nu) * nv + nv - 1, (nu - 1) * nv + np.arange(nv - 2, -1, -1), np.arange(nu - 2, -1, -1) * nv])
+            low = nu * nv + np.arange(len(ring))
+            q0, q1, l0, l1 = ring[:-1], ring[1:], low[:-1], low[1:]
+            hang = np.concatenate([np.stack([q0, l0, q1], 1), np.stack([q1, l0, l1], 1)])
+            tri = np.concatenate([tri, hang])
+            down = P.reshape(-1, 3)[ring] - (0, 1.2, 0)
+            flat = lambda A: np.concatenate([A.reshape(nu * nv, -1), A.reshape(nu * nv, -1)[ring]])
             node = f"land_{a}_{b}"
             g.nodes[node] = (np.zeros(3), None)
-            g.parts.append((node, "land", P.reshape(-1, 3), N[s].reshape(-1, 3), tri, U[s].reshape(-1, 2), U[s].reshape(-1, 2), np.zeros(nu * nv, int)))
-            colors[node] = C[s].reshape(-1, 3)
+            g.parts.append((node, "land", np.concatenate([P.reshape(-1, 3), down]), flat(N[s]), tri, flat(U[s]), flat(U[s]), np.zeros(nu * nv + len(ring), int)))
+            colors[node] = flat(C[s])
     print(f"LAUNCH {name}: grid {len(xs)} x {len(zs)}, height {F['h'].min():.2f}..{F['h'].max():.2f}, at the pad camera {float(fields(np.array([379.0]), np.array([101.0]))['h'][0]):.2f}")
     return export(g, lambda P, N, m, node: colors[node], "ground.py")
 
@@ -278,6 +289,6 @@ def scatter():
 
 
 if __name__ == "__main__":
-    entries = [land("land", 2.4, (6, 5)), land("land-low", 5.4, (4, 3)), plants()]
+    entries = [land("land", 2.4, (5, 4)), land("land-low", 5.4, (3, 2)), plants()]
     scatter()
     hand_over(entries)

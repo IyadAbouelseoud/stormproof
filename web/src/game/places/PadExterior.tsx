@@ -5,11 +5,12 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { LinearMipmapLinearFilter, MathUtils, NoColorSpace, RepeatWrapping, TextureLoader, type Object3D } from 'three';
 import { useMission } from '../../store';
-import { damp } from '../core/camera';
+import { camera, damp } from '../core/camera';
+import { director } from '../core/director';
 import { useQualitySettings } from '../core/settings';
 import { preloadMaterials } from '../look';
 import { gather, loadModel, nodes, useLoaded } from '../look/models';
-import { Dawn } from '../sky/Dawn';
+import { Dawn, useDawn } from '../sky/Dawn';
 import { Flora, loadPlants } from './pad/Flora';
 import { Glare, Wires, aimOf, floodsOf, type Lamp } from './pad/Lamps';
 import { Sea } from './pad/Sea';
@@ -91,6 +92,8 @@ const monthOf = (date: string): number => (Number(date.slice(5, 7)) - 1 + Number
 function Weather({ lamps }: { lamps: readonly Lamp[] }): null {
   const gl = useThree((s) => s.gl);
   const probe = useRef<DawnProbe | null>(null);
+  // For looking and measuring (qa/play/pad.mjs), never in the shipped game.
+  useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __pad: { camera, director, usePad, useDawn, gl, OUT } }); }, [gl]);
   const planned = useMission((s) => s.design.launchDate);
   const first = useRef(true);
   useEffect(() => {
