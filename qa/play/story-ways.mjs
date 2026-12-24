@@ -98,7 +98,7 @@ for (;;) {
     }
     if (id === 'vote') {
       await look('vote');
-      for (const [r, v] of [['systems-lead', 'safe'], ['science', 'ride'], ['power-spacecraft', 'safe'], ['orbit-comms', o.storm]]) await press(`vote-${r}-${v}`);
+      for (const [r, v] of [['systems-lead', 'safe'], ['science', 'ride'], ['power-spacecraft', 'safe'], ['orbit-comms', o.storm]]) if (await live(`vote-${r}-${v}`)) await press(`vote-${r}-${v}`); // one vote for each person
       await press('vote-close'); did = id; stops++; break;
     }
     const column = `column-${o.mission}`;   // a phone shows one mission of the board at a time
