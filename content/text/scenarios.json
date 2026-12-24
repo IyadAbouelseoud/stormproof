@@ -4,7 +4,7 @@
       "id": "angola",
       "title": {
         "en": "Watch the Cunene",
-        "ar": "راقب منطقة كونه"
+        "ar": "راقب منطقة كونيني"
       },
       "tagline": {
         "en": "Keep your drought-watch satellite alive.",
@@ -15,7 +15,7 @@
           "beat": "setup",
           "text": {
             "en": "The Cunene region needs drought watch. Your satellite must stay alive and pass overhead. Can your design do both?",
-            "ar": "تحتاج منطقة كونه إلى مراقبة الجفاف. يجب أن يبقى قمرك حيًّا ويمر فوقها. هل ينجح تصميمك في الأمرين؟"
+            "ar": "تحتاج منطقة كونيني إلى مراقبة الجفاف. يجب أن يبقى قمرك حيًّا ويمر فوقها. هل ينجح تصميمك في الأمرين؟"
           }
         },
         {
@@ -29,13 +29,13 @@
           "beat": "twist",
           "text": {
             "en": "Funda is your ground station. The real Sun may differ from the forecast. Which launch year keeps your satellite alive?",
-            "ar": "فندا هي محطتك الأرضية. قد تختلف الشمس الفعلية عن التوقعات. أي سنة إطلاق تُبقي قمرك حيًّا؟"
+            "ar": "فوندا هي محطتك الأرضية. قد تختلف الشمس الفعلية عن التوقعات. أي سنة إطلاق تُبقي قمرك حيًّا؟"
           }
         }
       ],
       "mission": {
         "en": "Design a CubeSat to watch drought in the Cunene region and send its data to Funda.",
-        "ar": "صمّم قمرًا من نوع CubeSat لمراقبة الجفاف في منطقة كونه وإرسال بياناته إلى فندا."
+        "ar": "صمّم قمرًا من نوع CubeSat لمراقبة الجفاف في منطقة كونيني وإرسال بياناته إلى فوندا."
       },
       "role": {
         "en": "You design a drought-watch satellite.",
@@ -73,7 +73,7 @@
           },
           "why": {
             "en": "Your satellite must send {data_gb} GB of image data to Funda.",
-            "ar": "يجب أن يرسل قمرك {data_gb} GB من بيانات الصور إلى فندا."
+            "ar": "يجب أن يرسل قمرك {data_gb} GB من بيانات الصور إلى فوندا."
           }
         },
         "lifetime": {
@@ -99,7 +99,7 @@
       },
       "win": {
         "en": "Your satellite stays alive, returns useful images, and sends its data to Funda. What would one design change improve?",
-        "ar": "يبقى قمرك حيًّا، ويعود بصور مفيدة، ويرسل بياناته إلى فندا. ما التغيير الواحد الذي قد يحسّن تصميمك؟"
+        "ar": "يبقى قمرك حيًّا، ويعود بصور مفيدة، ويرسل بياناته إلى فوندا. ما التغيير الواحد الذي قد يحسّن تصميمك؟"
       },
       "fail": {
         "en": "Your satellite falls before it can complete the watch. Which one change could keep it up longer?",
@@ -112,7 +112,7 @@
         },
         {
           "en": "Funda’s location in the game is approximate.",
-          "ar": "موقع فندا في اللعبة تقريبي."
+          "ar": "موقع فوندا في اللعبة تقريبي."
         },
         {
           "en": "AngoSat-1 was lost to a power problem in December 2017.",
@@ -202,7 +202,7 @@
             "ar": "مدة المهمة"
           },
           "why": {
-            "en": "Keep the satellite alive until the event, {lifetime_days} days later.",
+            "en": "Plan for {lifetime_days} days in orbit, and be up there on 24 November 2022.",
             "ar": "أبقِ القمر حيًّا حتى الحدث، بعد {lifetime_days} يومًا."
           }
         },
