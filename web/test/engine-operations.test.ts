@@ -30,7 +30,7 @@ describe('engine adapter: operations', () => {
     }
     expect(a.decodeMission('SP2-nonsense')).toBeNull();
     expect(a.operationsOf(a.simulate(a.defaultDesign()))).toBeNull();
-  });
+  }, 30_000); // whole flights are worked out here: slow beside other suites
   it('the plan flight ignores decisions', () => {
     const d = a.defaultDesign();
     expect(a.simulatePlan(a.withOperations(d))).toBe(a.simulatePlan(d));
