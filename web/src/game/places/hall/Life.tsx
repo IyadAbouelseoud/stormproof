@@ -104,7 +104,7 @@ function Moth(): React.JSX.Element {
     const o = s.current;
     const g = at.current;
     if (!g) return;
-    const quiet = reducedMotion() || look.now.groups.y < 0.3 || useDirector.getState().scene !== 'title';
+    const quiet = reducedMotion() || look.now.groups.y < 0.3 || !['title', 'hangar'].includes(useDirector.getState().scene ?? '');
     o.t += dt;
     if (!o.on) { if (!quiet && o.t > o.next) { o.on = true; o.t = 0; o.next = 40 + Math.random() * 50; } g.visible = false; return; }
     const life = 19;
