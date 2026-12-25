@@ -6,6 +6,7 @@ import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPr
 import { N8AOPostPass } from 'n8ao';
 import {
   BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type Mesh, type Object3D, type PerspectiveCamera, type SpotLight, type Texture,
+  type Camera, type Points, type Scene, type ShaderMaterial, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import type { LightMood } from '../core/contracts';
 import { useSettings, type Quality } from '../state/settingsStore';
@@ -29,10 +30,48 @@ const ONE = [1, 1, 1] as const;
 export const picture = { shown: 0 };
 /** Half the width in metres that the Sun's shadows cover in space. */
 export const sunReach = { value: 0.7 };
-let warm: { stage: Object3D; env: Texture | null } | null = null;
-/** Builds the shaders of a stage that is mounted but hidden for the light of open space, ahead of the cut to it.
+interface Warm { stage: Object3D; env: Texture | null; seen: WeakMap<Mesh, unknown>; sent: WeakMap<Texture, number>; look: number }
+let warm: Warm | null = null;
+/** Makes a stage that is mounted but hidden ready for the cut to open space: its shaders are built for the light there and its
+ *  pictures sent to the graphics chip, a little in every frame, until the cut. What arrives late is taken as it comes.
  *  `env`: any surroundings of the size it will have there. */
-export function warmStage(stage: Object3D, env: Texture | null): void { warm = { stage, env }; }
+export function warmStage(stage: Object3D, env: Texture | null): void { warm = { stage, env, seen: new WeakMap(), sent: new WeakMap(), look: 0 }; }
+/** One frame's share of it. `sun`: stands in the sky there and not here. */
+function warmStep(w: Warm, gl: WebGLRenderer, scene: Scene, camera: Camera, sun: DirectionalLight, target: WebGLRenderTarget): void {
+  const t0 = performance.now();
+  const todo: Mesh[] = [];
+  w.stage.traverse((o) => { const m = o as Mesh; if ((m.isMesh || (o as Points).isPoints) && w.seen.get(m) !== m.material) todo.push(m); });
+  if (todo.length) {
+    const keep = { target: gl.getRenderTarget(), env: scene.environment, sun: sun.visible, cast: sun.castShadow };
+    gl.setRenderTarget(target); // shaders differ between a target and the screen
+    sun.visible = sun.castShadow = true;
+    scene.environment = w.env ?? scene.environment;
+    for (const m of todo) {
+      w.seen.set(m, m.material);
+      const kids = m.children;
+      m.children = []; // they have their own turn
+      try { gl.compile(m, camera, scene); } finally { m.children = kids; }
+      if (performance.now() - t0 > 5) break;
+    }
+    sun.visible = keep.sun; sun.castShadow = keep.cast;
+    scene.environment = keep.env;
+    gl.setRenderTarget(keep.target);
+    return;
+  }
+  if (t0 - w.look < 60) return;
+  w.look = t0;
+  let next: Texture | null = null;
+  const ask = (v: unknown): void => { const t = v as Texture | null; if (!next && t?.isTexture && t.version > 0 && t.image && w.sent.get(t) !== t.version && !(t as { isRenderTargetTexture?: boolean }).isRenderTargetTexture) next = t; };
+  w.stage.traverse((o) => {
+    const mat = (o as Mesh).material;
+    if (next || !mat) return;
+    for (const m of Array.isArray(mat) ? mat : [mat]) {
+      Object.values(m).forEach(ask);
+      if ((m as ShaderMaterial).isShaderMaterial) Object.values((m as ShaderMaterial).uniforms).forEach((u) => ask(u.value));
+    }
+  });
+  if (next) { w.sent.set(next, (next as Texture).version); gl.initTexture(next); }
+}
 /** What stands on the ground is of no use in space: it is left out while shaders are built, or the cut waits for it. */
 function withoutSite(scene: Object3D, run: () => void): void {
   const kept: [Object3D, Object3D[]][] = [];
@@ -205,17 +244,9 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     let key = S.visible ? 0.5 : 0;
     scene.traverse((o) => { if ((o as Mesh).isMesh) key += o.id * 1.618 + 1; });
     const c = built.current;
-    if (warm && !c.busy) {
-      const { stage, env } = warm;
-      warm = null;
-      const keep = { target: gl.getRenderTarget(), env: scene.environment, sun: S.visible, cast: S.castShadow, seen: stage.visible };
-      gl.setRenderTarget(post.composer.inputBuffer);
-      S.visible = S.castShadow = stage.visible = true;
-      scene.environment = env ?? scene.environment;
-      withoutSite(scene, () => { void gl.compileAsync(scene, camera).catch(() => undefined); });
-      S.visible = keep.sun; S.castShadow = keep.cast; stage.visible = keep.seen;
-      scene.environment = keep.env;
-      gl.setRenderTarget(keep.target);
+    if (warm) {
+      if (mood === 'space' || !warm.stage.parent) warm = null;
+      else if (!c.busy) warmStep(warm, gl, scene, camera, S, post.composer.inputBuffer);
     }
     if (!c.busy && key !== c.key) {
       c.key = key;

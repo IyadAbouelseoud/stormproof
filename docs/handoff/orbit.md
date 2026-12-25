@@ -57,7 +57,6 @@ After the cloud round the desktop app was using the graphics chip all the time, 
 - `fell-early` (down before the flood) was replaced after the browser run by a design that really falls early; it is played only in the simulated test.
 - Land is as sharp as NASA's map (5 to 10 km a dot); over the Sahara it stays soft, and the real cloud map is clear there. No cloud was invented.
 - Chrome sometimes logs `glGetProgramiv: Program object expected` in orbit. Nothing visible follows; the cause was not found.
-- Not in these files: "ناسا" is still in `content/text/messages.json` (disposal rule).
 
 ## Arabic to check
 `height.burning` "على ارتفاع {x} كم، وهو يحترق"; `end.call_1` "أنا منخفض جدًا الآن. ما زلت أرسل."; `finder.frame` "تتحرك الأرض بسرعتها الحقيقية، ثم يثبت القمر على الهدف.".

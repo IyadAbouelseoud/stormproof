@@ -25,7 +25,7 @@ Whole missions, title to debrief and then the suggested change, by script, with 
 - Angola, Cadet, alone, English 1440; the same in Arabic by touch at 390.
 - Jeddah, Engineer, four people, Arabic, touch at 390: five handovers before launch. The button changed 500 km to 490 km and planning opened with it.
 - Two people: Angola in English at 390, and Jeddah in Arabic at 1440, changing Cadet and Engineer at nearly every step: two handovers, nothing lost, no raw text keys.
-- The only fault reported: planning's "Set by numbers" is 32 px high on a phone.
+- One fault was reported, the 32 px "Set by numbers" key on a phone; it is 44 px now.
 - Black box with one, two and three flights: only looked at, with made-up flights put into the wall.
 
 Frame times: the coordinator measured the debrief at 8.4 ms (median, High) before the globe was lit by the lamp. On a busy computer afterwards the old and new builds, run in turns, both gave 16.6 to 16.7 ms (95th 25 to 33), so the new globe costs nothing that shows; the 95th wants one more reading when the computer is quiet.
@@ -33,7 +33,6 @@ Frame times: the coordinator measured the debrief at 8.4 ms (median, High) befor
 ## Weak or unverified
 - No people have played it: "without asking whose turn it is" and "can say what to change" were checked by script and by eye only. Nobody has listened to the sound. No real phone, Safari or Firefox.
 - On a phone the first radio line covers the last line of the briefing sheet for a few seconds.
-- `engine-ar.json` still says ناسا in the disposal lines that planning and launch show; everywhere else it is NASA.
 
 ## Arabic to check
 القرار عند {who} (who decides), بعد يوم واحد (one day later), خضرة من جديد (green again), لم تنطلق بعد (not flown yet), واصل beside آمن on the vote keys, انطلاق أم توقف (go or no-go).

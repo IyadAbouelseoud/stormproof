@@ -2,7 +2,7 @@
 // screen is drawn again, small and all round, and handed to the materials as their surroundings.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Color, CubeCamera, HalfFloatType, Mesh, PMREMGenerator, Scene, WebGLCubeRenderTarget, type ShaderMaterial } from 'three';
+import { Color, CubeCamera, HalfFloatType, Mesh, PMREMGenerator, Scene, WebGLCubeRenderTarget, type PerspectiveCamera, type ShaderMaterial } from 'three';
 import { SPACE } from '../look/moods/space';
 import { useDispose } from '../places/build';
 import { EARTH_DETAIL, earthMaterial } from './earthShader';
@@ -33,6 +33,15 @@ export function useEarthLight(of: ShaderMaterial, on: boolean): void {
     kit.cube.dispose();
     kit.pmrem.dispose();
   }, [kit, own]);
+  // Its shaders are built while the stage still waits, so that the cut to it does not stop for them.
+  useEffect(() => {
+    const keep = gl.getRenderTarget();
+    kit.mesh.material = small;
+    gl.setRenderTarget(kit.cube);
+    gl.compile(kit.scene, kit.cam.children[0] as PerspectiveCamera);
+    gl.setRenderTarget(keep);
+    kit.pmrem.compileCubemapShader();
+  }, [gl, kit, small]);
   useFrame(({ camera, clock }) => {
     if (!on || clock.elapsedTime < next.current) return;
     next.current = clock.elapsedTime + EVERY;
