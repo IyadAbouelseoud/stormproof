@@ -1,6 +1,6 @@
 {
  "note": "Synthetic speech, made on this computer by assets/audio/voices.py. No recording of a person was used, not as a source and not as a reference. English: Kokoro-82M v1.0 (hexgrad, Apache-2.0; ONNX export by onnx-community, revision 1939ad2a), stock voices systems-lead: bm_george, science: bf_emma, power-spacecraft: am_fenrir, orbit-comms: af_sarah, ground: am_onyx. Arabic: SILMA TTS v1 (silma-ai, Apache-2.0, revision 226dd7a6), speaking in the voice of a clip made with Kokoro; sound from its frames by Vocos (charactr/vocos-mel-24khz, MIT). The models do not ship. Radio sound added by the same script.",
- "made": "2026-12-25",
+ "made": "2026-12-26",
  "licence": "Clips: made for this project. Models: Apache-2.0 (Kokoro, SILMA), MIT (Vocos).",
  "files": [
   {
@@ -1218,10 +1218,10 @@
    "lang": "ar",
    "station": "orbit-comms",
    "words": "انطلق الصاروخ.",
-   "seconds": 1.11,
-   "lufs": -17.1,
+   "seconds": 1.04,
+   "lufs": -17.0,
    "peakDb": -3.2,
-   "bytes": 4916
+   "bytes": 4628
   },
   {
    "file": "voice/ar-1f8dd3ba.mp3",
@@ -1298,10 +1298,10 @@
    "lang": "ar",
    "station": "ground",
    "words": "توقف المحرك. أنت في المدار.",
-   "seconds": 2.7,
+   "seconds": 2.65,
    "lufs": -17.0,
-   "peakDb": -3.2,
-   "bytes": 11252
+   "peakDb": -3.3,
+   "bytes": 11060
   },
   {
    "file": "voice/ar-79d0e4b0.mp3",
@@ -1388,10 +1388,10 @@
    "lang": "ar",
    "station": "power-spacecraft",
    "words": "ننتقل إلى الوضع الآمن. نعود بعد يوم.",
-   "seconds": 2.92,
+   "seconds": 2.98,
    "lufs": -17.0,
-   "peakDb": -3.2,
-   "bytes": 12116
+   "peakDb": -3.1,
+   "bytes": 12308
   },
   {
    "file": "voice/ar-f8a2499a.mp3",
@@ -1428,10 +1428,10 @@
    "lang": "ar",
    "station": "orbit-comms",
    "words": "نحن أدنى من خط التوقعات بـ12 كم.",
-   "seconds": 3.48,
+   "seconds": 3.52,
    "lufs": -17.1,
    "peakDb": -2.9,
-   "bytes": 14420
+   "bytes": 14516
   },
   {
    "file": "voice/ar-91f90ed4.mp3",
@@ -1498,8 +1498,8 @@
    "lang": "ar",
    "station": "orbit-comms",
    "words": "نحن أدنى من خط التوقعات بـ100 كم.",
-   "seconds": 3.08,
-   "lufs": -17.1,
+   "seconds": 3.09,
+   "lufs": -17.0,
    "peakDb": -2.9,
    "bytes": 12788
   },
@@ -1858,10 +1858,10 @@
    "lang": "ar",
    "station": "science",
    "words": "طلب تصوير جديد: 5 من 6. ثلاثة أشرطة مرة أخرى.",
-   "seconds": 4.86,
+   "seconds": 4.77,
    "lufs": -17.1,
    "peakDb": -2.9,
-   "bytes": 19892
+   "bytes": 19508
   },
   {
    "file": "voice/ar-9b11b508.mp3",

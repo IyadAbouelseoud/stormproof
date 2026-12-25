@@ -159,7 +159,15 @@ class Speaker:
 
 
 SEED = {"ground": 2, "science": 2}          # which try at a voice's reference: the one nearest the English voice in pitch
-RETRY = {}         # words -> seed, for a single line
+# words -> seed, for a single line: takes the check could tell from all the others, where the first could not be told
+RETRY = {
+    "اِنْطَلَقَ الصّارُوخ.": 2,
+    "تَوَقَّفَ المُحَرِّك. أَنْتَ فِي المَدار.": 3,
+    "نَنْتَقِلُ إِلَى الوَضْعِ الآمِن. نَعُودُ بَعْدَ يَوْم.": 2,
+    "نَحْنُ أَدْنَى مِنْ خَطِّ التَّوَقُّعاتِ بِـاِثْنَيْ عَشَرَ كِيلُومِتْرًا.": 2,
+    "نَحْنُ أَدْنَى مِنْ خَطِّ التَّوَقُّعاتِ بِـمِئَةِ كِيلُومِتْر.": 2,
+    "طَلَبُ تَصْوِيرٍ جَدِيد. خَمْسَة مِنْ سِتَّة. ثَلاثَةُ أَشْرِطَةٍ مَرَّةً أُخْرَى.": 2,
+}
 
 
 # ---- the radio ---------------------------------------------------------------------------------
