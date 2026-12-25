@@ -1,6 +1,5 @@
-/** Track 6: dumps the engine's key numbers for the demo codes (3 Jeddah + the Angola default) to qa/track6/out/demo-engine.json
- *  so the browser check (qa/track6/demo.mjs) can compare the on-screen values. Also asserts the numbers are finite. */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+/** The demo codes (3 Jeddah and the Angola default) still open, and their key numbers are finite. */
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { MissionDesign } from '../src/contracts';
 import { simulate } from '../src/flight';
@@ -32,6 +31,4 @@ it('demo codes: engine key numbers', () => {
     };
     expect(Number.isFinite(r.score.total)).toBe(true);
   }
-  mkdirSync(new URL('../../qa/track6/out/', import.meta.url), { recursive: true });
-  writeFileSync(new URL('../../qa/track6/out/demo-engine.json', import.meta.url), JSON.stringify(out, null, 1));
 });

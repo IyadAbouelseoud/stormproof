@@ -95,7 +95,7 @@ Every model, room, bake and review render is a Python script in `assets/blender/
 
 - Drafts are quick: low samples, small size, no bake, only the part you are changing. Bake and render at full quality once the shape is settled.
 - Print totals and faults, not scene dumps. Send long Blender logs to a file and read the end of it.
-- Stage writes the contact sheet command (`assets/blender/sheet.py`, one shared light rig) and every lane uses it. The rig in `qa/rebuild/phase2a/` is a starting point.
+- Stage writes the contact sheet command (`assets/blender/sheet.py`, one shared light rig) and every lane uses it.
 
 ## Offline
 The shipped game makes no network request. Libraries that fetch by default need their local option: drei `Environment` presets and `Text` without a font, Draco decoder paths, detect-gpu, and star or cloud data in `@takram/*`. The play-through scripts count external requests and must find none.
