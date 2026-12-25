@@ -3,7 +3,7 @@ import React, { useEffect, useMemo } from 'react';
 import { ALL_CHALLENGES } from '../../../challenges';
 import { useMission } from '../../../store';
 import type { SceneModule } from '../../core/contracts';
-import { dressingOf, isFree } from '../../core/dressing';
+import { dressingOf, placeOf } from '../../core/dressing';
 import { acceptMission, flyFree, mayFlyFree, pastResult, pickMission, promiseOf, useGame, type PastFlight } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, HudLayer, Icon, Prompt, Readout, Segmented, WhoseCall, goalLine, say } from '../../hud';
@@ -98,9 +98,9 @@ function Notes(): React.JSX.Element {
 function Hud(): React.JSX.Element {
   const { t } = useText();
   const challengeId = useGame((s) => s.challengeId);
-  const scenarioId = useMission((s) => s.design.scenarioId);
-  // A free flight has no sheet of its own: coming back from one, the whole board is open.
-  const picked = useGame((s) => s.picked) && !isFree(scenarioId);
+  // A free flight has no sheet of its own: the board shows the mission whose place it borrows.
+  const scenarioId = useMission((s) => placeOf(s.design.scenarioId));
+  const picked = useGame((s) => s.picked);
   const flown = useGame((s) => mayFlyFree(s.past));
   const { col, notes } = useBoard();
   const onId = picked ? challengeId ?? scenarioId : null;

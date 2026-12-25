@@ -254,6 +254,8 @@ export async function flyFree(mission: string): Promise<void> {
   await director.go('planning');
 }
 export async function acceptMission(): Promise<void> {
+  const { scenarioId } = useMission.getState().design;
+  if (placeOf(scenarioId) !== scenarioId) pickMission(placeOf(scenarioId));
   useGame.setState({ accepted: true });
   save();
   await crew.handTo('power-spacecraft', { key: 'handover.build', params: {}, en: 'Build the satellite.' });

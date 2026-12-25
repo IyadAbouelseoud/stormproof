@@ -39,7 +39,7 @@ export const PRINTS: PrintSpec[] = PICK.flatMap((p, i) => {
 });
 export const CALENDAR = 220;
 /** From one challenge slip to the next: eight of them fill the column. */
-const SLIP = 0.156;
+const SLIP = 0.151;
 
 export interface Spot { at: [number, number]; w: number; turn: number; over?: number; away?: boolean }
 export const SHEET_IDS = ['angola', 'jeddah-flood', ...ALL_CHALLENGES.map((c) => c.id)] as const;

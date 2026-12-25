@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useMission } from '../../../store';
 import { RoomLamp } from '../../core/RoomLamps';
 import { SITE } from '../../core/contracts';
-import { isFree } from '../../core/dressing';
+import { placeOf } from '../../core/dressing';
 import { pickMission, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Paper, PaperSync, poseOn, useBoardView, usePapers, useRoom, type PaperProps } from '../../hud/paper';
@@ -68,10 +68,9 @@ function Coral(): React.JSX.Element {
 export function BoardWorld(): React.JSX.Element {
   const { dir } = useText();
   const rtl = dir === 'rtl';
-  const free = useMission((s) => isFree(s.design.scenarioId));
-  const picked = useGame((s) => s.picked) && !free;
+  const picked = useGame((s) => s.picked);
   const challengeId = useGame((s) => s.challengeId);
-  const scenarioId = useMission((s) => s.design.scenarioId);
+  const scenarioId = useMission((s) => placeOf(s.design.scenarioId));
   const { col, notes } = useBoard();
   const onId = picked ? challengeId ?? scenarioId : null;
   const height = usePapers((s) => s.px[notes ? 'notes' : onId ?? '']);
