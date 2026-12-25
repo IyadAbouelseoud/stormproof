@@ -53,7 +53,7 @@ export function Rake({ side }: { /** 1 = the lamp stands at the left. */ side: n
       pins.setMatrixAt(n, o.matrix);
       n += 1;
       // a print on glossy paper
-      g.children[2]?.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if (m?.isMeshStandardMaterial && m.map && !m.transparent && m.roughness > 0.4) { m.roughness = 0.34; m.envMapIntensity = 1.3; } });
+      g.children[2]?.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if (m?.isMeshStandardMaterial && m.map && !m.transparent && m.roughness > 0.4) { m.roughness = 0.34; m.envMapIntensity = 1.3; m.color.setScalar(1.35); } });
     }
     sheets.count = pins.count = n;
     sheets.instanceMatrix.needsUpdate = pins.instanceMatrix.needsUpdate = true;

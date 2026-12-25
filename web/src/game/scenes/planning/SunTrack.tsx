@@ -304,7 +304,8 @@ export function SunTrack({ months, date, name, end, goal, onPick, canPick, onHol
       <mesh geometry={plate} material={PLATE} rotation-x={Math.PI / 2} raycast={() => null} />
       <Bars months={plan} r={RT} w={0.030} thick={0.0052} />
       <Bars months={real} r={RT + 0.0235} w={0.007} thick={0.0085} real />
-      {months.map((m, i) => (m.month.endsWith('-01') && (!small || Number(m.month.slice(0, 4)) % 3 === 0) ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + (small ? 0.103 : 0.0545)} size={small ? 0.066 : 0.0235} color={small ? '#CFC6B4' : '#120C05'} /> : null))}
+      {/* The years stand on the dark glass outside the brass, inked light. On a small screen those between two full ones are cut to two figures. */}
+      {months.map((m, i) => (m.month.endsWith('-01') ? <Etched key={m.month} text={small && Number(m.month.slice(0, 4)) % 3 ? `’${m.month.slice(2, 4)}` : m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + (small ? 0.103 : 0.0925)} size={small ? 0.066 : 0.038} color="#F3E9D4" /> : null))}
       {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} h={Math.abs(monthOf(goal.date, months) - now) < (small ? 60 : 26) ? (small ? 0.39 : 0.25) : 0.17} />}
       <group ref={rider}>
         <mesh geometry={knob} material={sharedMaterial('brass')} castShadow />

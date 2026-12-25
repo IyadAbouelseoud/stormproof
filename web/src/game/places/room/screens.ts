@@ -65,7 +65,7 @@ export const screens = new ShaderMaterial({
           vec3 d = vec3( cos( la ) * cos( lo ), sin( la ), - cos( la ) * sin( lo ) ), t = vec3( cos( uLat ) * cos( uLon ), sin( uLat ), - cos( uLat ) * sin( uLon ) );
           float sd = dot( d, uSun ), lit = max( smoothstep( -0.02, 0.02, sd ), smoothstep( 0.93, 0.96, length( d - uSun * sd ) ) );
           float h = r < 0.5 ? 0.5 + la / 3.6 : r < 1.5 ? 0.16 + 0.68 * lit : 0.12 + 0.76 * ( 0.5 + 0.5 * dot( d, t ) );
-          vec3 col = r < 0.5 ? LAP : r < 1.5 ? BRASS * 1.5 : BONE * 0.8; float e = v - h, w = max( length( vec2( dFdx( h ), px.y * 3.5 ) ), 1e-4 );
+          vec3 col = r < 0.5 ? LAP : r < 1.5 ? BRASS * 1.5 : BONE * 0.8; float e = v - h, w = clamp( length( vec2( dFdx( h ), px.y * 3.5 ) ), 1e-4, 0.045 );
           c += col * ln( e, 0.7, w ) * smoothstep( 0.0, 0.5, x ) * step( x, 0.86 ) + vec3( 0.010, 0.015, 0.032 ) * ln( v - 0.04, 0.4, px.y * 3.0 );
           c += BONE * smoothstep( 0.022, 0.016, length( vec2( ( x - 0.86 ) * 1.5, e * 0.30 ) ) );
         }

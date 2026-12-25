@@ -103,12 +103,14 @@ export function BoardWorld(): React.JSX.Element {
         {only !== 'jeddah-flood' && <group position={[(only ? -0.56 : -0.62) * s, 0, 0]} scale={only ? 1.8 : 1.45}><Solids of={angolaThings()} /><group position={[-0.075 * s, 0, 0.008]}><Pods /></group></group>}
         {only !== 'angola' && <group position={[(only ? -0.56 : 0.24) * s, 0, 0.002]} scale={only ? 1.7 : 1.35}><Solids of={jeddahThings()} /><group position={[0, 0.008, 0]}><Coral /></group></group>}
       </group>
+      {/* The reader's own pool: from beyond the prints and close, so it lies on them and its glare goes past the eye. */}
+      <RoomLamp position={[1.4 * s, -0.3, 0.95]} color="#FFF3E4" intensity={onId ? 2.9 : 1.5} distance={4} />
       {/* The hall's own picture lamp, lit: close to the top edge, so the light falls away down the board. */}
       <mesh position={[0, 0.858, 0.2]} material={sharedMaterial('light_lamp')}><boxGeometry args={[0.66, 0.006, 0.026]} /></mesh>
       {/* It rakes: one lamp high at the reading side, close to the cork; what fills the rest is the hall's evening. */}
       <RoomLamp position={[-1.02 * s, 0.86, 0.34]} color="#FFCF9A" intensity={1.05} distance={4.2} />
       <RoomLamp position={[0.35 * s, 0.90, 0.30]} color="#FFD7A8" intensity={0.8} distance={3.4} />
-      <RoomLamp position={[card ? card.at[0] + 0.25 * s : 0, 1.75, 1.5]} color="#DDE6F2" intensity={2.0} distance={5} />
+      <RoomLamp position={[card ? card.at[0] + 0.25 * s : 0, 1.7, 1.25]} color="#F2F1EC" intensity={onId ? 3.6 : 2.8} distance={5} />
     </group>
   );
 }

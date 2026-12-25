@@ -145,7 +145,7 @@ function Sheets(): React.JSX.Element {
     return poseOn(WALL, r, 0.05 * s);
   }, [narrow, col, s, room, narrow && Math.round(tall * 20)], 1.0);
   const at = (c: Column, y: number, dx = 0): [number, number] => [(columnX(c) + dx) * s, y];
-  const top = HANG - (px.photos ?? 96) * K - 0.02;
+  const top = HANG - (px.photos ?? 110) * K - 0.034; // clear of the sheet above: its last line says whose pictures these are
   const row = (px[prints[0]?.id ?? ''] ?? 250) * (PRINT_W / PRINT_L) + 0.022;
   return (
     <>
@@ -153,7 +153,7 @@ function Sheets(): React.JSX.Element {
       {advice && <Paper id="fix" w={W} layout={L} at={at('flight', under('flight', 420))} turn={-0.012 * s} tint="blue" lift={0.004} over={0.004} guess={130} after={1.0} />}
       <Paper id="why" w={W} layout={L} at={at('why', HANG - 0.01)} turn={-0.008 * s} guess={420} after={1.35} />
       <Paper id="photos" w={W} layout={L} at={at('photos', HANG)} turn={0.004 * s} guess={96} after={1.65} />
-      {prints.map((p, i) => <Paper key={p.id} id={p.id} w={PRINT_W} layout={PRINT_L} photo={p.src} trim={narrow ? undefined : 1.32} at={at('photos', top - Math.floor(i / 2) * row, (i % 2 ? 1 : -1) * 0.158)} turn={[0.014, -0.018, -0.01, 0.012, 0.016, -0.008][i]! * s} over={i % 2 ? 0.003 : 0} guess={250} after={1.8 + i * 0.13} />)}
+      {px.photos && prints.map((p, i) => <Paper key={p.id} id={p.id} w={PRINT_W} layout={PRINT_L} photo={p.src} trim={narrow ? undefined : 1.32} at={at('photos', top - Math.floor(i / 2) * row, (i % 2 ? 1 : -1) * 0.158)} turn={[0.014, -0.018, -0.01, 0.012, 0.016, -0.008][i]! * s} over={i % 2 ? 0.003 : 0} guess={250} after={1.8 + i * 0.13} />)}
       <Paper id="storms" w={W} layout={L} at={at('storms', HANG - 0.005)} turn={0.009 * s} guess={300} after={2.65} />
       {crewOn && <Paper id="crew" w={W} layout={L} at={at('storms', under('storms', 300))} turn={-0.007 * s} over={0.003} guess={260} after={3.0} />}
     </>

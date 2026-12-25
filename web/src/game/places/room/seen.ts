@@ -16,6 +16,8 @@ export function toggleLamp(i: number): void {
 /** The room's own uniforms; every surface in it reads the same ones. */
 export const R = {
   uOn: { value: [1, 1, 1, 1, 1, 1] },
+  /** The one strength of all lamps, or -1 while they differ: then, and only then, each spot works out whose light it has. */
+  uEven: { value: 1 },
   uLampAt: { value: LAMP_AT.map((p) => new Vector3(...p)) },
   /** Light outside the pad window: 1 = blue dusk. */
   uDusk: { value: 1 },
@@ -27,6 +29,8 @@ export function lampStep(dt: number): void {
     lamps.now[i]! += (g - lamps.now[i]!) * (1 - Math.exp(-dt * (g ? 14 : 9)));
     R.uOn.value[i] = lamps.now[i]! * lamps.levelNow;
   });
+  const first = R.uOn.value[0]!;
+  R.uEven.value = R.uOn.value.every((x) => Math.abs(x - first) < 0.004) ? first : -1;
 }
 
 export const SEEN = /* glsl */ `

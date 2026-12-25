@@ -86,7 +86,7 @@ function Touch({ at, size, name, onTouch }: { at: V3; size: V3; name: string; on
   useEffect(() => () => cursor(false), []);
   return (
     <mesh name={`touch_${name}`} position={at} onClick={(e) => { if (e.delta > 6) return; e.stopPropagation(); onTouch(); }} onPointerOver={(e) => { e.stopPropagation(); cursor(true); }} onPointerOut={() => cursor(false)}>
-      <boxGeometry args={size} /><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+      <boxGeometry args={size} /><meshBasicMaterial visible={false} />
     </mesh>
   );
 }

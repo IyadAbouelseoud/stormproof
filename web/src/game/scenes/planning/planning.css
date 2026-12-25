@@ -17,3 +17,4 @@
   .sp-promise strong { font-size: calc(30px * var(--text-scale)); } [data-testid='promise'] .sp-panel__head { padding-block-start: 10px; }
   .plan-label b { font-size: calc(18px * var(--text-scale)); } .plan-label small { font-size: calc(12px * var(--text-scale)); max-inline-size: 118px; white-space: normal; } .plan-label > span { right: 6px; bottom: 6px; }
 }
+.plan-label > span { background: rgb(8 11 16 / .82); padding: 5px 9px 6px; border-radius: 3px; } .plan-label small { color: var(--bone); }

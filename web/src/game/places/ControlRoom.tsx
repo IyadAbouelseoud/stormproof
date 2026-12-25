@@ -123,10 +123,10 @@ const WEAR: Record<string, string> = {
     }`,
 };
 const WEAR_PARS = `
-varying vec3 vWear; uniform float uOn[6]; uniform vec3 uLampAt[6]; uniform float uDusk;
+varying vec3 vWear; uniform float uOn[6]; uniform vec3 uLampAt[6]; uniform float uDusk, uEven;
 /** Which lamp lights this spot, by distance: one map holds them all. And a little more depth between pool and corner. */
-vec3 wLamp(vec3 p, float x){ float a = 0.0, b = 0.0;
-  for (int i = 0; i < 6; i++) { vec3 d = p - uLampAt[i]; float w = dot(d, d) + 0.03; w = 1.0 / (w * w); a += w * uOn[i]; b += w; }
+vec3 wLamp(vec3 p, float x){ float a = uEven, b = 1.0;
+  if (uEven < 0.0) { a = b = 0.0; for (int i = 0; i < 6; i++) { vec3 d = p - uLampAt[i]; float w = dot(d, d) + 0.03; w = 1.0 / (w * w); a += w * uOn[i]; b += w; } }
   return vec3(0.98, 1.0, 1.06) * (a / b) * mix(0.42, 1.18, smoothstep(0.012, 0.16, x)); }
 float wHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float wNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + 1.0), f.x), f.y); }
@@ -153,7 +153,7 @@ function wear(m: Material): void {
   const [first, key] = [m.onBeforeCompile, m.customProgramCacheKey()];
   m.onBeforeCompile = (sh, r) => {
     first.call(m, sh, r);
-    Object.assign(sh.uniforms, { uOn: ROOM_U.uOn, uLampAt: ROOM_U.uLampAt, uDusk: ROOM_U.uDusk });
+    Object.assign(sh.uniforms, { uOn: ROOM_U.uOn, uLampAt: ROOM_U.uLampAt, uDusk: ROOM_U.uDusk, uEven: ROOM_U.uEven });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWear;').replace('#include <project_vertex>', '#include <project_vertex>\nvWear = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = light(sh.fragmentShader).replace('#include <common>', `#include <common>\n${WEAR_PARS}`).replace('#include <metalnessmap_fragment>', `{ vec3 p = vWear; ${by} }\n#include <metalnessmap_fragment>`);
   };
