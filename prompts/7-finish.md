@@ -28,7 +28,7 @@ Seen on the finished wave 2 build. Start here.
 | Sound | Nobody has ever heard it. There is no voice at all: the loop is subtitles |
 | Jeddah | No design can meet every goal. The player cannot win the mission closest to the owner's heart |
 | 1U and 3U | Offered in the hangar, and can never fly |
-| Challenges | Three, all Angola. `docs/GAME.md` promised one for Jeddah |
+| Challenges | Four: three for Angola and only one for Jeddah |
 | Small faults | Radio line over the briefing sheet on a phone; radio and order lines crossing in orbit; "Skip to orbit" lying on the tower; about 12 s to a picture after a reload before the wings; the title stuttering while the hall loads; `glGetProgramiv` warning |
 
 ## Build
@@ -49,7 +49,7 @@ In this order, because each pays for the next. The ideas are a floor. Swap one f
 **6. More game.** Only what serves the five feelings in `docs/GAME.md`.
 - **Jeddah can be won.** Find an additive way (a new part, orbit or operation, real or labelled game-balanced) that makes full success hard and possible, and is a real trade against something. Prove it by flying every design through the engine. Old missions stay byte-identical.
 - **1U and 3U earn their place,** with parts or missions that suit them, or leave the hangar.
-- **More reasons to come back:** at least two Jeddah challenges and more for Angola, each with one clear idea; a free flight into any month of the record; your best flights racing you as ghosts.
+- **More reasons to come back:** at least two more Jeddah challenges and some for Angola, each with one clear idea; a free flight into any month of the record; your best flights racing you as ghosts.
 - **A camera of your own.** Pause anywhere, move, choose lens and light, save a picture. And a printed card of each flight worth sending to a friend, made on the device.
 - A first five minutes that teach without a lesson, and a second flight that starts faster.
 
