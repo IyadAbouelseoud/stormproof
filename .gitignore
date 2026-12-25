@@ -36,3 +36,6 @@ qa/rebuild/phase2b/shots/
 
 # captures and review renders from the v2 lanes
 qa/play/shots/
+
+# Speech models used to make the radio voices: fetched by assets/audio/voices_fetch.py, never shipped
+assets/audio/models/

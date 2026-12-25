@@ -21,6 +21,8 @@ while :; do
     i=$((i+1))
   done
   [ "$got" -ge $need ] && break
+  # Someone who needs both places does not sit on one while the other is busy, until it has waited so long that it would never get in.
+  [ "$need" -gt 1 ] && [ $t -lt 90 ] && letgo
   sleep 2; t=$((t+2))
 done
 [ $t -gt 0 ] && echo "[turn] waited ${t}s for $kind" >&2
