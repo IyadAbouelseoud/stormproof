@@ -34,3 +34,6 @@ qa/play/shots/
 
 # Speech models used to make the radio voices: fetched by assets/audio/voices_fetch.py, never shipped
 assets/audio/models/
+# captures of the first rebuild, never tracked
+docs/archive/rebuild-v1/evidence/*/shots/
+docs/archive/rebuild-v1/evidence/*/video/
