@@ -412,8 +412,8 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           #endif
           float line = airHeight(b, near); // where the ray passes the shell edge-on it is brightest; under it the glow thins out
           float green = (0.7 * between(b, 91.0, 96.0, hit) + 0.3 * between(b, 86.0, 101.0, hit)) * (hit ? 0.5 : 0.3 + 0.7 * exp(-max(0.0, 90.0 - line) / 12.0)), gold = between(b, 78.0, 90.0, hit), red = between(b, 190.0, 285.0, hit);
-          // Falling through the shell itself: it opens overhead instead of hanging there as a lid with an edge.
-          green *= mix(1.0, smoothstep(0.031, 0.041, uEye2), smoothstep(-0.03, 0.05, dot(d, normalize(uEye))));
+          // The shells lie below her: looking up there is none, or their far side behind the camera hangs overhead as a lid.
+          float down = 1.0 - smoothstep(0.0, 0.04, dot(d, normalize(uEye))); green *= down; gold *= down; red *= down;
           back += late * (hit ? 0.55 : 1.0) * (vec3(0.30, 1.0, 0.34) * green * 2.9e-5 * ripple + vec3(1.0, 0.42, 0.16) * gold * 0.20e-5 + vec3(1.0, 0.20, 0.14) * red * 0.075e-5);
           // Moonlight in the air: the limb is blue at night too, only faintly.
           float low = airHeight(b, near), thick = hit ? 1.0 - exp(-0.11 / max(0.03, -dot(normalize(pNear), d))) : exp(-low / 9.0);

@@ -259,7 +259,7 @@ export function World(): React.JSX.Element | null {
 
   // ---- views: what the camera does when the moment changes ----
   const shot = want !== 'near' ? want : mode === 'ending' || mode === 'over' ? 'last' : beat === 'coming' ? 'coming' : stop?.kind === 'storm' && at ? (beat === 'through' ? 'hit' : beat === 'alert' ? 'arrive' : 'storm') : 'near';
-  const wide = beat === 'rain' ? 430 : flood && !radar ? 66 : 33; // the frame lies well inside NASA's picture
+  const wide = beat === 'rain' ? 430 : flood && !radar ? 104 : 33; // the frame lies well inside NASA's picture
   useEffect(() => {
     if (from !== 'outside' || want === 'outside') return undefined;
     let on = true;

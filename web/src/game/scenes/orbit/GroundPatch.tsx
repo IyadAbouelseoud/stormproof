@@ -86,7 +86,8 @@ export function GroundPatch({ picture, box, rain = false, show, gain = 0.62, mon
         float far = max( abs( vUv.x - 0.5 ), abs( vUv.y - 0.5 ) ) * 0.4 + 0.6 * length( vUv - 0.5 );
         float wide = uRound * ( 1.0 - smoothstep( 1.1, 2.2, far + ( big - 0.5 ) * 0.9 ) );
         float all = real + ( 1.0 - real ) * wide;
-        gl_FragColor = vec4( mix( around * wide, t.rgb, real ) / max( mix( wide, 1.0, real ), 0.001 ) * uGain, uSeen * all ); }`,
+        gl_FragColor = vec4( mix( around * wide, t.rgb, real ) / max( mix( wide, 1.0, real ), 0.001 ) * uGain * clamp( 0.22 / max( dot( vMean, L ), 0.01 ), 0.68, 1.0 ), // the shutter: shorter over white cloud and pale sand
+           uSeen * all ); }`,
   }), []);
   useDispose(mat);
   const day = usePicture(rain ? null : monthMap(month, true), true);
