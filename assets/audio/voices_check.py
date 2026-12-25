@@ -103,8 +103,9 @@ def main():
     dec.add_word("fairing", "F EH R IH NG", True)
     spell = {"km": "kilometers", "kilometres": "kilometers"}
     tokens = lambda s: [spell.get(w, w) for w in re.findall(r"[a-z']+", re.sub(r"\d+", " ", s.lower()))]
+    quiet = np.random.default_rng(0).normal(0, 1e-3, 8000)
     def hears(x):
-        dec.start_utt(); dec.process_raw((np.clip(np.concatenate([np.zeros(3200), x * .8, np.zeros(3200)]), -1, 1) * 32767).astype("<i2").tobytes(), full_utt=True); dec.end_utt()
+        dec.start_utt(); dec.process_raw((np.clip(np.concatenate([quiet[:4800], x * .8, quiet]), -1, 1) * 32767).astype("<i2").tobytes(), full_utt=True); dec.end_utt()
         return dec.hyp().hypstr if dec.hyp() else ""
     def share(want, got):
         want, got = tokens(want), tokens(got); hit = 0; j = 0
@@ -133,8 +134,11 @@ def main():
         said = grammar(dec, name, rows); dec.activate_search(name); right = 0
         for text, who, file, *_ in items:
             want = said[texts.index(V.english(text) if name == "en" else said_ar[text])]; got = hears(decode(VOICE / file))
-            right += got == want
-            if got != want: print(f"  taken for another: {text}  ->  {texts[said.index(got)] if got in said else 'nothing'}")
+            # It may stop before the last word; what it has must then belong to this sentence and to no other.
+            fits = {t for t in said if t == got or (got and t.startswith(got + " "))}
+            fits = {got} if got in said else fits
+            right += fits == {want}
+            if fits != {want}: print(f"  not this one: {text}  ->  {texts[said.index(got)] if got in said else 'cannot tell'}")
         dec.activate_search()
         print(f"{name}: {right}/{len(items)} picked out of {len(texts)} sentences")
     if index["ar"]:

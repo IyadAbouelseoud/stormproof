@@ -1,4 +1,9 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error a plain script, shared with the tool that makes the clips
+import { CALLS, SILENT } from '../../assets/audio/calls.mjs';
+import { makeText } from '../src/game/core/text';
 import { holes } from '../src/game/audio/mixer';
 import { airAt, limiterTrim } from '../src/game/audio/mix';
 import { answer, Composer, forMeasuring, seeded, voicing } from '../src/game/audio/score';
@@ -82,6 +87,40 @@ describe('the voices on the loop', () => {
     expect(book.find('en', 'Go.', 'ground')).toBeUndefined();
     expect(book.find('ar', 'Go', 'ground')).toBeUndefined();
     expect(book.common('en', 'launch')).toHaveLength(2);
+  });
+});
+
+describe('the clips', () => {
+  const audio = resolve(__dirname, '../public/audio');
+  const read = (f: string): never => JSON.parse(readFileSync(resolve(audio, f), 'utf8')) as never;
+  const index: Record<'en' | 'ar', [string, string, string, number, string][]> = read('voice/index.json');
+  const calls = CALLS as [string, string, Call['from'], Record<string, number>[]?][];
+  it('are the same in the index, in the manifest and on the disk', () => {
+    const disk = readdirSync(resolve(audio, 'voice')).filter((f) => f.endsWith('.mp3')).sort();
+    const manifest: { files: { file: string }[] } = read('manifest-voice.json');
+    expect([...index.en, ...index.ar].map((r) => r[2]).sort()).toEqual(disk);
+    expect(manifest.files.map((f) => f.file.replace('voice/', '')).sort()).toEqual(disk);
+  });
+  it('say every spoken line in both languages, as the screen has it now', () => {
+    const book = new VoiceBook();
+    book.read(index as Parameters<VoiceBook['read']>[0]);
+    const missing: string[] = [];
+    for (const lang of ['en', 'ar'] as const) for (const mode of ['cadet', 'engineer'] as const) for (const [, key, from, values = [undefined]] of calls) for (const v of values) {
+      const text = makeText(lang, mode).t(key, v);
+      // The Engineer's version of a line may hold a number that can be anything: no voice then.
+      if (!/[{}]/.test(text) && !book.find(lang, text, from)) missing.push(`${lang} ${from}: ${text}`);
+    }
+    expect(missing, 'run assets/audio/voices.py').toEqual([]);
+  });
+  it('are missing for no other line, except on purpose', () => {
+    const folder = resolve(__dirname, '../src/i18n/game');
+    const keys = readdirSync(folder).filter((f) => f.endsWith('.en.json')).flatMap((f) => Object.keys(JSON.parse(readFileSync(resolve(folder, f), 'utf8')) as object)).filter((k) => /^(radio|ev|mem)\./.test(k));
+    const spoken = new Set([...calls.map((c) => c[1]), ...(SILENT as string[])]);
+    expect(keys.filter((k) => !spoken.has(k) && !spoken.has(k.replace(/\.(cadet|engineer)$/, '')))).toEqual([]);
+  });
+  it('are there for every sound the game names', async () => {
+    const { CUES } = await import('../src/game/audio/cues');
+    expect(Object.values(CUES).flatMap((c) => c.files).filter((f) => !existsSync(resolve(audio, '..', f)))).toEqual([]);
   });
 });
 

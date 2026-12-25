@@ -35,11 +35,11 @@ TAU = 2 * np.pi
 
 # voice, speed; Arabic seconds a syllable; radio: band low, high, drive, hiss, a small box round the microphone (Hz)
 WHO = {
-    "systems-lead": dict(en=("bm_george", 1.10), ar=.158, radio=(280, 3150, 1.5, .0035, 620)),      # calm, unhurried
-    "science": dict(en=("bf_emma", 1.10), ar=.156, radio=(320, 3300, 1.3, .0030, 780)),             # calm, interested
-    "power-spacecraft": dict(en=("am_fenrir", 1.18), ar=.148, radio=(300, 2900, 2.0, .0045, 540)),  # quick, dry
-    "orbit-comms": dict(en=("af_sarah", 1.18), ar=.146, radio=(340, 3100, 1.7, .0040, 900)),        # quick, light
-    "ground": dict(en=("am_onyx", 1.08), ar=.160, radio=(300, 2750, 2.3, .0065, 480)),              # far away, on a worse set
+    "systems-lead": dict(en=("bm_george", 1.10), ar=.158, radio=(250, 3300, .65, .0009, 620)),      # calm, unhurried
+    "science": dict(en=("bf_emma", 1.10), ar=.156, radio=(280, 3400, .55, .0008, 780)),             # calm, interested
+    "power-spacecraft": dict(en=("am_fenrir", 1.18), ar=.148, radio=(260, 3100, .85, .0011, 540)),  # quick, dry
+    "orbit-comms": dict(en=("af_sarah", 1.18), ar=.146, radio=(300, 3250, .75, .0010, 900)),        # quick, light
+    "ground": dict(en=("am_onyx", 1.08), ar=.160, radio=(270, 3000, 1.0, .0016, 480)),              # far away, on a worse set
 }
 REF_EN = "This is the control room. We hear you well, and all the numbers look good."
 REF_AR = "هُنا غُرْفَةُ التَّحَكُّم. نَسْمَعُكُمْ بِوُضُوح، وَكُلُّ الأَرْقامِ تَبْدُو جَيِّدَة."

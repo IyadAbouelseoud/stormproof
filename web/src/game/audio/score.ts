@@ -54,8 +54,8 @@ export class Composer {
         const words = i === 0 ? ASKING[0]! : this.pick(ASKING);
         const notes: Note[] = [];
         let at = i === 0 ? 2.2 : r(0, 1.5);
-        for (const k of words) { notes.push(felt(at, k, r(0.34, 0.5))); at += r(2.1, 3.6); }
-        if (this.random() < 0.4) notes.push(felt(at - 1, this.pick([C2 + 12, G2]), 0.3));
+        for (const k of words) { notes.push(felt(at, k, r(0.48, 0.68))); at += r(2.1, 3.6); }
+        if (this.random() < 0.4) notes.push(felt(at - 1, this.pick([C2 + 12, G2]), 0.4));
         // Now and then the strings breathe in the dark and are gone.
         if (i % 3 === 2) notes.push(...bow(at - 3, r(9, 13), this.pick([[C3, G3], [F2, C3], [A2, E3]]), 0.2));
         return { notes, seconds: at + r(9, 21) };
