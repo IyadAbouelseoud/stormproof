@@ -96,7 +96,7 @@ export function TopBar(): React.JSX.Element | null {
       {on && holder !== 'table' && scene !== 'title' && <span className="sp-top__holder"><Badge role={holder} size="s" /></span>}
       <DepthSwitch />
       {scene !== 'title' && <PhotoKey />}
-      <button type="button" className="sp-round" aria-label={t(muted ? 'sound.on' : 'sound.off')} aria-pressed={muted} onClick={() => useGameSettings.getState().set({ muted: !muted })} data-testid="mute"><Icon name={muted ? 'mute' : 'sound'} /></button>
+      <button type="button" className="sp-round" aria-label={t(muted ? 'sound.off' : 'sound.on')} onClick={() => useGameSettings.getState().set({ muted: !muted })} data-testid="mute"><Icon name={muted ? 'mute' : 'sound'} /></button>
       <button type="button" className="sp-round" aria-label={t('menu.open')} onClick={() => openOverlay('pause')} data-testid="menu"><Icon name="menu" /></button>
     </header>
   );
@@ -175,7 +175,7 @@ function PlayersChoice(): React.JSX.Element {
 function LanguageChoice(): React.JSX.Element {
   const { t } = useText();
   const lang = useGameSettings((s) => s.language);
-  return <Segmented label={t('settings.language')} value={lang} testId="lang" onChange={(language) => useGameSettings.getState().set({ language })} options={[{ id: 'en', text: 'English' }, { id: 'ar', text: 'العربية' }]} />;
+  return <Segmented label={t('settings.language')} value={lang} testId="lang" onChange={(language) => useGameSettings.getState().set({ language })} options={[{ id: 'en', text: 'English', lang: 'en' }, { id: 'ar', text: 'العربية', lang: 'ar' }]} />;
 }
 
 /** Two questions, one tap each. Everything else has a good answer already and can be changed later. */
@@ -237,6 +237,7 @@ function Settings(): React.JSX.Element {
         <Segmented label={t('settings.motion')} value={s.motion} onChange={(motion) => s.set({ motion })} testId="motion" options={[{ id: 'system', text: t('settings.motion_system') }, { id: 'full', text: t('settings.motion_full') }, { id: 'reduced', text: t('settings.motion_reduced') }]} />
         <Switch label={t('settings.shake')} on={s.shake} onChange={(shake) => s.set({ shake })} />
         <Switch label={t('settings.flashes')} on={s.flashes} onChange={(flashes) => s.set({ flashes })} />
+        <Switch label={t('settings.shortcuts')} note={t('settings.shortcuts_note')} on={s.shortcuts} onChange={(shortcuts) => s.set({ shortcuts })} testId="shortcuts" />
         <Segmented label={t('settings.text_size')} value={String(s.textScale)} onChange={(v) => s.set({ textScale: Number(v) })} options={TEXT_SCALES.map((x) => ({ id: String(x), text: `${num(x * 100)}%` }))} />
         <Segmented label={t('settings.quality')} value={quality} onChange={(q) => useQualitySettings.getState().setQuality(q)} testId="quality" options={LEVELS.map((q) => ({ id: q, text: t(`quality.${q}`) }))} />
       </section>
@@ -296,7 +297,7 @@ function Credits(): React.JSX.Element {
       <p>{t('credits.data')}</p>
       <p>{t('credits.model')}</p>
       <h3 className="sp-engraved">{t('credits.pictures')}</h3>
-      <ul className="sp-credits">{lines.map((l) => <li key={l}><bdi>{l}</bdi></li>)}</ul>
+      <ul className="sp-credits">{lines.map((l) => <li key={l}><bdi lang="en">{l}</bdi></li>)}</ul>
       <p>{t('credits.independent')}</p>
       <p>{t('credits.art')}</p>
     </Sheet>

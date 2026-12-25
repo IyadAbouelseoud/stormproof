@@ -50,6 +50,8 @@ settings.motion_full | Full | كاملة
 settings.motion_reduced | Reduced | مخففة
 settings.shake | Camera shake | اهتزاز الكاميرا
 settings.flashes | Flashes | الومضات
+settings.shortcuts | One-letter keys | مفاتيح الحرف الواحد
+settings.shortcuts_note | P for the camera, 1 2 3 for the views, + and − for the speed. | P للكاميرا، و1 2 3 لزوايا النظر، و+ و− للسرعة.
 settings.text_size | Text size | حجم النص
 settings.quality | Picture quality | جودة الصورة
 bus.master | All sound | كل الأصوات
@@ -191,7 +193,16 @@ mem.further | Day {day}. Further than last time. | اليوم {day}. أبعد م
 mem.record | Day {day}. Further than any of our {n} flights. | اليوم {day}. أبعد من كل رحلاتنا السابقة، وعددها {n}.
 photo.title | Camera | الكاميرا
 photo.open | Take a picture | التقط صورة
-photo.hint | Drag to go round. Right button to slide. Wheel to come closer. | اسحب للدوران حول المشهد. الزر الأيمن للإزاحة. والعجلة للاقتراب.
+photo.hint | Drag, or W A S D, to go round. With Shift it slides. Wheel, or + and −, to come closer. | اسحب أو استخدم W A S D للدوران حول المشهد. ومع Shift للإزاحة. والعجلة أو + و− للاقتراب.
+photo.move | Move | الحركة
+photo.turn | Go round | الدوران
+photo.slide | Slide | الإزاحة
+photo.up | up | إلى أعلى
+photo.down | down | إلى أسفل
+photo.left | left | يسارًا
+photo.right | right | يمينًا
+photo.near | Closer | أقرب
+photo.far | Further away | أبعد
 photo.hint_touch | Drag to go round. Two fingers to slide and come closer. | اسحب للدوران حول المشهد. وبإصبعين للإزاحة والاقتراب.
 photo.lens | Lens | العدسة
 photo.light | Light | الضوء

@@ -294,7 +294,7 @@ function PassingNote(): React.JSX.Element | null {
   const pic = orderPicture(flight.design.scenarioId, order.opensDate);
   const cost = stormCost(o, order, day);
   return (
-    <figure className="sp-pass sp-print" role="status" data-testid="print">
+    <figure className="sp-pass sp-taken" role="status" data-testid="print">
       <Photo order={order} day={day} size="m" />
       <figcaption>
         <b>{t(order.stripsHome === order.strips.length ? 'order.full' : order.stripsHome ? 'order.part' : 'order.none', { n: num(order.stripsHome), of: num(order.strips.length) })}</b>
@@ -335,12 +335,16 @@ function useCardFocus(card: string | null): void {
   }, []);
   useEffect(() => {
     if (card) { document.querySelector<HTMLElement>('.sp-dock [data-autofocus], .sp-dock .sp-opt, .sp-dock .sp-vote button')?.focus({ preventScroll: true }); return; }
-    const back = requestAnimationFrame(() => {
+    let tries = 60;
+    const again = (): void => {
       const now = document.activeElement;
       if (now && now !== document.body && !now.closest('.sp-dock, .sp-finder')) return;
       const el = control.current?.isConnected && control.current.getClientRects().length ? control.current : document.querySelector<HTMLElement>('.sp-time__play:not(:disabled)');
       el?.focus({ preventScroll: true });
-    });
+      // The bar may still be on its way in, and what cannot be seen takes no focus.
+      if ((!el || document.activeElement !== el) && tries-- > 0) back = requestAnimationFrame(again);
+    };
+    let back = requestAnimationFrame(again);
     return () => cancelAnimationFrame(back);
   }, [card]);
 }

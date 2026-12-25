@@ -50,7 +50,7 @@ export function PrintSheet(): React.JSX.Element | null {
   const share = typeof navigator.canShare === 'function' && navigator.canShare({ files: [p.file] });
   return (
     <div className="sp-scrim sp-photoprint" data-testid="print">
-      <div className="sp-print__in" ref={ref} role="dialog" aria-modal="true" aria-label={t(p.card ? 'card.title' : 'photo.print')} tabIndex={-1}>
+      <div className="sp-photoprint__in" ref={ref} role="dialog" aria-modal="true" aria-label={t(p.card ? 'card.title' : 'photo.print')} tabIndex={-1}>
         <img src={p.url} alt={p.alt} className={p.card ? 'is-card' : undefined} />
         <div className="sp-actions">
           <a className="sp-key sp-key--primary" href={p.url} download={p.name} data-autofocus data-testid="print-save"><span className="sp-key__text">{t('photo.save')}</span></a>
@@ -91,7 +91,8 @@ function sign(c: HTMLCanvasElement, line: string, rtl: boolean): void {
   g.fillText(line, rtl ? m : c.width - m, c.height - m, c.width * 0.62);
 }
 
-type Tab = 'lens' | 'light' | 'frame';
+type Tab = 'lens' | 'light' | 'frame' | 'move';
+const TABS: readonly Tab[] = ['lens', 'light', 'frame', 'move'];
 const STOPS = (v: number): string => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
 
 function Camera(): React.JSX.Element {
@@ -129,6 +130,7 @@ function Camera(): React.JSX.Element {
   useKeys({
     Escape: closePhoto, p: closePhoto, P: closePhoto,
     w: () => photoCamera.turn(0, step), s: () => photoCamera.turn(0, -step), a: () => photoCamera.turn(step, 0), d: () => photoCamera.turn(-step, 0),
+    W: () => photoCamera.move(0, step), S: () => photoCamera.move(0, -step), A: () => photoCamera.move(step, 0), D: () => photoCamera.move(-step, 0),
     '+': () => photoCamera.zoom(0.92), '=': () => photoCamera.zoom(0.92), '-': () => photoCamera.zoom(1.09), Enter: () => { void shoot(); },
   }, { modal: true });
 
@@ -151,29 +153,28 @@ function Camera(): React.JSX.Element {
   const up = (e: React.PointerEvent): void => { fingers.current.delete(e.pointerId); setHeld(fingers.current.size > 0); };
   const crop = cropOf(p.shape, win.w, win.h);
   return (
-    <div className="sp-photo" ref={root} role="dialog" aria-modal="true" aria-label={t('photo.title')} tabIndex={-1} data-testid="photo" data-busy={busy || undefined}>
-      <div className="sp-photo__view" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onWheel={(e) => photoCamera.zoom(Math.exp(e.deltaY * 0.0011))}>
-        <div className="sp-photo__frame" data-held={held || undefined} style={{ left: crop.x, top: crop.y, width: crop.w, height: crop.h }}>
-          {p.caption && <p className="sp-photo__line" dir={dir}><b>STORMPROOF</b><span>{line}</span></p>}
+    <div className="sp-snap" ref={root} role="dialog" aria-modal="true" aria-label={t('photo.title')} tabIndex={-1} data-testid="photo" data-busy={busy || undefined}>
+      <div className="sp-snap__view" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onWheel={(e) => photoCamera.zoom(Math.exp(e.deltaY * 0.0011))}>
+        <div className="sp-snap__frame" data-held={held || undefined} style={{ left: crop.x, top: crop.y, width: crop.w, height: crop.h }}>
+          {p.caption && <p className="sp-snap__line" dir={dir}><b>STORMPROOF</b><span>{line}</span></p>}
         </div>
       </div>
-      <p className="sp-photo__hint">{t(touch ? 'photo.hint_touch' : 'photo.hint')}</p>
-      <div className="sp-photo__tray">
-        <div className="sp-photo__tabs" role="tablist" aria-label={t('photo.title')}>
-          {(['lens', 'light', 'frame'] as const).map((k) => (
+      <p className="sp-snap__hint">{t(touch ? 'photo.hint_touch' : 'photo.hint')}</p>
+      <div className="sp-snap__tray">
+        <div className="sp-snap__tabs" role="tablist" aria-label={t('photo.title')}>
+          {TABS.map((k) => (
             <button key={k} type="button" role="tab" id={`photo-${k}`} aria-selected={tab === k} aria-controls="photo-tab" tabIndex={tab === k ? 0 : -1} data-testid={`photo-${k}`}
               onClick={() => { audio.play('ui.tick'); setTab(k); }}
               onKeyDown={(e) => {
                 const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
                 if (!d) return;
-                const all = ['lens', 'light', 'frame'] as const;
-                const next = all[(all.indexOf(k) + d * (dir === 'rtl' ? -1 : 1) + 3) % 3]!;
+                const next = TABS[(TABS.indexOf(k) + d * (dir === 'rtl' ? -1 : 1) + TABS.length) % TABS.length]!;
                 setTab(next);
                 document.getElementById(`photo-${next}`)?.focus();
               }}>{t(`photo.${k}`)}</button>
           ))}
         </div>
-        <div className="sp-photo__set" id="photo-tab" role="tabpanel" aria-labelledby={`photo-${tab}`}>
+        <div className="sp-snap__set" id="photo-tab" role="tabpanel" aria-labelledby={`photo-${tab}`}>
           {tab === 'lens' && <>
             <Slider label={t('photo.length')} value={Math.round(Math.log(p.lens / LENS.min) / Math.log(LENS.max / LENS.min) * 100)} min={0} max={100} step={1} text={t('photo.mm', { n: num(p.lens) })} onChange={(v) => set({ lens: Math.round(LENS.min * (LENS.max / LENS.min) ** (v / 100)) })} testId="photo-length" />
             <Slider label={t('photo.blur')} value={Math.round(p.blur * 100)} min={0} max={300} step={5} text={`${num(p.blur * 100)}%`} onChange={(v) => set({ blur: v / 100 })} />
@@ -188,14 +189,26 @@ function Camera(): React.JSX.Element {
             <Slider label={t('photo.tilt')} value={p.tilt} min={-45} max={45} step={1} text={`${num(p.tilt)}°`} onChange={(tilt) => set({ tilt })} />
             <Switch label={t('photo.caption')} on={p.caption} onChange={(caption) => set({ caption })} testId="photo-caption" />
           </>}
+          {tab === 'move' && <div className="sp-snap__move" dir="ltr">
+            {([['turn', (x: number, y: number) => photoCamera.turn(x, y)], ['slide', (x: number, y: number) => photoCamera.move(x, y)]] as const).map(([what, go]) => (
+              <fieldset key={what}>
+                <legend className="sp-engraved" dir={dir}>{t(`photo.${what}`)}</legend>
+                {([['up', 0, 1], ['left', 1, 0], ['right', -1, 0], ['down', 0, -1]] as const).map(([way, x, y]) => (
+                  <button key={way} type="button" className="sp-round" data-way={way} aria-label={`${t(`photo.${what}`)}: ${t(`photo.${way}`)}`} data-testid={`photo-${what}-${way}`} onClick={() => go(x * 2 * step, y * 2 * step)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+                ))}
+              </fieldset>
+            ))}
+            <Button look="quiet" onClick={() => photoCamera.zoom(0.85)} testId="photo-near">{t('photo.near')}</Button>
+            <Button look="quiet" onClick={() => photoCamera.zoom(1.18)} testId="photo-far">{t('photo.far')}</Button>
+          </div>}
         </div>
-        <div className="sp-photo__keys">
-          <button type="button" className="sp-photo__shutter" onClick={() => { void shoot(); }} disabled={busy} data-autofocus aria-label={t('photo.take')} data-testid="photo-take"><i /></button>
+        <div className="sp-snap__keys">
+          <button type="button" className="sp-snap__shutter" onClick={() => { void shoot(); }} disabled={busy} data-autofocus aria-label={t('photo.take')} data-testid="photo-take"><i /></button>
           <Button look="quiet" onClick={() => set(START)} testId="photo-reset">{t('photo.reset')}</Button>
           <Button look="quiet" onClick={closePhoto} testId="photo-close">{t('photo.back')}</Button>
         </div>
       </div>
-      <p className="sp-photo__wait" role="status">{busy ? t('photo.wait') : ''}</p>
+      <p className="sp-snap__wait" role="status">{busy ? t('photo.wait') : ''}</p>
     </div>
   );
 }

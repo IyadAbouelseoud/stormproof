@@ -135,7 +135,7 @@ export interface PaperProps {
   /** No sheet at all: a place kept free, its words straight on the board. */
   bare?: boolean;
 }
-const blue = new MeshStandardMaterial({ color: '#A9B6DC', roughness: 0.9, side: DoubleSide });
+const blue = new MeshStandardMaterial({ color: '#D2DCFA', roughness: 0.9, side: DoubleSide });
 export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, trim, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick, bare = false }: PaperProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const inner = useRef<Group>(null);

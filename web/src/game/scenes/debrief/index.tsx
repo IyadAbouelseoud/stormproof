@@ -241,7 +241,7 @@ function PhotoSheets(): React.JSX.Element | null {
       {prints.map((p) => {
         const x = o.orders[p.order]!;
         return (
-          <Sheet key={p.id} id={p.id} layout={PRINT_L} photo={p.date ? t('photos.alt', { date: date(p.date) }) : t('order.none')} className="sp-print">
+          <Sheet key={p.id} id={p.id} layout={PRINT_L} photo={p.date ? t('photos.alt', { date: date(p.date) }) : t('order.none')} className="sp-shot">
             <p>{x.kind === 'flood' ? t('order.flood') : t('photos.order', { n: num(x.n) })} <Stars n={x.stars} /></p>
             <small>{p.date ? `NASA, ${date(p.date)}` : t(x.status === 'never' ? 'photos.gone' : 'photos.empty')}</small>
           </Sheet>

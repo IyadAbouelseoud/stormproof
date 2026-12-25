@@ -1,7 +1,7 @@
 .sp-poll { display: grid; }
 .sp-poll li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 8px; border-block-end: 1px solid var(--line-soft); transition: background 260ms linear; }
 .sp-poll li:last-child { border-block-end: 0; }
-.sp-poll [data-verdict='wait'] > div, .sp-poll [data-verdict='wait'] > svg { opacity: .62; }
+.sp-poll [data-verdict='wait'] > div, .sp-poll [data-verdict='wait'] > svg { opacity: .8; }
 .sp-poll [data-speaking] > div, .sp-poll [data-speaking] > svg { opacity: 1; }
 .sp-poll [data-speaking] { background: linear-gradient(90deg, rgb(201 161 90 / .13), transparent); }
 .sp-poll__who { font-weight: 600; font-size: calc(15px * var(--text-scale)); line-height: 1.3; }

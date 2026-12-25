@@ -2,6 +2,7 @@
 // the last-used device (for hints), a stack of key layers (only the top one listens) and focus care.
 import { useEffect, useRef, type RefObject } from 'react';
 import { create } from 'zustand';
+import { useGameSettings } from './settings';
 
 export type Device = 'mouse' | 'touch' | 'keyboard';
 export const useDevice = create<{ device: Device }>(() => ({ device: 'mouse' }));
@@ -31,7 +32,8 @@ export function startInput(): void {
     const typing = Boolean(el?.closest?.('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable]'));
     for (let i = layers.length - 1; i >= 0; i--) {
       const l = layers[i]!;
-      const fn = l.map.current[e.key] ?? l.map.current[e.code];
+      const letter = e.key.length === 1 && e.key !== ' ' && !useGameSettings.getState().shortcuts;
+      const fn = letter ? undefined : l.map.current[e.key] ?? l.map.current[e.code];
       if (fn && !(typing && e.key !== 'Escape')) {
         // Space and Enter belong to the focused control first.
         if ((e.key === ' ' || e.key === 'Enter') && el?.closest?.('button, a, summary, select, input, [role=button]')) return;
@@ -59,7 +61,9 @@ export function useKeys(map: KeyMap, opts: { modal?: boolean; active?: boolean }
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
 export const focusables = (root: HTMLElement): HTMLElement[] =>
-  [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
+  [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0
+    // Of a row of choices the browser stops only on the chosen one.
+    && !(el instanceof HTMLInputElement && el.type === 'radio' && !el.checked && root.querySelector(`input[type=radio][name="${CSS.escape(el.name)}"]:checked`)));
 
 /** Moves focus in when it opens, keeps Tab inside, and gives focus back when it closes. */
 export function useModalFocus(ref: RefObject<HTMLElement | null>, active = true): void {

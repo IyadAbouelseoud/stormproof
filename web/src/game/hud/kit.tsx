@@ -4,6 +4,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { audio } from '../audio';
+import { useClock } from '../core/clock';
 import { crew, useStation } from '../core/crew';
 import type { ControlId, RoleId } from '../core/contracts';
 import { useDevice } from '../core/input';
@@ -262,7 +263,17 @@ export function say(key: string, from: RoleId | 'ground' = 'ground', params?: Pa
   const id = lineId++;
   useLoop.setState((s) => ({ lines: [...s.lines.slice(-1), { id, key, params, from }] }));
   if (!held && audio.has(`voice.${key}`)) audio.play(`voice.${key}`);
-  setTimeout(() => useLoop.setState((s) => ({ lines: s.lines.filter((l) => l.id !== id) })), ms);
+  whileRunning(ms, () => useLoop.setState((s) => ({ lines: s.lines.filter((l) => l.id !== id) })));
+}
+/** A timer that stands still while the game is held, as the voice does: the words stay as long as they are spoken. */
+function whileRunning(ms: number, done: () => void): void {
+  let left = ms, since = 0, timer: ReturnType<typeof setTimeout> | undefined;
+  const go = (held: boolean): void => {
+    if (held) { if (timer !== undefined) { clearTimeout(timer); timer = undefined; left -= performance.now() - since; } }
+    else if (timer === undefined) { since = performance.now(); timer = setTimeout(() => { off(); done(); }, Math.max(0, left)); }
+  };
+  const off = useClock.subscribe((c) => go(c.holds.length > 0));
+  go(useClock.getState().holds.length > 0);
 }
 export const hush = (): void => useLoop.setState({ lines: [] });
 export function Subtitles(): React.JSX.Element | null {
@@ -308,7 +319,7 @@ export function Prompt({ k, params }: { k: string; params?: Params }): React.JSX
 }
 
 // ---- small controls ---------------------------------------------------------------------------
-export function Segmented<T extends string>({ label, value, options, onChange, testId, hideLabel }: { label: string; value: T; options: { id: T; text: string; testId?: string }[]; onChange: (v: T) => void; testId?: string; hideLabel?: boolean }): React.JSX.Element {
+export function Segmented<T extends string>({ label, value, options, onChange, testId, hideLabel }: { label: string; value: T; options: { id: T; text: string; testId?: string; lang?: string }[]; onChange: (v: T) => void; testId?: string; hideLabel?: boolean }): React.JSX.Element {
   const name = useId();
   return (
     <fieldset className="sp-seg" data-testid={testId}>
@@ -317,7 +328,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, t
         {options.map((o) => (
           <label key={o.id} className={cx('sp-seg__key', o.id === value && 'is-on')} data-testid={testId && `${testId}-${o.testId ?? o.id}`}>
             <input type="radio" name={name} value={o.id} checked={o.id === value} onChange={() => { audio.play('ui.tick'); onChange(o.id); }} />
-            <span>{o.text}</span>
+            <span lang={o.lang}>{o.text}</span>
           </label>
         ))}
       </div>
@@ -350,7 +361,7 @@ export function Slider({ label, value, min, max, step, text: shown, onChange, on
         id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={shown} data-testid={testId}
         style={{ '--at': `${((value - min) / (max - min)) * 100}%`, '--ticks': ticks } as React.CSSProperties}
         onPointerDown={(e) => { if (theirs) { e.preventDefault(); own!.ask(); } }}
-        onKeyDown={(e) => { if (theirs && e.key !== 'Tab') { e.preventDefault(); own!.ask(); } }}
+        onKeyDown={(e) => { if (theirs && /^(Arrow|Home|End|Page)/.test(e.key)) { e.preventDefault(); own!.ask(); } }}
         onChange={(e) => { if (!theirs) onChange(Number(e.target.value)); }}
         onPointerUp={onRelease} onKeyUp={onRelease}
       />

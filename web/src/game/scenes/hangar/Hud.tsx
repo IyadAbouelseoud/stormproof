@@ -227,7 +227,7 @@ export function HangarHud(): React.JSX.Element {
           : here && step !== 'wait' && step !== 'power' && step !== 'done' && <Prompt k={`hangar.prompt.${step}`} />}
         {!cadet && <Strip />}
       </Foot>
-      <p className="sp-hidden" role="status" aria-live="polite" key={s.note.n}>{SPOKEN.has(kind) && s.note.n > 0 ? `${t(kind === 'against' ? `hangar.why.${s.hand?.slot ?? s.slot}` : kind === 'framed' && returned ? 'hangar.note.frame_returned' : `hangar.note.${kind}`, note)} ${kind === 'home' && said ? words(said, tx) : ''}` : ''}</p>
+      <p className="sp-hidden" role="status" aria-live="polite"><span key={s.note.n}>{SPOKEN.has(kind) && s.note.n > 0 ? `${t(kind === 'against' ? `hangar.why.${s.hand?.slot ?? s.slot}` : kind === 'framed' && returned ? 'hangar.note.frame_returned' : `hangar.note.${kind}`, note)} ${kind === 'home' && said ? words(said, tx) : ''}` : ''}</span></p>
     </HudLayer>
   );
 }

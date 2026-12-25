@@ -180,10 +180,13 @@ function Slip(): React.JSX.Element {
     const seen = new Set<string>();
     for (let k = 0; k <= daysTo(flight.design.launchDate, actual); k += 25) { const s = sunNear(new Date(Date.parse(flight.design.launchDate) + k * 86_400_000).toISOString().slice(0, 10))?.src; if (s && !seen.has(s)) { seen.add(s); new Image().src = `${import.meta.env.BASE_URL}${s}`; } }
   }, [flight, actual]);
+  // The poll's keys are gone: the keyboard waits at the date, and moves on to the button when it can be pressed.
+  const slip = useRef<HTMLDivElement>(null);
+  useEffect(() => { (running ? slip.current : document.querySelector<HTMLElement>('[data-testid="rollout"]'))?.focus({ preventScroll: true }); }, [running]);
   return (
     <Dock label={t('launch.date_label')}>
       <Panel label={t('launch.date_label')} tone={months ? 'brass' : 'lapis'} testId="slip">
-        <div className="sp-slip">
+        <div className="sp-slip" ref={slip} tabIndex={-1}>
           <div>
             <p className="sp-calendar sp-num" aria-live={running ? 'off' : 'polite'}>{tx.date(shown)}</p>
             {months > 0 && <p className="sp-small">{t('launch.planned', { planned: tx.date(flight.design.launchDate) })}</p>}

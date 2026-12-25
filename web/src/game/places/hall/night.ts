@@ -1,7 +1,7 @@
 // The night outside the hall, as the hall feels it: clouds over the Moon, and now and then lightning far off.
 import { MathUtils } from 'three';
 import { audio } from '../../audio';
-import { reducedMotion } from '../../core/settings';
+import { reducedMotion, useGameSettings } from '../../core/settings';
 import { look } from '../../look';
 
 /** Seconds between flashes: long enough to be a surprise. */
@@ -24,6 +24,7 @@ export function nightStep(t: number, dt: number): void {
   next -= dt;
   since += dt;
   if (next <= 0) { next = wait(); since = 0; far = 2500 + Math.random() * 5000; thunder = true; }
+  if (!useGameSettings.getState().flashes) { look.night = MathUtils.lerp(0.72, 1.12, cloud); thunder = false; return; }
   if (thunder && since > far / SOUND) { thunder = false; audio.play('night.thunder', { gain: MathUtils.clamp(3200 / far, 0.3, 1) }); }
   look.night = MathUtils.lerp(0.72, 1.12, cloud) + flash(since) * MathUtils.clamp(9000 / far, 1, 3);
 }

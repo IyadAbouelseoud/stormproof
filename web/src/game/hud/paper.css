@@ -1,5 +1,5 @@
 /* Words on paper. Laid on the sheet by hud/paper.tsx; ink, not light: dark brown-black, forecast blue, and Sol for the Sun only. */
-.sp-paper { --ink: #26201a; --ink-2: #453c2f; --rule: rgb(60 44 24 / .3); --blue: #2b3f9c; --heat: #b93a0c;
+.sp-paper { --ink: #1f1914; --ink-2: #33291c; --rule: rgb(60 44 24 / .3); --blue: #1c2c7c; --heat: #7c2204;
   position: absolute; inset-block-start: 0; left: 0; transform-origin: 0 0; color: var(--ink); visibility: hidden; opacity: 0; transition: opacity 260ms linear; font-size: calc(16px * var(--text-scale)); line-height: 1.42; }
 .sp-layer > .sp-paper { pointer-events: auto; }
 .sp-paper[data-on='true'] { visibility: visible; opacity: 1; }
@@ -7,9 +7,9 @@
 .sp-paper__body[style*='max-height'] { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #9b8a6c transparent; overscroll-behavior: contain; }
 .sp-paper__body[data-more] { mask-image: linear-gradient(#000 calc(100% - 40px), transparent calc(100% - 4px)); padding-block-end: 44px; }
 .sp-paper__hit { position: absolute; inset: 0; border: 0; padding: 0; background: none; }
-.sp-game .sp-paper__hit:focus-visible { outline: 3px solid #8a6421; outline-offset: -7px; }
-.sp-game .sp-paper :focus-visible { outline-color: #8a6421; }
-.sp-paper .sp-engraved { color: #63460f; text-shadow: none; }
+.sp-game .sp-paper__hit:focus-visible { outline: 3px solid #3a2605; outline-offset: -7px; }
+.sp-game .sp-paper :focus-visible { outline-color: #3a2605; box-shadow: 0 0 0 7px rgb(255 246 224 / .55); }
+.sp-paper .sp-engraved { color: #432e06; text-shadow: none; }
 .sp-paper h2 { font: 800 calc(38px * var(--text-scale)) / .98 var(--display); text-transform: uppercase; letter-spacing: .005em; text-wrap: balance; }
 html[lang='ar'] .sp-paper h2 { font-weight: 700; font-size: calc(28px * var(--text-scale)); line-height: 1.3; letter-spacing: 0; }
 .sp-paper h3 { font: 600 calc(18px * var(--text-scale)) / 1.25 var(--ui); }

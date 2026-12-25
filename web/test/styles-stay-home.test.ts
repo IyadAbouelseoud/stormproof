@@ -10,7 +10,8 @@ it('styles each plain class name in one place only', () => {
     if (!f.endsWith('.css')) continue;
     const css = readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, sel] of css.matchAll(/([^{}]+)\{/g)) for (const one of sel!.split(',')) {
-      const m = /^\s*\.([a-z][\w-]*)(?:\[[^\]]*\]|:[\w-]+(?:\([^)]*\))?)*\s*$/.exec(one);
+      // a class alone, or a class and the plain tags inside it (.sp-photo img)
+      const m = /^\s*\.([a-z][\w-]*)(?:\[[^\]]*\]|:[\w-]+(?:\([^)]*\))?)*(?:\s+[a-z]+\d?)*\s*$/.exec(one);
       if (m && !one.includes(':has(')) homes.set(m[1]!, (homes.get(m[1]!) ?? new Set()).add(f.replace(/\\/g, '/')));
     }
   }

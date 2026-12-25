@@ -11,7 +11,7 @@ export { useSettings as useQualitySettings, QUALITIES, LEVELS, type Level, type 
 
 export type VolumeId = 'master' | Bus;
 export const VOLUMES: readonly VolumeId[] = ['master', 'music', 'world', 'effects', 'voice', 'interface'];
-export const TEXT_SCALES = [1, 1.15, 1.3] as const;
+export const TEXT_SCALES = [1, 1.15, 1.3, 1.6, 2] as const;
 
 export interface GameSettings {
   language: Language;
@@ -26,6 +26,8 @@ export interface GameSettings {
   muted: boolean;
   volumes: Record<VolumeId, number>;
   subtitles: boolean;
+  /** Keys of one letter, digit or sign (P, 1 2 3, + and -). Off for speech input. */
+  shortcuts: boolean;
   /** The first-run questions have been answered. */
   setupDone: boolean;
   /** Prompts that have been followed once: from then on they wait for a pause before they speak. */
@@ -43,6 +45,7 @@ export const DEFAULTS: GameSettings = {
   muted: false,
   volumes: { master: 0.8, music: 0.7, world: 0.8, effects: 0.9, voice: 1, interface: 0.6 },
   subtitles: true,
+  shortcuts: true,
   setupDone: false,
   taught: [],
 };
@@ -81,6 +84,7 @@ export function parseSettings(raw: string | null, base: GameSettings = DEFAULTS)
     muted: bool('muted'),
     volumes,
     subtitles: bool('subtitles'),
+    shortcuts: bool('shortcuts'),
     setupDone: bool('setupDone'),
     taught: Array.isArray(o.taught) ? o.taught.filter((x): x is string => typeof x === 'string').slice(0, 60) : base.taught,
   };

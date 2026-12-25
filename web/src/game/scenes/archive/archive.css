@@ -1,7 +1,7 @@
 .sp-pastcard h2 { font-size: calc(32px * var(--text-scale)); } html[lang='ar'] .sp-pastcard h2 { font-size: calc(24px * var(--text-scale)); }
 .sp-pastcard .sp-paper__body { padding: 22px 20px 14px; gap: 6px; } .sp-paper.sp-pastcard .sp-chart { --tall: 92px; }
 .sp-learned { display: grid; gap: 8px; } .sp-learned li { padding-inline-start: 14px; border-inline-start: 2px solid var(--rule); font-size: calc(15px * var(--text-scale)); line-height: 1.4; }
-.sp-codeslip { --ink: #1a2350; --ink-2: #37437a; } .sp-codeslip .sp-paper__body { padding: 22px 18px 14px; }
+.sp-codeslip { --ink: #10183f; --ink-2: #1a2455; } .sp-codeslip .sp-paper__body { padding: 22px 18px 14px; }
 .sp-codeslip form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; } .sp-codeslip label { grid-column: 1 / -1; font-weight: 600; }
 .sp-codeslip input { min-inline-size: 0; block-size: 46px; padding-inline: 10px; font: 500 16px/1 var(--mono); color: var(--ink); background: rgb(255 255 255 / .3); border: 0; border-block-end: 2px solid var(--ink); border-radius: 0; } .sp-codeslip input::placeholder { color: var(--ink-2); }
 .sp-codeslip p { grid-column: 1 / -1; font-size: calc(14px * var(--text-scale)); }
