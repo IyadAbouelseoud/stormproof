@@ -20,6 +20,8 @@ export function trackOver(lat: number, lon: number, noon: number): Goal {
 const SIDE = -40 * RAD;
 /** How far the Sun stands ahead of her (+) or behind her (-) along the orbit, so that it falls on the face the camera sees. */
 const FACE = 0.95, BACK = -0.75;
+/** The first look at her in orbit: early in the day, low gold light along the wings and long shadows under the clouds. */
+const EARLY = 1.42;
 /** How far the Sun has come round from its highest point, -pi to pi: it rises near -2.08 and sets near 2.08. */
 export const phase = (): number => Math.atan2(Math.sin(orbitView.u - orbitView.noon), Math.cos(orbitView.u - orbitView.noon));
 /** Depth of the horizon under her, as the sine of the angle. */
@@ -86,7 +88,7 @@ class Track {
   /** With reduced motion it stays day: nothing sweeps across the picture. */
   free(): void { this.goal = null; this.creep = 0; orbitView.ease = 1; this.noon = reducedMotion() ? FACE : null; this.beta = SIDE; }
   /** Waiting for the player's word, by day. */
-  ready(): void { this.free(); this.noon = FACE; }
+  ready(): void { this.free(); this.noon = reducedMotion() ? FACE : EARLY; }
   get following(): boolean { return this.goal !== null; }
   /** After <SpaceStage> has taken its own step. `spin`: extra turning while days fly by, radians a second. */
   step(dt: number, spin: number): void {

@@ -326,6 +326,10 @@ void main(){
         // Under the ceiling the rags run by on either side: whoever flies the camera keeps the rocket in a gap.
         if (h.deck > 0.0 && p.y < 600.0 && ro.y > 200.0) { vec3 to = uFireAt - ro, q = p - ro; float dl = length(to), al = dot(q, to / dl); if (al < dl) h.dens *= mix(0.10, 1.0, smoothstep(40.0, 150.0, length(q - to / dl * al))); }
 #endif
+#ifndef VAPOUR
+        // Liftoff: her own draught keeps the smoke off her, so the hull and the flame are seen from the first second.
+        if (h.deck <= 0.0 && uFar < 0.5) { vec3 to = uFireAt - ro, q = p - ro; float dl = length(to); vec2 w = to.xz / max(length(to.xz), 0.001); float al = dot(q.xz, w), c = length(q.xz - w * al); if (al < length(to.xz)) h.dens *= mix(0.22, 1.0, smoothstep(3.0 * uS, 15.0 * uS, c + 0.35 * max(uFireAt.y - 14.0 * uS - p.y, 0.0))); }
+#endif
         float a = 1.0 - exp(-h.dens * dt);
         sum += T * a * light * tone; T *= 1.0 - a;
       } else if (h.gap > dt) dt = min(h.gap * 0.92 + base * 0.5, h.step < 1e3 ? h.step : 900.0);
