@@ -84,7 +84,7 @@ const PARTS = (o.parts?.split(',') ?? { angola: ['panels-large', 'battery-medium
 const ORDER = [
   'handover-ok', 'setup-done', `pick-${o.mission}`, 'accept', 'place-part', ...PARTS.map((x) => `pick-${x}`), 'power-on', 'build-done', 'plan-done',
   'go-science', 'go-power-spacecraft', 'go-orbit-comms', 'go-systems-lead', 'poll-start', 'commit', 'rollout', ...(o.film ? [] : ['skip']), 'release', 'wings', 'enter-orbit',
-  'start-clock', 'vote', 'strip-take', `strip-${o.strip}`, `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
+  'start-clock', 'vote', 'strip-take', `strip-${o.strip}`, 'strip-send', `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
   ...(o.film ? [] : ['flood-on', 'skip-replay']),
 ];
 const flipped = new Set(); let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let missed = 0; let idle = Date.now(); let setup = false; let columned = false; let day = '';
