@@ -16,6 +16,8 @@ import { Handover, Badge } from './crew';
 import { Icon, StationGlyph } from './icons';
 import { Button, Segmented, Slider, Subtitles, Switch } from './kit';
 import { useMemories } from './memory';
+import { PhotoKey, PhotoMode, PrintSheet, openPhoto, printCard, usePrint } from './photo';
+import { usePhoto } from '../core/photo';
 
 // ---- overlays as a stack ----------------------------------------------------------------------
 export type Overlay = 'pause' | 'settings' | 'setup' | 'credits' | 'keys' | 'leave';
@@ -93,6 +95,7 @@ export function TopBar(): React.JSX.Element | null {
       </div>
       {on && holder !== 'table' && scene !== 'title' && <span className="sp-top__holder"><Badge role={holder} size="s" /></span>}
       <DepthSwitch />
+      {scene !== 'title' && <PhotoKey />}
       <button type="button" className="sp-round" aria-label={t(muted ? 'sound.on' : 'sound.off')} aria-pressed={muted} onClick={() => useGameSettings.getState().set({ muted: !muted })} data-testid="mute"><Icon name={muted ? 'mute' : 'sound'} /></button>
       <button type="button" className="sp-round" aria-label={t('menu.open')} onClick={() => openOverlay('pause')} data-testid="menu"><Icon name="menu" /></button>
     </header>
@@ -242,13 +245,17 @@ function Settings(): React.JSX.Element {
 }
 
 function Pause(): React.JSX.Element {
-  const { t } = useText();
+  const tx = useText();
+  const { t } = tx;
+  const flown = useGame((s) => s.past.length);
   const picked = useGame((s) => s.picked);
   const scene = useDirector((s) => s.scene);
   return (
     <Sheet title={t('menu.pause')} onClose={closeOverlay} testId="pause">
       <div className="sp-menu">
         <Button look="primary" data-autofocus onClick={closeOverlay} testId="resume">{t('menu.resume_game')}</Button>
+        <Button onClick={() => { closeAll(); openPhoto(); }} testId="pause-photo">{t('photo.open')}</Button>
+        {flown > 0 && <Button onClick={() => { closeAll(); void printCard(flown, tx); }} testId="pause-card">{t('card.make')}</Button>}
         <Button onClick={() => openOverlay('settings')} testId="open-settings">{t('menu.settings')}</Button>
         <Button onClick={() => openOverlay('keys')}>{t('menu.controls')}</Button>
         {scene !== 'archive' && <Button onClick={() => { closeAll(); void director.go('archive'); }} testId="open-archive">{t('act.archive')}</Button>}
@@ -275,7 +282,7 @@ function Keys(): React.JSX.Element {
   return (
     <Sheet title={t('menu.controls')} onClose={closeOverlay} testId="keys">
       <dl className="sp-keys">
-        {['look', 'tab', 'enter', 'space', 'arrows', 'escape'].map((k) => <div key={k}><dt>{t(`keys.${k}`)}</dt><dd>{t(`keys.${k}.does`)}</dd></div>)}
+        {['look', 'tab', 'enter', 'space', 'arrows', 'photo', 'escape'].map((k) => <div key={k}><dt>{t(`keys.${k}`)}</dt><dd>{t(`keys.${k}.does`)}</dd></div>)}
       </dl>
     </Sheet>
   );
@@ -306,7 +313,9 @@ export function Shell(): React.JSX.Element {
   const [hidden, setHidden] = useState<string | null>(null);
   useEffect(() => (top ? flightClock.holdFor('menu') : undefined), [top]);
   useMemories();
-  useKeys({ Escape: () => openOverlay('pause') }, { active: !top });
+  const photo = usePhoto((s) => s.on);
+  const print = usePrint((s) => s.print !== null);
+  useKeys({ Escape: () => openOverlay('pause'), p: openPhoto, P: openPhoto }, { active: !top && !photo && !print });
   const Top = top && SHEETS[top];
   return (
     <>
@@ -320,6 +329,8 @@ export function Shell(): React.JSX.Element {
       )}
       <Handover />
       {Top && <Top />}
+      <PhotoMode />
+      <PrintSheet />
     </>
   );
 }

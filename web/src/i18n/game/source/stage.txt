@@ -188,3 +188,48 @@ handover.plan_again | Last time it flew {days:day}. See what is different now, b
 mem.last | Day {day}. This is where we came down last time. | اليوم {day}. هنا سقطنا في المرة السابقة.
 mem.further | Day {day}. Further than last time. | اليوم {day}. أبعد مما وصلنا إليه في المرة السابقة.
 mem.record | Day {day}. Further than any of our {n} flights. | اليوم {day}. أبعد من كل رحلاتنا السابقة، وعددها {n}.
+photo.title | Camera | الكاميرا
+photo.open | Take a picture | التقط صورة
+photo.hint | Drag to go round. Right button to slide. Wheel to come closer. | اسحب للدوران حول المشهد. الزر الأيمن للإزاحة. والعجلة للاقتراب.
+photo.hint_touch | Drag to go round. Two fingers to slide and come closer. | اسحب للدوران حول المشهد. وبإصبعين للإزاحة والاقتراب.
+photo.lens | Lens | العدسة
+photo.light | Light | الضوء
+photo.frame | Frame | الإطار
+photo.length | Focal length | البعد البؤري
+photo.mm | {n} mm | {n} مم
+photo.blur | Background blur | ضبابية الخلفية
+photo.focus | Focus distance | مسافة التركيز
+photo.exposure | Brightness | السطوع
+photo.film | Film | الفيلم
+photo.film.game | As it is | كما هو
+photo.film.warm | Warm | دافئ
+photo.film.cold | Cold | بارد
+photo.film.silver | Black and white | أبيض وأسود
+photo.shape | Shape | الشكل
+photo.shape.full | Screen | الشاشة
+photo.shape.wide | Cinema | سينما
+photo.shape.square | Square | مربع
+photo.shape.portrait | Portrait | طولي
+photo.shape.tall | Phone | هاتف
+photo.tilt | Tilt | الميل
+photo.caption | Name and date on the picture | الاسم والتاريخ على الصورة
+photo.take | Take the picture | التقط الصورة
+photo.reset | Reset | إعادة الضبط
+photo.back | Done | انتهيت
+photo.wait | Developing the picture | يجري تحميض الصورة
+photo.print | Your picture | صورتك
+photo.save | Save | احفظ
+photo.share | Send | أرسل
+keys.photo | P | P
+keys.photo.does | Open the camera | افتح الكاميرا
+card.title | Flight card | بطاقة الرحلة
+card.make | Print the flight card | اطبع بطاقة الرحلة
+card.alt | Card of flight {n}: {mission} | بطاقة الرحلة {n}: {mission}
+card.launched | Launched | الإطلاق
+card.fell | Came down | السقوط
+card.seen | Record ends | نهاية السجل
+card.goals | Goals met | الأهداف المحققة
+card.of | {n} of {max} | {n} من {max}
+card.photos | Photo orders | طلبات التصوير
+card.key | Once round is the whole flight. The line is its height, the rays are the Sun, the dots are storms. | الدورة الكاملة هي الرحلة كلها: الخط ارتفاعها، والأشعة هي الشمس، والنقاط عواصف.
+card.game | A game flown under the real Sun, not a real satellite. Sun: NASA/GSFC OMNI. | لعبة تحت الشمس الحقيقية، لا قمر صناعي حقيقي. الشمس: NASA/GSFC OMNI.

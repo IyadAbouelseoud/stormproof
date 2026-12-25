@@ -16,6 +16,7 @@ import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
 import { reducedMotion } from '../core/settings';
+import { FILM, usePhoto } from '../core/photo';
 import { LensPass } from './lens';
 import { buildPasses } from './ready';
 import { TemporalPass } from './temporal';
@@ -106,6 +107,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const first = useRef(true);
   const shown = useRef(0);
   const room = useRef(1);
+  const film0 = useRef({ balance: new Vector3(1, 1, 1), film: new Vector3(1.0, 1.18, 1.16) });
   const refl = useRef<Reflections | null>(null);
   const extra = useRef<{ pass: Pass | null; of: EffectComposer | null }>({ pass: null, of: null });
   /** Shaders of everything on stage, built before they are drawn: for which set of meshes, whether it is going on, and since when. */
@@ -313,14 +315,18 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     // Black until the room has been seen once: nothing may stand there without its reflections.
     shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + dt / 0.5) : 0;
     picture.shown = shown.current;
-    post.grade.exposure = look.now.exposure * shown.current * shown.current;
+    const photo = usePhoto.getState();
+    const roll = FILM[photo.on ? photo.film : 'game'];
+    post.grade.exposure = look.now.exposure * shown.current * shown.current * (photo.on ? 2 ** photo.light : 1);
     const b = def.balance ?? ONE;
     const db = D.balance ?? ONE;
-    const w = post.grade.balance;
+    const w = film0.current.balance;
     w.set(to(w.x, mix(b[0], db[0]), 0.5), to(w.y, mix(b[1], db[1]), 0.5), to(w.z, mix(b[2], db[2]), 0.5));
-    const film = post.grade.film;
+    post.grade.balance.set(...roll.balance).multiply(w);
+    const film = film0.current.film;
     film.y = to(film.y, mix(def.contrast ?? 1.18, D.contrast ?? 1.18), 0.5);
     film.z = to(film.z, mix(def.saturation ?? 1.16, D.saturation ?? 1.16), 0.5);
+    post.grade.film.set(film.x, film.y * roll.contrast, film.z * roll.colour);
     if (post.bloom) {
       post.bloom.intensity = def.bloom;
       // The threshold is a brightness on film, so it moves with the exposure.
@@ -336,10 +342,12 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     if (post.ao) post.ao.enabled = look.contact;
     const n = post.lens;
     if (n) {
-      n.enabled = site && mood !== 'dawn';
+      const indoors = site && mood !== 'dawn';
+      n.enabled = indoors || (photo.on && photo.blur > 0.01);
       n.focus = look.focus;
-      n.open = look.open * (def.open ?? 1);
-      n.air = look.air;
+      // Far things would hardly blur: in photo mode the lens grows with the distance, as if everything were a model.
+      n.open = look.open * (def.open ?? 1) * (photo.on ? Math.max(1, look.focus / 1.6) : 1);
+      n.air = indoors ? look.air : 0;
       n.night = look.night;
       n.moon = to(n.moon, mix(def.shafts?.moon ?? 0, D.shafts?.moon ?? 0) , 1);
       n.work = to(n.work, def.shafts?.work ?? 0, 1);
@@ -348,8 +356,9 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     if (t) {
       t.exposure = look.now.exposure;
       // The Earth turns under a standing camera: what it showed long ago is of no use.
-      t.most = mood === 'space' ? 10 : 48;
-      t.keep = mood === 'space' ? 6 : 9;
+      const turning = mood === 'space' && !photo.on;
+      t.most = turning ? 10 : photo.on ? 64 : 48;
+      t.keep = turning ? 6 : 9;
       t.shutter = reducedMotion() ? 0 : look.shutter;
       t.before();
     }

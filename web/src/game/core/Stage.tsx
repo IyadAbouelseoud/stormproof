@@ -14,6 +14,8 @@ import { GameCanvas } from './GameCanvas';
 import { RoomLamps } from './RoomLamps';
 import { useSettings } from '../state/settingsStore';
 import { SiteStage } from './SiteStage';
+import { PhotoRig } from './PhotoRig';
+import { usePhoto } from './photo';
 import { Pace, useSteady } from './steady';
 import { useText } from './text';
 
@@ -32,7 +34,7 @@ function Heartbeat(): null {
     if (gl.info.render.frame !== last.current) { last.current = gl.info.render.frame; drawn.count++; }
     tickClock(dt);
     // Never while a script takes pictures or times: those must compare like with like.
-    if (!navigator.webdriver && !document.hidden && pace.push(dt)) useSteady.setState({ share: pace.share });
+    if (!navigator.webdriver && !document.hidden && !usePhoto.getState().on && pace.push(dt)) useSteady.setState({ share: pace.share });
     camera.getWorldDirection(forward);
     look.focus = rig.distance;
     audio.setListener(camera.position.toArray(), forward.toArray());
@@ -56,6 +58,7 @@ export function Stage({ onLeave }: { onLeave: () => void }): React.JSX.Element {
         return World ? <Contained key={id} name={id}><Suspense fallback={null}><World /></Suspense></Contained> : null;
       })}
       <CameraRig />
+      <PhotoRig />
     </GameCanvas>
   );
 }

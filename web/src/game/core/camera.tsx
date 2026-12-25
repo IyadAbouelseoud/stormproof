@@ -6,6 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CatmullRomCurve3, MathUtils, PerspectiveCamera, Quaternion, Spherical, Vector3, type Vector3Tuple } from 'three';
 import { create } from 'zustand';
 import type { CameraPose, CameraRig as Rig, Ease } from './contracts';
+import { usePhoto } from './photo';
 import { reducedMotion, useGameSettings } from './settings';
 
 const EASE: Record<Ease, (t: number) => number> = {
@@ -238,7 +239,7 @@ export function CameraRig(): React.JSX.Element | null {
   const eased = useEasedInset();
   useFrame((state, dt) => {
     const cam = state.camera as PerspectiveCamera;
-    if (!cam.isPerspectiveCamera) return;
+    if (!cam.isPerspectiveCamera || usePhoto.getState().on) return; // the player has it (PhotoRig)
     const { width, height } = state.size;
     const inset = eased(Math.min(dt, 0.1));
     camera.step(Math.min(dt, 0.1), state.clock.elapsedTime, cam, width / height, inset);
