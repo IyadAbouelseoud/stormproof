@@ -64,7 +64,7 @@ Owner's machine (120 Hz screen, so times come in steps of 8.3 ms), `sky.mjs --pa
 | All of these | Low, 1440x900 | 8.3 ms | 8.4 | 10 |
 | Kp 9 storm (before the last round) | Medium, 390x844 | 8.3 ms | 8.5 | 9 |
 
-High sits exactly on the 16.7 ms budget, with no room to spare: about one frame in twenty takes two steps of the screen. It was 25 ms in a storm. What helped: the aurora is drawn at half size (`Aurora.tsx`), and deep in the night the Earth shader takes fewer steps through cloud and air.
+(Wave 2 figures. Wave 3 on a quiet machine: 8.3 ms, 95th 8.5; see `HANDOFF.md`.) High sits exactly on the 16.7 ms budget, with no room to spare: about one frame in twenty takes two steps of the screen. It was 25 ms in a storm. What helped: the aurora is drawn at half size (`Aurora.tsx`), and deep in the night the Earth shader takes fewer steps through cloud and air.
 
 Measured again on the joined build with nothing else running, High, 1440x900: 8.4 / 16.7. The new clouds keep the budget.
 
