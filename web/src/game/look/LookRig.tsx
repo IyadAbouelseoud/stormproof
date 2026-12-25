@@ -15,6 +15,7 @@ import { setMaterialQuality } from './materials';
 import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
+import { LensPass } from './lens';
 import { TemporalPass } from './temporal';
 import { waiting } from './waiting';
 
@@ -145,6 +146,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       m.fragmentShader = m.fragmentShader.replace(read, `${read}if(any(isnan(texel))||any(isinf(texel)))texel=vec4(0.0);`);
       m.needsUpdate = true;
     }
+    const lens = level.gather ? new LensPass(camera as PerspectiveCamera, () => lamp.current, quality === 'high') : null;
+    if (lens) composer.addPass(lens);
     const temporal = level.gather ? new TemporalPass(camera, scene) : null;
     if (temporal) composer.addPass(temporal);
     const grade = new GradeEffect();
@@ -152,8 +155,8 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     composer.addPass(finish);
     let last: EffectPass | null = null;
     if (level.smaa) { last = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.MEDIUM })); composer.addPass(last); }
-    return { composer, render, ao, temporal, bloom, grade, finish, last };
-  }, [gl, scene, camera, level]);
+    return { composer, render, ao, lens, temporal, bloom, grade, finish, last };
+  }, [gl, scene, camera, level, quality]);
   // For the capture scripts, in development only.
   useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __three: { gl, get, post } }); }, [gl, get, post]);
   useEffect(() => () => { if (look.extra && post.composer.passes.includes(look.extra)) post.composer.removePass(look.extra); post.composer.dispose(); }, [post]);
@@ -324,6 +327,15 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       extra.current = { pass: look.extra, of: post.composer };
     }
     if (post.ao) post.ao.enabled = look.contact;
+    const n = post.lens;
+    if (n) {
+      n.enabled = site && mood !== 'dawn';
+      n.focus = look.focus;
+      n.open = look.open * (def.open ?? 1);
+      n.air = look.air;
+      n.moon = to(n.moon, mix(def.shafts?.moon ?? 0, D.shafts?.moon ?? 0) , 1);
+      n.work = to(n.work, def.shafts?.work ?? 0, 1);
+    }
     const t = post.temporal;
     if (t) {
       t.exposure = look.now.exposure;

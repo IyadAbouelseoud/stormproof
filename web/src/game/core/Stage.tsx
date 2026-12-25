@@ -2,7 +2,7 @@
 import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
-import { LookRig, look } from '../look';
+import { LookRig, MOODS, look } from '../look';
 import { orbitView } from '../sky/orbitView';
 import { audio } from '../audio';
 import { CameraRig, camera as rig } from './camera';
@@ -20,13 +20,14 @@ function Heartbeat(): null {
   const camera = useThree((s) => s.camera);
   const get = useThree((s) => s.get);
   // For looking and measuring in development, never in the shipped game.
-  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView } });
+  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS } });
   const last = useRef(0);
   useEffect(() => { drawn.live = true; return () => { drawn.live = false; }; }, []);
   useFrame(({ gl }, dt) => {
     if (gl.info.render.frame !== last.current) { last.current = gl.info.render.frame; drawn.count++; }
     tickClock(dt);
     camera.getWorldDirection(forward);
+    look.focus = rig.distance;
     audio.setListener(camera.position.toArray(), forward.toArray());
   });
   return null;
