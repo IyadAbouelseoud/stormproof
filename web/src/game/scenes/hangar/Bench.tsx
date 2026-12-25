@@ -59,7 +59,8 @@ const GO = new Color().setRGB(0.1, 0.62, 0.3);
 const NO = new Color().setRGB(0.85, 0.075, 0.03);
 function glowMaterial(): ShaderMaterial {
   return new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    // It writes its depth, or the lens would take it for the wall behind it and blur it.
+    transparent: true, depthWrite: true, blending: AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     uniforms: { uOn: { value: 0 }, uNear: { value: 0 }, uT: { value: 0 }, uHalf: { value: new Vector2(0.0425, 0.0425) }, uColor: { value: BRASS.clone() } },
     vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
     fragmentShader: `uniform float uOn, uNear, uT; uniform vec2 uHalf; uniform vec3 uColor; varying vec2 vP;
@@ -69,7 +70,8 @@ function glowMaterial(): ShaderMaterial {
         float line = exp( - ( d / w ) * ( d / w ) );
         float halo = exp( - max( d, 0.0 ) / mix( 0.006, 0.011, uNear ) ) * step( -0.0006, d ) * 0.32;
         float breath = mix( 0.82 + 0.18 * sin( uT * 2.4 ), 1.0, uNear );
-        gl_FragColor = vec4( uColor * ( line + halo ) * uOn * breath * mix( 1.1, 2.3, uNear ), 1.0 );
+        if ( ( line + halo ) * uOn < 0.06 ) discard;
+        gl_FragColor = vec4( uColor * ( line + halo ) * uOn * breath * mix( 1.9, 2.6, uNear ), 1.0 );
       }`,
   });
 }

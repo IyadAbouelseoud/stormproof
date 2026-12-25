@@ -1,15 +1,15 @@
 // What stands between the eye and a room: air with a little dust in it, and a lens.
 //   air    the lamp's cone with the real shadows of what stands in it, moonlight falling through the high windows
 //   lens   sharp at the subject, soft before and behind it, as a camera with a wide opening sees
-// Both take few samples and change them every frame; temporal.ts melts them together. Indoors only.
+// Both are worked out at half size with few samples that change every frame; temporal.ts melts them together. Indoors only.
 import { Pass } from 'postprocessing';
-import { Matrix4, NoBlending, ShaderMaterial, Vector2, Vector3, Vector4, type PerspectiveCamera, type SpotLight, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
+import { HalfFloatType, LinearFilter, Matrix4, NearestFilter, NoBlending, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, type PerspectiveCamera, type SpotLight, type Texture, type WebGLRenderer } from 'three';
 import { SHADOW_FAR, SHADOW_NEAR } from './shadows';
 import { FRAME } from './temporal';
 
-const FRAG = /* glsl */ `
+const HEAD = /* glsl */ `
 varying vec2 vUv;
-uniform sampler2D tNow, tDepth, tShade;
+uniform sampler2D tNow, tDepth, tShade, tSmall, tSoft, tAirNow;
 uniform mat4 uInv, uLampM;
 uniform vec3 uEye, uAhead, uLamp, uLampDir, uLampCol, uMoon, uMoonCol, uWork;
 uniform vec4 uLens; // focus in metres, blur per metre away from it (in picture heights), most blur, how far the blur is on
@@ -32,32 +32,10 @@ float moonAt( vec3 p ) {
   float x = smoothstep( 2.13 + s, 2.13 - s, c ) * step( abs( q.x ), 12.0 );
   float b = abs( fract( ( q.x + 12.0 ) / 1.42 ) - 0.5 ) * 1.42;
   return x * y * mix( 1.0, smoothstep( 0.71, 0.62, b ), exp( - t * 0.10 ) );
-}
+}`;
+const AIR = HEAD + /* glsl */ `
 void main() {
-  float z = viewZ( vUv );
-  vec3 c = texture2D( tNow, vUv ).rgb;
-  float jit = hash( gl_FragCoord.xy );
-  // ---- lens ----
-  if ( uLens.w > 0.001 ) {
-    float r0 = coc( z ), most = uLens.z;
-    vec3 sum = c; float w = 1.0;
-    float phi = jit * 6.2831853, own = abs( r0 );
-    for ( int i = 0; i < LENS_TAPS; i ++ ) {
-      float k = sqrt( ( float( i ) + jit ) / float( LENS_TAPS ) ), a = float( i ) * 2.3999632 + phi;
-      // look as far as the most a blurred thing in front could reach over us, but mostly within our own blur
-      float reach = max( own, most * 0.55 * step( 1.0, mod( float( i ), 3.0 ) + 0.5 - step( 0.004, own ) ) );
-      vec2 o = vec2( cos( a ), sin( a ) ) * k * reach * uLens.w;
-      vec2 uv = vUv + o * vec2( uTexel.x / uTexel.y, 1.0 );
-      float zs = viewZ( uv ), rs = abs( coc( zs ) );
-      // a sample counts if its own disc reaches here; what is sharp behind us never leaks over an edge
-      float dist = k * reach, take = smoothstep( dist - 0.0012, dist + 0.0012, zs > z + 0.02 * z ? min( rs, max( own, 0.0008 ) ) : rs );
-      vec3 s = texture2D( tNow, uv ).rgb; if ( any( isnan( s ) ) ) s = vec3( 0.0 );
-      sum += s * take; w += take;
-    }
-    c = sum / w;
-  }
-  // ---- air ----
-  if ( uAir > 0.0 ) {
+  float z = viewZ( vUv ), jit = hash( gl_FragCoord.xy );
     vec4 q = uInv * vec4( vUv * 2.0 - 1.0, 0.0, 1.0 ); vec3 dir = normalize( q.xyz / q.w - uEye );
     float far = min( z / max( dot( dir, uAhead ), 1e-3 ), 30.0 );
     vec3 add = vec3( 0.0 );
@@ -90,7 +68,43 @@ void main() {
         }
       }
     }
-    c += add * uAir;
+  gl_FragColor = vec4( add * uAir, z );
+}`;
+// Half size: colour, and how large its disc of blur is. The smallest of four, so thin sharp things stay out of the soft picture.
+const SMALL = HEAD + /* glsl */ `
+void main() {
+  vec3 sum = vec3( 0.0 ); float w = 0.0, r = 1.0;
+  for ( int i = 0; i < 4; i ++ ) {
+    vec2 uv = vUv + ( vec2( float( i & 1 ), float( i >> 1 ) ) - 0.5 ) * uTexel; float k = abs( coc( viewZ( uv ) ) );
+    vec3 s = texture2D( tNow, uv ).rgb; if ( any( isnan( s ) ) ) s = vec3( 0.0 );
+    float e = ( 0.0001 + k ) / ( 1.0 + max( s.r, max( s.g, s.b ) ) ); sum += s * e; w += e; r = min( r, k );
+  }
+  gl_FragColor = vec4( sum / w, r );
+}`;
+const SOFT = HEAD + /* glsl */ `
+void main() {
+  vec4 me = texture2D( tSmall, vUv ); float own = abs( coc( viewZ( vUv ) ) );
+  if ( own < 0.0002 ) { gl_FragColor = me; return; }
+  float jit = hash( gl_FragCoord.xy ), phi = jit * 6.2831853, w = 0.05; vec3 sum = me.rgb * w;
+  for ( int i = 0; i < LENS_TAPS; i ++ ) {
+    float k = sqrt( ( float( i ) + jit ) / float( LENS_TAPS ) ) * own, a = float( i ) * 2.3999632 + phi;
+    vec4 s = texture2D( tSmall, vUv + vec2( cos( a ) * uTexel.x / uTexel.y, sin( a ) ) * k );
+    // a sample counts if its own disc reaches here: what is sharp never leaks into what is soft
+    float take = smoothstep( k * 0.5 - 0.0008, k * 0.5 + 0.0008, s.a ); sum += s.rgb * take; w += take;
+  }
+  gl_FragColor = vec4( sum / w, own );
+}`;
+const JOIN = HEAD + /* glsl */ `
+void main() {
+  float z = viewZ( vUv ); vec3 c = texture2D( tNow, vUv ).rgb;
+  if ( uLens.w > 0.001 ) c = mix( c, texture2D( tSoft, vUv ).rgb, smoothstep( 0.0004, 0.0016, abs( coc( z ) ) ) * uLens.w );
+  if ( uAir > 0.0 ) { // the air was worked out at half size: take it from neighbours that lie as far away as this point
+    vec2 t = uTexel * 2.0, f = fract( vUv / t - 0.5 ), o = ( floor( vUv / t - 0.5 ) + 0.5 ) * t; vec3 sum = vec3( 0.0 ); float w = 1e-5;
+    for ( int i = 0; i < 4; i ++ ) {
+      vec2 k = vec2( float( i & 1 ), float( i >> 1 ) ); vec4 a = texture2D( tAirNow, o + k * t );
+      float e = mix( 1.0 - f.x, f.x, k.x ) * mix( 1.0 - f.y, f.y, k.y ) / ( 0.02 + abs( a.a - z ) / z ); sum += a.rgb * e; w += e;
+    }
+    c += sum / w;
   }
   gl_FragColor = vec4( c, 1.0 );
 }`;
@@ -105,27 +119,30 @@ export class LensPass extends Pass {
   work = 0;
   /** Dust in the lamp's cone. */
   beam = 0.0022;
-  private mat: ShaderMaterial;
+  private uniforms: Record<string, { value: unknown }>;
+  private step: Record<'air' | 'small' | 'soft' | 'join', ShaderMaterial>;
+  private rt = (['air', 'small', 'soft'] as const).map((n) => { const t = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false, minFilter: n === 'air' ? NearestFilter : LinearFilter, magFilter: n === 'air' ? NearestFilter : LinearFilter }); t.texture.name = `lens.${n}`; return t; });
   private depth: Texture | null = null;
 
   constructor(private cam: PerspectiveCamera, private lamp: () => SpotLight | null, fine: boolean) {
     super('LensPass');
     this.needsDepthTexture = true;
-    this.mat = new ShaderMaterial({
-      depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false, defines: { LENS_TAPS: fine ? 20 : 10, AIR_STEPS: fine ? 12 : 6 },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 1.0, 1.0 ); }', fragmentShader: FRAG,
-      uniforms: {
-        ...FRAME, tNow: { value: null }, tDepth: { value: null }, tShade: { value: null }, uInv: { value: new Matrix4() }, uLampM: { value: new Matrix4() }, uEye: { value: new Vector3() }, uAhead: { value: new Vector3() },
+    this.uniforms = {
+        ...FRAME, tNow: { value: null }, tDepth: { value: null }, tShade: { value: null }, tAirNow: { value: this.rt[0]!.texture }, tSmall: { value: this.rt[1]!.texture }, tSoft: { value: this.rt[2]!.texture }, uInv: { value: new Matrix4() }, uLampM: { value: new Matrix4() }, uEye: { value: new Vector3() }, uAhead: { value: new Vector3() },
         uLamp: { value: new Vector3() }, uLampDir: { value: new Vector3() }, uLampCol: { value: new Vector3() }, uMoon: { value: new Vector3(0.7447, -0.3351, -0.5772).normalize() }, uMoonCol: { value: new Vector3() }, uWork: { value: new Vector3() },
         uLens: { value: new Vector4() }, uTexel: { value: new Vector2() }, uNearFar: { value: new Vector2() }, uTime: { value: 0 }, uAir: { value: 0 }, uCone: { value: 0.6 },
-      },
+    };
+    const make = (fragmentShader: string): ShaderMaterial => new ShaderMaterial({
+      depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false, defines: { LENS_TAPS: fine ? 20 : 12, AIR_STEPS: fine ? 10 : 6 }, uniforms: this.uniforms,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 1.0, 1.0 ); }', fragmentShader,
     });
-    this.fullscreenMaterial = this.mat;
+    this.step = { air: make(AIR), small: make(SMALL), soft: make(SOFT), join: make(JOIN) };
+    this.fullscreenMaterial = this.step.join;
   }
   override setDepthTexture(t: Texture | null): void { this.depth = t; }
-  override setSize(w: number, h: number): void { (this.mat.uniforms.uTexel!.value as Vector2).set(1 / w, 1 / h); }
+  override setSize(w: number, h: number): void { (this.uniforms.uTexel!.value as Vector2).set(1 / w, 1 / h); for (const t of this.rt) t.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); }
   override render(renderer: WebGLRenderer, input: WebGLRenderTarget, output: WebGLRenderTarget | null, dt = 0): void {
-    const u = this.mat.uniforms;
+    const u = this.uniforms;
     const c = this.cam;
     const l = this.lamp();
     u.tNow!.value = input.texture;
@@ -150,8 +167,10 @@ export class LensPass extends Pass {
     // A 50 mm lens at f/2 on a small sensor, a little exaggerated, as product photographs are.
     const f = 1 / (2 * Math.tan((c.fov * Math.PI) / 360));
     (u.uLens!.value as Vector4).set(Math.max(this.focus, 0.2), 0.0125 * f * this.open, 0.011, this.open > 0.01 ? 1 : 0);
-    renderer.setRenderTarget(this.renderToScreen ? null : output);
-    renderer.render(this.scene, this.camera);
+    const draw = (m: ShaderMaterial, to: WebGLRenderTarget | null): void => { this.fullscreenMaterial = m; renderer.setRenderTarget(to); renderer.render(this.scene, this.camera); };
+    if (this.air > 0) draw(this.step.air, this.rt[0]!);
+    if (this.open > 0.01) { draw(this.step.small, this.rt[1]!); draw(this.step.soft, this.rt[2]!); }
+    draw(this.step.join, this.renderToScreen ? null : output);
   }
-  override dispose(): void { super.dispose(); this.mat.dispose(); }
+  override dispose(): void { super.dispose(); for (const m of Object.values(this.step)) m.dispose(); for (const t of this.rt) t.dispose(); }
 }
