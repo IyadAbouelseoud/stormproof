@@ -16,7 +16,7 @@ import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
 import { reducedMotion } from '../core/settings';
-import { FILM, usePhoto } from '../core/photo';
+import { FILM, real, usePhoto } from '../core/photo';
 import { LensPass } from './lens';
 import { buildPasses } from './ready';
 import { TemporalPass } from './temporal';
@@ -313,7 +313,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     room.current = to(room.current, def.room ?? 1, 0.9);
     U.uRoomWork.value = room.current;
     // Black until the room has been seen once: nothing may stand there without its reflections.
-    shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + dt / 0.5) : 0;
+    shown.current = look.captured > 0 || !site ? Math.min(1, shown.current + Math.max(dt, real.dt) / 0.5) : 0;
     picture.shown = shown.current;
     const photo = usePhoto.getState();
     const roll = FILM[photo.on ? photo.film : 'game'];

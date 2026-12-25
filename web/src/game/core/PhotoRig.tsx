@@ -25,7 +25,9 @@ export function PhotoRig(): null {
     const thaw = freeze(s.clock);
     const keep = { open: look.open, focus: look.focus };
     photoCamera.start(cam, rig.distance, useDirector.getState().space === 'site');
-    usePhoto.setState({ ...START, lens: Math.round(lensOf(cam.fov)) });
+    // Rooms are seen through an open lens already; outside everything is sharp until the player opens it.
+    const { space, mood } = useDirector.getState();
+    usePhoto.setState({ ...START, blur: space === 'site' && mood !== 'dawn' ? 1 : 0, lens: Math.round(lensOf(cam.fov)) });
     return () => {
       thaw();
       Object.assign(look, keep);

@@ -30,7 +30,7 @@ if (o.film) {
 } else for (const x of o.at.split(',').map(Number)) {
   await p.evaluate(([a, l]) => { window.__launch.ascent.t = a - l; }, [x, Number(o.lead)]);
   await p.waitForFunction((a) => window.__launch.ascent.t >= a, x, { timeout: 30000, polling: 'raf' }).catch(() => bad.add(`never reached ${x}`));
-  if (x > 92) { await p.evaluate(() => { const a = window.__launch.ascent; if (!a.released) a.released = 0.001; }); await p.waitForTimeout(2500); }
+  if (x >= 95) { await p.evaluate(() => { const a = window.__launch.ascent; if (!a.released) a.released = 0.001; }); await p.waitForTimeout(2500); }
   const frames = () => p.evaluate(() => new Promise((ok) => { const d = []; let l = performance.now(); const f = (n) => { d.push(n - l); l = n; if (d.length < 185) requestAnimationFrame(f); else { d.splice(0, 5); d.sort((a, b) => a - b); ok(`mean ${(d.reduce((x, y) => x + y, 0) / d.length).toFixed(1)} ms, median ${d[90].toFixed(1)} ms, worst twentieth ${d[171].toFixed(1)} ms`); } }; requestAnimationFrame(f); }));
   if (o.time === '1') console.log(x, await frames());
   if (o.time === 'ab') { const set = (q) => p.evaluate((v) => Object.assign(window.__launch.qa, v), q); // moving against standing still, twice
