@@ -37,6 +37,8 @@ export const gapLabel: { el: HTMLElement | null } = { el: null };
 export const RAIN_SECONDS = 0.85;
 export const rainAt = (t: number, n: number): number => Math.max(0, Math.min(n - 1, Math.floor((t - 1.6) / RAIN_SECONDS)));
 
+/** Seconds of the flight back to her from outside. */
+const BACK_IN = (hurry: boolean): number => (hurry ? 0.6 : 1.3);
 const Y = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0);
 const turn = new Quaternion();
 /** How far past the middle of the frame the target may slip before she holds it: this many seconds of ground, 8 km. */
@@ -190,6 +192,9 @@ export function World(): React.JSX.Element | null {
   const shine = useRef(0);
   const dressed = useRef(-1);
   const outK = useRef(0);
+  const outAt = useRef(0);
+  /** From far off she needs a light of her own, from where we look. */
+  const seenBy = useRef<Group>(null);
   /** The flight's camera takes over from the pose the last move ended on, bit by bit. */
   const rest0 = useRef<{ pose: CameraPose; at: number } | null>(null);
   const holo = useMemo(hologram, []);
@@ -257,8 +262,9 @@ export function World(): React.JSX.Element | null {
   useEffect(() => {
     if (from !== 'outside' || want === 'outside') return undefined;
     let on = true;
-    void camera.to(LEAVE, { seconds: at ? 0.55 : 1.5, ease: 'inOut' }).then(() => { if (on) setFrom(want); });
-    return () => { on = false; };
+    // The way back is the way out (useFrame), a little faster.
+    const wait = setTimeout(() => { if (on) setFrom(want); }, reducedMotion() ? 0 : BACK_IN(Boolean(at)) * 1000);
+    return () => { on = false; clearTimeout(wait); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want, from]);
   useEffect(() => { if (from === 'outside' || from === want) return; if (from === 'down') { if (useOps.getState().stop?.kind === 'strip' && !reducedMotion()) track.next(); else track.face(); } setFrom(want); }, [want, from]);
@@ -273,7 +279,6 @@ export function World(): React.JSX.Element | null {
       camera.frame = frame;
       outK.current = reducedMotion() ? 1 : 0;
       void camera.to(LEAVE, { seconds: 0 });
-      void camera.to(outsidePose(orbitView.view.sun, frame.p.length()), { seconds: 2.6 });
       return;
     }
     camera.frame = null;
@@ -347,8 +352,9 @@ export function World(): React.JSX.Element | null {
     const g = ship.current, tilt = shipTurn.current;
     const out = orbitView.from === 'outside';
     if (out) follow();
-    outK.current = out ? damp(outK.current, from !== want ? 0 : 1, from !== want ? 5 : 1.2, dt) : 0;
+    outK.current = out ? (reducedMotion() ? 1 : MathUtils.smoothstep(outAt.current, 0.1, 0.9)) : 0;
     const big = out ? MathUtils.lerp(SHIP_OUT.start, SHIP_OUT.end, outK.current) : 1;
+    if (out) seenBy.current?.position.set(...camera.pose.position).setLength(1.6);
     const gone = Math.max(0, (k - 0.8) / 0.2);
     if (g && tilt) {
       if (out) { g.position.copy(frame.p); g.quaternion.copy(frame.q); } else { g.position.set(gone * gone * 5, -gone * gone * 2.2, gone * gone * 8); g.quaternion.identity(); }
@@ -419,7 +425,7 @@ export function World(): React.JSX.Element | null {
     if (h) {
       // The pale one is a drawing, not a lamp: fainter where there is less light to see it by.
       if (t - dressed.current > 1 || t < dressed.current) { dressed.current = t; holo.dress(h); }
-      holo.set(out ? 0.5 : 0.055 + 0.7 * orbitView.lit, reducedMotion() ? 0 : t);
+      holo.set(out ? 1.1 : 0.055 + 0.7 * orbitView.lit, reducedMotion() ? 0 : t);
       L.nearPlan.material.opacity = 0.14 + 0.26 * orbitView.lit;
       h.visible = seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
       if (gap !== null) {
@@ -467,14 +473,21 @@ export function World(): React.JSX.Element | null {
 
     // ---- a camera that is never quite still ----
     const free = from === 'near' && want === 'near' && shot === 'near';
-    if ((free || (from === 'outside' && want === 'outside')) && !camera.moving) {
+    if (from === 'outside' && !camera.moving) {
+      // Out and back along one path that always has the Earth in view: 0 beside her, 1 the whole Earth.
+      const far = outsidePose(orbitView.view.sun, frame.p.length());
+      outAt.current = MathUtils.clamp(outAt.current + dt / (want === 'outside' ? 3 : -BACK_IN(Boolean(at))), 0, 1);
+      const k = reducedMotion() ? 1 : MathUtils.smootherstep(outAt.current, 0, 1);
+      camera.hold(k < 1 ? between(LEAVE, far, k) : far);
+    } else outAt.current = 0;
+    if (free && !camera.moving) {
       const calm = reducedMotion();
       rest0.current ??= { pose: camera.pose, at: t };
-      const since = t - rest0.current.at, k = calm ? 1 : MathUtils.smootherstep(since, 0, free ? 5 : 3);
+      const since = t - rest0.current.at, k = calm ? 1 : MathUtils.smootherstep(since, 0, 5);
       // Before the clock runs she stands as the launch left her. With reduced motion one view is held.
-      const go = !free ? outsidePose(orbitView.view.sun, frame.p.length()) : s.mode === 'ready' ? ORBIT : flightPose(calm ? -0.6 : phase());
+      const go = s.mode === 'ready' ? ORBIT : flightPose(calm ? -0.6 : phase());
       const p = k < 1 ? between(rest0.current.pose, go, k) : go;
-      camera.hold(calm || !free ? p : { ...p, position: [p.position[0], p.position[1] + Math.sin(since * 0.11) * 0.02, p.position[2]] });
+      camera.hold(calm ? p : { ...p, position: [p.position[0], p.position[1] + Math.sin(since * 0.11) * 0.02, p.position[2]] });
     }
     if (s.beat === 'rain') { const i = rainAt(beatClock.t, rain.length); if (i !== hour) setHour(i); } else if (hour) setHour(0);
   });
@@ -503,6 +516,7 @@ export function World(): React.JSX.Element | null {
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={22} distance={12} gain={last} />
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
         <group ref={rimAt}><RoomLamp position={[0, 0, 0]} color="#ffab66" intensity={1.15} distance={6} gain={rim} /></group>
+        <group ref={seenBy}><RoomLamp position={[0, 0, 0]} color="#fff1dc" intensity={380} distance={60} gain={outK} /></group>
         <RoomLamp position={[1.5, -1.2, 0.7]} color="#3f78e0" intensity={9} distance={9} gain={shine} />
         <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff8038" intensity={6} distance={7} gain={flame} />

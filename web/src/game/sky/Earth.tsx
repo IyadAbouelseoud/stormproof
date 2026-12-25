@@ -138,13 +138,14 @@ export function Earth({ view, month, region, lamps = 1, live = true }: EarthProp
     u.uSun!.value.copy(frame.sun).normalize();
     u.uFix!.value.copy(frame.fix);
     u.uPix!.value = (2 * Math.tan((cam.fov * RAD) / 2)) / size.height;
-    u.uLamps!.value = lamps;
+    const out = orbitView.from === 'outside'; // there the eye is set for the day side: the night is lifted to it
+    u.uLamps!.value = lamps * (out ? 5 : 1);
     u.uKp!.value = v.kp;
     u.uAurora!.value.set(MAG_POLE.x, MAG_POLE.y, MAG_POLE.z, auroraEdge(v.kp) + 1.5 + v.kp * 0.1);
     u.uMoon!.value.copy(orbitView.moon);
     u.uMoonE!.value.setRGB(0.74, 0.92, 1.20).multiplyScalar(MOON_E * orbitView.moonLight);
     u.uDrift!.value = clock.elapsedTime;
-    u.uStar!.value = 3.5 + 6 * (1 - orbitView.moonLight); // a night without the Moon: the eye opens further, so land and cloud are never lost in black
+    u.uStar!.value = out ? 14 : 3.5 + 6 * (1 - orbitView.moonLight); // a night without the Moon: the eye opens further, so land and cloud are never lost in black
     if (live) storm.step(Math.min(dt, 0.1), eyeFix.copy(frame.eye).normalize().applyMatrix3(frame.fix), sunFix.copy(frame.sun).normalize().applyMatrix3(frame.fix));
     if (solid.current) solid.current.visible = orbitView.from === 'outside';
   });

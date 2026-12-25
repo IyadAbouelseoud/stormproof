@@ -78,7 +78,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
         if (c < 0.05) return vec2(0.0, 0.06); // clear sky: nothing for the noise to eat
         #ifdef FINE
           vec2 a = fineAt(e, 173.0), b = fineAt(e.yzx, 611.0);
-          float n = 0.62 * a.g + 0.38 * b.g + 0.35 * (a.r - 0.5);
+          float n = mix(0.62 * a.g + 0.38 * b.g + 0.35 * (a.r - 0.5), 0.52, smoothstep(0.6, 1.6, uEye2));
           c = clamp(c + (n - 0.52) * 0.42 * (0.12 + 3.0 * c * (1.0 - c)), 0.0, 1.0);
         #endif
         float solid = pow(smoothstep(0.06, 1.0, c), 1.15); // from a veil one sees through to a thick heart, over the whole range
@@ -137,7 +137,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           // No deck runs unbroken from edge to edge: long rifts and ponds of clear air, about a quarter of it, thinner around them.
           vec2 r1 = fineAt(e0, 11.0), r2 = fineAt(e0.zxy, 29.0), r3 = fineAt(e0.yzx, 83.0);
           float torn = 0.5 * r1.g + 0.3 * r2.g + 0.2 * r3.g;
-          gRift = 1.0 - smoothstep(0.28, 0.46, torn);
+          gRift = (1.0 - smoothstep(0.28, 0.46, torn)) * (1.0 - smoothstep(0.6, 1.6, uEye2)); // from far off the map's own cloud is fine enough
           gCoast = 0.62 * smoothstep(0.15, 0.7, 4.0 * shore * (1.0 - shore));
         #endif
         vec2 lid = shell(b, TOP);

@@ -48,13 +48,13 @@ export const REST: CameraPose = { position: [-1.5, 0.34, 0.92], target: [0, 0.05
  * of the night side are seen. `sun`: the way to it in her own axes; `far`: from the Earth's middle to her. In her own axes.
  */
 export function outsidePose(sun: { x: number; y: number; z: number }, far: number): CameraPose {
-  const m = Math.max(-0.8, Math.min(0.8, sun.y)), over = 0.7, lit = 0.34;
+  const m = Math.max(-0.8, Math.min(0.8, sun.y)), over = 0.8, lit = 0.16;
   const b = (lit - over * m) / (1 - m * m), a = over - b * m, rest = Math.sqrt(Math.max(0, 1 - (over * a + lit * b)));
   const c = [b * sun.x + rest * sun.z, a + b * sun.y, b * sun.z - rest * sun.x], n = 31 / Math.hypot(c[0]!, c[1]!, c[2]!);
-  return { position: [c[0]! * n, c[1]! * n - far, c[2]! * n], target: [0, 2.2 - far, 0], fov: 44, keep: 11, look: { yaw: 3.1, pitch: 0.9 } };
+  return { position: [c[0]! * n, c[1]! * n - far, c[2]! * n], target: [0, 3.2 - far, 0], fov: 46, keep: 11, look: { yaw: 3.1, pitch: 0.9 } };
 }
 /** How big she is drawn from outside, as metres to units: first as big as from near, so the cut is not seen. */
-export const SHIP_OUT = { start: 0.12, end: 1.75 };
+export const SHIP_OUT = { start: 0.12, end: 4.2 };
 export const LEAVE: CameraPose = { ...ORBIT_POSE, position: ORBIT_POSE.position.map((x) => x * SHIP_OUT.start) as [number, number, number], target: ORBIT_POSE.target.map((x) => x * SHIP_OUT.start) as [number, number, number], keep: 0.5 * SHIP_OUT.start };
 /** Through the camera: a lens long enough to see `km` of ground from this height, with north at the top on a southbound pass. */
 export function lens(km: number, altitudeKm: number): CameraPose {

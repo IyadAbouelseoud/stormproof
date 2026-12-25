@@ -119,6 +119,7 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
       gl.shadowMap.autoUpdate = false;
       gl.setRenderTarget(target);
       gl.setClearColor(0x000000, 0);
+      gl.state.buffers.color.setMask(true); // the hidden ball of the Earth leaves it shut, and then nothing is wiped
       gl.clear();
       const auto = gl.autoClear;
       gl.autoClear = false;
