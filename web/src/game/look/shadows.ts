@@ -10,8 +10,9 @@ const PCSS = /* glsl */ `
 #ifndef LK_TAPS
   #define LK_TAPS 8
 #endif
+uniform float uFrame;
 float lkDepth( sampler2D m, vec2 uv ) { return textureLod( m, uv, 0.0 ).r; }
-float lkNoise1( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
+float lkNoise1( vec2 p ) { p += 5.588238 * uFrame; return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 vec2 lkDisk( int i, int n, float phi ) {
   float r = sqrt( ( float( i ) + 0.5 ) / float( n ) );
   float t = float( i ) * 2.399963229728653 + phi;

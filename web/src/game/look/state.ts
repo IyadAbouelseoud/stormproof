@@ -3,15 +3,18 @@
 import { Vector3, Vector4, type CubeTexture, type Texture } from 'three';
 import type { Pass } from 'postprocessing';
 import type { LightMood } from '../core/contracts';
+import { FRAME } from './temporal';
 import { CONTROL } from './moods/control';
 import { HALL } from './moods/hall';
 import { PAD } from './moods/pad';
 import { SPACE } from './moods/space';
 
-export const QUALITY_TAPS = { low: 4, medium: 8, high: 14 } as const;
+/** Few, because the picture gathers them over time; low does not gather. */
+export const QUALITY_TAPS = { low: 5, medium: 5, high: 7, ultra: 14 } as const;
 
 /** x = night (windows, moon), y = lamp, z = work panels. */
 export const U = {
+  ...FRAME,
   /** Strength of each baked group and of its reflections. */
   uGroups: { value: new Vector3(1, 0, 0) },
   /** Strength of glowing materials in each group (they differ from uGroups only while the room is captured). */

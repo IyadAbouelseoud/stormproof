@@ -4,6 +4,10 @@ import { create } from 'zustand';
 
 export type Quality = 'low' | 'medium' | 'high';
 export const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];
+/** What the player chooses. Ultra is High for everything that asks for a quality, with a finer picture on top. */
+export type Level = Quality | 'ultra';
+export const LEVELS: readonly Level[] = ['low', 'medium', 'high', 'ultra'];
+const qualityOf = (l: Level): Quality => (l === 'ultra' ? 'high' : l);
 
 const KEY = 'sp-quality';
 
@@ -39,23 +43,25 @@ export interface QualityProfile {
 }
 
 /** DPR clamp: 1.5 on coarse-pointer/small screens, 2 on desktop; low quality renders at 1. */
-export function qualityProfile(q: Quality, h: DeviceHints): QualityProfile {
+export function qualityProfile(q: Level, h: DeviceHints): QualityProfile {
+  // Ultra draws more dots than the screen has, and lets them melt together.
+  if (q === 'ultra') { const n = Math.min(isSmall(h) ? 2 : 2.5, Math.max(1, h.dpr) * 1.4); return { antialias: true, dpr: [n, n] }; }
   const cap = isSmall(h) ? 1.5 : 2;
   const max = q === 'low' ? 1 : q === 'medium' ? Math.min(1.5, cap) : cap;
   return { antialias: q !== 'low', dpr: [1, Math.min(max, Math.max(1, h.dpr))] };
 }
 
-function load(storage: Pick<Storage, 'getItem'> | undefined, fallback: Quality): Quality {
+function load(storage: Pick<Storage, 'getItem'> | undefined, fallback: Level): Level {
   try {
     const v = storage?.getItem(KEY);
-    if (v === 'low' || v === 'medium' || v === 'high') return v;
+    if (LEVELS.includes(v as Level)) return v as Level;
   } catch {
     /* storage blocked (private mode, sandboxed iframe) */
   }
   return fallback;
 }
 
-function save(storage: Pick<Storage, 'setItem'> | undefined, q: Quality): void {
+function save(storage: Pick<Storage, 'setItem'> | undefined, q: Level): void {
   try {
     storage?.setItem(KEY, q);
   } catch {
@@ -65,7 +71,8 @@ function save(storage: Pick<Storage, 'setItem'> | undefined, q: Quality): void {
 
 export interface SettingsState {
   quality: Quality;
-  setQuality: (q: Quality) => void;
+  level: Level;
+  setQuality: (q: Level) => void;
 }
 
 const storage = (): Storage | undefined => {
@@ -78,11 +85,13 @@ const storage = (): Storage | undefined => {
 
 /** Builds a store over any storage (tests pass a throwing or fake one). */
 export function createSettingsStore(store: Pick<Storage, 'getItem' | 'setItem'> | undefined, hints: DeviceHints) {
+  const first = load(store, suggestQuality(hints));
   return create<SettingsState>((set) => ({
-    quality: load(store, suggestQuality(hints)),
-    setQuality: (quality) => {
-      save(store, quality);
-      set({ quality });
+    quality: qualityOf(first),
+    level: first,
+    setQuality: (level) => {
+      save(store, level);
+      set({ quality: qualityOf(level), level });
     },
   }));
 }

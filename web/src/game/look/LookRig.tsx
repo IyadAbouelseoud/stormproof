@@ -9,20 +9,23 @@ import {
   type Camera, type Points, type Scene, type ShaderMaterial, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import type { LightMood } from '../core/contracts';
-import { useSettings, type Quality } from '../state/settingsStore';
+import { useSettings, type Level } from '../state/settingsStore';
 import { GradeEffect } from './grade';
 import { setMaterialQuality } from './materials';
 import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
+import { TemporalPass } from './temporal';
 import { waiting } from './waiting';
 
 installShadows();
 
-const LEVEL: Record<Quality, { msaa: number; ao: 'Low' | 'Medium' | null; aoHalf: boolean; bloom: boolean; smaa: boolean; shadow: number; panels: number }> = {
-  low: { msaa: 0, ao: null, aoHalf: true, bloom: false, smaa: true, shadow: 512, panels: 0 },
-  medium: { msaa: 0, ao: 'Low', aoHalf: true, bloom: true, smaa: true, shadow: 1024, panels: 1 },
-  high: { msaa: 4, ao: 'Medium', aoHalf: true, bloom: true, smaa: false, shadow: 2048, panels: 2 },
+/** `gather`: edges and grain are smoothed over time (temporal.ts); without it, after the picture (smaa). */
+const LEVEL: Record<Level, { gather: boolean; ao: 'Low' | 'Medium' | 'High' | null; aoHalf: boolean; bloom: boolean; smaa: boolean; shadow: number; panels: number }> = {
+  low: { gather: false, ao: null, aoHalf: true, bloom: false, smaa: true, shadow: 512, panels: 0 },
+  medium: { gather: true, ao: 'Low', aoHalf: true, bloom: true, smaa: false, shadow: 1024, panels: 1 },
+  high: { gather: true, ao: 'Low', aoHalf: true, bloom: true, smaa: false, shadow: 2048, panels: 2 },
+  ultra: { gather: true, ao: 'High', aoHalf: false, bloom: true, smaa: false, shadow: 4096, panels: 2 },
 };
 
 const ONE = [1, 1, 1] as const;
@@ -89,7 +92,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
   const quality = useSettings((s) => s.quality);
-  const level = LEVEL[quality];
+  const level = LEVEL[useSettings((s) => s.level)];
 
   const lamp = useRef<SpotLight>(null);
   const panelA = useRef<SpotLight>(null);
@@ -118,10 +121,11 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     taken.current = 0; // after a context loss the room is taken again
     return () => { done(); refl.current?.dispose(); refl.current = null; scene.environment = null; };
   }, [gl, scene]);
-  useEffect(() => setMaterialQuality(quality), [quality]);
+  const chosen = useSettings((s) => s.level);
+  useEffect(() => setMaterialQuality(chosen), [chosen]);
 
   const post = useMemo(() => {
-    const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType, multisampling: level.msaa, stencilBuffer: false });
+    const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType, multisampling: 0, stencilBuffer: false });
     const render = new RenderPass(scene, camera);
     composer.addPass(render);
     let ao: N8AOPostPass | null = null;
@@ -141,15 +145,17 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       m.fragmentShader = m.fragmentShader.replace(read, `${read}if(any(isnan(texel))||any(isinf(texel)))texel=vec4(0.0);`);
       m.needsUpdate = true;
     }
+    const temporal = level.gather ? new TemporalPass(camera, scene) : null;
+    if (temporal) composer.addPass(temporal);
     const grade = new GradeEffect();
     const finish = new EffectPass(camera, ...(bloom ? [bloom] : []), grade);
     composer.addPass(finish);
     let last: EffectPass | null = null;
     if (level.smaa) { last = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.MEDIUM })); composer.addPass(last); }
-    return { composer, render, ao, bloom, grade, finish, last };
+    return { composer, render, ao, temporal, bloom, grade, finish, last };
   }, [gl, scene, camera, level]);
   // For the capture scripts, in development only.
-  useEffect(() => { if (import.meta.env.DEV) Object.assign(window, { __three: { gl, get } }); }, [gl, get]);
+  useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __three: { gl, get, post } }); }, [gl, get, post]);
   useEffect(() => () => { if (look.extra && post.composer.passes.includes(look.extra)) post.composer.removePass(look.extra); post.composer.dispose(); }, [post]);
   useEffect(() => { post.composer.setSize(size.width, size.height); }, [post, size, dpr]);
 
@@ -314,11 +320,20 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     // A scene's own pass goes in behind the contact shadows and before bloom.
     if (extra.current.pass !== look.extra || extra.current.of !== post.composer) {
       if (extra.current.pass && extra.current.of === post.composer) post.composer.removePass(extra.current.pass);
-      if (look.extra) post.composer.addPass(look.extra, post.composer.passes.indexOf(post.finish));
+      if (look.extra) post.composer.addPass(look.extra, post.composer.passes.indexOf(post.temporal ?? post.finish));
       extra.current = { pass: look.extra, of: post.composer };
     }
     if (post.ao) post.ao.enabled = look.contact;
+    const t = post.temporal;
+    if (t) {
+      t.exposure = look.now.exposure;
+      // The Earth turns under a standing camera: what it showed long ago is of no use.
+      t.most = mood === 'space' ? 10 : 48;
+      t.keep = mood === 'space' ? 6 : 9;
+      t.before();
+    }
     post.composer.render(dt);
+    t?.after();
   }, 1);
 
   return (

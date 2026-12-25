@@ -7,7 +7,7 @@ import { useI18nStore, useMode, type Language } from '../../i18n';
 import { useSettings } from '../state/settingsStore';
 import type { Bus, Presentation } from './contracts';
 
-export { useSettings as useQualitySettings, QUALITIES, type Quality } from '../state/settingsStore';
+export { useSettings as useQualitySettings, QUALITIES, LEVELS, type Level, type Quality } from '../state/settingsStore';
 
 export type VolumeId = 'master' | Bus;
 export const VOLUMES: readonly VolumeId[] = ['master', 'music', 'world', 'effects', 'voice', 'interface'];
@@ -126,12 +126,12 @@ function mirror(): void {
   root.dataset.motion = reducedMotion() ? 'reduced' : 'full';
 }
 
-export function startSettings(visit?: Partial<GameSettings> & { quality?: 'low' | 'medium' | 'high' }): void {
+export function startSettings(visit?: Partial<GameSettings> & { quality?: 'low' | 'medium' | 'high' | 'ultra' }): void {
   if (visit) {
     visitOnly = true;
     const { quality, ...rest } = visit;
     useGameSettings.setState(rest);
-    if (quality) useSettings.setState({ quality });
+    if (quality) useSettings.setState({ quality: quality === 'ultra' ? 'high' : quality, level: quality });
   }
   mirror();
   if (typeof window !== 'undefined') window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', mirror);

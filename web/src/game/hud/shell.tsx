@@ -10,7 +10,7 @@ import { SEATS, people, useCrew } from '../core/crew';
 import { director, useDirector } from '../core/director';
 import { useKeys, useModalFocus } from '../core/input';
 import { useGame } from '../core/mission';
-import { QUALITIES, TEXT_SCALES, VOLUMES, setPresentation, useGameSettings, useQualitySettings } from '../core/settings';
+import { LEVELS, TEXT_SCALES, VOLUMES, setPresentation, useGameSettings, useQualitySettings } from '../core/settings';
 import { useText } from '../core/text';
 import { Handover, Badge } from './crew';
 import { Icon, StationGlyph } from './icons';
@@ -210,7 +210,7 @@ function Setup(): React.JSX.Element {
 function Settings(): React.JSX.Element {
   const { t, num } = useText();
   const s = useGameSettings();
-  const quality = useQualitySettings((q) => q.quality);
+  const quality = useQualitySettings((q) => q.level);
   const on = useMission((m) => m.teamMode);
   return (
     <Sheet title={t('menu.settings')} onClose={closeOverlay} testId="settings" wide>
@@ -235,7 +235,7 @@ function Settings(): React.JSX.Element {
         <Switch label={t('settings.shake')} on={s.shake} onChange={(shake) => s.set({ shake })} />
         <Switch label={t('settings.flashes')} on={s.flashes} onChange={(flashes) => s.set({ flashes })} />
         <Segmented label={t('settings.text_size')} value={String(s.textScale)} onChange={(v) => s.set({ textScale: Number(v) })} options={TEXT_SCALES.map((x) => ({ id: String(x), text: `${num(x * 100)}%` }))} />
-        <Segmented label={t('settings.quality')} value={quality} onChange={(q) => useQualitySettings.getState().setQuality(q)} testId="quality" options={QUALITIES.map((q) => ({ id: q, text: t(`quality.${q}`) }))} />
+        <Segmented label={t('settings.quality')} value={quality} onChange={(q) => useQualitySettings.getState().setQuality(q)} testId="quality" options={LEVELS.map((q) => ({ id: q, text: t(`quality.${q}`) }))} />
       </section>
     </Sheet>
   );

@@ -60,6 +60,7 @@ bus.interface | Buttons | الأزرار
 quality.low | Low | منخفضة
 quality.medium | Medium | متوسطة
 quality.high | High | عالية
+quality.ultra | Ultra | فائقة
 menu.open | Menu | القائمة
 menu.pause | Paused | إيقاف مؤقت
 menu.resume_game | Resume | متابعة اللعب

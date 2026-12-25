@@ -78,7 +78,7 @@ function LossWatch({ onLost, onRestored, onRenderer }: LossWatchProps): null {
 
 export function GameCanvas({ children, onFallback, label, onRenderer, camera, className, onPointerMissed, role = 'img', live = false, lostText }: GameCanvasProps): React.JSX.Element {
   const { t } = useI18n();
-  const quality = useSettings((s) => s.quality);
+  const quality = useSettings((s) => s.level);
   const hints = useMemo(readDeviceHints, []);
   const profile = qualityProfile(quality, hints);
 

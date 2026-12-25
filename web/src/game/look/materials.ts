@@ -13,7 +13,7 @@ import satelliteLib from '../../../../assets/materials/satellite.json';
 import hallLib from '../../../../assets/materials/hall.json';
 import launchLib from '../../../../assets/materials/launch.json';
 import controlLib from '../../../../assets/materials/control-room.json';
-import { useSettings, type Quality } from '../state/settingsStore';
+import { useSettings, type Level } from '../state/settingsStore';
 import { QUALITY_TAPS, U } from './state';
 
 interface Entry {
@@ -369,7 +369,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
   const coat = (d.clearcoat ?? 0) > 0;
   if (coat) { p.clearcoat = d.clearcoat; p.clearcoatRoughness = d.clearcoatRough ?? 0.05; }
   const m = coat ? new MeshPhysicalMaterial(p) : new MeshStandardMaterial(p);
-  const defines: Record<string, string | number> = { ...m.defines, LK_TAPS: QUALITY_TAPS[useSettings.getState().quality] };
+  const defines: Record<string, string | number> = { ...m.defines, LK_TAPS: QUALITY_TAPS[useSettings.getState().level] };
   if (d.set) {
     const rep = 1 / (d.tile ?? 1);
     const put = (file: string): Texture => {
@@ -447,7 +447,7 @@ export function applySharedMaterials(root: Object3D, v: Omit<Variant, 'ao'> = {}
 }
 
 /** Shadow samples follow the quality setting. */
-export function setMaterialQuality(q: Quality): void {
+export function setMaterialQuality(q: Level): void {
   for (const m of loose) {
     if (m.defines && m.defines.LK_TAPS !== QUALITY_TAPS[q]) { m.defines.LK_TAPS = QUALITY_TAPS[q]; m.needsUpdate = true; }
   }
