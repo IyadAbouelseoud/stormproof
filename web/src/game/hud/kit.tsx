@@ -164,11 +164,17 @@ export function Readout({ id, value, plain, tone = 'plain', tag, size = 'm', tes
 /** A counter's drums: when a figure changes, only the digits that differ turn. Text in Arabic letters is left as it is. */
 export function Rolling({ text }: { text: string }): React.JSX.Element {
   if (!/\d/.test(text) || /[\u0600-\u06ff]/.test(text)) return <>{text}</>;
-  const n = text.length;
+  // Each word holds together; a long value breaks between words as text does.
+  const words = text.split(' ');
   return (
     <span className="sp-roll" dir="ltr">
       <span className="sp-hidden">{text}</span>
-      <span aria-hidden="true">{[...text].map((c, i) => (/\d/.test(c) ? <i key={n - i} style={{ '--d': c } as React.CSSProperties} /> : <span key={n - i} data-c={c} />))}</span>
+      <span aria-hidden="true">{words.map((w, k) => (
+        <React.Fragment key={words.length - k}>
+          <span className="sp-roll__word">{[...w].map((c, i) => (/\d/.test(c) ? <i key={w.length - i} style={{ '--d': c } as React.CSSProperties} /> : <span key={w.length - i} data-c={c} />))}</span>
+          {k < words.length - 1 && ' '}
+        </React.Fragment>
+      ))}</span>
     </span>
   );
 }
