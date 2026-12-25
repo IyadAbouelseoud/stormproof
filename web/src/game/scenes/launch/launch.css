@@ -51,3 +51,12 @@ html[dir='rtl'] .sp-hold__fill { transform-origin: right; }
   .sp-dock:has([data-testid='go-panel']) { max-block-size: 74dvh; } [data-testid='go-panel'] .sp-panel__body { gap: 8px; padding-block-end: 10px; } [data-testid='go-panel'] .sp-opt { padding-block: 8px; }
   .sp-dock:has([data-testid='go-panel']) .sp-actions--dock { row-gap: 2px; }
 }
+/* The climb is the picture: the skip stands in the quiet corner, and what the loop says runs low, where there is no rocket. */
+.sp-game:has(.sp-ascent) .sp-foot:has([data-testid='skip']) { align-items: flex-end; }
+.sp-game:has(.sp-ascent):has([data-testid='skip']) .sp-subtitles { inset-block: auto calc(var(--edge-b) + 6px); justify-items: center; }
+.sp-game:has(.sp-ascent) [data-testid='skip'] { opacity: .82; } .sp-game:has(.sp-ascent) [data-testid='skip']:is(:hover, :focus-visible) { opacity: 1; }
+.sp-game:has(.sp-ascent) .sp-subtitle { background: rgb(5 7 10 / .58); }
+/* Once it has left the ground the facts step back. */
+.sp-ascent:is([data-beat='climb'], [data-beat='space'], [data-beat='staged'], [data-beat='open']) .sp-ascent__facts { opacity: 0; } .sp-ascent::before { transition: opacity 900ms linear; }
+.sp-ascent:is([data-beat='climb'], [data-beat='space'], [data-beat='staged'], [data-beat='open'])::before { opacity: 0; }
+@media (max-width: 760px) { .sp-game[data-scene='launch']:has(.sp-ascent):has([data-testid='skip']) .sp-subtitles { inset-block: auto calc(var(--edge-b) + 58px); } }

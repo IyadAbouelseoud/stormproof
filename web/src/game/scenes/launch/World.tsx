@@ -25,15 +25,16 @@ import { PAD_TOP, usePad } from '../../places/PadExterior';
 import { Rocket, flameRadius, rocketSpec, stillRocket, type RocketDrive, type RocketSpec } from '../../places/Rocket';
 import { SunWall } from '../../places/SunWall';
 import { Satellite } from '../../satellite/Satellite';
+import { OUT } from '../../places/pad/sky';
 import { useDawn } from '../../sky/Dawn';
 import { EARTH_R_KM } from '../../sky/Earth';
 import { orbitView } from '../../sky/orbitView';
 import { SpaceStage } from '../../sky/SpaceStage';
 import { ORBIT_POSE } from '../orbit/pose';
-import { Breath, FarLand, LastBlue } from './Air';
+import { Breath, FarLand, LastBlue, LowEarth, VapourCone } from './Air';
 import { Debris } from './Debris';
 import { Plume, flameLength } from './Plume';
-import { BEATS, RESUME, SHORT, advance, ascent, beatAt, burnAt, climb, countAt, eastAt, gapAt, leanAt, thinAt, useBeat } from './ascent';
+import { BEATS, DECK, RESUME, SHORT, advance, ascent, beatAt, burnAt, climb, countAt, eastAt, gapAt, leanAt, thinAt, useBeat } from './ascent';
 import { useCalendar } from './calendar';
 import { useHold } from './hold';
 import { light } from './light';
@@ -92,7 +93,10 @@ function shakeAt(t: number, late: number, shot: Shot['id']): number {
   if (t < BEATS.ignition + late || t >= BEATS.cutoff) return 0;
   if (shot === 'under') return 0.80;
   if (shot === 'stand') return lerp(0.25, 0.56, smoothstep(t, BEATS.ignition + late, BEATS.liftoff + late)) * (1 - 0.35 * smoothstep(t, BEATS.under - 2, BEATS.under));
-  if (shot === 'track') return 0.26;
+  if (shot === 'track') return 0.24;
+  if (shot === 'deck') return 0.30 * (1 - 0.5 * smoothstep(t, BEATS.cone - 1.5, BEATS.cone));
+  if (shot === 'cone') return 0.34 + 0.30 * Math.exp(-(((t - BEATS.cone - 1.1) / 0.5) ** 2));
+  if (shot === 'fall') return 0.46 * (1 - 0.5 * smoothstep(t, BEATS.fall, BEATS.down));
   if (shot === 'veil') return 0.05;
   return t < BEATS.engineOff ? 0.42 : t < BEATS.relight ? 0 : 0.16;
 }
@@ -150,7 +154,7 @@ export function World(): React.JSX.Element {
   const done = useRef(new Set<string>());
   const blind = useRef(0);
   const sound = useRef<LaunchSound | null>(null);
-  const fire = useMemo(() => ({ main: { current: 0 }, trench: { current: 0 }, second: { current: 0 }, bounce: { current: 0 } }), []);
+  const fire = useMemo(() => ({ main: { current: 0 }, trench: { current: 0 }, second: { current: 0 }, bounce: { current: 0 }, dawn: { current: 0 } }), []);
   const hand = useRef({ shot: '' as string, seen: 0, speed: 0, last: 0 });
   const metres = PX - standPose(spec).position[0];
 
@@ -256,12 +260,13 @@ export function World(): React.JSX.Element {
       const pad = usePad.getState();
       const arms = t > BEATS.wide - 3 ? 1 : 0;
       if (pad.arms !== arms || pad.strongback !== arms || pad.floods !== 1) usePad.setState({ arms, strongback: arms, floods: 1 });
-      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.track + 3 ? 0.36 : 0.62;
+      const dawn = t < BEATS.wide ? 0.55 : t < BEATS.under ? 0.42 : t < BEATS.deck ? 0.58 : t < BEATS.down ? 0.85 : 0.68;
+      OUT.uHigh.value = smoothstep(y, 500, 3600) * (t < BEATS.down ? 0.75 : 0);
       // In the far view the flame is drawn as large as it looks to those who have seen one: kilometres of lit gas.
-      light.grow = t < BEATS.down ? 1 : lerp(8, 25, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
-      if (t >= BEATS.down) d.thin = lerp(0.55, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
+      light.grow = t < BEATS.down ? 1 : lerp(11, 34, smoothstep(t, BEATS.down, BEATS.space)) * lerp(1.6, 1, size);
+      if (t >= BEATS.down) d.thin = lerp(0.50, 1, smoothstep(t, BEATS.down, BEATS.space - 1.5));
       if (useDawn.getState().goal !== dawn) useDawn.setState({ goal: dawn });
-      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.62 : t < BEATS.down ? 0.9 : 0.8;
+      look.exposure = t < BEATS.road + 1.5 ? 1.5 : t < BEATS.ignition ? 1.05 : t < BEATS.under ? 0.70 : t < BEATS.deck ? 0.80 : t < BEATS.fall ? 0.80 : t < BEATS.down ? 1.0 : 0.85;
       look.contact = t < BEATS.stand;
 
       // ---- flame, smoke and what they light
@@ -271,13 +276,17 @@ export function World(): React.JSX.Element {
       const strong = lerp(0.42, 1, size);
       fire.main.current = burn;
       fire.trench.current = burn * low;
+      fire.dawn.current = smoothstep(y, DECK[1], DECK[1] + 900);
       if (nozzle.current) nozzle.current.position.set(e - 5 * size - 1, Math.max(1.5, y - tail * 0.30), 6 * size + 1);
       light.at.value.set(e, Math.max(GROUND - PY + 2, y - tail * 0.34), 0);
       light.fire.value.set(1, 0.37, 0.04).multiplyScalar(2100 * strong * burn);
       if (p) {
         const lit = t >= BEATS.ignition;
         p.enabled = QA.smoke;
-        p.kind = lit ? 'smoke' : 'vapour';
+        p.kind = t >= BEATS.track ? 'high' : lit ? 'smoke' : 'vapour';
+        p.u.uCover.value = t < BEATS.deck ? 0.60 : t < BEATS.down ? 0.47 : 3;
+        p.u.uWide.value = 0.075 + 0.32 * d.thin;
+        p.u.uFarSun.value = t < BEATS.down ? 820 : 1250;
         p.u.uTime.value = t;
         p.u.uAge.value = Math.max(0, t - BEATS.ignition);
         p.u.uUp.value = Math.max(0, t - BEATS.liftoff);
@@ -392,7 +401,12 @@ export function World(): React.JSX.Element {
     <>
       <group name="site" visible={space === 'site'}>
         <SunWall date={shown} />
-        <group ref={rocket} position={PAD_TOP}>{stack}</group>
+        <group ref={rocket} position={PAD_TOP}>
+          {stack}
+          <VapourCone spec={spec} />
+          {/* Up here the Sun has come over the edge of the sea already. */}
+          <group position={[spec.height * 1.1, spec.height * 0.55, spec.height * 0.9]}><RoomLamp position={[0, 0, 0]} color="#FFB56B" intensity={spec.height ** 2 * 9} distance={spec.height * 6} gain={fire.dawn} /></group>
+        </group>
         <group position={PAD_TOP}>
           <Debris spec={spec} size={size} />
           <FarLand />
@@ -406,6 +420,7 @@ export function World(): React.JSX.Element {
           <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={sky.sunImage} waiting={space !== 'space'} />
           <Eye drive={drive} />
           <LastBlue />
+          <LowEarth />
           <group ref={upper} position={FRAME.axis.clone().multiplyScalar(-(spec.fairing + 0.8))} quaternion={FRAME.turn}>
             {stack}
             <group position={[-spec.r * 5, -spec.r * 2, 0]}><RoomLamp position={[0, 0, 0]} color="#FFC79A" intensity={2600 * strong} distance={260} gain={fire.second} /></group>
@@ -443,9 +458,9 @@ function paintAir(p: SmokePass, burn: number, vent: number): void {
   const k = useDawn.getState().goal;
   const { u } = p;
   dawnNow = damp(dawnNow, k, 0.35, 1 / 60);
-  u.uSky.value.setRGB(0.085, 0.135, 0.235).multiplyScalar(0.45 + 0.75 * dawnNow);
-  u.uLow.value.setRGB(0.07, 0.072, 0.085).multiplyScalar(0.4 + 0.7 * dawnNow);
-  u.uEast.value.setRGB(0.50, 0.335, 0.235).multiplyScalar(0.15 + 0.85 * dawnNow);
+  u.uSky.value.setRGB(0.130, 0.185, 0.290).multiplyScalar(0.45 + 0.75 * dawnNow);
+  u.uLow.value.setRGB(0.058, 0.074, 0.110).multiplyScalar(0.4 + 0.7 * dawnNow);
+  u.uEast.value.setRGB(0.66, 0.36, 0.235).multiplyScalar(0.15 + 0.85 * dawnNow);
   light.sky.value.copy(u.uSky.value);
   // Next to a fire this bright the sky's own light all but disappears.
   u.uSky.value.multiplyScalar(1 - 0.2 * burn);

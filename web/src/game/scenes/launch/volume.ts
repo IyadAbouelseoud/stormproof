@@ -1,15 +1,18 @@
 // Smoke, steam, dust and cold vapour as one real volume, marched at a fraction of the picture's size and laid over it
 // with the scene's depth. Large billows cost nothing per puff, never show an edge, and are lit from inside by the flame.
 //
-// Two kinds share the pass. Before ignition: vapour that leaves the hull and sinks down the wind. After it: the cloud
+// Three kinds share the pass. Before ignition: vapour that leaves the hull and sinks down the wind. After it: the cloud
 // thrown out of the trench, the dust running over the ground, and the trail, which stays where the rocket left it.
+// The third, 'high', has the trail go through the rags and the deck of cloud, tears them and lights them from inside.
 // All of it is a function of time alone, so a pause holds it and a reload redraws it.
 import { Pass } from 'postprocessing';
 import {
   Color, Data3DTexture, HalfFloatType, LinearFilter, Matrix4, Mesh, NearestFilter, OrthographicCamera, PlaneGeometry, RGFormat, RepeatWrapping, Scene, ShaderMaterial, UnsignedByteType,
   Vector2, Vector3, Vector4, WebGLRenderTarget, type PerspectiveCamera, type Texture, type WebGLRenderer,
 } from 'three';
-import { BEND, CLIMB } from './ascent';
+import { FRAME } from '../../look/temporal';
+import { EAST, OUT, SKY_GLSL } from '../../places/pad/sky';
+import { BEND, CLIMB, DECK, RAGS } from './ascent';
 
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const f = (x: number): string => (Number.isInteger(x) ? x.toFixed(1) : String(x));
@@ -31,8 +34,9 @@ uniform float uTime;
 uniform vec3 uFire, uFireAt, uMouth, uMouthAt; // light of the flame, and of the fire in the trench
 uniform vec3 uSky, uLow, uEast, uEastDir;
 uniform vec4 uVents[4]; uniform vec3 uVentDir[4]; uniform float uVent, uVentSize;
+uniform float uFrame, uK, uCover, uFarSun, uWide;
 varying vec2 vUv;
-
+${SKY_GLSL}
 const vec3 WIND = vec3(-1.1, 0.0, 1.9);
 vec2 noise(vec3 q){ return textureLod(uNoise, q, 0.0).rg; }
 float sat(float x){ return clamp(x, 0.0, 1.0); }
@@ -41,15 +45,15 @@ float join(float a, float b, float k){ float h = sat(0.5 + 0.5 * (a - b) / k); r
 
 // ---- the cloud out of the trench: how deep inside it a point is, metres
 float gG, gH, gLift, gThin;
-void setCloud(){ gThin = exp(-max(0.0, uAge - 14.0) / 26.0); gG = 1.0 - exp(-uAge / 4.2); gH = 1.0 - exp(-uAge / 5.5); gLift = max(0.0, uAge - 9.0); }
+void setCloud(){ gThin = exp(-max(0.0, uAge - 14.0) / 26.0); gG = 1.0 - exp(-uAge / 3.4); gH = 1.0 - exp(-uAge / 4.6); gLift = max(0.0, uAge - 9.0); }
 float cloudShape(vec3 p){
   float s = mix(uS, 1.0, 0.25);
   vec3 q = p - WIND * gLift * 0.55 - vec3(0.0, uGroundY, 0.0);
-  float len = 10.0 + 118.0 * s * gG, h = 5.0 + 42.0 * s * gH + gLift * 0.35, w = 6.0 + 40.0 * s * gG;
+  float len = 10.0 + 130.0 * s * gG, h = 5.0 + 56.0 * s * gH + gLift * 0.35, w = 6.0 + 40.0 * s * gG;
   q.y = max(q.y, h * 0.20); // it stands on the ground
   float a = blob(q - vec3(w * 0.28, h * 0.30, 16.0 + len * 0.30), vec3(w * 0.62, h * 0.72, len * 0.52));
   float b = blob(q - vec3(w * 0.12, h * 0.42, 16.0 + len * 0.74), vec3(w, h, len * 0.40));
-  float c = blob(q - vec3(w * 0.26, h * 0.16, -6.0 * gG), vec3(7.0 + 36.0 * s * gG, 3.0 + 18.0 * s * gH, 7.0 + 46.0 * s * gG));
+  float c = blob(q - vec3(w * 0.26, h * 0.16, -6.0 * gG), vec3(7.0 + 44.0 * s * gG, 3.0 + 25.0 * s * gH, 7.0 + 58.0 * s * gG));
   c = join(c, blob(q - vec3(w * 0.1, h * 0.22, -len * 0.42), vec3(w * 0.55, h * 0.50, len * 0.26) * smoothstep(0.1, 0.7, gG) + 0.5), 8.0 * s);
   float d = blob(q - vec3(w * 0.55, h * 0.22, 16.0 + len * 0.34), vec3(w * 0.7, h * 0.5, len * 0.34));
   return join(join(a, b, 9.0 * s), join(c, d, 7.0 * s), 9.0 * s);
@@ -67,22 +71,53 @@ float whenAt(float y){ float s = min(sqrt(y / ${f(CLIMB[0])}), pow(y / ${f(CLIMB
 vec2 axisAt(float y, float age){
   float hi = smoothstep(20.0, 900.0, y);
   vec2 sway = vec2(sin(y * 0.011 + 0.6), cos(y * 0.0083)) * hi * min(age, 40.0) * 0.55; // the wind differs with height
-  vec2 far = uFar * smoothstep(1.0, 20.0, age) * vec2(70.0 * sin(y * 0.0024 + 0.8), 95.0 * sin(y * 0.0029 + 2.1) + 60.0 * sin(y * 0.0061) + 5.0 * age * (1.0 - hi));
+  // Seen whole, the layers of wind have pulled it into bends: the older the smoke, the further.
+  float a = smoothstep(0.5, 24.0, age);
+  vec2 far = uFar * a * vec2(120.0 * sin(y * 0.0021 + 0.8), 560.0 * sin(y * 0.00185 + 2.7) + 210.0 * sin(y * 0.0047 + 0.4) + 60.0 * sin(y * 0.0103 + 1.0));
   return vec2(${f(BEND)} * y * y, 0.0) + WIND.xz * age * (0.35 + 0.8 * hi) + sway + far;
 }
-float trailR(float age){ return uS * (1.7 + 2.9 * pow(age, 0.62)) * (1.0 + 1.5 * uFar * smoothstep(3.0, 26.0, age)); }
+float trailR(float age){ return uS * (1.9 + 3.3 * pow(age, 0.66)) * (1.0 + 2.1 * uFar * smoothstep(1.0, 20.0, age)); }
 
-struct Hit { float dens; float deep; float dust; float gap; };
+struct Hit { float dens; float deep; float dust; float gap; float step; float deck; float hot; };
+#ifdef HIGH
+// ---- clouds on the way: rags at a few hundred metres, then the broken deck. The rocket parts them; its gas drags them up
+float gRy; // the way the ray climbs
+float layer(vec3 p, float lo, float hi, float need, bool fine, inout float gap){
+  float hgt = hi - lo;
+  float over = length(p.xz - axisAt(p.y, 0.0)) < 190.0 ? hi + 0.75 * hgt : hi; float v = p.y > over ? p.y - over : p.y < lo ? p.y - lo : 0.0; // metres above it, or below
+  gap = min(gap, v == 0.0 ? 34.0 : v * gRy < 0.0 ? abs(v) / max(abs(gRy), 1e-3) + 0.5 : 1e4); // inside it, steps of a billow's size
+  if (v != 0.0) return 0.0;
+  float age = max(0.0, uUp - whenAt(p.y)), at = length(p.xz - axisAt(p.y, min(age, 6.0)));
+  float up = uTop > lo ? hgt * 0.75 * exp(-at * at / (70.0 * 70.0 * uS * uS)) * smoothstep(0.0, 1.6, age) : 0.0;
+  float h = (p.y - lo - up) / hgt; if (h < 0.0 || h > 1.0) return 0.0;
+  vec3 w = p + vec3(uTime * 9.0, 0.0, -uTime * 5.0);
+  float big = noise(vec3(w.xz / 2600.0, 0.37)).r * 0.62 + noise(vec3(w.zx / 900.0, 0.71)).g * 0.38;
+  float c = big - need; if (c < -0.18) return 0.0;
+  float mid = noise(vec3(w.x, w.y * 1.5, w.z) / 360.0).r;
+  float top = 0.34 + 0.9 * sat(c * 1.6 + 0.55 * mid);
+  float d = c * 3.4 + (mid - 0.52) * 1.35;
+  if (fine) { d -= 0.60 * (1.0 - noise(w / 118.0 + 0.2).r); d -= 0.26 * (1.0 - noise(w / 41.0).g); }
+  // the hole it leaves, ragged, slowly wider
+  float R = uS * (9.0 + 30.0 * (1.0 - exp(-age * 0.55))); if (uTop > p.y) d -= 3.0 * smoothstep(1.7 * R, 0.5 * R, at + R * 0.9 * (mid - 0.5)) * smoothstep(0.0, 0.5, age);
+  return sat(d * 1.5) * smoothstep(0.0, 0.14, h) * (1.0 - smoothstep(top * 0.62, top, h)) * 0.030;
+}
+float cloudAt(vec3 p, bool fine, inout float gap){
+  if (uCover > 1.0) return 0.0;
+  float o = layer(p, ${f(DECK[0])}, ${f(DECK[1])}, uCover, fine, gap);
+  if (o <= 0.0) o = layer(p, ${f(RAGS[0])}, ${f(RAGS[1])}, uCover + 0.20, fine, gap) * 0.7;
+  return o;
+}
+#endif
 // 'fine' adds the small billows. gap = metres that are certainly empty.
 Hit smokeAt(vec3 p, bool fine){
-  Hit o = Hit(0.0, 0.0, 0.0, 1e4);
+  Hit o = Hit(0.0, 0.0, 0.0, 1e4, 1e4, 0.0, 0.0);
   float G = mix(uS, 1.0, 0.25) * (0.30 + 0.70 * gG);
   float s = cloudShape(p);
   float amp = 13.0 * G;
   if (s > -amp) {
     vec3 q = (p - vec3(0.0, 0.0, 30.0) - WIND * gLift * 0.55) / (62.0 * G); q.y -= uTime * 0.012; q.z -= gG * 0.3;
     float n = noise(q).r; float d = s + amp * (n - 0.62) * 1.5;
-    if (fine) { vec2 m = noise(q * 2.9 + vec3(0.13, uTime * 0.02, 0.4)); d += amp * 0.62 * (m.g - 0.5); }
+    if (fine) { vec2 m = noise(q * 2.9 + vec3(0.13, uTime * 0.02, 0.4)); d += amp * 0.72 * (m.g - 0.5); d += amp * 0.24 * (noise(q * 7.3 + vec3(0.5, uTime * 0.05, 0.1)).g - 0.5); }
     o.dens = smoothstep(0.0, 2.3 * G, d) * 0.34 * gThin / mix(uS, 1.0, 0.4); o.deep = max(d, 0.0);
   }
   o.gap = -(s + amp);
@@ -97,24 +132,30 @@ Hit smokeAt(vec3 p, bool fine){
   float end = uTop - uTail;
   if (uUp > 0.0 && end > 0.0) {
     float yy = clamp(y, 0.0, end), age = max(0.0, uUp - whenAt(yy)) + 0.15;
-    float r = trailR(age), at = length(p.xz - axisAt(yy, age));
+    vec2 mid = p.xz - axisAt(yy, age); float r = trailR(age), at = length(mid);
+    // It swells and narrows along its length: big rolls that were thrown out one after the other.
+    float roll = noise(vec3(0.21, (y + age * 1.2) / (r * 9.0 + 30.0 * uS), 0.63)).r - 0.5; r *= 1.0 + 0.55 * roll * smoothstep(1.0, 8.0, age);
     float s2 = min(r - at, min(end - y, y + 4.0) * 0.6);
-    float am = r * mix(0.30, 0.62, smoothstep(0.5, 7.0, age));
+    float am = r * mix(0.34, 0.80, smoothstep(0.5, 9.0, age));
     if (s2 > -am) {
-      vec3 q = vec3((p.xz - axisAt(yy, age)) / (r * 5.4), (y + age * 1.5) / (26.0 * uS + 5.5 * r)).xzy;
-      float n = noise(q).r; float d = s2 + am * (n - 0.60) * 1.6;
-      if (fine) d += am * 0.42 * (noise(q * 2.7 + 0.31).g - 0.5);
-      float den = smoothstep(0.0, r * 0.42, d) * (1.15 * uS / (r + 1.0) + 0.012) * exp(-y / 5200.0) * exp(-age / 60.0);
+      float w = r * mix(3.6, 2.7, uFar);
+      vec3 q = vec3(mid.x / w, (y + age * 1.5) / (w + 14.0 * uS), mid.y / w); q.y += at / w * 0.35;
+      float n = noise(q).r; float d = s2 + am * (n - 0.56) * 1.7;
+      if (fine) { d += am * 0.62 * (noise(q * 2.6 + 0.31).g - 0.5); if (uFar > 0.5) d += am * 0.40 * (noise(q * 6.7 + 0.13).g - 0.5); }
+      float den = smoothstep(0.0, r * 0.30, d) * (1.5 * uS / (r + 1.0) + 0.012) * exp(-y / 6500.0) * exp(-age / 80.0);
       den *= smoothstep(0.0, 12.0 * uS, end - y);
-      if (den > o.dens) o.deep = max(d, 0.0); o.dens += den; o.dust *= 1.0 - sat(den * 40.0);
+      if (den > o.dens) { o.deep = max(d, 0.0); o.hot = exp(-age * 2.0) * (1.0 - uFar); } o.dens += den; o.dust *= 1.0 - sat(den * 40.0);
     }
-    o.gap = min(o.gap, -(s2 + am));
+    o.gap = min(o.gap, -(s2 + am)); if (-(s2 + am) < 60.0 + r) o.step = max(0.6, max(r * 0.30, -(s2 + am) * 0.9)); // never past it, however far the eye
   }
+#ifdef HIGH
+  { float g = 1e4, dk = cloudAt(p, fine, g); o.gap = min(o.gap, g); if (dk > 0.0005) { o.deck = dk / (dk + o.dens + 1e-6); o.dens += dk; } }
+#endif
   return o;
 }
 // ---- cold vapour from the hull
 Hit vapourAt(vec3 p, bool fine){
-  Hit o = Hit(0.0, 0.0, 0.0, 1e4);
+  Hit o = Hit(0.0, 0.0, 0.0, 1e4, 1e4, 0.0, 0.0);
   for (int i = 0; i < 4; i++) {
     vec4 v = uVents[i]; if (v.w <= 0.0) continue;
     float k = uVentSize * v.w; vec3 d = p - v.xyz; vec3 dir = uVentDir[i];
@@ -160,7 +201,9 @@ vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
   vec3 L = light / (l2 + soft * soft) * exp(-l * 0.019 / uS); // it does not reach far through its own smoke
   if (max(L.r, L.g) < 0.004) return vec3(0.0);
   float s = shadow(p, d / l, min(h, l * 0.24));
-  return L * s * mix(vec3(1.0, 0.70, 0.30), vec3(1.0), smoothstep(0.15, 0.95, s) * smoothstep(9.0 * soft, 1.5 * soft, l));
+  // White-gold beside the flame, peach further in; where little of it is left the colour goes, and the cold of the sky takes over.
+  float lum = L.r * s;
+  return lum * mix(vec3(1.0, 0.53, 0.40), vec3(1.0, 0.57, 0.24), smoothstep(0.05, 1.6, lum));
 }
 #endif
 void main(){
@@ -171,7 +214,8 @@ void main(){
   vec3 ro = uCam - uBase, rd = normalize(mat3(uWorld) * normalize(vd));
   ivec2 px = ivec2(gl_FragCoord.xy) & 3; ivec2 px2 = px >> 1; px &= 1;
   float ign = (float(((px.x ^ px.y) << 3) | (px.y << 2) | ((px2.x ^ px2.y) << 1) | px2.y) + 0.5) / 16.0;
-  float t0 = 0.0, t1 = tmax;
+  ign = fract(ign + uFrame * 0.618034);
+  float t0 = 0.0, t1 = tmax, fS = 1e6, fM = 0.0;
 #ifdef VAPOUR
   { // a sphere round every vent's plume
     vec3 c = vec3(-1.5, uVents[0].y * 0.62, 2.0) - ro; float R = uVents[0].y * 0.5 + uVentSize * 9.0; float b = dot(c, rd), q = R * R - dot(c, c) + b * b;
@@ -181,27 +225,53 @@ void main(){
 #else
   setCloud();
   { // between the ground and the top of the trail
-    float hi = max(uTop, 95.0) + 10.0, lo = uGroundY - 6.0; float ta = (lo - ro.y) / rd.y, tb = (hi - ro.y) / rd.y;
+    float hi = max(uTop, 95.0) + 10.0; float lo_ = uGroundY - 6.0;
+#ifdef HIGH
+    hi = max(hi, 1110.0);
+#endif
+    float lo = lo_; float ta = (lo - ro.y) / rd.y, tb = (hi - ro.y) / rd.y;
     if (abs(rd.y) > 1e-4) { t0 = max(0.0, min(ta, tb)); t1 = min(t1, max(ta, tb)); } else if (ro.y > hi || ro.y < lo) t1 = -1.0;
-    float R = 330.0 + 500.0 * uFar + 0.00006 * uTop * uTop; vec2 o2 = ro.xz - vec2(0.00006 * uTop * uTop, 40.0), d2 = rd.xz; float A = dot(d2, d2), B = dot(o2, d2), C = dot(o2, o2) - R * R, Q = B * B - A * C;
+#ifdef HIGH
+    t1 = min(t1, uCover < 1.0 ? 8000.0 : 15000.0); gRy = rd.y;
+#else
+    float R = 330.0 + 1100.0 * uFar + 0.00006 * uTop * uTop; vec2 o2 = ro.xz - vec2(0.00006 * uTop * uTop, 40.0), d2 = rd.xz; float A = dot(d2, d2), B = dot(o2, d2), C = dot(o2, o2) - R * R, Q = B * B - A * C;
     if (Q < 0.0) t1 = -1.0; else if (A > 1e-6) { Q = sqrt(Q); t0 = max(t0, (-B - Q) / A); t1 = min(t1, (-B + Q) / A); }
-    // Smoke behind the flame does not cover it.
-    vec3 f0 = vec3(${f(BEND)} * uTop * uTop, uTop, 0.0) - ro; float dv = dot(rd, vec3(0.0, 1.0, 0.0)), den = 1.0 - dv * dv;
-    float s = (dot(f0, rd) - dv * f0.y) / max(den, 1e-3); vec3 w = ro + rd * s - (ro + f0); float below = -w.y, side = length(w.xz);
-    float clear = smoothstep(uTail * 1.15, uTail * 0.5, below) * step(-1.0, below);
-    if (uFire.r > 1.0 && s > 0.0) t1 = mix(t1, min(t1, s), clear * smoothstep(1.0, 0.45, side / (2.0 * uS + 0.10 * max(below, 0.0) + 0.01)));
+#endif
+    // Where the ray passes the flame, and how squarely it goes through it: what lies behind does not cover it.
+    if (uFire.r > 1.0) {
+      vec3 A = normalize(vec3(-2.0 * ${f(BEND)} * uTop, -1.0, 0.0)), w0 = ro - vec3(${f(BEND)} * uTop * uTop, uTop, 0.0);
+      float b = dot(rd, A), den = max(1.0 - b * b, 1e-3), dw = dot(rd, w0), ew = dot(A, w0);
+      fS = (b * ew - dw) / den; float below = (ew - b * dw) / den; float side = length(w0 + rd * fS - A * below);
+      if (fS > 0.0) fM = (1.0 - smoothstep(0.55, 1.0, side / (1.7 * uS + uWide * max(below, 0.0) + 0.01))) * smoothstep(-1.5, 0.0, below) * (1.0 - smoothstep(uTail * 0.9, uTail * 2.0, below));
+    }
   }
   float base = 1.5 * mix(uS, 1.0, 0.3);
 #endif
-  vec3 sum = vec3(0.0); float T = 1.0;
+  vec3 sum = vec3(0.0), sum1 = vec3(0.0); float T = 1.0, T1 = 1.0; bool passed = false; bool hi_ = uTop > 180.0;
   if (t1 > t0) {
     float t = t0 + base * ign;
     float glow = pow(max(dot(rd, uEastDir), 0.0), 6.0);
-    for (int i = 0; i < 110; i++) {
+    vec3 hz = padSky(vec3(rd.x, 0.004, rd.z), uK) * 0.92;
+#ifdef HIGH
+    // where single clouds can no longer be told apart, the deck goes on as long bands to the horizon
+    if (uCover < 1.0 && ro.y > 900.0 && rd.y < -0.001) {
+      float tp = (870.0 - ro.y) / rd.y; vec2 q = (ro + rd * tp).xz / 1000.0;
+      float bands = noise(vec3(q / 9.0, 0.37)).r * 0.6 + noise(vec3(q / 3.1, 0.7)).g * 0.4; bands = mix(bands, 0.5, smoothstep(12000.0, 70000.0, tp));
+      hz *= mix(vec3(0.50, 0.55, 0.72), vec3(1.30, 1.16, 1.02), smoothstep(0.30, 0.72, bands));
+    }
+#endif
+    for (int i = 0; i < 140; i++) {
       if (float(i) >= uSteps || t > t1 || T < 0.02) break;
+      if (!passed && t > fS) { passed = true; sum1 = sum; T1 = T; if (fM > 0.98) break; }
       vec3 p = ro + rd * t;
       Hit h = fieldAt(p, true);
       float dt = max(base, t * 0.0080);
+#ifndef VAPOUR
+      dt = min(dt, h.step);
+#endif
+#ifdef HIGH
+      if (h.deck > 0.5) dt = p.y < 600.0 ? 7.0 : clamp(t * 0.014, 8.0, 70.0);
+#endif
 #ifndef VAPOUR
       if (h.dust > 0.9) dt *= 2.4; // thin and even: long steps do
 #endif
@@ -214,22 +284,51 @@ void main(){
         light += uEast * (0.5 + 2.2 * glow);
         vec3 tone = vec3(0.92, 0.95, 1.0);
 #else
-        light += uEast * (0.35 + 1.6 * glow) * shadow(p, uEastDir, 5.0 * uS + 1.0);
+        light += vec3(0.075, 0.125, 0.245) * uFar * open;
+        // gas that has only just left the engines still burns: white-gold, then peach, gone in a second or two
+        light += (vec3(1.0, 0.58, 0.24) * 5.5 * h.hot * h.hot * h.hot + vec3(1.0, 0.52, 0.34) * 1.1 * h.hot) * (0.45 + 0.55 * open) * step(1.0, uFire.r);
+        light *= 0.62 + 0.38 * smoothstep(uGroundY, uGroundY + 34.0 * uS, p.y); // the foot stands in its own shade
+        light += uEast * (0.30 + 1.9 * glow) * shadow(p, uEastDir, 6.0 * uS + 1.0 + 40.0 * uFar);
         light += fire(p, uFireAt, uFire, 5.0 * uS + 1.0, 9.0 * uS + 1.0);
-        light += vec3(1.0, 0.70, 0.45) * 1.5 * smoothstep(500.0, 1900.0, p.y); // up there the Sun has risen already
+        // Up there the Sun has risen already: gold where it grazes, white higher up.
+        { float up = smoothstep(uFarSun, uFarSun * 2.1, p.y); if (up > 0.0) light += mix(vec3(1.5, 0.62, 0.26), vec3(2.5, 1.95, 1.45), smoothstep(uFarSun * 1.3, uFarSun * 2.6, p.y)) * up * (0.25 + 0.75 * shadow(p, normalize(uEastDir + vec3(0.0, 0.0, 0.55)), 7.0 * uS + 45.0 * uFar)); }
         if (uMouth.r > 0.01) { vec3 d = uMouthAt - p; light += uMouth / (dot(d, d) + 81.0) * exp(-length(d) * 0.042 / uS); }
         { vec3 q = p - uFireAt; float below = uTop - p.y; float side = length(p.xz - vec2(uFireAt.x, 0.0)); float w = 2.4 * uS + 0.16 * max(below, 0.0);
           float near = smoothstep(w * 1.9, w * 0.5, side) * smoothstep(-2.0, 3.0, below) * smoothstep(uTail * 1.5, uTail * 0.6, below);
           float heart = near * near * near;
-          light += (vec3(1.0, 0.42, 0.07) * near * 7.0 + vec3(1.0, 0.80, 0.46) * heart * 34.0) * step(1.0, uFire.r); h.dens *= 1.0 - 0.80 * near; }
-        vec3 tone = mix(vec3(0.90, 0.89, 0.88), vec3(0.62, 0.50, 0.38), h.dust);
+          light += (vec3(1.0, 0.46, 0.12) * near * 5.0 + vec3(1.0, 0.80, 0.46) * heart * (hi_ ? 9.0 : 30.0)) * step(1.0, uFire.r); h.dens *= 1.0 - 0.80 * near; }
+        // Steam off the water is whiter than what the engines burn.
+        vec3 tone = mix(mix(vec3(0.84, 0.83, 0.84), vec3(0.97, 0.98, 1.0), smoothstep(6.0, 60.0, p.z) * smoothstep(60.0, 20.0, p.y)), vec3(0.62, 0.53, 0.43), h.dust);
+#ifdef HIGH
+        if (h.deck > 0.0) {
+          float hh = p.y > 600.0 ? (p.y - ${f(DECK[0])}) / ${f(DECK[1] - DECK[0])} : (p.y - ${f(RAGS[0])}) / ${f(RAGS[1] - RAGS[0])}; hh = sat(hh);
+          float g0 = 0.0, s1 = cloudAt(p + uEastDir * 38.0 + vec3(0.0, 6.0, 0.0), false, g0), s2_ = cloudAt(p + vec3(8.0, 45.0, 0.0), false, g0);
+          float through = exp(-s1 * 95.0), above = exp(-s2_ * 70.0);
+          vec3 cl = uSky * (0.22 + 1.10 * above * (0.25 + 0.75 * hh)) + uEast * vec3(1.35, 1.0, 0.72) * through * (0.75 + 3.4 * glow) * (0.20 + 0.80 * hh);
+          if (p.y < 600.0 || ro.y < 200.0) cl = uSky * (0.55 + 0.9 * above) + uEast * through * (0.30 + 1.1 * glow); // the rags are too low for the first light
+          vec3 v = uFireAt - p; float l2 = dot(v, v), l = sqrt(l2);
+          float glowIn = uFire.r * 34.0 / (l2 + 900.0 * uS * uS) * exp(-l / (75.0 * uS + 25.0));
+          cl += glowIn * mix(vec3(1.0, 0.42, 0.24), vec3(1.0, 0.58, 0.27), smoothstep(0.1, 4.0, glowIn));
+          light = mix(light, cl, h.deck); tone = mix(tone, vec3(0.97), h.deck);
+          float far_ = 1.0 - exp(-max(t - 500.0, 0.0) / 6500.0); far_ = max(far_, smoothstep(3400.0, 7600.0, t)); light = mix(light, hz, far_ * h.deck); tone = mix(tone, vec3(1.0), far_ * h.deck);
+        }
+#endif
 #endif
         float a = 1.0 - exp(-h.dens * dt);
         sum += T * a * light * tone; T *= 1.0 - a;
-      } else if (h.gap > dt) dt = min(h.gap * 0.92 + base * 0.5, 80.0);
+      } else if (h.gap > dt) dt = min(h.gap * 0.92 + base * 0.5, h.step < 1e3 ? h.step : 900.0);
+#ifdef HIGH
+      if (h.dens <= 0.0015 && h.step > 1e3 && h.gap <= 34.5 && uCover < 1.0) dt = p.y < 600.0 ? 12.0 : clamp(t * 0.016, 16.0, 80.0);
+#endif
       t += dt;
     }
   }
+#ifdef HIGH
+  if (uCover < 1.0 && ro.y > 900.0 && rd.y < -0.001 && tmax > 3800.0) { float tp = (870.0 - ro.y) / rd.y, k = smoothstep(3800.0, 7600.0, tp); vec2 q = (ro + rd * tp).xz / 1000.0;
+    float bands = noise(vec3(q / 9.0, 0.37)).r * 0.6 + noise(vec3(q / 3.1, 0.7)).g * 0.4; bands = mix(bands, 0.5, smoothstep(12000.0, 70000.0, tp));
+    sum += T * k * padSky(vec3(rd.x, 0.004, rd.z), uK) * 0.92 * mix(vec3(0.50, 0.55, 0.72), vec3(1.30, 1.16, 1.02), smoothstep(0.30, 0.72, bands)); T *= 1.0 - k; }
+#endif
+  if (passed) { sum = mix(sum, sum1, fM); T = mix(T, T1, fM); }
   // Nothing leaves here as not-a-number: it would spread through the bloom.
   gl_FragColor = (any(isnan(sum)) || isnan(T)) ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(min(sum, vec3(60.0)), T);
 }`;
@@ -268,10 +367,10 @@ export const flat = new Data3DTexture(new Uint8Array([128, 128]), 1, 1, 1);
 Object.assign(flat, { format: RGFormat, type: UnsignedByteType, unpackAlignment: 1 });
 flat.needsUpdate = true;
 
-const march = (vapour: boolean): ShaderMaterial => new ShaderMaterial({
-  vertexShader: VERT, fragmentShader: MARCH, depthTest: false, depthWrite: false, defines: vapour ? { VAPOUR: 1 } : {},
+const march = (kind: SmokeKind): ShaderMaterial => new ShaderMaterial({
+  vertexShader: VERT, fragmentShader: MARCH, depthTest: false, depthWrite: false, defines: kind === 'vapour' ? { VAPOUR: 1 } : kind === 'high' ? { HIGH: 1 } : {},
 });
-export type SmokeKind = 'vapour' | 'smoke';
+export type SmokeKind = 'vapour' | 'smoke' | 'high';
 
 export class SmokePass extends Pass {
   /** Which of the two is drawn. */
@@ -282,8 +381,9 @@ export class SmokePass extends Pass {
     uNoise: { value: flat }, tDepth: { value: null as Texture | null }, uInvProj: { value: new Matrix4() }, uWorld: { value: new Matrix4() }, uCam: { value: new Vector3() }, uSize: { value: new Vector2() },
     uBase: { value: new Vector3() }, uGroundY: { value: -2.9 }, uAge: { value: 0 }, uFar: { value: 0 }, uUp: { value: 0 }, uTop: { value: 0 }, uS: { value: 1 }, uTail: { value: 40 }, uSteps: { value: 80 }, uTime: { value: 0 },
     uFire: { value: new Vector3() }, uFireAt: { value: new Vector3() }, uMouth: { value: new Vector3() }, uMouthAt: { value: new Vector3() },
-    uSky: { value: new Color() }, uLow: { value: new Color() }, uEast: { value: new Color() }, uEastDir: { value: new Vector3(0.985, 0.12, 0.09).normalize() },
+    uSky: { value: new Color() }, uLow: { value: new Color() }, uEast: { value: new Color() }, uEastDir: { value: new Vector3(EAST.x, 0.10, EAST.z).normalize() },
     uVents: { value: [0, 1, 2, 3].map(() => new Vector4()) }, uVentDir: { value: [0, 1, 2, 3].map(() => new Vector3(1, 0, 0)) }, uVent: { value: 1 }, uVentSize: { value: 1 },
+    uFrame: FRAME.uFrame, uK: OUT.uK, uHigh: OUT.uHigh, uCover: { value: 0.47 }, uFarSun: { value: 900 }, uWide: { value: 0.1 },
     uNearFar: { value: new Vector2(0.1, 1000) }, tIn: { value: null as Texture | null }, tScene: { value: null as Texture | null }, uTexel: { value: new Vector2() },
   };
   private readonly mats: Record<SmokeKind, ShaderMaterial>;
@@ -299,7 +399,7 @@ export class SmokePass extends Pass {
   constructor(private readonly view: PerspectiveCamera) {
     super('SmokePass');
     this.needsDepthTexture = true;
-    this.mats = { vapour: march(true), smoke: march(false) };
+    this.mats = { vapour: march('vapour'), smoke: march('smoke'), high: march('high') };
     this.blur = new ShaderMaterial({ vertexShader: VERT, fragmentShader: BLUR, depthTest: false, depthWrite: false });
     this.lay = new ShaderMaterial({ vertexShader: VERT, fragmentShader: LAY, depthTest: false, depthWrite: false });
     for (const m of this.all) m.uniforms = this.u;
@@ -307,7 +407,7 @@ export class SmokePass extends Pass {
     this.stage.add(this.quad);
     void billow().then((t) => { this.u.uNoise.value = t; }, () => console.warn('[launch] textures/launch/billow.bin is missing'));
   }
-  private get all(): ShaderMaterial[] { return [this.mats.vapour, this.mats.smoke, this.blur, this.lay]; }
+  private get all(): ShaderMaterial[] { return [this.mats.vapour, this.mats.smoke, this.mats.high, this.blur, this.lay]; }
 
   quality(share: number, steps: number): void { this.share = share; this.u.uSteps.value = steps; this.setSize(this.full.x, this.full.y); }
   /** Builds the shaders side by side in the driver while the player is still in the control room. */
@@ -331,7 +431,10 @@ export class SmokePass extends Pass {
   override render(gl: WebGLRenderer, input: WebGLRenderTarget, output: WebGLRenderTarget): void {
     const { u, view } = this;
     u.uInvProj.value.copy(view.projectionMatrixInverse); u.uWorld.value.copy(view.matrixWorld); u.uCam.value.setFromMatrixPosition(view.matrixWorld); u.uNearFar.value.set(view.near, view.far);
+    const steps = u.uSteps.value;
+    if (this.kind === 'high') u.uSteps.value = steps * 1.7;
     this.draw(gl, this.mats[this.kind], this.a);
+    u.uSteps.value = steps;
     u.tIn.value = this.a.texture;
     this.draw(gl, this.blur, this.b);
     u.tIn.value = this.b.texture; u.tScene.value = input.texture;

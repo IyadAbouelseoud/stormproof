@@ -26,10 +26,11 @@ export function score(metres: number, calm: boolean): { beds: Bed[]; hits: Hit[]
     { key: 'crackle', cue: 'launch.crackle', from: B.liftoff + late - 0.8, to: B.under, gain: 0.5, fade: 2.2 },
     { key: 'roar-near', cue: 'launch.roar', from: B.under, to: B.track, gain: near, fade: 0.3 },
     { key: 'crackle-near', cue: 'launch.crackle', from: B.under, to: B.track, gain: 0.95 * near, fade: 0.3 },
-    { key: 'roar-far', cue: 'launch.roar', from: B.track, to: B.down, gain: 0.42, fade: 0.9 },
+    { key: 'roar-far', cue: 'launch.roar', from: B.track, to: B.deck, gain: 0.42, fade: 0.9 },
+    { key: 'roar-deck', cue: 'launch.roar', from: B.deck, to: B.fall, gain: 0.6 * near, fade: 0.5 },
     { key: 'crackle-far', cue: 'launch.crackle', from: B.track, to: B.down - 1.5, gain: 0.62, fade: 1.8 },
-    { key: 'thin', cue: 'launch.roar', from: B.down, to: B.space, gain: 0.16, fade: 1.6 },
-    { key: 'hull', cue: 'launch.hull', from: B.down, to: B.engineOff, gain: 0.8, fade: 0.16 },
+    { key: 'thin', cue: 'launch.roar', from: B.fall, to: B.space, gain: 0.16, fade: 1.6 },
+    { key: 'hull', cue: 'launch.hull', from: B.fall, to: B.engineOff, gain: 0.8, fade: 0.16 },
     { key: 'second', cue: 'launch.second', from: B.relight, to: B.cutoff, gain: 0.5, fade: 0.2 },
   ];
   const hits: Hit[] = [
@@ -37,6 +38,7 @@ export function score(metres: number, calm: boolean): { beds: Bed[]; hits: Hit[]
     { key: 'ignite', cue: 'launch.ignite', at: B.ignition + late },
     { key: 'clamps', cue: 'launch.clamps', at: B.liftoff + late },
     { key: 'pass', cue: 'launch.pass', at: B.under + 0.1, gain: near },
+    { key: 'cone', cue: 'launch.pass', at: B.cone + 0.5, gain: 0.45 * near },
     { key: 'engine-off', cue: 'launch.cutoff', at: B.engineOff - 0.05 },
     { key: 'stage', cue: 'launch.stage', at: B.staging },
     { key: 'relight', cue: 'launch.relight', at: B.relight },

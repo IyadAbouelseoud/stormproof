@@ -19,6 +19,7 @@ import hall from './pad/hall.json';
 import roadside from './pad/roadside.json';
 import { dress, setSky } from './pad/outdoor';
 import { usePad } from './pad/site';
+import { CloudBake } from './pad/clouds';
 import { DawnProbe, FLOOD_GAIN, OUT } from './pad/sky';
 
 export { DELUGE, PAD_TOP, TRENCH, usePad, type PadPoint } from './pad/site';
@@ -94,6 +95,9 @@ const monthOf = (date: string): number => (Number(date.slice(5, 7)) - 1 + Number
 function Weather({ lamps }: { lamps: readonly Lamp[] }): null {
   const gl = useThree((s) => s.gl);
   const probe = useRef<DawnProbe | null>(null);
+  const clouds = useRef<CloudBake | null>(null);
+  const quality = useQualitySettings((s) => s.quality);
+  useEffect(() => { const c = new CloudBake(quality); clouds.current = c; return () => { clouds.current = null; c.dispose(); }; }, [gl, quality]);
   // For looking and measuring (qa/play/pad.mjs), never in the shipped game.
   useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __pad: { camera, director, usePad, useDawn, gl, OUT } }); }, [gl]);
   const planned = useMission((s) => s.design.launchDate);
@@ -105,6 +109,7 @@ function Weather({ lamps }: { lamps: readonly Lamp[] }): null {
   useEffect(() => () => { setSky(null); probe.current?.dispose(); probe.current = null; first.current = true; }, [gl]);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1);
+    clouds.current?.step(gl, dt);
     probe.current ??= new DawnProbe(gl);
     if (probe.current.update()) setSky(probe.current.texture);
     const p = usePad.getState();
@@ -114,7 +119,7 @@ function Weather({ lamps }: { lamps: readonly Lamp[] }): null {
     a.z = to(a.z, green, 0.7);
     // summer air is thick, winter air is clear with mist in the hollows
     a.x = to(a.x, MathUtils.lerp(1 / 7600, 1 / 3800, green), 0.9);
-    a.y = to(a.y, MathUtils.lerp(0.0040, 0.0024, green), 0.9);
+    a.y = to(a.y, MathUtils.lerp(0.0024, 0.0014, green), 0.9);
     a.w = to(a.w, p.floods, 0.25);
     first.current = false;
   });

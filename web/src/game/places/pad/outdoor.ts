@@ -148,6 +148,16 @@ const MAP: Record<Kind, string> = {
   vec3 leaf = mix( vec3( 0.150, 0.118, 0.062 ), vec3( 0.062, 0.078, 0.030 ), clamp( green * 0.85 + ( b.r - 0.5 ) * 0.9, 0.0, 1.0 ) );
   leaf *= mix( 0.75, 0.50 + 1.1 * c.b * b.g, 0.7 );
   sand = mix( sand, leaf, turf * mix( 0.62, 0.94, farther ) );
+  // seen from the climb: dunes, scrub and salt flats in large patches, whatever the coarse mesh out there carries
+  float high = smoothstep( 260.0, 1100.0, dist );
+  if ( high > 0.0 ) {
+    float m1 = texture2D( uBreak, oW.xz * 0.00061 + 0.13, 1.0 ).r, m2 = texture2D( uBreak, oW.zx * 0.0023 + 0.5 ).g, m3 = texture2D( uBreak, oW.xz * 0.0091 ).r;
+    float bush = smoothstep( 0.44, 0.60, m1 * 0.5 + m2 * 0.32 + m3 * 0.22 ), flat_ = smoothstep( 0.60, 0.72, texture2D( uBreak, oW.zx * 0.00034 + 0.7, 1.0 ).r );
+    vec3 wide = mix( vec3( 0.34, 0.285, 0.205 ) * ( 0.65 + 0.7 * m3 ), vec3( 0.060, 0.072, 0.040 ) * ( 0.6 + 0.9 * m3 ), bush );
+    wide = mix( wide, vec3( 0.115, 0.135, 0.150 ), flat_ );
+    wide = mix( wide, vec3( 0.52, 0.45, 0.34 ), smoothstep( 640.0, 672.0, oW.x ) );
+    sand = mix( sand, wide, high * mix( 0.75, 1.0, smoothstep( 180.0, 330.0, abs( oW.z ) ) ) );
+  }
   // two wheel tracks and the crown between them
   float rut = exp( - pow( ( track - 0.95 ) / 0.26, 2.0 ) ), lane = 1.0 - smoothstep( 1.3, 2.6, track );
   sand = mix( sand, vec3( 0.36, 0.31, 0.225 ) * ( 0.75 + 0.5 * c.g ), lane * 0.65 );
@@ -212,7 +222,7 @@ const MAP: Record<Kind, string> = {
 const COLOR: Record<Kind, string> = {
   still: 'oAO = vColor.r * vColor.r; oE = uAir.w * ( vec3( 1.0, 0.955, 0.89 ) * O_FLOOD * vColor.g * vColor.g ) + vec3( 1.0, 0.82, 0.60 ) * O_WORK * vColor.b * vColor.b;',
   apron: 'oAO = vColor.r * vColor.r; oE = uAir.w * ( vec3( 1.0, 0.955, 0.89 ) * O_FLOOD * vColor.g * vColor.g ) + vec3( 1.0, 0.82, 0.60 ) * O_WORK * vColor.b * vColor.b;',
-  land: 'oAO = vColor.r * vColor.r;',
+  land: 'oAO = mix( vColor.r * vColor.r, 0.9, smoothstep( 260.0, 1100.0, length( oW - cameraPosition ) ) );',
   grass: 'oAO = vColor.r * mix( 0.72, 1.0, vColor.r ); oE = oLit * vColor.r;',
   hull: 'oAO = vColor.r * vColor.r;',
 };

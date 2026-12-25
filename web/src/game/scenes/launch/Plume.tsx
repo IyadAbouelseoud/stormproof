@@ -65,6 +65,7 @@ vec3 glow(vec3 p){
   veil *= mix(1.0, smoothstep(0.38, 1.02, (y + 0.9) / length(vec2(r, y + 0.9))), uOpen);
   // From kilometres off it is one round cloud of light that goes out into the sky.
   veil *= mix(pow(smoothstep(1.0, 0.05, length(vec2(r * 1.15, y - 0.16 * uLen)) / (0.56 * uLen)), 1.4), 1.0, uOpen);
+  veil *= mix(2.6, 1.0, uOpen);
   return mix(air, veil, thinAir);
 }
 void main(){
