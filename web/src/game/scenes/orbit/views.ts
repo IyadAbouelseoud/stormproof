@@ -1,6 +1,7 @@
 // Three ways of looking at the flight. The player can pick one at any time while time runs; the game picks when it
 // matters (a pass, a storm, the end) and gives the player's own choice back afterwards.
 import { create } from 'zustand';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { CameraPose } from '../../core/contracts';
 import type { SpaceFrom } from '../../sky/orbitView';
 import { ORBIT_POSE } from './pose';
@@ -56,10 +57,19 @@ export function outsidePose(sun: { x: number; y: number; z: number }, far: numbe
 /** How big she is drawn from outside, as metres to units: first as big as from near, so the cut is not seen. */
 export const SHIP_OUT = { start: 0.12, end: 4.2 };
 export const LEAVE: CameraPose = { ...ORBIT_POSE, position: ORBIT_POSE.position.map((x) => x * SHIP_OUT.start) as [number, number, number], target: ORBIT_POSE.target.map((x) => x * SHIP_OUT.start) as [number, number, number], keep: 0.5 * SHIP_OUT.start };
+/**
+ * Looking straight down. The camera turns round the upright and may not come within 5 degrees of it: with a mouse on the
+ * page that put the lens 40 km beside the target. So these views are written level, and the frame lays them over.
+ * PASS has north at the top on a southbound pass, AHEAD the way she flies.
+ */
+const over = (x: number): { p: Vector3; q: Quaternion } => ({ p: new Vector3(), q: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(x, 0, 0), new Vector3(0, 0, -x), new Vector3(0, 1, 0))) });
+export const PASS = over(-1);
+export const AHEAD = over(1);
+export const GROUND: CameraPose = { position: [0, 0, -0.6], target: [0, 0, -40], fov: 34, look: { yaw: 0, pitch: 0 } };
 /** Through the camera: a lens long enough to see `km` of ground from this height, with north at the top on a southbound pass. */
 export function lens(km: number, altitudeKm: number): CameraPose {
   const half = km / 2 / Math.max(120, altitudeKm);
-  return { position: [0, -0.6, 0], target: [0, -400, 0.4], fov: (2 * Math.atan(half) * 180) / Math.PI, keep: half * 400 * 0.86, look: { yaw: 0, pitch: 0 } };
+  return { position: [0, 0, -0.6], target: [0, 0, -400], fov: (2 * Math.atan(half) * 180) / Math.PI, keep: half * 400 * 0.86, look: { yaw: 0, pitch: 0 } };
 }
 export const ORBIT = ORBIT_POSE;
 

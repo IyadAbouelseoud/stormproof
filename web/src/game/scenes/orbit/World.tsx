@@ -16,7 +16,7 @@ import { look } from '../../look/state';
 import { useDispose } from '../../places/build';
 import { Satellite } from '../../satellite/Satellite';
 import { GroundMark } from '../../sky/GroundMark';
-import { DOWN_POSE, EARTH_R_KM, OUT_R, orbitView } from '../../sky/orbitView';
+import { EARTH_R_KM, OUT_R, orbitView } from '../../sky/orbitView';
 import { SpaceStage } from '../../sky/SpaceStage';
 import { loadPicture, usePicture } from '../../sky/textures';
 import { GroundPatch } from './GroundPatch';
@@ -25,7 +25,7 @@ import { beatClock, BEATS, FALL_SECONDS, fell, operations, passOf, stepOps, stri
 import { sunUpTo } from './sun';
 import { hologram } from './ghost';
 import { GROUND_SPEED, phase, track } from './track';
-import { COMING, LAST, LAST_NEAR, LEAVE, REST, ORBIT, ARRIVE, HIT, SHIP_OUT, STORM, between, flightPose, lens, outsidePose, useViews, viewFor, type View } from './views';
+import { AHEAD, COMING, GROUND, LAST, LAST_NEAR, LEAVE, REST, ORBIT, PASS, ARRIVE, HIT, SHIP_OUT, STORM, between, flightPose, lens, outsidePose, useViews, viewFor, type View } from './views';
 
 /** Metres beside the satellite for a gap in kilometres: small ones can be told apart, large ones stay in view. */
 export const gapNear = (km: number): number => Math.sign(km) * 1.25 * (1 - Math.exp(-Math.abs(km) / 60));
@@ -41,8 +41,8 @@ export const rainAt = (t: number, n: number): number => Math.max(0, Math.min(n -
 const BACK_IN = (hurry: boolean): number => (hurry ? 0.6 : 1.3);
 const Y = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0);
 const turn = new Quaternion();
-/** How far past the middle of the frame the target may slip before she holds it: this many seconds of ground, 8 km. */
-const HOLD_S = 1.1;
+/** How far past the middle of the frame the target may slip before she holds it: this many seconds of ground, 3 km. */
+const HOLD_S = 0.4;
 /** Where the forecast's satellite flies while there is no gap, metres from ours. */
 const GHOST = [-1.3, 0, 0.62] as const;
 const frame = { p: new Vector3(), q: new Quaternion() };
@@ -259,7 +259,7 @@ export function World(): React.JSX.Element | null {
 
   // ---- views: what the camera does when the moment changes ----
   const shot = want !== 'near' ? want : mode === 'ending' || mode === 'over' ? 'last' : beat === 'coming' ? 'coming' : stop?.kind === 'storm' && at ? (beat === 'through' ? 'hit' : beat === 'alert' ? 'arrive' : 'storm') : 'near';
-  const wide = beat === 'rain' ? 430 : flood && !radar ? 66 : 44;
+  const wide = beat === 'rain' ? 430 : flood && !radar ? 66 : 33; // the frame lies well inside NASA's picture
   useEffect(() => {
     if (from !== 'outside' || want === 'outside') return undefined;
     let on = true;
@@ -287,8 +287,9 @@ export function World(): React.JSX.Element | null {
     if (before === 'outside') void camera.to(ORBIT, { seconds: 0 });
     if (shot === 'down') {
       const km = orbitView.view.altitudeKm;
-      if (at) { void camera.to(lens(wide * (beat === 'rain' ? 2.6 : 9), km), { seconds: 0 }); void camera.to(lens(wide, km), { seconds: 1.5 }); }
-      else { void camera.to({ ...DOWN_POSE, fov: 60 }, { seconds: 0 }); void camera.to(DOWN_POSE, { seconds: 1.8 }); }
+      camera.frame = at ? PASS : AHEAD;
+      if (at) { void camera.to(lens(wide * (beat === 'rain' ? 2.6 : 2.4), km), { seconds: 0 }); void camera.to(lens(wide, km), { seconds: 1.5 }); }
+      else { void camera.to({ ...GROUND, fov: 60 }, { seconds: 0 }); void camera.to(GROUND, { seconds: 1.8 }); }
       return;
     }
     const pose: CameraPose = shot === 'coming' ? COMING : shot === 'arrive' ? ARRIVE : shot === 'storm' ? STORM : shot === 'hit' ? HIT : shot === 'last' ? (fell() ? LAST : REST) : before === 'down' ? flightPose(reducedMotion() ? -0.6 : phase()) : ORBIT;
@@ -503,7 +504,7 @@ export function World(): React.JSX.Element | null {
   return (
     <>
       {/* before SpaceStage: they use the same moment of the track as the Earth does */}
-      <GroundPatch picture={belowTex} box={below?.bbox ?? [0, 0, 1, 1]} gain={(flood ?? (stop?.kind === 'strip' ? passOf(stop) : null))?.daylight === false ? 0.16 : flood ? 0.95 : 0.72} show={(down || (beat === 'coming' && Boolean(flood) && !radar)) && Boolean(below) && stop?.kind !== 'event'} />
+      <GroundPatch picture={belowTex} box={below?.bbox ?? [0, 0, 1, 1]} gain={(flood ?? (stop?.kind === 'strip' ? passOf(stop) : null))?.daylight === false ? 0.16 : flood ? 0.95 : 0.9} month={Number(sky.date.slice(5, 7))} cloudy={Boolean(floodPic) && below?.place === 'flood'} show={(down || (beat === 'coming' && Boolean(flood) && !radar)) && Boolean(below) && stop?.kind !== 'event'} />
       <GroundPatch picture={rainTex} box={rain[0]?.bbox ?? [0, 0, 1, 1]} rain show={down && beat === 'rain' && rain.length > 0} />
       <SpaceStage month={Number(sky.date.slice(5, 7))} sunImage={image} from={from} />
       <group ref={ship}>

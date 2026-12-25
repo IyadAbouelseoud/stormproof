@@ -279,7 +279,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float slick = 1.0;
           #ifdef RICH
             float lane = fineAt(e0 * vec3(1.0, 2.6, 1.0) + 0.02 * r1.r, 47.0).g;
-            slick = 0.6 + 0.6 * smoothstep(0.25, 0.75, lane);
+            slick = 0.82 + 0.3 * smoothstep(0.1, 0.9, lane);
           #endif
           col += wet * shade * sunG * slick * gl / (1.0 + gl * 0.9) * smoothstep(-0.01, 0.06, mu) * (0.88 + 0.24 * n2.g);
           float skyF = 0.02 + 0.98 * pow(1.0 - muV, 5.0) * 0.35;
@@ -312,7 +312,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
               vec3 town = vec3(1.0, 0.58, 0.26) * lamp * halo1;
             #endif
             col += dark * uLamps * town / (1.0 + 0.5 * dot(town, vec3(0.3333)));
-            col += (mix(vec3(dot(alb, vec3(0.3, 0.5, 0.2))), alb, 0.3) + 0.004) * vec3(0.0013, 0.0021, 0.0036) * uStar * dark; // starlight and airglow: only just not black
+            col += (mix(vec3(dot(alb, vec3(0.3, 0.5, 0.2))), alb, 0.3) + 0.004) * vec3(0.0013, 0.0021, 0.0036) * uStar * (1.0 + 1.6 * (1.0 - wet)) * dark; // starlight and airglow: land just readable between its towns
           }
         }
         // Orbit photographs are taken through a haze filter: looking down, two thirds of the blue veil go; towards the limb it is all there.
@@ -412,6 +412,8 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           #endif
           float line = airHeight(b, near); // where the ray passes the shell edge-on it is brightest; under it the glow thins out
           float green = (0.7 * between(b, 91.0, 96.0, hit) + 0.3 * between(b, 86.0, 101.0, hit)) * (hit ? 0.5 : 0.3 + 0.7 * exp(-max(0.0, 90.0 - line) / 12.0)), gold = between(b, 78.0, 90.0, hit), red = between(b, 190.0, 285.0, hit);
+          // Falling through the shell itself: it opens overhead instead of hanging there as a lid with an edge.
+          green *= mix(1.0, smoothstep(0.031, 0.041, uEye2), smoothstep(-0.03, 0.05, dot(d, normalize(uEye))));
           back += late * (hit ? 0.55 : 1.0) * (vec3(0.30, 1.0, 0.34) * green * 2.9e-5 * ripple + vec3(1.0, 0.42, 0.16) * gold * 0.20e-5 + vec3(1.0, 0.20, 0.14) * red * 0.075e-5);
           // Moonlight in the air: the limb is blue at night too, only faintly.
           float low = airHeight(b, near), thick = hit ? 1.0 - exp(-0.11 / max(0.03, -dot(normalize(pNear), d))) : exp(-low / 9.0);
