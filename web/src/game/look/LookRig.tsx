@@ -61,7 +61,7 @@ function warmStep(w: Warm, gl: WebGLRenderer, scene: Scene, camera: Camera, sun:
   if (t0 - w.look < 60) return;
   w.look = t0;
   let next: Texture | null = null;
-  const ask = (v: unknown): void => { const t = v as Texture | null; if (!next && t?.isTexture && t.version > 0 && t.image && w.sent.get(t) !== t.version && !(t as { isRenderTargetTexture?: boolean }).isRenderTargetTexture) next = t; };
+  const ask = (v: unknown): void => { const t = v as Texture | null; if (!next && t?.isTexture && t.version > 0 && (t.image as { width?: number } | null)?.width && w.sent.get(t) !== t.version && !(t as { isRenderTargetTexture?: boolean }).isRenderTargetTexture) next = t; };
   w.stage.traverse((o) => {
     const mat = (o as Mesh).material;
     if (next || !mat) return;

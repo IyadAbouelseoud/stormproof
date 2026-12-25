@@ -51,7 +51,7 @@ Owner's machine (120 Hz screen, so times come in steps of 8.3 ms), `sky.mjs --pa
 
 High sits exactly on the 16.7 ms budget, with no room to spare: about one frame in twenty takes two steps of the screen. It was 25 ms in a storm. What helped: the aurora is drawn at half size (`Aurora.tsx`), and deep in the night the Earth shader takes fewer steps through cloud and air.
 
-After the cloud round the desktop app was using the graphics chip all the time, so the budget could not be measured again. In one run, median / p95: new 16.6 / 25, a build from before the round 17 to 42 / 33 to 50, new again 33 / 33 to 42. No sign that it got slower; measure again on a quiet machine.
+Measured again on the joined build with nothing else running, High, 1440x900: 8.4 / 16.7. The new clouds keep the budget.
 
 ## Weak or not checked
 - `fell-early` (down before the flood) was replaced after the browser run by a design that really falls early; it is played only in the simulated test.

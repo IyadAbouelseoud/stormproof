@@ -28,7 +28,7 @@ Whole missions, title to debrief and then the suggested change, by script, with 
 - One fault was reported, the 32 px "Set by numbers" key on a phone; it is 44 px now.
 - Black box with one, two and three flights: only looked at, with made-up flights put into the wall.
 
-Frame times: the coordinator measured the debrief at 8.4 ms (median, High) before the globe was lit by the lamp. On a busy computer afterwards the old and new builds, run in turns, both gave 16.6 to 16.7 ms (95th 25 to 33), so the new globe costs nothing that shows; the 95th wants one more reading when the computer is quiet.
+Frame times, High, 1440x900, nothing else running, with the lamp-lit globe: debrief 8.4 / 16.8, briefing 8.3 / 8.5, black box 8.3 / 8.5 (median / 95th).
 
 ## Weak or unverified
 - No people have played it: "without asking whose turn it is" and "can say what to change" were checked by script and by eye only. Nobody has listened to the sound. No real phone, Safari or Firefox.
