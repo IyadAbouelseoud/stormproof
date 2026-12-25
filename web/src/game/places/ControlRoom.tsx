@@ -139,7 +139,7 @@ vec3 wCell(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; vec
 `;
 /** The baked light, with a hand on it: dusk is blue, a lamp's share goes when it is switched off, and pools stay pools. */
 function light(src: string): string {
-  const out = src.replace('lkN = mix( vec3( lkLum( lkN ) ), lkN, 0.45 );', 'lkN = lkLum( lkN ) * vec3( 0.62, 0.92, 1.55 ) * ( 0.35 + 1.55 * uDusk );')
+  const out = src.replace('lkN = mix( vec3( lkLum( lkN ) ), lkN, 0.45 );', 'lkN = lkLum( lkN ) * vec3( 0.62, 0.92, 1.55 ) * ( 0.32 + 1.26 * uDusk );')
     .replace('uGroups.y * uLightRange.y * lkL * lkL', 'uGroups.y * uLightRange.y * lkL * lkL * wLamp( vWear, lkLum( lkL * lkL ) * uLightRange.y )');
   if (!out.includes('wLamp') && src.includes('lightMap')) console.warn('[room] the baked light has changed: lamps have no switch');
   return out;
@@ -224,8 +224,8 @@ const OUTSIDE = new ShaderMaterial({
       float el = d.y / max( d.x, 0.05 ), az = d.z / max( d.x, 0.05 );
       float up = max( el, 0.0 );
       float glow = exp( - ( az - 0.25 ) * ( az - 0.25 ) * 1.6 );
-      vec3 low = vec3( 0.150, 0.198, 0.275 );
-      vec3 c = mix( low, vec3( 0.030, 0.070, 0.165 ), 1.0 - exp( - up * 3.4 ) );
+      vec3 low = vec3( 0.112, 0.176, 0.290 );
+      vec3 c = mix( low, vec3( 0.022, 0.062, 0.168 ), 1.0 - exp( - up * 4.2 ) );
       c += vec3( 0.105, 0.052, 0.022 ) * glow * exp( - up * 11.0 );
       float cloud = n2( vec2( az * 4.0 + 3.0, el * 38.0 ) ) * 0.6 + n2( vec2( az * 11.0, el * 85.0 ) ) * 0.4;
       c *= 1.0 - 0.20 * smoothstep( 0.42, 0.85, cloud ) * smoothstep( 0.03, 0.10, el ) * smoothstep( 0.45, 0.12, el );
@@ -233,8 +233,11 @@ const OUTSIDE = new ShaderMaterial({
       float px = fwidth( el );
       float dune = - 0.008 - 0.007 * n1( az * 5.0 + 7.0 ) - 0.003 * n1( az * 23.0 );
       float down = max( - el, 0.0 );
-      vec3 land = mix( vec3( 0.017, 0.021, 0.029 ), low * 0.62, exp( - down * 17.0 ) );
-      land *= 0.90 + 0.20 * n2( vec2( az * 9.0, log( down + 0.004 ) * 7.0 ) );
+      vec3 land = mix( vec3( 0.0085, 0.0125, 0.0150 ), low * 0.42, exp( - down * 34.0 ) );
+      // scrub: clumps that grow and darken towards us, pale sand between them, a track running out to the pad
+      float dep = log( down + 0.004 ), bush = n2( vec2( az * 1.5 / ( down + 0.012 ), dep * 6.0 ) ) * 0.6 + n2( vec2( az * 4.2 / ( down + 0.012 ), dep * 14.0 + 5.0 ) ) * 0.4;
+      land *= mix( 1.75, 0.42, smoothstep( 0.34, 0.62, bush ) );
+      land = mix( land, low * 0.36, 0.7 * smoothstep( 0.010 + 0.10 * down, 0.0, abs( az - 0.022 - 0.9 * down + 0.02 * sin( dep * 3.0 ) ) - 0.020 * down * 6.0 ) );
       c = mix( c, low * 0.86, smoothstep( px, - px, el ) );
       c = mix( c, land, smoothstep( px, - px, el - dune ) );
       // the pad, half a kilometre off: tower, rocket in its floodlights, lightning masts, red lights

@@ -305,13 +305,13 @@ export function SunTrack({ months, date, name, end, goal, onPick, canPick, onHol
       <Bars months={plan} r={RT} w={0.030} thick={0.0052} />
       <Bars months={real} r={RT + 0.0235} w={0.007} thick={0.0085} real />
       {months.map((m, i) => (m.month.endsWith('-01') && (!small || Number(m.month.slice(0, 4)) % 3 === 0) ? <Etched key={m.month} text={m.month.slice(0, 4)} a={trackAngle(i + 5.5, n)} r={RT + (small ? 0.103 : 0.0545)} size={small ? 0.066 : 0.0235} color={small ? '#CFC6B4' : '#120C05'} /> : null))}
-      {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} h={Math.abs(monthOf(goal.date, months) - now) < (small ? 60 : 26) ? (small ? 0.31 : 0.25) : 0.17} />}
+      {goal && <Flag i={monthOf(goal.date, months)} n={n} color={goal.met ? '#8FE0B4' : '#F0B64A'} text={goal.text} h={Math.abs(monthOf(goal.date, months) - now) < (small ? 60 : 26) ? (small ? 0.39 : 0.25) : 0.17} />}
       <group ref={rider}>
         <mesh geometry={knob} material={sharedMaterial('brass')} castShadow />
         <mesh position={[-0.034, 0.078, 0]}><boxGeometry args={[0.0022, 0.150, 0.0022]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
         <mesh position={[0.0875, 0.0385, 0]} rotation-x={-Math.PI / 2}><ringGeometry args={[0.0085, 0.0108, 32]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
       </group>
-      <Etched text={name} a={trackAngle(now, n)} r={RT - 0.034} y={small ? 0.20 : 0.178} size={small ? 0.092 : 0.046} color="#FFE0A3" stand />
+      <Etched text={name} a={trackAngle(now, n)} r={RT - 0.034} y={small ? 0.275 : 0.178} size={small ? 0.092 : 0.046} color="#FFE0A3" stand />
       <mesh
         name="date_track" geometry={geo} rotation-x={Math.PI / 2} position-y={0.03}
         onPointerDown={down} onPointerMove={(e) => { if (held.current) point(e); }} onPointerUp={up} onPointerCancel={up}

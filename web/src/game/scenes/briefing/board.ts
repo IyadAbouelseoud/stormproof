@@ -61,7 +61,7 @@ export function spots(onId: string | null, small: boolean, rtl: boolean, notes =
   put('angola', -0.765, CARD_TOP, W, 0.008, { ...aw, away: Boolean(c) || Boolean(aw.away) });
   put('jeddah-flood', 0, CARD_TOP, W, -0.007, { ...jw, away: Boolean(c) || Boolean(jw.away) });
   ALL_CHALLENGES.forEach((x, i) => put(x.id, 0.765 + [0.008, -0.006, 0.004, -0.009][i % 4]!, TOP - i * SLIP, W, [0.008, -0.007, 0.005, -0.009][i % 4]!, { away: (Boolean(mission) || folded) && x.id !== onId }));
-  put('bundle', small ? 0.765 : 1.0, small ? 0.36 : 0.3, small ? 0.5 : 0.4, 0.03, { away: Boolean(mission) || !folded });
+  put('bundle', small ? 0.765 : 1.0, small ? 0.36 : 0.22, small ? 0.5 : 0.38, 0.03, { away: Boolean(mission) || !folded });
   put('print-0', -0.94, TOP, 0.352, 0.014, aw);
   put('print-1', -0.592, TOP - 0.045, 0.352, -0.022, { over: 0.003, ...aw });
   put('print-2', -0.765, TOP, 0.3, 0.02, gone);
@@ -71,12 +71,12 @@ export function spots(onId: string | null, small: boolean, rtl: boolean, notes =
   put('calendar', 0.155, TOP - 0.03, 0.372, -0.012, jw);
   if (!mission && folded && !small) {
     // a newcomer's board: two missions, large, each under its own pictures
-    put('angola', -0.80, 0.055, 0.74, 0.008);
-    put('jeddah-flood', 0.02, 0.055, 0.74, -0.007);
-    put('print-0', -1.0, TOP, 0.42, 0.016);
-    put('print-1', -0.605, TOP - 0.035, 0.42, -0.02, { over: 0.003 });
-    put('print-4', -0.17, TOP + 0.005, 0.36, 0.011);
-    put('calendar', 0.21, TOP - 0.03, 0.40, -0.014, { over: 0.003 });
+    put('angola', -0.745, 0.005, 0.84, 0.008);
+    put('jeddah-flood', 0.175, -0.015, 0.84, -0.007);
+    put('print-0', -0.955, TOP + 0.02, 0.45, 0.016);
+    put('print-1', -0.53, TOP - 0.01, 0.45, -0.02, { over: 0.003 });
+    put('print-4', -0.03, TOP + 0.02, 0.40, 0.011);
+    put('calendar', 0.385, TOP - 0.02, 0.43, -0.014, { over: 0.003 });
     return out;
   }
   if (!mission || !onId) return out;
@@ -109,11 +109,11 @@ const WHOLE: Rect = { x: 0, y: -0.02, w: 2.52, h: 1.42 };
 export const wholeBoard = WHOLE;
 export const isSmall = (): boolean => !reads(WHOLE);
 /** The part of the board to look at. */
-export function look(onId: string | null, notes: boolean, col: Column, rtl: boolean): Rect {
+export function look(onId: string | null, notes: boolean, col: Column, rtl: boolean, folded = false): Rect {
   const small = isSmall();
   const s = rtl ? -1 : 1;
   if (!onId) {
-    if (!small) return WHOLE;
+    if (!small) return folded ? { x: 0.02 * s, y: 0.0, w: 2.8, h: 1.3 } : WHOLE;
     const x = (COLUMNS.indexOf(col) - 1) * 0.765 * s;
     const column = { x, y: 0, w: 0.71, h: 1.34 };
     return reads(column) ? column : { x, y: col === 'challenges' ? 0.2 : 0.02, w: 0.7, h: 0.8 };

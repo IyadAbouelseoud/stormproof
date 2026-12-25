@@ -54,7 +54,7 @@ vec3 earthGlow( vec3 day, float w, float l, float cl, vec3 d, float f, float coa
 }`;
 
 export const globeMaterial = (fine: boolean): ShaderMaterial => new ShaderMaterial({
-  defines: fine ? { FINE: 1 } : {},
+  defines: fine ? { FINE: 1, NET: '1.0' } : { NET: '0.45' },
   uniforms: { ...G, ...ROOM_U },
   vertexShader: 'varying vec2 vUv; varying vec3 vN, vW, vD; void main(){ vUv = uv; vD = normal; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `varying vec2 vUv; varying vec3 vN, vW, vD;
@@ -73,7 +73,7 @@ export const globeMaterial = (fine: boolean): ShaderMaterial => new ShaderMateri
       // a net of 15 degrees, engraved
       vec2 q = vUv * vec2( 24.0, 12.0 ), px = fwidth( q ); px.x = min( px.x, 0.5 );
       vec2 g = abs( fract( q + 0.5 ) - 0.5 );
-      float net = max( thin( g.x, px.x ) * smoothstep( 0.985, 0.90, abs( d.y ) ), thin( g.y, px.y ) );
+      float net = NET * max( thin( g.x, px.x ) * smoothstep( 0.985, 0.90, abs( d.y ) ), thin( g.y, px.y ) );
       vec3 c = earthGlow( day, w, city, cl, d, f, coast, net ) * uBurn;
       // the air: a breath at the rim, on the day side
       float rim = 1.0 - f; c += vec3( 0.10, 0.23, 0.40 ) * pow( rim, 4.0 ) * mix( 0.12, 0.55, smoothstep( -0.2, 0.4, dot( d, uSun ) ) ) * uBurn;

@@ -24,7 +24,7 @@ export function OnWall({ lit, x = 0, children }: { lit: boolean; x?: number; chi
       {children}
       <RoomLamp position={[x - 0.85, 0.98, 0.42]} color="#FFDDB4" intensity={0.8} distance={4.4} gain={gain} />
       <RoomLamp position={[x + 0.85, 0.98, 0.42]} color="#FFDDB4" intensity={0.8} distance={4.4} gain={gain} />
-      <RoomLamp position={[x, 0.05, 1.7]} color="#FFEBD2" intensity={2.5} distance={4.8} gain={gain} />
+      <RoomLamp position={[x, 0.05, 1.7]} color="#FFEBD2" intensity={2.0} distance={4.8} gain={gain} />
     </group>
   );
 }

@@ -77,9 +77,9 @@ export function BoardWorld(): React.JSX.Element {
   const onId = picked ? challengeId ?? scenarioId : null;
   const height = usePapers((s) => s.px[notes ? 'notes' : onId ?? '']);
   const room = useRoom();
-  const small = isSmall();
-  useBoardView(() => poseOn(BOARD, look(onId, notes, col, rtl), rtl ? -0.1 : 0.1), [onId, notes, col, rtl, small && height, room]);
   const folded = useFolded();
+  const small = isSmall();
+  useBoardView(() => poseOn(BOARD, look(onId, notes, col, rtl, folded), rtl ? -0.1 : 0.1), [onId, notes, col, rtl, folded, small && height, room]);
   const at = spots(onId, small, rtl, notes, folded);
   const s = rtl ? -1 : 1;
   const card = onId ? at[onId]! : null;
@@ -107,7 +107,7 @@ export function BoardWorld(): React.JSX.Element {
       <mesh position={[0, 0.858, 0.2]} material={sharedMaterial('light_lamp')}><boxGeometry args={[0.66, 0.006, 0.026]} /></mesh>
       {/* It rakes: one lamp high at the reading side, close to the cork; what fills the rest is the hall's evening. */}
       <RoomLamp position={[-1.02 * s, 0.86, 0.34]} color="#FFCF9A" intensity={1.05} distance={4.2} />
-      <RoomLamp position={[0.35 * s, 0.90, 0.30]} color="#FFD7A8" intensity={0.55} distance={3.4} />
+      <RoomLamp position={[0.35 * s, 0.90, 0.30]} color="#FFD7A8" intensity={0.8} distance={3.4} />
       <RoomLamp position={[card ? card.at[0] + 0.25 * s : 0, 1.75, 1.5]} color="#DDE6F2" intensity={2.0} distance={5} />
     </group>
   );
