@@ -23,8 +23,9 @@ import { GroundPatch } from './GroundPatch';
 import { PathLine, ringPoints } from './lines';
 import { beatClock, BEATS, FALL_SECONDS, fell, operations, passOf, stepOps, stripOf, useOps, waits } from './ops';
 import { sunUpTo } from './sun';
-import { GROUND_SPEED, track } from './track';
-import { COMING, LAST, LAST_NEAR, LEAVE, REST, ORBIT, ARRIVE, HIT, OUTSIDE, SHIP_OUT, STORM, lens, useViews, viewFor, type View } from './views';
+import { hologram } from './ghost';
+import { GROUND_SPEED, phase, track } from './track';
+import { COMING, LAST, LAST_NEAR, LEAVE, REST, ORBIT, ARRIVE, HIT, OUTSIDE, SHIP_OUT, STORM, between, flightPose, lens, useViews, viewFor, type View } from './views';
 
 /** Metres beside the satellite for a gap in kilometres: small ones can be told apart, large ones stay in view. */
 export const gapNear = (km: number): number => Math.sign(km) * 1.25 * (1 - Math.exp(-Math.abs(km) / 60));
@@ -182,9 +183,15 @@ export function World(): React.JSX.Element | null {
   const sunset = useRef(false);
   /** The bright ground on her back while the camera stands behind her and a place comes up. */
   const back = useRef(0);
-  const pale = useRef<{ of: number; list: Color[] }>({ of: -1, list: [] });
+  /** The lit rim of the Earth and the first sunlight, on the side of her the camera sees at sunrise and sunset. */
+  const rimIn = useRef(0);
+  const rimOut = useRef(0);
+  const dressed = useRef(-1);
   const outK = useRef(0);
-  const restSince = useRef(0);
+  /** The flight's camera takes over from the pose the last move ended on, bit by bit. */
+  const rest0 = useRef<{ pose: CameraPose; at: number } | null>(null);
+  const holo = useMemo(hologram, []);
+  useEffect(() => () => holo.drop(), [holo]);
   const [glow, setGlow] = useState(0);
   const [dark, setDark] = useState(false);
   const sky = useMemo(() => (flight ? skyAt(flight, day) : null), [flight, day]);
@@ -250,12 +257,12 @@ export function World(): React.JSX.Element | null {
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want, from]);
-  useEffect(() => { if (from === 'outside' || from === want) return; if (from === 'down') track.face(); setFrom(want); }, [want, from]);
+  useEffect(() => { if (from === 'outside' || from === want) return; if (from === 'down') { if (useOps.getState().stop?.kind === 'strip' && !reducedMotion()) track.next(); else track.face(); } setFrom(want); }, [want, from]);
   const was = useRef<View>('near');
   useLayoutEffect(() => {
     const before = was.current;
     was.current = from;
-    restSince.current = -1;
+    rest0.current = null;
     if (from === 'outside') {
       if (before === 'outside') return;
       follow();
@@ -274,7 +281,7 @@ export function World(): React.JSX.Element | null {
       else { void camera.to({ ...DOWN_POSE, fov: 60 }, { seconds: 0 }); void camera.to(DOWN_POSE, { seconds: 1.8 }); }
       return;
     }
-    const pose: CameraPose = shot === 'coming' ? COMING : shot === 'arrive' ? ARRIVE : shot === 'storm' ? STORM : shot === 'hit' ? HIT : shot === 'last' ? (fell() ? LAST : REST) : ORBIT;
+    const pose: CameraPose = shot === 'coming' ? COMING : shot === 'arrive' ? ARRIVE : shot === 'storm' ? STORM : shot === 'hit' ? HIT : shot === 'last' ? (fell() ? LAST : REST) : before === 'down' && !reducedMotion() ? flightPose(phase()) : ORBIT;
     // Up from the lens is a cut; between places near her the camera moves.
     void camera.to(pose, { seconds: before === 'down' ? 0 : shot === 'last' ? 4.5 : shot === 'arrive' ? 2.8 : shot === 'hit' ? 1.1 : shot === 'coming' ? 1.7 : 2.1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -311,6 +318,10 @@ export function World(): React.JSX.Element | null {
     last.current = s.mode === 'ending' && fell() ? 1 : 0;
     rest.current = (s.mode === 'ending' || s.mode === 'over') && !fell() ? 1 : 0;
     back.current = damp(back.current, s.beat === 'coming' ? orbitView.lit : 0, 3, dt);
+    const ph = phase() * (180 / Math.PI), near = orbitView.from === 'near' && !last.current && !rest.current && s.stop?.kind !== 'storm' ? 1 : 0;
+    const swell = (a: number, b: number, c: number, d: number): number => near * MathUtils.smoothstep(ph, a, b) * (1 - MathUtils.smoothstep(ph, c, d));
+    rimIn.current = swell(-128, -116, -104, -80) * (0.10 + 0.9 * orbitView.lit);
+    rimOut.current = swell(86, 108, 119, 130) * (0.10 + 0.9 * orbitView.lit);
     green.current = orbitView.from === 'outside' || v.sun.y > 0 ? 0 : MathUtils.smoothstep(v.kp, 6, 9);
 
     // ---- her own movements ----
@@ -336,9 +347,11 @@ export function World(): React.JSX.Element | null {
       g.scale.setScalar(big);
       const aim = s.beat === 'coming' || s.beat === 'framing' ? lean(-track.offset, now.altitudeKm) : 0;
       const tumble = Math.max(0, k - 0.5);
-      tilt.rotation.x = damp(tilt.rotation.x, aim + Math.sin(t * 0.21) * 0.012 + hit * 0.05 * Math.sin(t * 5.3) + tumble * tumble * 14, s.beat ? 3.2 : 1.6, dt);
-      tilt.rotation.y = damp(tilt.rotation.y, Math.sin(t * 0.13) * 0.02 + tumble * 1.2 + (answered === 'safe-mode' ? 0.95 : 0) + hit * 0.06 * Math.sin(t * 3.7), 1.8, dt);
-      tilt.rotation.z = Math.sin(t * 0.17) * 0.01 + tumble * tumble * 7;
+      // Her wheels hold her loosely: she swings a few degrees, slowly, and the Sun walks over her cells.
+      const drift = s.beat ? 0.012 : reducedMotion() ? 0.008 : 0.05;
+      tilt.rotation.x = damp(tilt.rotation.x, aim + Math.sin(t * 0.13) * drift + hit * 0.05 * Math.sin(t * 5.3) + tumble * tumble * 14, s.beat ? 3.2 : 1.6, dt);
+      tilt.rotation.y = damp(tilt.rotation.y, Math.sin(t * 0.087 + 1) * drift * 1.5 + tumble * 1.2 + (answered === 'safe-mode' ? 0.95 : 0) + hit * 0.06 * Math.sin(t * 3.7), 1.8, dt);
+      tilt.rotation.z = Math.sin(t * 0.071 + 2) * drift + tumble * tumble * 7;
       g.visible = k < 0.9 && !(from === 'down');
     }
     // The wings tear away one after the other.
@@ -397,13 +410,8 @@ export function World(): React.JSX.Element | null {
     L.plan.visible = L.gap.visible = out && seen;
     if (h) {
       // The pale one is a drawing, not a lamp: fainter where there is less light to see it by.
-      if (t - pale.current.of > 1 || t < pale.current.of) {
-        const list = new Set<Color>();
-        h.traverse((x) => { const c = ((x as Mesh).material as ShaderMaterial | undefined)?.uniforms?.uColor?.value as Color | undefined; if (c?.isColor) list.add(c); });
-        pale.current = { of: t, list: [...list] };
-      }
-      const faint = out ? 0.8 : 0.045 + 0.475 * orbitView.lit;
-      for (const c of pale.current.list) c.set('#93a6ff').multiplyScalar(faint);
+      if (t - dressed.current > 1 || t < dressed.current) { dressed.current = t; holo.dress(h); }
+      holo.set(out ? 1.1 : 0.16 + 0.62 * orbitView.lit, reducedMotion() ? 0 : t);
       L.nearPlan.material.opacity = 0.14 + 0.26 * orbitView.lit;
       h.visible = seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
       if (gap !== null) {
@@ -433,27 +441,29 @@ export function World(): React.JSX.Element | null {
     const label = gapLabel.el;
     if (label) {
       const on = Math.abs(gap ?? 0) >= 1 && (out ? L.gap.visible && outK.current > 0.6 : Boolean(h?.visible) && s.mode === 'flying' && !camera.moving && Math.abs(gap ?? 0) >= 4);
-      label.style.opacity = on ? '1' : '0';
+      let inside = true;
       if (on && h) {
         tmp.copy(h.position);
         if (out) tmp.lerp(frame.p, 0.5); else tmp.x -= 0.26;
         tmp.project(cam as PerspectiveCamera);
+        inside = tmp.z < 1 && Math.abs(tmp.x) < 0.96 && Math.abs(tmp.y) < 0.9;
         const beside = out ? 40 : 14;
         // On the side with room for it: away from the telemetry, and never over the edge of a phone.
         const x = ((tmp.x + 1) / 2) * size.width, w = label.offsetWidth, rtl = document.documentElement.dir === 'rtl';
         const left = rtl ? x - beside - w > 8 : x + beside + w > size.width - 8;
         label.style.transform = `translate(${left ? x - beside - w : x + beside}px, ${((1 - tmp.y) / 2) * size.height - 14}px)`;
       }
+      label.style.opacity = on && inside ? '1' : '0';
     }
     if (mark.current) mark.current.visible = s.beat === 'coming' || s.beat === 'rain' || out;
 
     // ---- a camera that is never quite still ----
     if (from === 'near' && want === 'near' && shot === 'near' && !camera.moving && !reducedMotion()) {
-      if (restSince.current < 0) restSince.current = t;
-      const a = Math.sin((t - restSince.current) * 0.05) * 0.17;
-      const rise = Math.sin((t - restSince.current) * 0.031) * 0.12;
-      const p = new Vector3(...ORBIT.position).applyAxisAngle(Y, a);
-      camera.hold({ ...ORBIT, position: [p.x, p.y + rise, p.z] });
+      rest0.current ??= { pose: camera.pose, at: t };
+      const go = flightPose(phase()), since = t - rest0.current.at;
+      const k = MathUtils.smootherstep(since, 0, 7);
+      const p = k < 1 ? between(rest0.current.pose, go, k) : go;
+      camera.hold({ ...p, position: [p.position[0], p.position[1] + Math.sin(since * 0.11) * 0.02, p.position[2]] });
     }
     if (s.beat === 'rain') { const i = rainAt(beatClock.t, rain.length); if (i !== hour) setHour(i); } else if (hour) setHour(0);
   });
@@ -481,6 +491,8 @@ export function World(): React.JSX.Element | null {
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={22} distance={12} gain={last} />
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
+        <RoomLamp position={[-1.9, 0.1, 0.55]} color="#ffc08e" intensity={24} distance={12} gain={rimIn} />
+        <RoomLamp position={[-1.9, 0.1, -0.55]} color="#ffc08e" intensity={24} distance={12} gain={rimOut} />
         <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff8038" intensity={6} distance={7} gain={flame} />
         <RoomLamp position={[0.1, -0.75, -0.35]} color="#ff5a1e" intensity={7} distance={6} gain={flame} />

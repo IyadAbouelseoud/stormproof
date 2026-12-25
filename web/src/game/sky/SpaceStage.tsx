@@ -7,15 +7,18 @@ import { useMission } from '../../store';
 import { look } from '../look';
 import { SPACE } from '../look/moods/space';
 import { earthshine } from '../core/RoomLamps';
-import { flightClock } from '../core/clock';
+import { flightClock, useClock } from '../core/clock';
 import type { SkyState } from '../core/contracts';
 import { Aurora } from './Aurora';
 import { sunThrough } from './air';
 import { Earth, overPlace } from './Earth';
-import { orbitView, type SpaceFrom } from './orbitView';
+import { EARTH_R_KM, orbitView, type SpaceFrom } from './orbitView';
 import { Stars } from './Stars';
-import { SunDisc } from './SunDisc';
+import { MoonDisc } from './MoonDisc';
+import { moonBySun, moonDir } from './moon';
+import { SunDisc, type LowSun } from './SunDisc';
 
+const face = new Vector3();
 const NORTH = new Vector3(0, 1, 0);
 /** How far the eye opens on the night side, against the day side. */
 const NIGHT_EYE = 7;
@@ -38,11 +41,15 @@ export function SpaceStage({ month, sunImage, waiting = false, from = 'near', re
   const dir = useMemo(() => ({ current: new Vector3(1, 0, 0) }), []);
   const air = useMemo(() => ({ current: new Color(1, 1, 1) }), []);
   const seen = useRef(0);
+  const edge = useMemo(() => ({ current: { low: new Color(1, 1, 1), top: new Color(1, 1, 1), flat: 1 } as LowSun }), []);
+  /** The Moon of one night: taken when the Sun is up, so that days flying by do not send it racing across the sky. */
+  const moon = useMemo(() => ({ date: '', ...moonBySun('2024-01-25'), pole: new Vector3() }), []);
+  const glare = useRef(0);
   // The stars turn with the sky the Earth hangs in: the poles agree, and they wheel once an orbit.
   const turn = useRef(new Quaternion());
   const tint = useMemo(() => new Color(), []);
   useEffect(() => () => { look.sunFrom = null; look.sunGain = 1; orbitView.from = 'near'; look.exposure = 1; earthshine.value = 0; SPACE.space.sun.color = '#FFFFFF'; }, []);
-  useFrame((_, raw) => {
+  useFrame(({ camera }, raw) => {
     if (waiting) return;
     const dt = Math.min(raw, 0.1);
     orbitView.pace = flightClock.playing ? 1.6 : 0.6;
@@ -61,9 +68,24 @@ export function SpaceStage({ month, sunImage, waiting = false, from = 'near', re
     const most = Math.max(...sum);
     look.sunGain = most;
     if (most > 0.001) SPACE.space.sun.color = `#${tint.setRGB(sum[0] / most, sum[1] / most, sum[2] / most).getHexString()}`;
+    // The Sun's own width through the air: drawn larger than life, it takes that much longer to come up.
+    if (!out) {
+      const at = (k: number, c: Color): Color => { const s = sunThrough(v.altitudeKm, v.sun.y + k); return c.setRGB(s[0], s[1], s[2]); };
+      at(-0.006, edge.current.low); at(0.006, edge.current.top);
+      const over = v.sun.y + Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + v.altitudeKm)) ** 2); // over the hard edge of the Earth
+      edge.current.flat = MathUtils.lerp(0.52, 1, MathUtils.smoothstep(over, 0.0, 0.05));
+    } else { edge.current.low.setRGB(1, 1, 1); edge.current.top.setRGB(1, 1, 1); edge.current.flat = 1; }
+    const day = useMission.getState().flight?.truth.timeline[Math.floor(useClock.getState().day)]?.date;
+    const date = orbitView.moonDate ?? day ?? sunImage?.date;
+    if (date && date !== moon.date && (!moon.date || orbitView.moonDate || !flightClock.playing || v.sun.y > 0.1)) { moon.date = date; Object.assign(moon, moonBySun(date)); }
+    moonDir(dir.current, out ? NORTH : moon.pole.copy(NORTH).applyQuaternion(turn.current), moon, orbitView.moon);
+    orbitView.moonLight = MathUtils.damp(orbitView.moonLight, moon.light, 2, dt);
     // The eye: closed down over the day side, opening once the ground below and the limb ahead are dark.
-    const night = out ? 0 : MathUtils.smoothstep(-v.sun.y, 0.16, 0.42) * (1 - most);
-    look.exposure = NIGHT_EYE ** night;
+    const night = out ? 0 : MathUtils.smoothstep(-v.sun.y, 0.16, 0.42) * (1 - most) ** 1.6;
+    // It closes a little more while the Sun itself stands in the picture.
+    const facing = most * MathUtils.smoothstep(camera.getWorldDirection(face).dot(dir.current), 0.8, 0.94);
+    glare.current = MathUtils.damp(glare.current, facing, 3, dt);
+    look.exposure = NIGHT_EYE ** night * (1 - 0.3 * glare.current * sum[1]);
     seen.current = MathUtils.damp(seen.current, night, 0.9, dt);
     // The surroundings (earthLight.ts) bring most of the Earth's light; this is what it lacks: a little from the whole sky below.
     earthshine.value = out ? 0 : 0.136 - 0.04 * MathUtils.smoothstep(v.sun.y, 0, 0.3) + 0.1 * Math.max(0, v.sun.y);
@@ -71,7 +93,8 @@ export function SpaceStage({ month, sunImage, waiting = false, from = 'near', re
   return (
     <>
       <Stars turn={turn} seen={seen} />
-      <SunDisc image={sunImage} dir={dir} air={air} read={readSun} />
+      <SunDisc image={sunImage} dir={dir} air={air} edge={edge} read={readSun} />
+      <MoonDisc sun={dir} dark={seen} />
       <Earth view={view} month={month} region={region} live={!waiting} />
       <Aurora view={view} />
     </>

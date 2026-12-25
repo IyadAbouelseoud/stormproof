@@ -11,6 +11,7 @@ import { useDispose } from '../places/build';
 import { BLACK, EARTH_DETAIL, GREY, SEA, earthMaterial } from './earthShader';
 import { useEarthLight } from './earthLight';
 import { EARTH_R_KM, OUT_R, orbitView } from './orbitView';
+import { Lightning } from './storms';
 import { usePicture } from './textures';
 
 export { EARTH_R_KM };
@@ -68,6 +69,9 @@ export const frame = {
   /** Scene units to an Earth radius. */
   unit: EARTH_R_KM,
 };
+/** Light of a full Moon, on the scale of SUN_E: far more than life, as a long exposure would gather. */
+const MOON_E = 0.12;
+const eyeFix = new Vector3(), sunFix = new Vector3();
 const m4 = new Matrix4();
 const spin = new Quaternion();
 const NORTH = new Vector3(0, 1, 0);
@@ -122,7 +126,9 @@ export function Earth({ view, month, region, lamps = 1, live = true }: EarthProp
   const b = box && maps.uRegion![0] ? box.bbox : null;
   mat.uniforms.uBox!.value.set(b ? (b[1] + 180) / 360 : 0, b ? (b[0] + 90) / 180 : 0, b ? (b[3] - b[1]) / 360 : 0, b ? (b[2] - b[0]) / 180 : 0);
   const solid = useRef<Group>(null);
-  useFrame(({ camera, size }) => {
+  const storm = useMemo(() => new Lightning(), []);
+  mat.uniforms.uBolt!.value = storm.slots;
+  useFrame(({ camera, size, clock }, dt) => {
     const v = view.current;
     const cam = camera as PerspectiveCamera;
     setFrame(v, cam);
@@ -135,6 +141,10 @@ export function Earth({ view, month, region, lamps = 1, live = true }: EarthProp
     u.uLamps!.value = lamps;
     u.uKp!.value = v.kp;
     u.uAurora!.value.set(MAG_POLE.x, MAG_POLE.y, MAG_POLE.z, auroraEdge(v.kp) + 1.5 + v.kp * 0.1);
+    u.uMoon!.value.copy(orbitView.moon);
+    u.uMoonE!.value.setRGB(0.74, 0.92, 1.20).multiplyScalar(MOON_E * orbitView.moonLight);
+    u.uDrift!.value = clock.elapsedTime;
+    if (live) storm.step(Math.min(dt, 0.1), eyeFix.copy(frame.eye).normalize().applyMatrix3(frame.fix), sunFix.copy(frame.sun).normalize().applyMatrix3(frame.fix));
     if (solid.current) solid.current.visible = orbitView.from === 'outside';
   });
   useEarthLight(mat, live);

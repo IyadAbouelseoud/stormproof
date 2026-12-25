@@ -38,12 +38,19 @@ class OrbitView {
   noon = 0.1;
   beta = BETA;
   pace = 1;
+  /** Slower than its usual pace for a moment, 0 to 1: the scene holds a sunrise a little (track.ts). */
+  ease = 1;
   /** 1 in sunlight, 0 in the Earth's shadow. */
   lit = 1;
   /** Which way of looking is on screen; <SpaceStage from> sets it. */
   from: SpaceFrom = 'near';
   /** Direction to the Sun in the 'outside' scene. */
   readonly sunOut = new Vector3(1, 0, 0);
+  /** Direction to the Moon in the scene on screen, and its light as a share of a full Moon's: SpaceStage sets both. */
+  readonly moon = new Vector3(0, -1, 0);
+  moonLight = 0;
+  /** For the capture scripts: a date whose Moon is to be shown. */
+  moonDate: string | null = null;
   readonly view: EarthView = { altitudeKm: 500, lat: 0, lon: 0, heading: 0, sun: new Vector3(0.4, 0.5, -0.7), kp: 0 };
   private noonAim: number | null = null;
   private aim: { u: number; node: number } | null = null;
@@ -74,8 +81,8 @@ class OrbitView {
       this.u += (this.aim.u - this.u) * k;
       this.node += (this.aim.node - this.node) * k;
     } else {
-      this.u += (dt * this.pace * 2 * Math.PI) / TURN_SECONDS;
-      this.node -= (dt * this.pace * 0.41) / TURN_SECONDS;
+      this.u += (dt * this.pace * this.ease * 2 * Math.PI) / TURN_SECONDS;
+      this.node -= (dt * this.pace * this.ease * 0.41) / TURN_SECONDS;
     }
     this.place();
   }

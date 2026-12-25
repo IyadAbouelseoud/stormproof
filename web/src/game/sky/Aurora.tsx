@@ -1,4 +1,4 @@
-// The aurora: thin sheets of light that stand on the oval round the magnetic pole, 100 to 300 km up. Green from oxygen
+// The aurora: thin sheets of light that stand on the oval round the magnetic pole, 100 to 400 km up. Green from oxygen
 // low down, deep red above it, a violet hem in strong storms. The oval widens towards the equator with the day's Kp
 // (NOAA SWPC's table of where it stands overhead). Folds and rays are drawn, not measured.
 import React, { useMemo, useRef } from 'react';
@@ -40,17 +40,17 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
       out vec3 vP; out float vH, vA, vK, vLit;
       // Folds of three sizes. Slow: a fold takes tens of seconds to pass.
       float wave(float a, float k) {
-        return 1.0 * sin(a * 7.0 + k * 2.1 + uT * 0.011) + 0.7 * sin(a * 19.0 - k * 4.7 - uT * 0.023 + 1.3 * sin(a * 5.0 + k))
-             + 0.42 * sin(a * 47.0 + k * 9.1 + uT * 0.05 + 2.4 * sin(a * 13.0 - k * 2.0)) + 0.17 * sin(a * 131.0 - k * 3.0 - uT * 0.11 + 2.6 * sin(a * 37.0 + k));
+        return 1.0 * sin(a * 7.0 + k * 2.1 + uT * 0.024) + 0.7 * sin(a * 19.0 - k * 4.7 - uT * 0.05 + 1.3 * sin(a * 5.0 + k))
+             + 0.42 * sin(a * 47.0 + k * 9.1 + uT * 0.11 + 2.4 * sin(a * 13.0 - k * 2.0)) + 0.17 * sin(a * 131.0 - k * 3.0 - uT * 0.21 + 2.6 * sin(a * 37.0 + k));
       }
       void main() {
         float k = position.z, a = uFrom + position.x * uSpan;
         // The sheet turns back on itself where it folds.
-        float b = a + 0.022 * sin(a * 29.0 + k * 3.3 + uT * 0.03) + 0.009 * sin(a * 83.0 - k * 5.0 - uT * 0.06);
+        float b = a + 0.022 * sin(a * 29.0 + k * 3.3 + uT * 0.07) + 0.009 * sin(a * 83.0 - k * 5.0 - uT * 0.13);
         float apart = (k + 0.5) / uCount;
         float lat = uEdge + 0.6 + apart * (2.6 + uKp * 0.75) + wave(b, k) * (0.42 + 0.05 * uKp);
         vH = position.y; vA = b; vK = k;
-        float km = mix(97.0, 330.0, position.y);
+        float km = mix(97.0, 420.0, position.y);
         float l = radians(lat) - (km - 97.0) / (2.0 * 6371.0 * tan(radians(lat))); // along the field, which leans to the equator
         vec3 m = vec3(cos(l) * cos(b), cos(l) * sin(b), sin(l) * uSide);
         vec3 p = (uAxis * m) * uFix; // the transpose of uFix: from the Earth's axes to the scene's
@@ -73,24 +73,25 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
         if (night < 0.01) discard;
         float storm = smoothstep(3.0, 8.5, uKp);
         float broad = textureLod(uNoise, vec3(vA * 1.7 + uT * 0.0016, vK * 0.23, 0.31), 0.0).r;
-        float on = smoothstep(0.34 - 0.12 * storm, 0.85, broad); on *= on;
+        float on = smoothstep(0.34 - 0.26 * storm, 0.85 - 0.1 * storm, broad); on *= mix(on, 1.0, 0.45 * storm);
         if (on < 0.004) discard; // a gap in the curtain: most of it
-        float km = mix(97.0, 330.0, vH);
+        float km = mix(97.0, 420.0, vH);
         // Rays: light that follows the field, so it changes along the sheet and hardly with height.
-        float fine = texture(uNoise, vec3(vA * 17.0, vK * 0.37 + uT * 0.004, vH * 0.05)).r;
-        float finer = texture(uNoise, vec3(vA * 61.0, vK * 0.71 - uT * 0.011, vH * 0.09)).r;
+        float fine = texture(uNoise, vec3(vA * 17.0, vK * 0.37 + uT * 0.009, vH * 0.05)).r;
+        float finer = texture(uNoise, vec3(vA * 61.0, vK * 0.71 - uT * 0.024, vH * 0.09)).r;
         float ray = 0.2 + 0.55 * fine * fine + 1.5 * finer * finer * fine;
         float reach = 9.0 + 30.0 * fine * broad;
         // The lower edge is soft and uneven: strong rays reach deeper, and each ray stops at its own height.
         float foot = 104.0 - 7.0 * fine * broad + 5.0 * (0.5 - finer);
         float green = smoothstep(foot - 6.0, foot + 13.0, km) * exp(-max(0.0, km - foot - 9.0) / reach);
-        float red = smoothstep(150.0, 230.0, km) * exp(-max(0.0, km - 220.0) / 34.0) * (1.0 - vH * vH);
+        float red = smoothstep(135.0, 235.0, km) * exp(-max(0.0, km - 235.0) / (45.0 + 60.0 * fine)) * (1.0 - vH * vH);
+        float haze = 0.10 * storm * smoothstep(98.0, 118.0, km) * exp(-max(0.0, km - 118.0) / 42.0); // between the rays the sheet still glows
         float hem = smoothstep(foot - 6.0, foot, km) * smoothstep(foot + 11.0, foot + 1.0, km) * fine * finer;
         // A thin sheet is brighter seen along itself.
         vec3 n = cross(dFdx(vP), dFdy(vP)); float ln = length(n);
         float along = ln > 1e-14 ? abs(dot(n / ln, d)) : 1.0;
-        float thick = min(1.0 / max(along, 0.18), 5.0) * 0.45;
-        vec3 c = vec3(0.05, 1.0, 0.24) * green * ray + vec3(0.9, 0.05, 0.13) * red * (0.35 + 0.65 * fine) * 0.16 * storm + vec3(0.75, 0.14, 0.6) * hem * ray * 0.3 * storm;
+        float thick = min(1.0 / max(along, 0.24), 4.2) * 0.45;
+        vec3 c = vec3(0.05, 1.0, 0.24) * (green * ray + haze) + vec3(0.95, 0.035, 0.07) * red * (0.3 + 0.7 * fine) * 0.13 * storm + vec3(0.75, 0.14, 0.6) * hem * ray * 0.3 * storm;
         gl_FragColor = vec4(c * on * night * thick * (0.045 + 0.13 * storm), 1.0);
       }`,
   }), [n]);

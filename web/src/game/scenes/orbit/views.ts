@@ -53,3 +53,42 @@ export function lens(km: number, altitudeKm: number): CameraPose {
   return { position: [0, -0.6, 0], target: [0, -400, 0.4], fov: (2 * Math.atan(half) * 180) / Math.PI, keep: half * 400 * 0.86, look: { yaw: 0, pitch: 0 } };
 }
 export const ORBIT = ORBIT_POSE;
+
+/**
+ * The ordinary flight, by the hour of the orbit: ahead over the dark cities, ahead and to the side as the Sun comes up,
+ * along the limb in the morning, down past her at noon, back along the way at sunset. Each line: where the Sun is on its
+ * round (degrees; it rises at -119, stands highest at 0, sets at 119), where the camera looks (degrees from the way ahead,
+ * to the right; and down), how far to the side of the picture's middle she stands (degrees), metres off, lens.
+ */
+const REEL: readonly (readonly [number, number, number, number, number, number])[] = [
+  [-152, -26, 25, -9, 1.72, 44], [-130, -30, 17, 10, 1.72, 42], [-114, -32, 14, 13, 1.7, 41], [-99, -38, 14, 11, 1.62, 40],
+  [-56, -118, 17, 3, 1.45, 39], [-6, -140, 35, 5, 1.62, 42], [48, -146, 23, 7, 1.5, 40], [92, -134, 15, 11, 1.55, 40], [116, -124, 14, 13, 1.62, 41], [138, -112, 19, 8, 1.66, 43], [174, -62, 27, -4, 1.72, 45],
+];
+const DEG = Math.PI / 180;
+/** `a`: radians, see track.phase(). The path is smooth through every line and closes on itself. */
+export function flightPose(a: number): CameraPose {
+  const n = REEL.length, at = (i: number): readonly number[] => { const r = REEL[((i % n) + n) % n]!, turns = Math.floor(i / n); return turns ? [r[0] + 360 * turns, ...r.slice(1)] : r; };
+  let d = a / DEG;
+  if (d < REEL[0]![0]) d += 360;
+  let i = 0;
+  while (i < n - 1 && REEL[i + 1]![0] <= d) i++;
+  const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+  const h = p2[0]! - p1[0]!, x = (d - p1[0]!) / h;
+  const v = [1, 2, 3, 4, 5].map((k) => {
+    const m1 = ((p2[k]! - p0[k]!) / (p2[0]! - p0[0]!)) * h, m2 = ((p3[k]! - p1[k]!) / (p3[0]! - p1[0]!)) * h;
+    return (2 * x ** 3 - 3 * x * x + 1) * p1[k]! + (x ** 3 - 2 * x * x + x) * m1 + (3 * x * x - 2 * x ** 3) * p2[k]! + (x ** 3 - x * x) * m2;
+  }) as [number, number, number, number, number];
+  const [az, down, side, off, fov] = v;
+  const way = (s: number): [number, number, number] => { const q = (az + s) * DEG, e = down * DEG; return [Math.sin(q) * Math.cos(e), -Math.sin(e), -Math.cos(q) * Math.cos(e)]; };
+  const her = way(side), look = way(0);
+  const position = her.map((c, k) => -c * off + (k === 1 ? 0.03 : 0)) as [number, number, number];
+  return { position, target: position.map((c, k) => c + look[k]! * off) as [number, number, number], fov, keep: 0.5 + 0.5 * Math.abs(Math.sin(side * DEG)) * off, look: { yaw: 3.1, pitch: 0.7 } };
+}
+/** Between two poses, `k` 0 to 1. */
+export function between(a: CameraPose, b: CameraPose, k: number): CameraPose {
+  const m = (x: number, y: number): number => x + (y - x) * k;
+  const m3 = (x: readonly number[], y: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => m(x[i]!, y[i]!)) as [number, number, number];
+  // Round her, not through her: the way out is kept.
+  const p = m3(a.position, b.position), far = m(Math.hypot(...a.position), Math.hypot(...b.position)), now = Math.max(0.2, Math.hypot(...p));
+  return { ...b, position: p.map((c) => (c * far) / now) as [number, number, number], target: m3(a.target, b.target), fov: m(a.fov, b.fov), keep: m(a.keep ?? 0.5, b.keep ?? 0.5) };
+}
