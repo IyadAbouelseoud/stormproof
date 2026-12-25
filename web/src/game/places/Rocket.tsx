@@ -5,6 +5,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Euler, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group, type IUniform, type Material, type Mesh, type Object3D } from 'three';
+import { preloadMaterials } from '../look/materials';
 import { gather, loadModel, nodes, useLoaded } from '../look/models';
 import { dress } from './pad/outdoor';
 import { PAD_TOP } from './pad/site';
@@ -14,11 +15,18 @@ import { rocketSpec, type RocketDrive } from './rocket/spec';
 export { ROCKETS, flameRadius, rocketSpec, stillRocket, type RocketDrive, type RocketSpec } from './rocket/spec';
 
 const file = (id: string): string => `models/launch/rocket-${id === 'electron' ? 'light' : 'heavy'}.glb`;
+const skinOf = (id: string): string => (id === 'electron' ? 'skin_light' : 'skin_heavy');
 const at = new Vector3();
 const swing = new Quaternion();
 const lean = new Euler();
 const one = new Vector3(1, 1, 1);
 const m4 = new Matrix4();
+
+/** Ice and nozzle heat, for the rocket at the pad and the one in space. The materials outlive the component, so these do too. */
+const ICE: [IUniform<number>, IUniform<number>] = [{ value: 1 }, { value: 0.15 }];
+const HEAT: [IUniform<number>, IUniform<number>] = [{ value: 0 }, { value: 0 }];
+/** Closed in at the pad, from door to climb: the upper engine, the deck and what lines the fairing are not drawn there. */
+const INSIDE = /^(vac|cargo|dispenser_door)__|^half_[lr]__(foam_quilt|alu_extrusion|steel_screw)/;
 
 /** Candela of the engines on the pad, for the glow in the haze, on the sea and in the sky. */
 const candela = (r: number): number => 9000 + 21000 * Math.min(1, r / 1.83);
@@ -38,12 +46,13 @@ export function Rocket({ rocketId, drive, first: firstFlame, second: secondFlame
     home.current?.getWorldPosition(at);
     setAway(at.distanceTo(new Vector3(...PAD_TOP)) > 200);
   }, [space]);
-  const model = useLoaded(() => loadModel(file(rocketId)), file(rocketId));
-  const frost = useMemo<IUniform<number>>(() => ({ value: 1 }), []);
+  // never seen without her skin: the model waits for its picture
+  const model = useLoaded(() => Promise.all([loadModel(file(rocketId)), preloadMaterials([skinOf(rocketId), 'engine_metal', 'engine_dark', 'niobium', 'hull_carbon']).catch(() => undefined)]).then(([m]) => m), file(rocketId));
+  const frost = ICE[away ? 1 : 0], heat = HEAT[away ? 1 : 0];
   const made = useMemo(() => {
     if (!model || away === null) return null;
     const root = model.clone(true);
-    dress(root, () => 'hull', { space: away, frost });
+    dress(root, () => 'hull', { space: away, frost, heat });
     const by = nodes(root);
     const engine = by.get('engine')!;
     const moving = ['first', 'second', 'engine', 'dispenser_door', 'half_l', 'half_r'].map((n) => by.get(n)).filter((o): o is Object3D => Boolean(o));
@@ -64,16 +73,19 @@ export function Rocket({ rocketId, drive, first: firstFlame, second: secondFlame
     });
     engine.removeFromParent();
     by.get('first')!.add(...parts);
-    root.traverse((o) => { if ((o as Mesh).isMesh) { o.castShadow = away; o.receiveShadow = away; } });
+    root.traverse((o) => { if ((o as Mesh).isMesh) { o.castShadow = away; o.receiveShadow = away; if (!away && INSIDE.test(o.name)) o.visible = false; } });
     return { root, extra, parts, first: by.get('first')!, left: by.get('half_l')!, right: by.get('half_r')!, swung: NaN };
-  }, [model, away, frost, s]);
+  }, [model, away, frost, heat, s]);
   useEffect(() => () => { made?.extra.forEach((g) => g.dispose()); made?.parts.forEach((p) => p.dispose()); }, [made]);
 
-  useFrame(() => {
+  useFrame((_, dt) => {
     const d = drive?.current;
     const f = d?.fairing ?? 0;
     const stage = d?.stage ?? 0;
     frost.value = d?.frost ?? (away ? 0.15 : 1);
+    // the long nozzle takes a few seconds to come up to a glow, and longer to lose it
+    const hot = stage > 0.5 ? d?.burn ?? 0 : 0;
+    heat.value += (hot - heat.value) * (1 - Math.exp(-Math.min(dt, 0.1) / (hot > heat.value ? 1.6 : 4)));
     if (firstExit.current) { firstExit.current.position.y = -stage; firstExit.current.rotation.x = Math.min(0.5, stage * 0.0016); firstExit.current.visible = stage < 900; }
     if (away === false) {
       // what the flame lights far away: haze, sea and sky

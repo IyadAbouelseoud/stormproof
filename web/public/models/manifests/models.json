@@ -2479,75 +2479,79 @@
         "max": [
           2.616,
           70,
-          2.6222
+          2.6419
         ],
         "min": [
           -2.616,
-          -0.0078,
-          -2.6222
+          -0.05,
+          -2.6419
         ],
         "size": [
           5.232,
-          70.0078,
-          5.2444
+          70.05,
+          5.2838
         ]
       },
-      "bytes": 1271988,
-      "bytesUncompressed": 3786736,
+      "bytes": 2044324,
+      "bytesUncompressed": 6377124,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-heavy.glb",
       "id": "launch-rocket-heavy",
       "nodes": [
+        "cargo",
         "dispenser_door",
         "engine",
         "first",
         "half_l",
         "half_r",
-        "second"
+        "second",
+        "vac"
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "310035ddc17dab0b36a32eafa415d4886e7d5bd276800dd430bf545011ce1c38",
-      "triangles": 81076
+      "sha256": "5993051ac2bbec22f93d94efd649ccf962384ffcecbccc921037d46cf72a167b",
+      "triangles": 143572
     },
     {
       "blenderVersion": "5.3.0",
       "boundsM": {
         "max": [
-          0.632,
-          18.0043,
-          0.6303
+          0.6269,
+          18,
+          0.6306
         ],
         "min": [
-          -0.632,
-          -0.0011,
-          -0.8175
+          -0.6682,
+          -0.0164,
+          -0.7077
         ],
         "size": [
-          1.264,
-          18.0054,
-          1.4478
+          1.2951,
+          18.0164,
+          1.3383
         ]
       },
-      "bytes": 744436,
-      "bytesUncompressed": 2064336,
+      "bytes": 1143488,
+      "bytesUncompressed": 3496396,
       "clips": [],
       "compress": "meshopt",
       "file": "launch/rocket-light.glb",
       "id": "launch-rocket-light",
       "nodes": [
+        "cargo",
         "dispenser_door",
         "engine",
         "first",
         "half_l",
         "half_r",
-        "second"
+        "second",
+        "vac"
       ],
       "provenance": "blender-script",
       "script": "launch/rockets.py",
-      "sha256": "b0058fe0d1cf8f8db876a9ad515104f16b20f13e5078d532a91fd78d0770abde",
-      "triangles": 44744
+      "sha256": "27ae5e6e4a586149ec2944ce8f879a50bda829985cf639feb0bf7ba3f769bdb7",
+      "triangles": 76900
     },
     {
       "blenderVersion": "5.3.0",

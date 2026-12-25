@@ -4,14 +4,15 @@
 //   apron   the same, plus slab joints, standing water, soot
 //   land    dunes, asphalt, gravel, sand tracks and turf in one surface (assets/blender/launch/ground.py)
 //   grass   plants, drawn many times, moving in the wind
-//   hull    rockets: colour = (sky seen, frost, soot); `space` = lit by the scene's Sun and sky instead of the dawn
+//   hull    rockets: colour = (sky seen, how hot, heat tint); `space` = lit by the scene's Sun and sky instead of the dawn.
+//           skin_* is one picture wrapped round the rocket (assets/textures/launch.py): colour as its square root, alpha = ice
 import { DoubleSide, MeshStandardMaterial, ShaderChunk, type IUniform, type Mesh, type Object3D, type Texture, type WebGLProgramParametersWithUniforms } from 'three';
 import { sharedMaterial } from '../../look';
 import { FLOOD_GAIN, OUT, SKY_GLSL } from './sky';
 import built from './built.json';
 
 export type Kind = 'still' | 'apron' | 'land' | 'grass' | 'hull';
-export interface Extra { space?: boolean; frost?: IUniform<number>; fine?: boolean; yard?: boolean }
+export interface Extra { space?: boolean; frost?: IUniform<number>; heat?: IUniform<number>; fine?: boolean; yard?: boolean }
 
 const VERT_PARS = /* glsl */ `
 varying vec3 oW;
@@ -68,7 +69,8 @@ uniform vec4 uFl[6]; uniform vec4 uFd[6];
   varying vec3 oLit; varying vec2 oTint;
 #endif
 #ifdef O_HULL
-  uniform float uFrost;
+  uniform float uFrost, uHeat;
+  vec2 oIceN = vec2( 0.0 );
 #endif
 ${SKY_GLSL}
 vec3 oE = vec3( 0.0 ); // light from lamps that is already known here
@@ -194,27 +196,39 @@ const MAP: Record<Kind, string> = {
 }
 `,
   hull: /* glsl */ `
-#if defined( O_PLAIN )
+#if defined( O_SKIN )
+{
+  vec4 t = texture2D( map, vMapUv );
+  vec2 q = vMapUv * O_SKIN; // metres
+  vec2 fine = texture2D( uBreak, q * 0.31 ).rg;
+  diffuseColor.rgb = t.rgb * t.rgb * ( 0.965 + 0.07 * fine.g );
+  // ice: every spot has its own staying power; as uFrost falls the weakest let go first, in sheets
+  float keep = t.a + ( fine.g - 0.5 ) * 0.16 + ( fine.r - 0.5 ) * 0.10, th = mix( 1.12, 0.20, uFrost );
+  float ice = smoothstep( th, th + O_ICE, keep ) * step( 0.004, t.a );
+  float n3 = texture2D( uBreak, q * 0.9 + 0.37 ).g;
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.72, 0.765, 0.80 ) * ( 0.84 + 0.26 * n3 ) * mix( 0.72, 1.06, smoothstep( 0.42, 0.92, t.a ) ), ice * mix( 0.45, 0.97, smoothstep( th, th + 0.42, keep ) ) );
+  oIceN = ice * ( vec2( texture2D( uBreak, q * 0.9 + vec2( 0.376, 0.37 ) ).g, texture2D( uBreak, q * 0.9 + vec2( 0.37, 0.376 ) ).g ) - n3 );
+  oRough = mix( 1.0, 2.1, ice );
+  oFlat = ice * 0.6;
+  oWet = ice; // no lacquer over ice
+}
+#elif defined( O_PLAIN )
   // Carbon, paint and bare metal two metres off: nothing of their weave would be seen, so it is not read.
+  #ifndef O_SPACE
+  {
+    // legs at the pad: a tile would repeat up their length, so soot drawn out along them instead
+    vec2 q = vMapUv * vec2( 0.05, 0.75 ), w = vMapUv * vec2( 0.21, 0.29 );
+    float a = texture2D( uBreak, q ).g, b = texture2D( uBreak, w ).r;
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.075, 0.068, 0.060 ), 0.55 * smoothstep( 0.35, 0.8, a * 0.65 + b * 0.45 ) );
+    oRough = 0.92 + 0.35 * b;
+  }
+  #endif
 #elif defined( USE_MAP ) && defined( O_SPACE )
   // Under one hard light a repeated weave or crease shows as a pattern at once: broken up, and quieter.
   vec2 oS = vMapUv * O_WIDE;
   diffuseColor.rgb *= 2.0 * mix( vec3( 0.5 ), oMix( map, oS, dFdx( oS ), dFdy( oS ), texture2D( uBreak, oS * 0.171 ).r * 9.0 ), O_GRAIN ) * mix( 0.90, 1.10, texture2D( uBreak, vMapUv * 0.063 ).g );
 #elif defined( USE_MAP )
   diffuseColor.rgb *= 2.0 * texture2D( map, vMapUv ).rgb;
-#endif
-#if defined( USE_MAP ) && defined( O_SKIN )
-{
-  // ice on the oxygen tanks: thick in the middle, broken at the edges, shed in streaks. soot: up from the engines
-  vec2 q = vMapUv * O_TILE;
-  float n1 = texture2D( uBreak, q * vec2( 0.09, 0.055 ) ).r, n2 = texture2D( uBreak, q * vec2( 0.9, 0.10 ) ).g, n3 = texture2D( uBreak, q * 0.45 ).g;
-  float ice = smoothstep( 0.42, 0.72, vColor.g * ( 0.55 + 0.75 * n1 ) + ( n2 - 0.5 ) * 0.42 + ( n3 - 0.5 ) * 0.22 ) * uFrost;
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.83, 0.86 ) * ( 0.86 + 0.24 * n3 ), ice * O_ICE );
-  oRough = mix( 1.0, 1.9, ice );
-  float burnt = smoothstep( 0.35, 1.0, vColor.b * ( 0.75 + 0.6 * n2 ) );
-  diffuseColor.rgb *= 1.0 - 0.55 * burnt;
-  oFlat = ice * 0.5;
-}
 #endif
 `,
 };
@@ -224,7 +238,22 @@ const COLOR: Record<Kind, string> = {
   apron: 'oAO = vColor.r * vColor.r; oE = uAir.w * ( vec3( 1.0, 0.955, 0.89 ) * O_FLOOD * vColor.g * vColor.g ) + vec3( 1.0, 0.82, 0.60 ) * O_WORK * vColor.b * vColor.b;',
   land: 'oAO = mix( vColor.r * vColor.r, 0.9, smoothstep( 260.0, 1100.0, length( oW - cameraPosition ) ) );',
   grass: 'oAO = vColor.r * mix( 0.72, 1.0, vColor.r ); oE = oLit * vColor.r;',
-  hull: 'oAO = vColor.r * vColor.r;',
+  hull: /* glsl */ `
+oAO = vColor.r * vColor.r;
+#ifdef O_BELL
+{
+  // what heat leaves on steel, from the throat to the lip: straw, purple, blue, then soot
+  float b = vColor.b;
+  vec3 h = mix( vec3( 1.0 ), vec3( 1.0, 0.82, 0.55 ), smoothstep( 0.05, 0.30, b ) );
+  h = mix( h, vec3( 0.66, 0.46, 0.60 ), smoothstep( 0.34, 0.55, b ) );
+  h = mix( h, vec3( 0.40, 0.47, 0.62 ), smoothstep( 0.55, 0.74, b ) );
+  diffuseColor.rgb *= mix( h, vec3( 0.30, 0.27, 0.25 ), smoothstep( 0.76, 1.0, b ) );
+}
+#endif
+#ifdef O_GLOW
+{ float h = uHeat * vColor.g; totalEmissiveRadiance += vec3( 1.0, 0.25 + 0.20 * h, 0.05 + 0.09 * h ) * h * h * O_GLOW; }
+#endif
+`,
 };
 
 const NORMAL = /* glsl */ `
@@ -235,7 +264,7 @@ const NORMAL = /* glsl */ `
     normal = normalize( ( viewMatrix * vec4( normalize( w + oN * s ), 0.0 ) ).xyz );
   }
 #elif defined( USE_NORMALMAP_TANGENTSPACE ) && ! defined( O_PLAIN )
-  #ifdef O_SPACE
+  #if defined( O_SPACE ) && ! defined( O_SKIN )
     vec2 oT = vNormalMapUv * O_WIDE;
     #ifdef O_FOIL
     // Film is flat facets between sharp folds: two copies laid over each other would round them off into bumps.
@@ -248,13 +277,29 @@ const NORMAL = /* glsl */ `
   #else
     vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
   #endif
+  #ifdef O_SKIN
+    // stored steep, or eight bits would lose it; flame and Sun rake along the hull up there, where the same dents would look like peeling paint
+    #ifdef O_SPACE
+      mapN = normalize( vec3( mapN.xy * 0.14, mapN.z ) );
+    #else
+      mapN = normalize( vec3( mapN.xy * 0.38, mapN.z ) );
+    #endif
+  #endif
   float oLen = clamp( length( mapN ), 0.3, 1.0 );
   roughnessFactor = pow( clamp( pow4( roughnessFactor ) + 1.6 * max( ( 1.0 - oLen ) / oLen - 0.012, 0.0 ), 0.0, 1.0 ), 0.25 );
   mapN.xy *= normalScale * ( 1.0 - oFlat );
+  #ifdef O_SKIN
+    mapN.xy += oIceN * 2.6;
+  #endif
   normal = normalize( tbn * mapN );
+  #ifdef O_SKIN
+    nonPerturbedNormal = normalize( mix( nonPerturbedNormal, normal, 0.8 ) ); // lacquer follows the sheet under it
+  #endif
 #endif
 // Bars and bolts shrink below a pixel with distance: what they would sparkle becomes a soft sheen.
+#ifndef O_SKIN
 roughnessFactor = max( roughnessFactor, 0.42 * smoothstep( 0.002, 0.05, length( fwidth( vViewPosition ) ) ) * ( 1.0 - oWet ) );
+#endif
 `;
 
 /** The six floodlights as live light: whole for rockets and land, only the shine for things that carry it baked. */
@@ -357,7 +402,7 @@ function patch(s: WebGLProgramParametersWithUniforms, kind: Kind, extra: Record<
   put('color_fragment', COLOR[kind]);
   put('roughnessmap_fragment', `float roughnessFactor = roughness;
 #if defined( USE_ROUGHNESSMAP ) && ! defined( O_PLAIN )
-  #ifdef O_SPACE
+  #if defined( O_SPACE ) && ! defined( O_SKIN )
     roughnessFactor *= mix( 1.0, 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g, O_GRAIN );
   #else
     roughnessFactor *= 2.0 * texture2D( roughnessMap, vRoughnessMapUv ).g;
@@ -380,7 +425,8 @@ export function setSky(t: Texture | null): void {
   sky = t;
   for (const m of made.values()) if (!m.userData.space && m.envMap !== t) { const had = Boolean(m.envMap); m.envMap = t; if (had !== Boolean(t)) m.needsUpdate = true; }
 }
-const SKINS: Record<string, number> = { hull_white: 0.86, hull_carbon: 0.62 };
+/** Metres per picture of a wrapped skin, round and up (assets/blender/launch/_skin.py). */
+const SKINS: Record<string, string> = { skin_heavy: 'vec2( 23.55, 37.4 )', skin_light: 'vec2( 7.72, 10.4 )' };
 
 /** One material per name and use, kept for the session like the shared ones. */
 export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMaterial {
@@ -399,7 +445,17 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   if (kind === 'grass') { defines.O_GRASS = 1; m.side = DoubleSide; }
   if (kind === 'hull') {
     defines.O_HULL = 1;
-    if (name in SKINS) Object.assign(defines, { O_SKIN: 1, O_ICE: SKINS[name]!.toFixed(2), O_TILE: (1 / (m.map?.repeat.x ?? 1)).toFixed(3) });
+    if (name in SKINS) {
+      defines.O_SKIN = SKINS[name]!;
+      defines.O_ICE = name === 'skin_light' ? '0.62' : '0.24';
+      // carbon under lacquer: nearly all of the shine is the lacquer's, or it reads as steel
+      if (name === 'skin_light') Object.assign(m, { specularIntensity: 0.25 });
+      // glTF counts v from the top and these pictures are turned on loading: tiles never noticed, a wrapped picture does
+      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.repeat.set(1, -1); t.offset.set(0, 1); }
+    }
+    if (name === 'hull_carbon') defines.O_PLAIN = 1;
+    if (name === 'engine_metal') defines.O_BELL = 1;
+    if (name === 'niobium') defines.O_GLOW = '2.6';
   }
   if (kind === 'hull' || kind === 'land') defines.O_LAMPS = 2;
   else if (x.fine && kind !== 'grass') defines.O_LAMPS = 1;
@@ -412,6 +468,7 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
     Object.assign(defines, { O_WIDE: foil ? '0.40' : '1.0', O_CREASE: foil ? '1.00' : panel ? '0.05' : '0.35', O_GRAIN: '0.14' });
     if (foil) { defines.O_FOIL = 1; m.color.set('#F2C566'); m.roughness = 0.2; }
     // Lacquer would throw the low Sun back as one white patch beside her.
+    if (name === 'skin_heavy') (m as MeshStandardMaterial & { clearcoat: number }).clearcoat *= 0.6;
     if (name.startsWith('hull') && 'clearcoat' in m) (m as MeshStandardMaterial & { clearcoat: number }).clearcoat = 0;
     if (name === 'hull_carbon') { m.roughness = 0.7; m.color.multiplyScalar(0.26); }
     if (panel) { m.metalness = 0.05; m.roughness = 1; }
@@ -419,7 +476,7 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
   if (x.space) defines.O_SPACE = 1; else { m.envMap = sky; m.envMapIntensity = 1; }
   m.defines = defines;
   const own: Record<string, IUniform> = {};
-  if (kind === 'hull') own.uFrost = x.frost ?? { value: 1 };
+  if (kind === 'hull') Object.assign(own, { uFrost: x.frost ?? { value: 1 }, uHeat: x.heat ?? { value: 0 } });
   if (kind === 'land') {
     const a = sharedMaterial('asphalt') as MeshStandardMaterial;
     own.uAsC = { value: a.map };

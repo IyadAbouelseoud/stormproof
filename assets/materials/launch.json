@@ -16,11 +16,14 @@
     "pad_pipe":       { "color": "#B9BDC2", "metal": 0.85, "rough": 0.38, "set": "steel", "tile": 0.9, "use": "insulated and bare pipework" },
     "flood_lens":     { "color": "#FFF7EA", "metal": 0, "rough": 0.4, "emissive": "#FFF4E2", "emissiveIntensity": 60, "use": "floodlights and work lights of the pad" },
     "beacon_red":     { "color": "#2A0A0A", "metal": 0, "rough": 0.4, "emissive": "#FF2B2B", "emissiveIntensity": 14, "use": "obstruction lights" },
-    "hull_white":     { "color": "#DDDBD4", "metal": 0, "rough": 0.44, "clearcoat": 0.25, "clearcoatRough": 0.35, "set": "hull", "tile": 3.6, "use": "heavy rocket" },
-    "hull_carbon":    { "color": "#1D1F22", "metal": 0.1, "rough": 0.42, "clearcoat": 0.4, "clearcoatRough": 0.28, "set": "carbon", "tile": 1.2, "use": "light rocket, interstage" },
+    "hull_white":     { "color": "#DDDBD4", "metal": 0, "rough": 0.44, "clearcoat": 0.25, "clearcoatRough": 0.35, "set": "hull", "tile": 3.6, "use": "pods and antenna covers" },
+    "hull_carbon":    { "color": "#17181B", "metal": 0, "rough": 0.66, "clearcoat": 0.12, "clearcoatRough": 0.28, "set": "carbon", "tile": 1.2, "use": "legs of the heavy rocket, payload deck" },
+    "skin_heavy":     { "color": "#FFFFFF", "metal": 0, "rough": 0.45, "clearcoat": 0.35, "clearcoatRough": 0.3, "set": "skinheavy", "tile": 1, "use": "outside of the heavy rocket: one picture wrapped round it, colour stored as its square root, alpha = ice (assets/textures/launch.py)" },
+    "skin_light":     { "color": "#FFFFFF", "metal": 0, "rough": 0.42, "clearcoat": 1, "clearcoatRough": 0.07, "set": "skinlight", "tile": 1, "use": "outside of the light rocket, the same way" },
     "foam_quilt":     { "color": "#B9B6AB", "metal": 0, "rough": 0.9, "set": "plastic", "tile": 0.8, "use": "acoustic lining inside the fairing" },
     "engine_metal":   { "color": "#8A8178", "metal": 1, "rough": 0.38, "set": "steel", "tile": 0.5, "use": "nozzles, plumbing" },
     "engine_dark":    { "color": "#2B2826", "metal": 0.8, "rough": 0.55, "set": "steel", "tile": 0.4, "use": "inside of nozzles, heat shield, vacuum nozzle" },
+    "niobium":        { "color": "#3A3633", "metal": 0.75, "rough": 0.5, "set": "steel", "tile": 0.9, "use": "the long nozzle of the upper stage; the game makes it glow while it burns" },
     "engine_copper":  { "color": "#A8664A", "metal": 1, "rough": 0.34, "set": "steel", "tile": 0.4, "use": "chambers" }
   }
 }
