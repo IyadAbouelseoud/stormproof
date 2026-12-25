@@ -63,18 +63,31 @@ void main() {
         add += uLampCol * cone * lit * dt / ( d2 + 0.012 ) * ( 0.6 + 0.8 * noise( p * 5.0 + vec3( 0.0, - uTime * 0.05, uTime * 0.03 ) ) );
       }
     }
-    if ( uMoonCol.b > 0.0 || uWork.r > 0.0 ) {
-      float dt = far / float( AIR_STEPS );
-      for ( int i = 0; i < AIR_STEPS; i ++ ) {
-        vec3 p = uEye + dir * ( ( float( i ) + jit ) * dt );
-        if ( abs( p.x ) > 11.95 || abs( p.z ) > 7.95 || p.y > 9.9 ) continue;
-        float n = 0.45 + 1.1 * noise( p * vec3( 0.7, 1.1, 0.7 ) + vec3( uTime * 0.045, 0.0, uTime * 0.02 ) );
-        add += ( uMoonCol * moonAt( p ) + vec3( 0.55, 0.74, 1.0 ) * uFanCol * fanAt( p ) ) * n * dt;
-        // the pendants: three pools of light under the roof, hazier near the lamp
+    // The stretch of the ray inside the hall; everything below is looked for only there.
+    vec3 inv = 1.0 / ( abs( dir ) + 1e-5 ) * sign( dir + 1e-7 ), w0 = ( vec3( -11.95, 0.0, -7.95 ) - uEye ) * inv, w1 = ( vec3( 11.95, 9.9, 7.95 ) - uEye ) * inv, wa = min( w0, w1 ), wb = max( w0, w1 );
+    float in0 = max( max( max( wa.x, wa.y ), wa.z ), 0.0 ), in1 = min( min( min( wb.x, wb.y ), wb.z ), far );
+    vec3 drift = vec3( uTime * 0.045, 0.0, uTime * 0.02 );
+    if ( uMoonCol.b > 0.0 && in1 > in0 ) {
+      // Moonlight is a leaning slab: its height, traced back to the windows, changes evenly along the ray.
+      float k = - uMoon.y / uMoon.z, h0 = uEye.y + k * ( uEye.z - 8.0 ), h = dir.y + k * dir.z; h = abs( h ) < 1e-4 ? 1e-4 : h;
+      float t0 = ( 7.4 - h0 ) / h, t1 = ( 9.4 - h0 ) / h, a = max( min( t0, t1 ), in0 ), b = min( max( t0, t1 ), in1 );
+      if ( b > a ) { float dt = ( b - a ) / float( AIR_STEPS );
+        for ( int i = 0; i < AIR_STEPS; i ++ ) { vec3 p = uEye + dir * ( a + ( float( i ) + jit ) * dt ); add += uMoonCol * moonAt( p ) * dt * ( 0.45 + 1.1 * noise( p * vec3( 0.7, 1.1, 0.7 ) + drift ) ); } }
+      // The light through the fan is a leaning cylinder.
+      vec3 f = vec3( ${FAN.at.map((x) => x.toFixed(3)).join(', ')} ), d = vec3( ${FAN.dir.map((x) => x.toFixed(3)).join(', ')} ); vec2 o = uEye.xy - f.xy - d.xy / d.z * ( uEye.z - f.z ), v = dir.xy - d.xy / d.z * dir.z;
+      float A = dot( v, v ) + 1e-6, B = dot( o, v ), R = uFan.x * 1.25, D = B * B - A * ( dot( o, o ) - R * R );
+      if ( D > 0.0 ) { D = sqrt( D ); a = max( ( - B - D ) / A, in0 ); b = min( ( - B + D ) / A, in1 );
+        if ( b > a ) { float dt = ( b - a ) / float( AIR_STEPS );
+          for ( int i = 0; i < AIR_STEPS; i ++ ) { vec3 p = uEye + dir * ( a + ( float( i ) + jit ) * dt ); add += vec3( 0.55, 0.74, 1.0 ) * uFanCol * fanAt( p ) * dt * ( 0.45 + 1.1 * noise( p * vec3( 1.1, 1.5, 1.1 ) + drift ) ); } } }
+    }
+    // the pendants: three pools of light under the roof, hazier near the lamp
+    if ( uWork.r > 0.0 && in1 > in0 ) {
+      float dt = ( in1 - in0 ) / 5.0;
+      for ( int i = 0; i < 5; i ++ ) {
+        vec3 p = uEye + dir * ( in0 + ( float( i ) + jit ) * dt ); float n = 0.45 + 1.1 * noise( p * vec3( 0.7, 1.1, 0.7 ) + drift );
         for ( int k = 0; k < 3; k ++ ) {
           vec3 l = k == 0 ? vec3( -4.8, 8.395, 3.6 ) : k == 1 ? vec3( 0.0, 8.395, -3.6 ) : vec3( 9.6, 8.395, 3.6 ), v = p - l; float d2 = dot( v, v );
-          float cs = - v.y / sqrt( d2 );
-          add += uWork * smoothstep( 0.42, 0.9, cs ) * n * dt / ( 1.0 + d2 );
+          add += uWork * smoothstep( 0.42, 0.9, - v.y / sqrt( d2 ) ) * n * dt / ( 1.0 + d2 );
         }
       }
     }
