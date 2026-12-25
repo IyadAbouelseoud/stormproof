@@ -45,14 +45,14 @@ export class Lightning {
         const l = Math.hypot(d.x, d.y, d.z);
         v.set(d.x / l + j(), d.y / l + j(), d.z / l + j(), 0);
         b.age = 0;
-        b.of = 0.35 + 0.65 * this.rnd() ** 2;
+        b.of = 0.45 + 0.55 * this.rnd() ** 2;
         this.slot = (this.slot + 1) % 3;
         this.next = FLASH_GAP + (this.left > 0 ? 0.5 * this.rnd() : 0.5 + 2 * this.rnd());
         began = true;
       }
     }
     // Up in a few hundredths of a second, down in a quarter: one flash, without flicker inside it.
-    this.bolts.forEach((b, i) => { b.age += dt; this.slots[i]!.w = b.age > 1.2 ? 0 : b.of * Math.min(1, b.age / 0.05) * Math.exp(-Math.max(0, b.age - 0.05) * 7); });
+    this.bolts.forEach((b, i) => { b.age += dt; this.slots[i]!.w = b.age > 1.2 ? 0 : b.of * Math.min(1, b.age / 0.05) * Math.exp(-Math.max(0, b.age - 0.05) * 5); });
     return began;
   }
 }

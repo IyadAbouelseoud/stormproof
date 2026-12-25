@@ -1,4 +1,16 @@
 Status: done
+# Orbit, wave 3: night, sunrise, storm
+
+Unverified: nobody new to the game has flown it yet.
+
+- **Hours of the orbit** (`track.ts` `next()`, `HOURS`): the cut back to her after a strip lands on a given hour: half the time just before sunrise, else night or day. Which hour is the picture's choice, as her place always was; day, height and Kp are the engine's. Near the Sun's rise and set the view slows to a fifth (`orbitView.ease`).
+- **Camera** (`views.ts` `REEL`): one closed path by the Sun's angle: ahead over the cities, along the limb at sunrise, down past her at noon, back at sunset. Reduced motion keeps the old still pose.
+- **Moon** (`moon.ts`, `MoonDisc.tsx`): direction from the Sun and phase by the Astronomical Almanac's short formula, tested on known dates. Its face is a procedural illustration, 3.4 times wider than life like the Sun; its light on the clouds is stronger than life.
+- **Lightning** (`storms.ts`): 170 places of thick tropical cloud on NASA's map; the moments are drawn. At most two flashes begin in a second; none with flashes off or reduced motion.
+- **Drawn, not measured**: cirrus, airglow brightness, aurora folds, the warm rim light on her at sunrise. Engineers read the short version in the menu (`ops.sky_more`).
+- **The forecast's satellite** (`ghost.ts`): edges in thin light, faces almost nothing.
+- `sky.mjs` has new views (`glow rising risen gold tropics nile asia kp9in kp9back ...`).
+
 # Planning and orbit, wave 2
 
 Unverified: nobody new to the game has flown it yet.

@@ -46,6 +46,7 @@ export function GroundPatch({ picture, box, rain = false, show, gain = 0.62 }: {
     fragmentShader: `uniform sampler2D uMap; uniform float uSeen, uRain, uGain; varying vec2 vUv;
       void main(){ vec4 t = texture2D( uMap, vUv ); vec2 d = min( vUv, 1.0 - vUv );
         float edge = smoothstep( 0.0, 0.09, d.x ) * smoothstep( 0.0, 0.09, d.y );
+        edge *= mix( smoothstep( 0.002, 0.012, max( t.r, max( t.g, t.b ) ) ), 1.0, uRain ); // the picture is empty over open sea: the map's own sea shows there
         float wet = smoothstep( 0.02, 0.12, max( t.r, max( t.g, t.b ) ) );
         vec3 c = mix( clamp( ( t.rgb - 0.36 ) * 1.18 + 0.36, 0.0, 1.0 ), t.rgb, uRain );
         // the edge of what was asked for: outside it there is no estimate, which is not the same as no rain

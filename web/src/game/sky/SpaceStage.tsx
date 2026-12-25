@@ -12,7 +12,7 @@ import type { SkyState } from '../core/contracts';
 import { Aurora } from './Aurora';
 import { sunThrough } from './air';
 import { Earth, overPlace } from './Earth';
-import { EARTH_R_KM, orbitView, type SpaceFrom } from './orbitView';
+import { EARTH_R_KM, OUT_R, orbitView, type SpaceFrom } from './orbitView';
 import { Stars } from './Stars';
 import { MoonDisc } from './MoonDisc';
 import { moonBySun, moonDir } from './moon';
@@ -62,26 +62,32 @@ export function SpaceStage({ month, sunImage, waiting = false, from = 'near', re
     look.sunFrom = dir.current.toArray() as [number, number, number];
     // Sunlight that has come through the rim of the Earth's air is red, then gone.
     let sum: [number, number, number] = [0, 0, 0];
-    if (out) sum = [1, 1, 1];
+    if (out) {
+      // From far off the Earth can stand before the Sun: the glare in the lens goes with it.
+      const c = camera.position, b = c.dot(dir.current), h = Math.sqrt(Math.max(0, c.lengthSq() - b * b)) / OUT_R;
+      const k = b > 0 ? 1 : MathUtils.smoothstep(h, 0.985, 1.02);
+      sum = [k, k, k];
+    }
     else for (const k of [-0.0035, 0, 0.0035]) { const s = sunThrough(v.altitudeKm, v.sun.y + k); for (let i = 0; i < 3; i++) sum[i]! += s[i]! / 3; }
     air.current.setRGB(...sum);
     const most = Math.max(...sum);
-    look.sunGain = most;
-    if (most > 0.001) SPACE.space.sun.color = `#${tint.setRGB(sum[0] / most, sum[1] / most, sum[2] / most).getHexString()}`;
+    look.sunGain = out ? 1 : most;
+    if (out) SPACE.space.sun.color = '#FFFFFF';
+    else if (most > 0.001) SPACE.space.sun.color = `#${tint.setRGB(sum[0] / most, sum[1] / most, sum[2] / most).getHexString()}`;
     // The Sun's own width through the air: drawn larger than life, it takes that much longer to come up.
     if (!out) {
       const at = (k: number, c: Color): Color => { const s = sunThrough(v.altitudeKm, v.sun.y + k); return c.setRGB(s[0], s[1], s[2]); };
       at(-0.006, edge.current.low); at(0.006, edge.current.top);
       const over = v.sun.y + Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + v.altitudeKm)) ** 2); // over the hard edge of the Earth
       edge.current.flat = MathUtils.lerp(0.52, 1, MathUtils.smoothstep(over, 0.0, 0.05));
-    } else { edge.current.low.setRGB(1, 1, 1); edge.current.top.setRGB(1, 1, 1); edge.current.flat = 1; }
+    } else { edge.current.low.setRGB(...sum); edge.current.top.setRGB(...sum); edge.current.flat = 1; }
     const day = useMission.getState().flight?.truth.timeline[Math.floor(useClock.getState().day)]?.date;
     const date = orbitView.moonDate ?? day ?? sunImage?.date;
     if (date && date !== moon.date && (!moon.date || orbitView.moonDate || !flightClock.playing || v.sun.y > 0.1)) { moon.date = date; Object.assign(moon, moonBySun(date)); }
     moonDir(dir.current, out ? NORTH : moon.pole.copy(NORTH).applyQuaternion(turn.current), moon, orbitView.moon);
     orbitView.moonLight = MathUtils.damp(orbitView.moonLight, moon.light, 2, dt);
     // The eye: closed down over the day side, opening once the ground below and the limb ahead are dark.
-    const night = out ? 0 : MathUtils.smoothstep(-v.sun.y, 0.16, 0.42) * (1 - most) ** 1.6;
+    const night = out ? 0.5 * MathUtils.smoothstep(-face.copy(camera.position).normalize().dot(dir.current), 0, 0.6) * (1 - most) : MathUtils.smoothstep(-v.sun.y, 0.16, 0.42) * (1 - most) ** 1.6;
     // It closes a little more while the Sun itself stands in the picture.
     const facing = most * MathUtils.smoothstep(camera.getWorldDirection(face).dot(dir.current), 0.8, 0.94);
     glare.current = MathUtils.damp(glare.current, facing, 3, dt);

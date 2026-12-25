@@ -48,7 +48,7 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
         // The sheet turns back on itself where it folds.
         float b = a + 0.022 * sin(a * 29.0 + k * 3.3 + uT * 0.07) + 0.009 * sin(a * 83.0 - k * 5.0 - uT * 0.13);
         float apart = (k + 0.5) / uCount;
-        float lat = uEdge + 0.6 + apart * (2.6 + uKp * 0.75) + wave(b, k) * (0.42 + 0.05 * uKp);
+        float lat = uEdge + 0.6 + apart * (2.6 + uKp * 0.75) + wave(b, k) * (0.42 + 0.05 * uKp) * mix(1.0, 0.45, smoothstep(1.2, 1.8, length(uEye))); // from far off the folds are finer than the picture
         vH = position.y; vA = b; vK = k;
         float km = mix(97.0, 420.0, position.y);
         float l = radians(lat) - (km - 97.0) / (2.0 * 6371.0 * tan(radians(lat))); // along the field, which leans to the equator
@@ -92,7 +92,7 @@ export function Aurora({ view }: { view: React.RefObject<EarthView> }): React.JS
         float along = ln > 1e-14 ? abs(dot(n / ln, d)) : 1.0;
         float thick = min(1.0 / max(along, 0.24), 4.2) * 0.45;
         vec3 c = vec3(0.05, 1.0, 0.24) * (green * ray + haze) + vec3(0.95, 0.035, 0.07) * red * (0.3 + 0.7 * fine) * 0.13 * storm + vec3(0.75, 0.14, 0.6) * hem * ray * 0.3 * storm;
-        gl_FragColor = vec4(c * on * night * thick * (0.045 + 0.13 * storm), 1.0);
+        gl_FragColor = vec4(c * on * night * thick * (0.045 + 0.13 * storm) * mix(1.0, 0.3, smoothstep(1.2, 1.8, length(uEye))), 1.0);
       }`,
   }), [n]);
   useDispose(geo);

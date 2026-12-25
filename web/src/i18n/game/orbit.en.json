@@ -87,6 +87,7 @@
   "ops.more": "More readings",
   "ops.ghost_is": "The pale satellite flies where the 2019 forecast said you would be. Keep an eye on it.",
   "ops.view_note": "One turn round the Earth is shown in {s} seconds or less. From outside, the satellite is drawn far larger than life. The gap to the forecast is never to scale: read the number.",
+  "ops.sky_more": "The Moon stands at its true angle from the Sun for the date, drawn 3.4 times wider, its face and its light on the clouds stronger than life. Lightning flashes in real cloud, but when it flashes is drawn. The view slows down for a sunrise.",
   "cadet.ops.view_note": "The gap to the pale satellite is not drawn to scale.",
   "view.label": "Ways to look",
   "view.near": "Beside the satellite",

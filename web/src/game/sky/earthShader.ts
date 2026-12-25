@@ -355,7 +355,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           c += dark * white / PI * uMoonE * max(0.0, max(muM, 0.0) + (slopeM * 0.36 + puff * 0.5) * sqrt(max(0.0, 1.0 - muM * muM))) * smoothstep(-0.02, 0.08, muM);
           // A city under cloud: its light soaks through and spreads.
           c += dark * uLamps * vec3(1.0, 0.56, 0.24) * (0.5 * lampGlow * lampGlow + 0.05 * lampGlow) * (1.15 - high);
-          c += dark * vec3(0.72, 0.82, 1.25) * boltAt(ec) * (0.25 + 1.5 * g1.g * g1.g) * smoothstep(0.15, 0.7, high + 0.2) * 0.34;
+          c += dark * vec3(0.72, 0.82, 1.25) * boltAt(ec) * (0.25 + 1.5 * g1.g * g1.g) * smoothstep(0.15, 0.7, high + 0.2) * 3.0;
           back = mix(back, c * Tc + Sc * uE + (hit ? vec3(0.0) : (S - Sc) * uE * (1.0 - solid)), solid);
           if (!hit) T *= 1.0 - solid;
         }
@@ -368,7 +368,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             if (muI > -0.08) {
               vec2 w0 = fineAt(ei, 5.0);
               float comb = fineAt(ei * vec3(1.0, 2.4, 1.0) + 0.012 * w0.r, 13.0).r * 0.55 + fineAt(ei * vec3(1.0, 3.0, 1.0) + 0.012 * w0.g, 37.0).r * 0.45;
-              float veil = smoothstep(0.48, 0.8, w0.r) * smoothstep(0.3, 0.9, comb) * 0.13 * smoothstep(0.00012, 0.0005, uPix); // a long lens looks between it
+              float veil = smoothstep(0.48, 0.8, w0.r) * smoothstep(0.3, 0.9, comb) * 0.075 * smoothstep(0.00012, 0.0005, uPix); // a long lens looks between it
               vec3 sunI = sunAir(11.0, muI) * uE;
               sunI = mix(sunI, vec3(dot(sunI, vec3(0.2126, 0.7152, 0.0722))), 0.9 * noon);
               back = mix(back, 0.62 / PI * (sunI * (0.25 + 0.75 * max(muI, 0.0)) + softAir(11.0, muI) * PI * uE) * mix(vec3(1.0), Tc, 0.8) + Sc * uE * 0.8, veil * (hit ? 1.0 : 0.6));
@@ -384,7 +384,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           #endif
           float line = airHeight(b, near); // where the ray passes the shell edge-on it is brightest; under it the glow thins out
           float green = (0.7 * between(b, 91.0, 96.0, hit) + 0.3 * between(b, 86.0, 101.0, hit)) * (hit ? 0.5 : 0.3 + 0.7 * exp(-max(0.0, 90.0 - line) / 12.0)), gold = between(b, 78.0, 90.0, hit), red = between(b, 190.0, 285.0, hit);
-          back += late * (hit ? 0.55 : 1.0) * (vec3(0.30, 1.0, 0.34) * green * 2.5e-5 * ripple + vec3(1.0, 0.42, 0.16) * gold * 0.42e-5 + vec3(1.0, 0.20, 0.14) * red * 0.075e-5);
+          back += late * (hit ? 0.55 : 1.0) * (vec3(0.30, 1.0, 0.34) * green * 2.9e-5 * ripple + vec3(1.0, 0.42, 0.16) * gold * 0.20e-5 + vec3(1.0, 0.20, 0.14) * red * 0.075e-5);
           // Moonlight in the air: the limb is blue at night too, only faintly.
           float low = airHeight(b, near), thick = hit ? 1.0 - exp(-0.11 / max(0.03, -dot(normalize(pNear), d))) : exp(-low / 9.0);
           back += late * uMoonE * vec3(0.05, 0.095, 0.18) * thick * (hit ? 0.45 : 1.0) * (0.3 + 0.7 * max(0.0, dot(normalize(pNear), uMoon)));

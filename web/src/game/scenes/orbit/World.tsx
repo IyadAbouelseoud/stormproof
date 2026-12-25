@@ -411,7 +411,7 @@ export function World(): React.JSX.Element | null {
     if (h) {
       // The pale one is a drawing, not a lamp: fainter where there is less light to see it by.
       if (t - dressed.current > 1 || t < dressed.current) { dressed.current = t; holo.dress(h); }
-      holo.set(out ? 1.1 : 0.16 + 0.62 * orbitView.lit, reducedMotion() ? 0 : t);
+      holo.set(out ? 0.5 : 0.055 + 0.7 * orbitView.lit, reducedMotion() ? 0 : t);
       L.nearPlan.material.opacity = 0.14 + 0.26 * orbitView.lit;
       h.visible = seen && Math.abs(gap ?? 0) > 0.3 && s.beat !== 'coming';
       if (gap !== null) {
