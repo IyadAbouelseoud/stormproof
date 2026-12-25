@@ -17,6 +17,7 @@ import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
 import { reducedMotion } from '../core/settings';
 import { LensPass } from './lens';
+import { buildPasses } from './ready';
 import { TemporalPass } from './temporal';
 import { waiting } from './waiting';
 
@@ -118,11 +119,13 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     refl.current = new Reflections(gl);
     scene.environment = refl.current.black;
     built.current = { key: -1, busy: false, at: 0, first: 0 };
+    ready.current = null;
     const done = waiting(gl.domElement);
     picture.shown = shown.current = 0;
     taken.current = 0; // after a context loss the room is taken again
     return () => { done(); refl.current?.dispose(); refl.current = null; scene.environment = null; };
   }, [gl, scene]);
+  const ready = useRef<unknown>(null);
   const chosen = useSettings((s) => s.level);
   useEffect(() => setMaterialQuality(chosen), [chosen]);
 
@@ -266,6 +269,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       let job: Promise<unknown> = Promise.resolve();
       if (mood === 'space') withoutSite(scene, () => { job = gl.compileAsync(scene, camera); });
       else job = gl.compileAsync(scene, camera);
+      if (ready.current !== post) { ready.current = post; job = Promise.all([job, buildPasses(gl, post.composer.passes, post.composer.inputBuffer)]); }
       gl.setRenderTarget(keep);
       c.busy = (gl.info.programs?.length ?? 0) > had;
       c.at = performance.now();

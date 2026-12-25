@@ -51,6 +51,15 @@ export function qualityProfile(q: Level, h: DeviceHints): QualityProfile {
   return { antialias: q !== 'low', dpr: [1, Math.min(max, Math.max(1, h.dpr))] };
 }
 
+/** Most dots the whole picture may have, in millions. A very large screen gets a softer picture, never a lost one. */
+const MOST: Record<Level, number> = { low: 2.5, medium: 3.2, high: 5.2, ultra: 8.3 };
+
+/** Dots per CSS pixel for a window of this size. */
+export function dotsFor(q: Level, h: DeviceHints, width: number, height: number): number {
+  const { dpr: [least, most] } = qualityProfile(q, h);
+  return Math.min(q === 'ultra' ? most : Math.max(least, Math.min(most, h.dpr)), Math.sqrt((MOST[q] * 1e6) / Math.max(width * height, 1)));
+}
+
 function load(storage: Pick<Storage, 'getItem'> | undefined, fallback: Level): Level {
   try {
     const v = storage?.getItem(KEY);

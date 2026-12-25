@@ -1,8 +1,9 @@
-"""Gets the two speech models the radio voices are made with, and checks them against the published checksums. About 3 GB, once.
+"""Gets the speech models the radio voices are made with, and checks them against the published checksums. About 3 GB, once.
 uv run --no-project python assets/audio/voices_fetch.py        (needs the network; the game and its build do not)
 
 English: Kokoro-82M, Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M (ONNX export by onnx-community).
 Arabic:  SILMA TTS v1, Apache-2.0, https://huggingface.co/silma-ai/silma-tts
+         Its spectrograms are made into sound by Vocos, MIT, https://huggingface.co/charactr/vocos-mel-24khz
 The models stay on this computer (git-ignored). Only the finished calls ship."""
 import hashlib
 import json
@@ -14,6 +15,7 @@ VOICES = ("am_michael", "am_fenrir", "am_onyx", "am_eric", "af_kore", "af_sarah"
 MODELS = {
     "kokoro": ("onnx-community/Kokoro-82M-v1.0-ONNX", "1939ad2a8e416c0acfeecc08a694d14ef25f2231", ["onnx/model.onnx", "config.json", *[f"voices/{v}.bin" for v in VOICES]]),
     "silma": ("silma-ai/silma-tts", "226dd7a65cadf51f9a6dbe3953fc89003b3844d5", ["model.pt", "vocab.txt", "config.yaml"]),
+    "vocos": ("charactr/vocos-mel-24khz", "0feb3fdd929bcd6649e0e7c5a688cf7dd012ef21", ["pytorch_model.bin", "config.yaml"]),
 }
 
 for name, (repo, rev, files) in MODELS.items():

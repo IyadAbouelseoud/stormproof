@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Pace, SHARES } from '../src/game/core/steady';
+import { dotsFor } from '../src/game/state/settingsStore';
 
 /** Runs so many frames whose time depends on the share, and counts the changes. */
 function run(p: Pace, frames: number, time: (share: number) => number): number {
@@ -32,5 +33,18 @@ describe('steady picture', () => {
     expect(run(p, 3000, () => (i++ % 40 === 0 ? 0.6 : 0.03))).toBe(0);
     i = 0;
     expect(run(p, 3000, () => (i++ % 6 === 0 ? 0.05 : 1 / 60))).toBe(0);
+  });
+});
+
+describe('dots of the picture', () => {
+  const on = (dpr: number) => ({ coarse: false, minSide: 900, dpr });
+  it('keeps the screen\'s own dots where they fit', () => {
+    expect(dotsFor('high', on(1), 1440, 900)).toBe(1);
+    expect(dotsFor('high', on(2), 1440, 900)).toBe(2);
+    expect(dotsFor('low', on(2), 1440, 900)).toBe(1);
+    expect(dotsFor('ultra', on(1), 1440, 900)).toBeCloseTo(1.4);
+  });
+  it('never asks for more than a graphics card holds, however large the window', () => {
+    for (const q of ['low', 'medium', 'high', 'ultra'] as const) for (const d of [1, 2, 3]) expect(dotsFor(q, on(d), 3840, 2160) ** 2 * 3840 * 2160).toBeLessThan(8.4e6);
   });
 });

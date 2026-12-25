@@ -21,11 +21,11 @@ function Heartbeat(): null {
   const forward = useMemo(() => new Vector3(), []);
   const camera = useThree((s) => s.camera);
   const get = useThree((s) => s.get);
-  // For looking and measuring in development, never in the shipped game.
-  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS } });
   const last = useRef(0);
   const level = useSettings((s) => s.level);
   const pace = useMemo(() => new Pace(), []);
+  // For looking and measuring in development, never in the shipped game.
+  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS, pace, steady: useSteady } });
   useEffect(() => { pace.reset(); useSteady.setState({ share: 1 }); }, [pace, level]);
   useEffect(() => { drawn.live = true; return () => { drawn.live = false; }; }, []);
   useFrame(({ gl }, dt) => {

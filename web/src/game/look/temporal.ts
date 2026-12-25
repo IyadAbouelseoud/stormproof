@@ -6,7 +6,7 @@
 // motion picture. What can be followed neither way (smoke, the turning Earth) is held to the colours round it now.
 import { Pass } from 'postprocessing';
 import {
-  FloatType, HalfFloatType, LinearFilter, Matrix4, Mesh, NearestFilter, NoBlending, Scene, ShaderMaterial, Vector2, WebGLRenderTarget,
+  HalfFloatType, LinearFilter, Matrix4, Mesh, NearestFilter, NoBlending, Scene, ShaderMaterial, Vector2, WebGLRenderTarget,
   type Camera, type InstancedMesh, type Material, type Object3D, type PerspectiveCamera, type Texture, type WebGLRenderer,
 } from 'three';
 
@@ -50,7 +50,7 @@ void main() {
   vec4 clip = vec4( at * 2.0 - 1.0, d * 2.0 - 1.0, 1.0 );
   vec4 a = uHere * clip, b = uBack * clip;
   vec2 move = ( a.xy / a.w - b.xy / b.w ) * 0.5;
-  if ( uMoves > 0.5 ) { vec4 v = texture2D( tMove, at ); if ( v.a > 0.5 && v.z <= d + 1e-5 + ( 1.0 - d ) * 0.002 ) move = v.xy; }
+  if ( uMoves > 0.5 ) { vec4 v = texture2D( tMove, at ); if ( v.a > 0.5 && v.z >= ( 1.0 - d ) * 0.996 - 1e-6 ) move = v.xy; }
   float sky = step( 0.9999999, d );
   vec2 uv = vUv - move;
 
@@ -84,7 +84,7 @@ varying vec2 vUv;
 uniform sampler2D tNow, tDepth, tMove; uniform mat4 uBack, uHere; uniform vec2 uTexel; uniform float uMoves, uOpen, uFrame;
 vec2 way( vec2 uv, out float d ) {
   d = texture2D( tDepth, uv ).r; vec4 clip = vec4( uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0 ), a = uHere * clip, b = uBack * clip; vec2 m = ( a.xy / a.w - b.xy / b.w ) * 0.5;
-  if ( uMoves > 0.5 ) { vec4 v = texture2D( tMove, uv ); if ( v.a > 0.5 && v.z <= d + 1e-5 + ( 1.0 - d ) * 0.002 ) m = v.xy; }
+  if ( uMoves > 0.5 ) { vec4 v = texture2D( tMove, uv ); if ( v.a > 0.5 && v.z >= ( 1.0 - d ) * 0.996 - 1e-6 ) m = v.xy; }
   m *= uOpen; float l = length( m / uTexel ); return l > 36.0 ? m * 36.0 / l : m;
 }
 void main() {
@@ -103,7 +103,7 @@ void main() {
   gl_FragColor = vec4( c, 1.0 );
 }`;
 
-/** Draws how far each moving thing has come since the last frame. */
+/** Draws how far each moving thing has come since the last frame, and how near it is (1 - depth: fine steps far away). */
 const MOVE_VERT = /* glsl */ `
 uniform mat4 uWas, uIs, uPrevVP, uNowVP; varying vec4 vA, vB;
 void main() {
@@ -114,7 +114,7 @@ void main() {
   vA = uNowVP * uIs * p; vB = uPrevVP * uWas * p;
   gl_Position = projectionMatrix * viewMatrix * uIs * p;
 }`;
-const MOVE_FRAG = 'varying vec4 vA, vB; void main() { gl_FragColor = vec4( ( vA.xy / vA.w - vB.xy / vB.w ) * 0.5, gl_FragCoord.z, 1.0 ); }';
+const MOVE_FRAG = 'varying vec4 vA, vB; void main() { gl_FragColor = vec4( ( vA.xy / vA.w - vB.xy / vB.w ) * 0.5, 1.0 - gl_FragCoord.z, 1.0 ); }';
 
 const same = (a: Matrix4, b: Matrix4): boolean => { for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i]! - b.elements[i]!) > 1e-5 * (1 + Math.abs(a.elements[i]!))) return false; return true; };
 
@@ -155,7 +155,7 @@ export class TemporalPass extends Pass {
     this.needsDepthTexture = true;
     const target = (): WebGLRenderTarget => new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
     this.past = [target(), target()];
-    this.move = new WebGLRenderTarget(1, 1, { type: FloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
+    this.move = new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
     const plain = { depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false };
     this.resolve = new ShaderMaterial({
       ...plain, vertexShader: FULL, fragmentShader: RESOLVE,

@@ -9,7 +9,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { Canvas, useThree } from '@react-three/fiber';
 import type { WebGLRenderer } from 'three';
 import { useI18n } from '../../i18n';
-import { qualityProfile, readDeviceHints, useSettings } from '../state/settingsStore';
+import { dotsFor, qualityProfile, readDeviceHints, useSettings } from '../state/settingsStore';
 import { useSteady } from './steady';
 
 /** Dev/test builds only: Vite replaces MODE statically, so the production bundle drops this code. */
@@ -83,7 +83,14 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
   const hints = useMemo(readDeviceHints, []);
   const profile = qualityProfile(quality, hints);
   const share = useSteady((s) => s.share);
-  const dots = Math.min(profile.dpr[1], Math.max(profile.dpr[0], window.devicePixelRatio || 1));
+  const [win, setWin] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  useEffect(() => {
+    if (!live) return undefined;
+    const on = (): void => setWin({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [live]);
+  const dots = dotsFor(quality, hints, win.w, win.h);
 
   const [lost, setLost] = useState(false);
   const [sceneGen, setSceneGen] = useState(0); // bump = re-mount the scene inside the same canvas
