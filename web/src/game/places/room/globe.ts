@@ -37,11 +37,11 @@ uniform sampler2D uDay, uWater, uCity, uCloud; uniform mat3 uTurn; uniform vec3 
 /** day = the month's map, w = water, l = city lamps, cl = cloud; d = place on the Earth, f = how squarely we look at it. */
 vec3 earthGlow( vec3 day, float w, float l, float cl, vec3 d, float f, float coast, float net ) {
   float lum = dot( day, vec3( 0.21, 0.72, 0.07 ) );
-  // a printed map behind glass: earths and greens held back, the sea a deep tinted glass that carries the light
-  vec3 land = mix( vec3( lum ), day, 0.74 ) * vec3( 1.05, 1.0, 0.90 ); land = land * 0.80 + 0.035;
-  vec3 sea = mix( vec3( 0.016, 0.070, 0.100 ), vec3( 0.040, 0.165, 0.200 ), smoothstep( 0.0, 0.10, lum ) );
+  // a printed map behind glass: warm earths, real greens, and the sea a deep blue glass that carries the light
+  vec3 land = max( mix( vec3( lum ), day, 1.22 ), 0.0 ) * vec3( 1.10, 1.0, 0.84 ); land = land * 0.96 + 0.012;
+  vec3 sea = mix( vec3( 0.006, 0.034, 0.100 ), vec3( 0.016, 0.115, 0.215 ), smoothstep( 0.0, 0.10, lum ) );
   vec3 c = mix( land, sea, w );
-  c = mix( c, vec3( 0.62, 0.72, 0.76 ), cl * 0.40 );
+  c = mix( c, vec3( 0.74, 0.79, 0.82 ), cl * 0.34 );
   float s = dot( d, uSun ), lit = smoothstep( - 0.16, 0.34, s ), dusk = exp( - pow( ( s - 0.02 ) / 0.13, 2.0 ) );
   vec3 night = c * vec3( 0.050, 0.085, 0.155 ) + vec3( 0.0015, 0.004, 0.009 );
   c = mix( night, c, lit );
@@ -67,7 +67,7 @@ export const globeMaterial = (fine: boolean): ShaderMaterial => new ShaderMateri
       vec3 day = texture2D( uDay, vUv ).rgb; float w = texture2D( uWater, vUv ).r;
       float city = texture2D( uCity, vUv ).r, cl = 0.0, coast = 0.0;
       #ifdef FINE
-        cl = smoothstep( 0.30, 1.0, texture2D( uCloud, vUv + vec2( uDrift, 0.0 ) ).r );
+        cl = smoothstep( 0.52, 1.0, texture2D( uCloud, vUv + vec2( uDrift, 0.0 ) ).r );
         coast = 1.0 - smoothstep( 0.4, 1.6, abs( w - 0.5 ) / max( fwidth( w ), 0.03 ) );
       #endif
       // a net of 15 degrees, engraved
@@ -79,7 +79,7 @@ export const globeMaterial = (fine: boolean): ShaderMaterial => new ShaderMateri
       float rim = 1.0 - f; c += vec3( 0.10, 0.23, 0.40 ) * pow( rim, 4.0 ) * mix( 0.12, 0.55, smoothstep( -0.2, 0.4, dot( d, uSun ) ) ) * uBurn;
       // and the glass itself: the room in its polished outside, once more, fainter, in the inside of the shell
       vec3 r = reflect( - e, n ); float fr = 0.045 + 0.955 * pow( rim, 5.0 );
-      c += roomSeen( vW, r, 0.004 ) * min( fr, 0.55 ) * 1.25;
+      c += roomSeen( vW, r, 0.004 ) * min( fr, 0.55 ) * 0.85;
       gl_FragColor = vec4( c, 1.0 );
     }`,
 });

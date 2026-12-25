@@ -67,7 +67,7 @@ function RoomMood(): null {
   useFrame(() => {
     const told = step === 'said' || step === 'wall';
     mood.burn.current = (told && mood.good ? 1.12 : 1) * (1 - (mood.good ? 0.25 : 0.72) * mood.down);
-    lamps.level = step === 'wall' ? 1 : told ? (mood.good ? 1.15 : 0.45) : 0.72;
+    lamps.level = step === 'wall' ? 1.45 : told ? (mood.good ? 1.15 : 0.45) : 0.72;
   });
   return null;
 }

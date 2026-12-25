@@ -15,7 +15,11 @@ import { detectWebGL2 } from './core/webgl';
 import { openOverlay, Shell } from './hud/shell';
 import type { SceneId } from './core/contracts';
 
-const Stage = lazy(() => import('./core/Stage').then((m) => ({ default: m.Stage })));
+// Asked for before anything else runs: the browser can fetch while it wakes the graphics chip.
+const stage = import('./core/Stage');
+stage.catch(() => undefined);
+if (!window.location.hash) for (const m of [import('./scenes/title'), import('./places/Hall')]) (m as Promise<unknown>).catch(() => undefined);
+const Stage = lazy(() => stage.then((m) => ({ default: m.Stage })));
 const Kit = lazy(() => import('./hud/KitPage').then((m) => ({ default: m.KitPage })));
 
 /** Before the launch every step can be undone with the back button. After it, back opens the menu. */

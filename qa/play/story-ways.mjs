@@ -132,7 +132,7 @@ for (;;) {
   }
   if (!did && !fast && await live('speed-8')) { fast = true; await press('speed-8'); }
   if (did) idle = Date.now(); else { if (o.film) for (const s of ['climb', 'space', 'staged', 'open']) if (await p.locator(`[data-beat=${s}]`).count()) await look(`ascent-${s}`); if (await live('print')) await look('print'); }
-  if (missed > 2 || Date.now() - idle > 90000) { fault(`stuck: ${(await p.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.dataset.testid).join())).slice(0, 300)}`); await look('stuck'); break; }
+  if (missed > 2 || Date.now() - idle > (o.film ? 240000 : 90000)) { fault(`stuck: ${(await p.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.dataset.testid).join())).slice(0, 300)}`); await look('stuck'); break; }
   await p.waitForTimeout(did ? 250 : 120);
 }
 if (!faults.size || !(await live('title-settings'))) {

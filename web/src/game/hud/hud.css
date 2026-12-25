@@ -27,6 +27,7 @@ body:has(.sp-game) { margin: 0; overflow: hidden; background: #05070a; overscrol
 .sp-game :focus { outline: none; }
 .sp-game :focus-visible, .sp-seg__key:has(:focus-visible), .sp-switch:has(:focus-visible) { outline: 2px solid var(--brass-hi); outline-offset: 3px; border-radius: 3px; box-shadow: 0 0 0 7px rgb(5 7 10 / .78); }
 html:not([data-input='keyboard']) .sp-game [tabindex='-1']:focus-visible { outline: none; }
+.sp-game [tabindex='-1']:focus-visible, .sp-seg__key input:focus-visible, .sp-switch input:focus-visible { box-shadow: none; }
 
 .sp-stage { position: absolute; inset: 0; }
 .sp-stage canvas { display: block; }
