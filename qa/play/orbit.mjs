@@ -14,14 +14,14 @@ const [w, h] = flag('size', '1440x900').split('x').map(Number);
 const EDGES = { short: 'SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1wcmVjaXNlfmZ1ZWwtc21hbGx-NlV-U34zNTB-ZWxlY3Ryb25-MjAyMy0wNS0xNX50fjIwMjMwNDE1fn4', 'fell-early': 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-MzUwfmVsZWN0cm9ufjIwMjEtMTEtMTV-dH4xfn4', 'too-late': 'SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NTAwfmVsZWN0cm9ufjIwMjMtMDMtMTV-dH4xfn4' };
 const read = (f) => JSON.parse(readFileSync(new URL(`../../content/demo/${f}.json`, import.meta.url), 'utf8'));
 const code = EDGES[design] ?? [...read('angola-demo').missions, ...read('jeddah-demo').missions].find((m) => m.id === design)?.code
-  ?? read('challenges').challenges.flatMap((c) => [[c.id, c.start], [`${c.id}+`, c.solution]]).find(([id]) => id === design)?.[1] ?? design;
+  ?? [...read('challenges').challenges, ...read('challenges').angola_more, ...read('challenges').jeddah].flatMap((c) => [[c.id, c.start], [`${c.id}+`, c.solution]]).find(([id]) => id === design)?.[1] ?? design;
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11'] });
 const touch = w < 700;
 const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });
 const bad = new Set();
 page.on('console', (m) => { if (m.type() === 'error' || /missing key|^\[/.test(m.text())) bad.add(m.text().slice(0, 300)); });
 page.on('pageerror', (e) => bad.add(`! ${String(e.stack).slice(0, 600)}`));
-const q = ['mode', 'lang', 'crew', 'motion', 'quality'].map((k) => [k, flag(k, k === 'quality' ? 'high' : null)]).filter(([, v]) => v).map(([k, v]) => `&${k}=${v}`).join('');
+const q = ['mission', 'challenge', 'mode', 'lang', 'crew', 'motion', 'quality'].map((k) => [k, flag(k, k === 'quality' ? 'high' : null)]).filter(([, v]) => v).map(([k, v]) => `&${k}=${v}`).join('');
 await page.goto(`http://localhost:${flag('port', '3024')}/#scene=briefing${q}`);
 await page.waitForFunction(() => window.__flight && document.documentElement.dataset.arrived, null, { timeout: 45000 });
 await page.evaluate(([c, d]) => { delete document.documentElement.dataset.arrived; if (!window.__flight.fly(c, d)) throw new Error('no such design'); }, [code, Number(flag('day', 0))]);

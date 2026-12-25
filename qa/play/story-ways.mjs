@@ -2,7 +2,7 @@
 // Plays the whole game with ordinary controls, title to debrief, and reports what went wrong.
 //   node qa/play/story-ways.mjs [mission=angola|jeddah-flood] [mode=cadet|engineer] [crew=1] [lang=en|ar] [size=1440x900]
 //        [input=mouse|touch|keyboard] [motion=reduced] [reload=1] [film=1] [again=1] [strip=hold|send] [storm=ride|safe] [quality=low|medium|high] [port=3011]
-// film=1 watches the ascent and the fall instead of skipping them. again=1 also flies the suggested change to the pad.
+// film=1 watches the ascent and the fall instead of skipping them. again=1 flies the suggested change too, to a second debrief.
 // Serve a build first (qa/play/serve.sh). Several runs can go side by side. Pictures: qa/play/shots/play/<run>/.
 import { mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -87,10 +87,14 @@ const ORDER = [
   'start-clock', 'vote', 'strip-take', `strip-${o.strip}`, 'strip-send', `storm-${o.storm}`, 'carry-on', ...(o.film ? [] : ['skip-fall']), 'to-debrief',
   ...(o.film ? [] : ['flood-on', 'skip-replay']),
 ];
-const flipped = new Set(); let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let missed = 0; let idle = Date.now(); let setup = false; let columned = false; let day = '';
+const flipped = new Set(); let handovers = 0; let beforeLaunch = 0; let committed = false; let fast = false; let reloaded = false; let stops = 0; let missed = 0; let idle = Date.now(); let setup = false; let columned = false; let second = false; let day = '';
 await press('start');
 for (;;) {
-  if (await live('fix') || await live('fly-fix') || await live('fly-again')) break;
+  if (await live('fix') || await live('fly-fix') || await live('fly-again')) {
+    if (!o.again || second) break;
+    // The second flight: the change the game proposes, on the table or at the bench, and on to a second debrief.
+    second = true; fast = false; idle = Date.now(); await look('first-debrief'); await press((await live('fly-fix')) ? 'fly-fix' : 'fly-again'); mark('again'); await p.waitForTimeout(3000); await look('again'); continue;
+  }
   let did = null;
   for (const id of ORDER) {
     if (!(await live(id))) continue;
@@ -139,7 +143,7 @@ if (!faults.size || !(await live('title-settings'))) {
   await p.waitForTimeout(1500); await look('debrief');
   if (await live('tab-pictures')) { await press('tab-pictures'); await p.waitForTimeout(500); await look('debrief-pictures'); await press('tab-storms'); await look('debrief-storms'); }
   mark('debrief');
-  if (o.again) { await press((await live('fly-fix')) ? 'fly-fix' : 'fly-again'); /* some flights have no single better change */ if (o.crew) { await p.getByTestId('handover-ok').waitFor(); await press('handover-ok'); } await p.getByTestId('plan-done').waitFor(); await p.waitForTimeout(1500); await look('again-plan'); }
+  if (o.again && !second) fault('no second flight');
 }
 if (o.crew && beforeLaunch > 5) fault(`${beforeLaunch} handovers before launch`);
 if (!o.crew && await p.locator('[data-testid=handover],[data-testid=vote],.sp-badge').count()) fault('crew parts mounted in solo');

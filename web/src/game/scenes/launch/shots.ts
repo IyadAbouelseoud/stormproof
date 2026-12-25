@@ -78,7 +78,7 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
     const d = mix(210, 520, b);
     const eye = new Vector3(PX - d * 0.95 - 10 * k, PY + mix(500, 455, b) + 14 * k, PZ - d * 0.32 + 26 * k);
     const pitch = MathUtils.degToRad(mix(mix(-10, 2, b), mix(44, 21, b), ss(k, -0.1, 1)));
-    return { id: 'track', hand: 1.6, pose: { position: arr(eye), target: [PX + e * 0.8, mix(eye.y + Math.tan(pitch) * d, at.y + s.height * 0.2, 0.62), PZ + d * 0.06], fov: mix(28, 24, b), keep: mix(30, 80, b), look: LOCK } };
+    return { id: 'track', hand: 1.6, pose: { position: arr(eye), target: [PX + e * 0.8, mix(eye.y + Math.tan(pitch) * d, at.y + s.height * 0.2, 0.62), PZ + d * 0.06], fov: mix(23, 20, b), keep: mix(26, 70, b), look: LOCK } };
   }
   if (t < over) {
     // From the dunes behind the pad, on a very long lens, into the dawn: low cloud runs through the picture as the camera tilts.

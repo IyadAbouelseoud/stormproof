@@ -89,6 +89,8 @@ const CALLS: readonly [number, string, RoleId | 'ground'][] = [
   [BEATS.staging + 1.3, 'launch.stage', 'power-spacecraft'], [BEATS.relight + 1.1, 'radio.relight', 'ground'], [BEATS.sunrise + 0.9, 'launch.fairing', 'science'], [BEATS.cutoff + 0.8, 'radio.cutoff', 'ground'],
 ];
 
+/** The shutter everywhere else. */
+const SHUTTER = look.shutter;
 /** How hard the ground shakes where the camera stands, 0..1. */
 function shakeAt(t: number, late: number, shot: Shot['id']): number {
   if (t < BEATS.ignition + late || t >= BEATS.cutoff) return 0;
@@ -171,7 +173,7 @@ export function World(): React.JSX.Element {
   const hand = useRef({ shot: '' as string, seen: 0, speed: 0, last: 0 });
   const metres = PX - standPose(spec).position[0];
 
-  useEffect(() => () => { sound.current?.quiet(); look.exposure = 1; look.contact = true; usePad.setState({ season: null, arms: 0, strongback: 0, floods: 1 }); openDoor(0); }, []);
+  useEffect(() => () => { sound.current?.quiet(); look.exposure = 1; look.contact = true; look.shutter = SHUTTER; usePad.setState({ season: null, arms: 0, strongback: 0, floods: 1 }); openDoor(0); }, []);
   useEffect(() => {
     const lost = (): void => sound.current?.quiet();
     canvas.addEventListener('webglcontextlost', lost);
@@ -325,6 +327,8 @@ export function World(): React.JSX.Element {
       }
       h.last = t;
       const shot = siteShot(t, spec, h.seen, a.short, calm);
+      // The ground shakes the camera: with a long shutter the rocket would smear. High-speed film of launches is crisp.
+      look.shutter = t > BEATS.ignition ? 0.0025 : SHUTTER;
       aim(shot, t, calm);
       const s = shakeAt(t, late, shot.id);
       if (s > camera.trauma) camera.shake(s - camera.trauma);
@@ -332,6 +336,7 @@ export function World(): React.JSX.Element {
     }
 
     // ---- space
+    look.shutter = 0.006;
     if (p) p.enabled = false;
     light.grow = 1;
     openDoor(0);
