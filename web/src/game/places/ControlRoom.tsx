@@ -10,6 +10,7 @@ import {
 import { useMission } from '../../store';
 import { RoomLamp } from '../core/RoomLamps';
 import { camera } from '../core/camera';
+import { placeOf } from '../core/dressing';
 import { useDirector } from '../core/director';
 import { applySharedMaterials, captureRoom, loadLightMaps, look, sharedMaterial, type LightMaps } from '../look';
 import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
@@ -294,7 +295,7 @@ export function ControlRoom(): React.JSX.Element {
   const parts = useMemo(() => (built ? nodes(built.root) : null), [built]);
   useEffect(() => {
     if (!parts) return;
-    for (const [id, n] of Object.entries(DRESS)) { const o = parts.get(n); if (o) o.visible = id === mission; }
+    for (const [id, n] of Object.entries(DRESS)) { const o = parts.get(n); if (o) o.visible = id === placeOf(mission); }
   }, [parts, mission]);
   // At the window the glass would lay a film over the pad.
   useEffect(() => { const o = parts?.get('room__glass_pane'); if (o) o.visible = !launch; }, [parts, launch]);

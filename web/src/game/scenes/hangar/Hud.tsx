@@ -6,9 +6,9 @@ import { partName } from '../../../content';
 import { finishBuild, promiseOf } from '../../core/mission';
 import { useText, type Text } from '../../core/text';
 import { useDirector } from '../../core/director';
-import type { FormFactor, PartSlot } from '../../core/contracts';
+import type { PartSlot } from '../../core/contracts';
 import { Button, Dock, Foot, HudLayer, Icon, Panel, Prompt, StationGlyph, Tag, goalLine, amount, useOwner, useRunning } from '../../hud';
-import { ORDER, busy, canRedo, canUndo, controlOf, mayTurn, missing, nextStep } from './corner';
+import { ORDER, busy, canRedo, canUndo, controlOf, mayTurn, missing, nextStep, framesFor } from './corner';
 import { missedGoals, tally, troubles, type Said } from './numbers';
 import { act, hand, pressPower, useCorner } from './store';
 
@@ -76,13 +76,15 @@ function PartKey({ p, lead }: { p: Part; lead: boolean }): React.JSX.Element {
     </button>
   );
 }
-function FrameKeys(): React.JSX.Element {
+function FrameKeys(): React.JSX.Element | null {
   const { t } = useText();
   const s = useCorner((c) => c.s);
   const own = useOwner('frame');
+  const frames = framesFor(s.doc.formFactor);
+  if (frames.length < 2) return null; // nothing to choose
   return (
     <div className="sp-frames" role="group" aria-label={t('hangar.frame')}>
-      {(['1U', '3U', '6U'] as FormFactor[]).map((ff) => (
+      {frames.map((ff) => (
         <button key={ff} type="button" aria-pressed={s.doc.formFactor === ff} aria-label={`${t(`hangar.frame.${ff}`)}${own && !own.mine ? `, ${own.whose}` : ''}`} disabled={busy(s) || s.hand !== null || s.power === 'starting' || s.power === 'opening'} onClick={() => hand({ do: 'frame', ff })} data-testid={`frame-${ff}`}>{ff}</button>
       ))}
     </div>

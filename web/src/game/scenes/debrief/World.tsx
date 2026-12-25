@@ -1,4 +1,5 @@
 // The flight again on the table, then this flight's sheets on the wall.
+import { patchOf } from '../../../challenges';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useMission } from '../../../store';
@@ -112,7 +113,7 @@ function Sheets(): React.JSX.Element {
   const won = challengeResult(flight.truth);
   const challengeId = useGame((q) => q.challengeId);
   const all = flight.truth.score.requirements.every((r) => r.met);
-  const patch = won ? (challengeId === 'jeddah-in-time' ? 'jeddah-flood' : challengeId) : all ? flight.design.scenarioId : null;
+  const patch = won ? patchOf(challengeId!) : all ? patchOf(flight.design.scenarioId) : null;
   const under = (id: string, guess: number): number => HANG - (px[id] ?? guess) * K - GAP;
   const narrow = isNarrow();
   const x = columnX(col) * s;

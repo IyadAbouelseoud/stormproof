@@ -1,5 +1,6 @@
 // The black box: the wall of the control room. Every flight a sheet with two lines, the promise in blue and what
 // happened in black; beside them one sheet with what this crew has learned. Any flight can be flown again or shared.
+import { patchOf as missionPatch } from '../../../challenges';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CatmullRomCurve3, MeshStandardMaterial, SphereGeometry, TubeGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -27,7 +28,7 @@ const KEPT = 4;
 const hung = (past: PastFlight[]): PastFlight[] => (past.length <= KEPT ? past : [...past].reverse().slice(0, MOST));
 const waiting = (past: PastFlight[]): number[] => (isNarrow() ? [] : Array.from({ length: Math.max(0, KEPT - past.length) }, (_, i) => past.length + i));
 const FREE_H = 230;
-const patchOf = (p: PastFlight): string | null => (pastResult(p).score.requirements.every((r) => r.met) ? p.design.scenarioId : null);
+const patchOf = (p: PastFlight): string | null => (pastResult(p).score.requirements.every((r) => r.met) ? missionPatch(p.design.scenarioId) : null);
 const x0 = (i: number): number => (i - 2.5) * STEP;
 const isNarrow = (): boolean => scaleOf({ x: 0, y: 0, w: 2.9, h: 1.42 }) * K < 0.8;
 

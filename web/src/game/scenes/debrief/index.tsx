@@ -153,7 +153,8 @@ function useChange(): { label: string | null; what: string; gain: string | null;
   if (!c) return { label: null, what: t('fix.none'), gain: null, bench: true };
   const p = { km: num(c.design.orbit.altitudeKm), old: num(flight.design.orbit.altitudeKm), date: month(c.design.launchDate.slice(0, 7)) };
   const gain = [c.jobs > 0 ? t('fix.jobs', { n: num(c.jobs) }) : null, c.days > 20 && c.kind !== 'pointing' ? t('fix.days', { n: num(c.days) }) : null, t('fix.points', { n: num(c.gain) })].filter(Boolean).join(' · ');
-  return { label: t(`fix.do.${c.kind}`, p), what: t(`fix.${c.kind}`, p), gain, bench: false };
+  const odds = a.odds ? t('fix.odds', { won: num(a.odds.won), of: num(a.odds.of) }) : null;
+  return { label: t(`fix.do.${c.kind}`, p), what: t(`fix.${c.kind}`, p), gain: odds ?? gain, bench: false };
 }
 function FixSheet(): React.JSX.Element {
   const { t } = useText();

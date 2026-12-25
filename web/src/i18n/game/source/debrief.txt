@@ -87,7 +87,7 @@ storms.none | No strong storm on this flight | لا عواصف قوية في ه�
 storms.rest | Storms that put nothing at risk: {n}. | عواصف لم تهدد شيئًا: {n}.
 call.safe_pass | Safe mode. Everything on board came through, but that day's photo is gone. | الوضع الآمن. سلم كل ما على متنه، لكن صورة ذلك اليوم ضاعت.
 call.reset_free | Kept working. The computer reset, with nothing on board to lose. | واصل العمل، فأُعيد تشغيل الحاسوب ولم يكن على متنه ما يضيع.
-fix.radar | An ordinary camera cannot see through storm cloud. A radar camera can, and it needs a bigger frame. | الكاميرا العادية لا ترى عبر سحب العاصفة. كاميرا الرادار ترى، وتحتاج إلى هيكل أكبر.
+fix.radar | An ordinary camera cannot see through storm cloud. A radar camera can, and it leaves less room for the rest. | الكاميرا العادية لا ترى عبر سحب العاصفة. كاميرا الرادار ترى، لكنها تترك مكانًا أقل لبقية الأجزاء.
 fix.camera | The same flight with a camera that sees through cloud. | الرحلة نفسها مع كاميرا ترى عبر السحب.
 fix.jobs | {n:more_job} | {n:more_job}
 fix.days | {n:day} longer in space | {n:day} أكثر في الفضاء
