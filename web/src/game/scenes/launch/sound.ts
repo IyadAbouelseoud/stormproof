@@ -2,7 +2,7 @@
 // what is playing, so a pause, a skip or a jump always ends with the right sounds on and nothing doubled.
 import { audio } from '../../audio';
 import type { CueId } from '../../core/contracts';
-import { BEATS } from './ascent';
+import { BEATS, thinAt } from './ascent';
 
 const SPEED_OF_SOUND = 343;
 export const lateBy = (metres: number): number => metres / SPEED_OF_SOUND;
@@ -56,9 +56,12 @@ export class LaunchSound {
   private on = new Map<string, () => void>();
   private last = -1;
   private readonly list: ReturnType<typeof score>;
-  constructor(metres: number, calm: boolean) { this.list = score(metres, calm); }
+  constructor(private metres: number, calm: boolean) { this.list = score(metres, calm); }
   ready(): void { audio.prepare(...new Set([...this.list.beds, ...this.list.hits].map((x) => x.cue))); }
   at(t: number): void {
+    // The air carries less and less as she climbs. Before the engines are heard the world holds its breath: light first, in silence.
+    const breath = t > BEATS.stand && t < BEATS.ignition + lateBy(this.metres);
+    audio.air((breath ? 0.4 : 1) * (1 - thinAt(t)), breath ? 0.3 : 0.05);
     const want = bedsAt(this.list.beds, t);
     for (const [key, stop] of this.on) if (!want.some((b) => b.key === key)) { stop(); this.on.delete(key); }
     for (const b of want) if (!this.on.has(b.key)) this.on.set(b.key, audio.loop(b.cue, { gain: b.gain, fade: b.fade }));

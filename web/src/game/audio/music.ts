@@ -69,6 +69,8 @@ export class MusicPlayer {
   }
   /** Something happened in the story, at this moment of the sample clock. */
   moment(m: Moment, when: number): void {
+    // The cut to space takes all sound away, music too. What happens there brings it back.
+    if (this.wanted === 'none') this.wanted = 'launch';
     if (this.wanted !== 'launch' || !this.host.ctx) return;
     this.follow();
     if (this.part) for (const n of answer(m)) this.note(n, when, this.part.gain);

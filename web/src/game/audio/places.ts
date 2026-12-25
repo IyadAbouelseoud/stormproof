@@ -78,6 +78,7 @@ class Places {
     if (place === this.place) return;
     this.hushed = false;
     this.place = place;
+    if (place !== 'still') this.audio.air(1);
     this.set(PLACES[place]);
   }
   /** Nothing is heard here until the camera is somewhere else. */

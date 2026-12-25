@@ -1,14 +1,13 @@
 """Listens to the voices without ears, as far as arithmetic can.
 
-    uv run --no-project --python 3.12 --with pocketsphinx==5.1.1 --with espeakng-loader==0.2.4 --with numpy python assets/audio/voices_check.py lines.json
+    uv run --no-project --python 3.12 --with pocketsphinx==5.1.1 --with numpy python assets/audio/voices_check.py lines.json
 
 English: a small recogniser (PocketSphinx, its model comes inside the package) writes down what it hears; the share of the words
 that came through is printed. It is a weak recogniser, so what counts is the comparison: with the radio and without it.
-Arabic: no recogniser is to be had without a download, so each clip is laid against the same sentence read by espeak-ng (a
-robot, but it reads vocalised Arabic right) and against all the other sentences. If it says what it should, its own sentence
-fits best. This tells whether the right sounds are there in the right order. It cannot tell whether it is well spoken.
+Arabic: no recogniser is to be had without a download, so the same one is taught our Arabic sentences, spelled in the nearest
+English sounds, and has to say which of them all a clip is. English clips get the same test, to show what the test is worth.
+This tells whether the right sounds are there in the right order. It cannot tell whether a line is well spoken.
 Both: the voice's pitch and its spread, which is how we know that five people sound like five people."""
-import ctypes
 import json
 import re
 import subprocess
@@ -28,61 +27,57 @@ def decode(path):
     return np.frombuffer(raw, "<f4").astype(np.float64)
 
 
-def cepstra(x):
-    """What a sound is made of, 100 times a second, without its level or the set it came through."""
-    x = np.append(x[0], x[1:] - .97 * x[:-1])
-    w, h = 400, 160
-    f = np.stack([x[i:i + w] * np.hamming(w) for i in range(0, max(1, len(x) - w), h)])
-    p = np.abs(np.fft.rfft(f, 512)) ** 2
-    hz = np.linspace(0, SR / 2, 257); m = np.linspace(2595 * np.log10(1 + 300 / 700), 2595 * np.log10(1 + 3100 / 700), 24)
-    c = 700 * (10 ** (m / 2595) - 1)
-    bank = np.maximum(0, np.minimum((hz[None] - c[:-2, None]) / (c[1:-1] - c[:-2])[:, None], (c[2:, None] - hz[None]) / (c[2:] - c[1:-1])[:, None]))
-    e = np.log(p @ bank.T + 1e-7 * np.max(p))
-    k = np.arange(22)
-    d = np.stack([np.cos(np.pi * q * (k + .5) / 22) for q in range(0, 13)])
-    y = e @ d.T
-    y = y[y[:, 0] > np.percentile(y[:, 0], 95) - 90]            # leave the silences out
-    y[:, 0] *= .3
-    v = np.gradient(y, axis=0) * 2
-    z = np.concatenate([y, v], 1)
-    return (z - z.mean(0)) / (z.std(0) + 1e-6)
+LETTERS = dict(zip("بتثجحخدذرزسشصضطظعغفقكلمنهويءأإؤئآ", "B T TH JH HH HH D DH R Z S SH S D T DH AA G F K K L M N HH W Y - - - - - -".split()))
+SUN = "تثدذرزسشصضطظلن"
 
 
-def distance(a, b):
-    """Dynamic time warping: how far apart two sentences are when each may be said at its own speed."""
-    n, m = len(a), len(b)
-    c = np.sqrt(np.maximum(0, (a ** 2).sum(1)[:, None] + (b ** 2).sum(1)[None] - 2 * a @ b.T))
-    D = np.full((n + 1, m + 1), np.inf); D[0, 0] = 0
-    # Anti-diagonals, so that numpy does the work.
-    for s in range(2, n + m + 1):
-        i = np.arange(max(1, s - m), min(n, s - 1) + 1); j = s - i
-        D[i, j] = c[i - 1, j - 1] + np.minimum(np.minimum(D[i - 1, j] + .3, D[i, j - 1] + .3), D[i - 1, j - 1])
-    return D[n, m] / (n + m)
+def sounds(word, last):
+    """A vocalised Arabic word in the sounds of an English recogniser: near enough to tell one sentence from another."""
+    w = re.sub(r"^([وبلف][َِ]?)?ا?[َِ]?لْ?(?=[%s])" % SUN, lambda m: (m.group(1) or "") + "ا", word) if re.match(r"^([وبف][َِ]?)?ال", word) else word
+    w = w.replace("اً", "ً").replace("ًا", "ً")
+    out = []
+    for i, c in enumerate(w):
+        after = w[i + 1:i + 2]
+        if c in "َِ" + "ُ":
+            if not (last and i == len(w) - 1): out.append({"َ": "AE", "ِ": "IH", "ُ": "UH"}[c])
+        elif c in "ًٌٍ":
+            out += ["AE", "N"] if c == "ً" else ["IH", "N"] if c == "ٍ" else ["UH", "N"]
+        elif c == "ّ" or c == "ْ": pass
+        elif c in "اىآ":
+            if out and out[-1] == "AE": out[-1] = "AA"
+            elif i == 0: out.append("AE" if after == "ل" else "IH")
+            else: out.append("AA")
+        elif c == "ة":
+            if after and after in "ًٌٍَُِ" and not last: out.append("T")
+        elif c == "و" and i and after not in tuple("ًٌٍَُِّْ") and out and out[-1] == "UH": out[-1] = "UW"
+        elif c == "ي" and i and after not in tuple("ًٌٍَُِّْ") and out and out[-1] == "IH": out[-1] = "IY"
+        else:
+            p = LETTERS.get(c, "-")
+            if p != "-": out.append(p)
+    return out or ["AH"]
 
 
-class Robot:
-    """espeak-ng, reading Arabic."""
-    def __init__(self):
-        import espeakng_loader
-        self.lib = ctypes.cdll.LoadLibrary(espeakng_loader.get_library_path())
-        self.rate = self.lib.espeak_Initialize(2, 0, str(espeakng_loader.get_data_path()).encode(), 0)
-        self.got = []
-        P = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.c_void_p)
-        def take(wav, n, _):
-            if n > 0 and wav: self.got.append(np.ctypeslib.as_array(wav, (n,)).copy())
-            return 0
-        self.cb = P(take)
-        self.lib.espeak_SetSynthCallback(self.cb)
-        self.lib.espeak_SetVoiceByName(b"ar")
+def grammar(dec, name, sentences):
+    """Teaches the recogniser these sentences and no others. sentences: lists of words, each word a list of sounds or a plain word."""
+    known, rows = {}, []
+    for words in sentences:
+        row = []
+        for w in words:
+            if isinstance(w, str): row.append(w); continue
+            k = " ".join(w)
+            if k not in known:
+                known[k] = f"{name}w{len(known)}"; dec.add_word(known[k], k, True)
+            row.append(known[k])
+        rows.append(row)
+    dec.add_jsgf_string(name, "#JSGF V1.0; grammar g; public <s> = " + " | ".join(" ".join(r) for r in rows) + " ;")
+    return [" ".join(r) for r in rows]
 
-    def say(self, text):
-        self.got = []
-        b = text.replace("~", ".").encode("utf-8") + b"\0"
-        self.lib.espeak_Synth(b, len(b), 0, 1, 0, 1, None, None)
-        self.lib.espeak_Synchronize()
-        x = np.concatenate(self.got) / 32768
-        t = np.arange(0, len(x) / self.rate, 1 / SR)
-        return np.interp(t, np.arange(len(x)) / self.rate, x)
+
+def number(n):
+    ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+    if n < 20: return ones[n]
+    if n < 100: return "twenty thirty forty fifty sixty seventy eighty ninety".split()[n // 10 - 2] + (" " + ones[n % 10] if n % 10 else "")
+    return ones[n // 100] + " hundred" + (" " + number(n % 100) if n % 100 else "")
 
 
 def pitch(x):
@@ -105,6 +100,7 @@ def main():
 
     from pocketsphinx import Decoder
     dec = Decoder(samprate=SR, loglevel="FATAL")
+    dec.add_word("fairing", "F EH R IH NG", True)
     spell = {"km": "kilometers", "kilometres": "kilometers"}
     tokens = lambda s: [spell.get(w, w) for w in re.findall(r"[a-z']+", re.sub(r"\d+", " ", s.lower()))]
     def hears(x):
@@ -126,15 +122,25 @@ def main():
         if h < .5 * w: print(f"  heard {h}/{w} (clean {h0}): {said} -> {g}")
     print(f"English: words recognised through the radio {a}/{n} = {a / max(1, n):.0%}, without the radio {b}/{n} = {b / max(1, n):.0%}")
 
+    # The harder question, the same for both languages: of all the sentences there are, which one is this?
+    def which(name, items):
+        texts = sorted({V.english(t) if name == "en" else said_ar[t] for t, *_ in items})
+        parts = lambda t: [p for q in t.replace("~", ".").split(".") for p in q.split("،") if p.strip()]
+        if name == "en":
+            rows = [[w for w in re.findall(r"[a-z']+", re.sub(r"\d+", lambda m: " " + number(int(m[0])) + " ", t.lower()).replace("kilometres", "kilometers"))] for t in texts]
+        else:
+            rows = [[sounds(w, i == len(p.split()) - 1) for p in parts(t) for i, w in enumerate(p.split())] for t in texts]
+        said = grammar(dec, name, rows); dec.activate_search(name); right = 0
+        for text, who, file, *_ in items:
+            want = said[texts.index(V.english(text) if name == "en" else said_ar[text])]; got = hears(decode(VOICE / file))
+            right += got == want
+            if got != want: print(f"  taken for another: {text}  ->  {texts[said.index(got)] if got in said else 'nothing'}")
+        dec.activate_search()
+        print(f"{name}: {right}/{len(items)} picked out of {len(texts)} sentences")
     if index["ar"]:
-        robot = Robot(); names = sorted({t for t, *_ in index["ar"]}); ref = {t: cepstra(robot.say(said_ar[t])) for t in names}; first = close = 0
-        for text, who, file, *_ in index["ar"]:
-            x = decode(VOICE / file); voices.setdefault(("ar", who), []).append(x)
-            c = cepstra(x[int(.07 * SR):-int(.11 * SR)]); d = sorted((distance(c, r), t) for t, r in ref.items())
-            place = [t for _, t in d].index(text) + 1
-            first += place == 1; close += place <= 3
-            if place > 1: print(f"  place {place} of {len(names)}: {text}   (nearer: {d[0][1]})")
-        print(f"Arabic: own sentence fits best {first}/{len(index['ar'])}, among the best three {close}/{len(index['ar'])}")
+        for text, who, file, *_ in index["ar"]: voices.setdefault(("ar", who), []).append(decode(VOICE / file))
+        which("ar", index["ar"])
+    which("en", index["en"])
     for (lang, who), xs in sorted(voices.items()):
         p = pitch(np.concatenate(xs)); print(f"  {lang} {who:17s} pitch {p[0]:4.0f} Hz, moves {p[1]:3.0f} Hz")
 

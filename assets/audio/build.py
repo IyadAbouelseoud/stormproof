@@ -26,7 +26,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "web" / "public" / "audio"
-SRC_MUSIC = ROOT / "assets" / "incoming" / "audio"
 SR = 48000
 TAU = 2 * np.pi
 CUES: dict[str, tuple] = {}
@@ -739,49 +738,6 @@ def faults(x, loop):
     return out
 
 
-MUSIC = {
-    # The owner's AI-generated deliveries. Trimmed, levelled and shortened here; the originals stay in assets/incoming/audio/.
-    "hall": dict(src="music-hall.mp3", kbps=96, lufs=-20, loop=True),
-    "launch": dict(src="music-launch.mp3", kbps=112, lufs=-20, loop=False),
-}
-
-
-def decode(path):
-    raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"],
-                         capture_output=True, check=True).stdout
-    return np.frombuffer(raw, "<f4").reshape(-1, 2).T.astype(np.float64)
-
-
-def music(entries):
-    for name, m in MUSIC.items():
-        x = decode(SRC_MUSIC / m["src"])
-        loud = np.sqrt(np.convolve(np.mean(x ** 2, axis=0), np.ones(4800) / 4800, "same"))
-        live = np.nonzero(loud > 10 ** (-52 / 20))[0]
-        x = x[:, max(0, live[0] - n_(.05)):live[-1] + n_(.3)]
-        k = n_(.02); x[:, :k] *= np.linspace(0, 1, k)
-        if m["loop"]:
-            # The piece ends in its own fade. Lay that fade over the quiet opening, so it comes round with a breath in it.
-            c = n_(4.0); w = np.linspace(0, np.pi / 2, c)
-            head = x[:, :c] * np.sin(w) + x[:, -c:] * np.cos(w)
-            x = np.concatenate([head, x[:, c:-c]], axis=1)
-        else:
-            k = n_(3.0); x[:, -k:] *= np.cos(np.linspace(0, np.pi / 2, k)) ** 2
-        dest = OUT / "music" / f"{name}.mp3"
-        encode(x * .5, dest, m["kbps"])
-        lufs, _pk = loudness(dest)
-        x *= .5 * 10 ** ((m["lufs"] - lufs) / 20)
-        over = 10 ** (-3.5 / 20)
-        if np.max(np.abs(x)) > over:                   # only the odd peak: soft knee, no pumping
-            knee = .7 * over
-            a = np.abs(x); x = np.sign(x) * np.where(a > knee, knee + (over - knee) * np.tanh((a - knee) / (over - knee)), a)
-        encode(x, dest, m["kbps"])
-        lufs, pk = loudness(dest)
-        entries[f"music/{name}.mp3"] = dict(cue=f"music.{name}", seconds=round(x.shape[1] / SR, 3), channels=2, loop=m["loop"], lufs=lufs, peakDb=pk,
-                                            bytes=dest.stat().st_size, made=f"owner's AI-generated delivery assets/incoming/audio/{m['src']}: ends trimmed, "
-                                            + ("closing fade laid over the opening so it loops" if m["loop"] else "three-second fade at the end") + ", levelled to about -20 LUFS")
-        print(f"music/{name}.mp3 {x.shape[1] / SR:6.1f} s  {lufs} LUFS  peak {pk}  {dest.stat().st_size // 1024} KB")
-
-
 def render(name, v):
     fn, count, peak, lufs, loop, _kbps, _note = CUES[name]
     stem = f"{name.replace('.', '-')}" + (f"-{v + 1}" if count > 1 else "")
@@ -822,11 +778,8 @@ def main(args, lane=""):
             shots.append((stem, x if x.ndim == 1 else x[0], loop))
             if f:
                 print(stem, "FAULT:", "; ".join(f))
-    if not lane and (not only or "music" in only):
-        music(entries)
     files = [dict(file=k, **{a: b for a, b in v.items() if a != "file"}) for k, v in sorted(entries.items())]
-    mpath.write_text(json.dumps({"note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's "
-                                 "AI-generated delivery, edited. 48 kHz.", "files": files}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    mpath.write_text(json.dumps({"note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). 48 kHz.", "files": files}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(len(files), "files,", sum(f["bytes"] for f in files) // 1024, "KB,", bad, "faults")
     if sheet:
         draw(shots, sheet)

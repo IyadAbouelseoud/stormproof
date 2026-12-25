@@ -1,5 +1,5 @@
 {
- "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's AI-generated delivery, edited. 48 kHz.",
+ "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). 48 kHz.",
  "files": [
   {
    "file": "cover-on-1.mp3",
@@ -132,28 +132,6 @@
    "peakDb": -14.4,
    "bytes": 13844,
    "made": "assets/audio/build.py: filament ticks as the hum comes up; hands over to lamp.hum"
-  },
-  {
-   "file": "music/hall.mp3",
-   "cue": "music.hall",
-   "seconds": 107.78,
-   "channels": 2,
-   "loop": true,
-   "lufs": -20.0,
-   "peakDb": -7.1,
-   "bytes": 1294004,
-   "made": "owner's AI-generated delivery assets/incoming/audio/music-hall.mp3: ends trimmed, closing fade laid over the opening so it loops, levelled to about -20 LUFS"
-  },
-  {
-   "file": "music/launch.mp3",
-   "cue": "music.launch",
-   "seconds": 117.143,
-   "channels": 2,
-   "loop": false,
-   "lufs": -20.0,
-   "peakDb": -9.3,
-   "bytes": 1640708,
-   "made": "owner's AI-generated delivery assets/incoming/audio/music-launch.mp3: ends trimmed, three-second fade at the end, levelled to about -20 LUFS"
   },
   {
    "file": "orbit-carrier.mp3",

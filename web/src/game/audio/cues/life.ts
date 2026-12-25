@@ -32,4 +32,4 @@ export const LIFE_CUES: CueTable = {
   'photo.shutter': { files: files('photo-shutter', 2), bus: 'interface', pitch: 0.01, gain: 1.4 },
   'photo.print': { files: files('photo-print', 1), bus: 'interface', pitch: 0.01, gain: 1.2 },
 };
-for (const on of Object.keys(KEYS) as Instrument[]) for (const key of KEYS[on]) LIFE_CUES[`note.${on}.${key}`] = { files: [`audio/note-${on}-${key}.mp3`], bus: 'world', ...(on === 'bow' && { loop: true }) };
+for (const on of Object.keys(KEYS) as Instrument[]) for (const key of KEYS[on]) LIFE_CUES[`note.${on}.${key}`] = { files: [`audio/note-${on}-${key}.mp3`], bus: 'world', gain: 1.4, ...(on === 'bow' && { loop: true }) };

@@ -158,7 +158,7 @@ class Speaker:
         return None if b is None else (trim(b), REF_AR)
 
 
-SEED = {}          # another try for a voice's reference, when the check says the first one is poor
+SEED = {"ground": 2, "science": 2}          # which try at a voice's reference: the one nearest the English voice in pitch
 RETRY = {}         # words -> seed, for a single line
 
 

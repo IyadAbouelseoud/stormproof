@@ -5,7 +5,9 @@ export type Room = 'hall' | 'control' | 'pad' | 'none';
 export const MIX = {
   /** While a voice speaks: how far each bus steps back, in dB, and how much deeper where speech lives. */
   duck: { music: -6, world: -6, effects: -5, interface: -4, voice: 0 } as Record<Bus, number>,
-  dip: { hz: 2000, q: 0.55, db: -11 },
+  dip: { hz: 2000, q: 0.55, db: -13 },
+  /** Voice files are kept at -17 LUFS; this brings them to about -18 behind the usual sliders. */
+  voice: 1.42,
   duckIn: 0.07, duckOut: 0.38,
   /** Seconds for a sound to die by 60 dB, how much of it comes back, and how dull. */
   rooms: {

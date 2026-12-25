@@ -303,7 +303,11 @@ export class Mixer implements AudioMixer {
       // A sound that took too long to load would be heard at the wrong moment: leave it out.
       if (!s || this.ctx!.currentTime - asked > 0.6 + late) { free(); return; }
       s.src.onended = () => { free(); s.gain.disconnect(); };
-      s.src.start(Math.max(this.ctx!.currentTime, asked + late));
+      const at = Math.max(this.ctx!.currentTime, asked + late), level = s.gain.gain.value;
+      // A thousandth of a second to open, so that no file can click by itself.
+      s.gain.gain.setValueAtTime(0, at);
+      s.gain.gain.linearRampToValueAtTime(level, at + 0.0012);
+      s.src.start(at);
     });
   }
 
@@ -316,13 +320,14 @@ export class Mixer implements AudioMixer {
     if (!buf || from >= buf.duration) return null;
     const src = c.createBufferSource();
     src.buffer = buf;
-    const gain = c.createGain();
+    const gain = c.createGain(), level = MIX.voice;
+    gain.gain.value = level;
     src.connect(gain).connect(this.duck.voice!);
     const t0 = c.currentTime + 0.03;
     // Short holes, never long enough to take a whole word.
     if (trouble > 0) for (const [at, len] of holes(buf.duration - from, trouble)) {
-      gain.gain.setTargetAtTime(1 - 0.85 * trouble, t0 + at, 0.004);
-      gain.gain.setTargetAtTime(1, t0 + at + len, 0.006);
+      gain.gain.setTargetAtTime(level * (1 - 0.85 * trouble), t0 + at, 0.004);
+      gain.gain.setTargetAtTime(level, t0 + at + len, 0.006);
     }
     this.stepBack(+1);
     let done = false;

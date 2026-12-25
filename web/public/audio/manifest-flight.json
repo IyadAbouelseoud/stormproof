@@ -1,5 +1,5 @@
 {
- "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). Music is the owner's AI-generated delivery, edited. 48 kHz.",
+ "note": "Effects and beds are synthesised by assets/audio/build.py (no recordings). 48 kHz.",
  "files": [
   {
    "file": "flight-breakup.mp3",
