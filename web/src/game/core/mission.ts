@@ -18,6 +18,8 @@ import { director } from './director';
 import { safeStorage, type Store } from './settings';
 
 // ---- shapes -----------------------------------------------------------------------------------
+/** The flight that has ended and whose card nobody has seen on the wall yet. Not saved: after a reload it hangs there. */
+export const unseen: { card: string | null } = { card: null };
 /** What one past flight leaves on the black box wall. Numbers are re-simulated from the code, never stored. */
 export interface PastFlight {
   id: string;
@@ -437,6 +439,7 @@ export function endFlight(): void {
   flightClock.pause();
   if (!flight || g.phase === 'over') return;
   const card: PastFlight = { id: `${encodeMission({ ...flight.design })}#${g.past.length + 1}`, design: flight.design, challengeId: g.challengeId, crew: teamMode ? { ...names } : null, votes: g.votes };
+  unseen.card = card.id;
   useGame.setState({ phase: 'over', past: [...g.past, card].slice(-PAST_CAP) });
   save();
 }

@@ -129,6 +129,8 @@ export interface PaperProps {
   guess?: number;
   /** Taken down: it drops out of the picture, and is pinned up again when this ends. */
   away?: boolean;
+  /** Brought to the wall by hand: it comes from the player's side, without hurry. */
+  brought?: boolean;
   /** Seconds before it is pinned up, for a wall that fills while you watch. */
   after?: number;
   onClick?: () => void;
@@ -136,7 +138,7 @@ export interface PaperProps {
   bare?: boolean;
 }
 const blue = new MeshStandardMaterial({ color: '#D2DCFA', roughness: 0.9, side: DoubleSide });
-export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, trim, patch, tint = 'paper', pin = true, guess = 200, away = false, after, onClick, bare = false }: PaperProps): React.JSX.Element {
+export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, trim, patch, tint = 'paper', pin = true, guess = 200, away = false, brought = false, after, onClick, bare = false }: PaperProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const inner = useRef<Group>(null);
   const sheet = useRef<Mesh>(null);
@@ -183,10 +185,10 @@ export function Paper({ id, w, layout, at, turn = 0, lift = 0, over = 0, photo, 
       g.position.y = s.y; g.position.z = PAPER_Z + over + s.z; g.rotation.z += dt * 0.25 * Math.sign(turn || 1);
       return;
     }
-    if (s.gone) { s.gone = false; s.x = at[0]; s.y = at[1]; s.w = w; s.h = px; s.z = calm ? 0 : 0.28; g.rotation.z = turn; }
+    if (s.gone) { s.gone = false; s.x = at[0]; s.y = at[1]; s.w = w; s.h = px; s.z = calm ? 0 : brought ? 0.62 : 0.28; if (brought && !calm) s.y -= 0.3; g.rotation.z = brought && !calm ? turn - 0.16 : turn; }
     s.fall = 0;
-    s.x = to(s.x, at[0], 6.5); s.y = to(s.y, at[1], 6.5); s.w = to(s.w, w, 6.5); s.h = to(s.h, px, 9);
-    s.z = to(s.z, lift + (hot ? 0.014 : 0), 9);
+    s.x = to(s.x, at[0], 6.5); s.y = to(s.y, at[1], brought ? 4.4 : 6.5); s.w = to(s.w, w, 6.5); s.h = to(s.h, px, 9);
+    s.z = to(s.z, lift + (hot ? 0.014 : 0), brought && s.z > 0.06 ? 3.6 : 9);
     const k = s.w / layout;
     const h = s.h * k;
     g.visible = true;

@@ -29,6 +29,7 @@ await page.waitForFunction(() => document.documentElement.dataset.arrived === 'o
 await page.waitForTimeout(1800);
 const shots = [];
 const shoot = async (name) => shots.push([name, (await page.screenshot({ type: 'jpeg', quality: 88 })).toString('base64')]);
+const seen = new Set();
 const now = () => page.evaluate(() => { const s = window.__ops.getState(); return `${s.mode}/${s.beat ?? '-'} ${s.stop?.id ?? ''} day ${window.__flight.clock.getState().day.toFixed(1)}`; });
 const t0 = Date.now();
 /** Plays on until the flight is over. */
@@ -45,6 +46,8 @@ async function playOn(speed, keys) {
         up: ['start-clock', 'strip-take', 'strip-hold', 'strip-send', 'storm-ride', 'storm-safe', 'vote-close', 'carry-on', 'to-debrief'].filter(has), votes: [...document.querySelectorAll('[data-testid=vote] li')].filter((x) => x.dataset.vote === 'none').map((x) => x.dataset.role) }; });
     const mark = `${s.mode}/${s.beat}/${s.id}/${s.said}`;
     if (mark !== was || s.mode !== 'flying') { const q = (Date.now() - quiet) / 1000; if (q > worst[0]) worst = [q, `day ${s.day.toFixed(0)}`]; quiet = Date.now(); if (mark !== was) card = Date.now(); was = mark; }
+    // --see=1: one picture of every strip taken, order printed, message from outside, and of the last days.
+    if (flag('see')) { const what = await page.evaluate(() => ['[data-testid=print]', '.sp-print', '.sp-pass', '.sp-lastwords'].find((q) => document.querySelector(q)) ?? ''); const k = s.mode === 'over' ? 'over' : what || (s.beat === 'framing' || s.beat === 'shutter' ? s.beat : ''), id = `${k}${s.id ?? ''}${k === '.sp-pass' ? s.said : ''}`; if (k && !seen.has(id)) { seen.add(id); await page.waitForTimeout(k === 'framing' ? 200 : 900); await shoot(`${k} ${await now()}`); } }
     if (s.mode === 'over') { console.log(`${design} x${speed}${keys ? ' keys' : ''}: ${((Date.now() - start) / 60000).toFixed(1)} min, day ${s.day.toFixed(0)}, longest quiet ${worst[0].toFixed(0)} s (${worst[1]}), ${JSON.stringify(asked)}${lost.size ? `, NOT REACHED ${[...lost]}` : ''}`); return !lost.size; }
     if (keys && s.mode === 'flying' && s.playing && s.focus === 'BODY') lost.add(`focus on nothing, day ${s.day.toFixed(0)}`);
     const wait = Date.now() - card > (s.beat === 'framing' ? 1500 : 2500 / Math.max(1, speed / 2));

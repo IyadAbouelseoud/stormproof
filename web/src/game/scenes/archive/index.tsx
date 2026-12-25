@@ -7,8 +7,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { create } from 'zustand';
 import { audio } from '../../audio';
 import type { SceneModule } from '../../core/contracts';
-import { director } from '../../core/director';
-import { flyAgain, livedMonths, openCode, pastResult, promiseOf, shareCode, useGame, type PastFlight } from '../../core/mission';
+import { director, useDirector } from '../../core/director';
+import { flyAgain, livedMonths, openCode, pastResult, promiseOf, shareCode, unseen, useGame, type PastFlight } from '../../core/mission';
+import { reducedMotion } from '../../core/settings';
 import { printCard } from '../../hud/photo';
 import { useText } from '../../core/text';
 import { Button, HeightChart, HudLayer, SunStrip } from '../../hud';
@@ -55,7 +56,24 @@ function Thread({ pins }: { pins: [number, number][] }): React.JSX.Element {
 const CORD = new MeshStandardMaterial({ color: '#efe6d2', roughness: 0.85 });
 const THREAD = new MeshStandardMaterial({ color: '#2f3f8f', roughness: 0.9 });
 
+/** The card of the flight just flown is pinned up while the player watches: its place is empty until the camera has come to rest. */
+function useNewCard(): string | null {
+  const [card, setCard] = useState(() => (reducedMotion() ? null : unseen.card));
+  const travelling = useDirector((s) => s.travelling);
+  useEffect(() => {
+    if (travelling) return undefined;
+    if (!card) { unseen.card = null; return undefined; }
+    const a = setTimeout(() => { unseen.card = null; setCard(null); }, 900);
+    // The pin goes in as the paper meets the cork.
+    const b = setTimeout(() => audio.play('board.pin'), 1650);
+    return () => { clearTimeout(a); if (unseen.card) clearTimeout(b); };
+  }, [travelling, card]);
+  return card;
+}
+
 function World(): React.JSX.Element {
+  const coming = useNewCard();
+  const [newest] = useState(coming);
   const { dir } = useText();
   const s = dir === 'rtl' ? -1 : 1;
   const past = useGame((q) => q.past);
@@ -90,8 +108,9 @@ function World(): React.JSX.Element {
       {cards.map((p, i) => {
         const patch = patchOf(p);
         const id = `card-${p.id}`;
-        return <Paper key={p.id} id={id} w={W} layout={L} at={place(i)} turn={Math.sin(i * 7.3 + 1) * 0.02 * s} lift={on === p.id ? 0.05 : 0} over={on === p.id ? 0.012 : 0} guess={300} patch={patch ? { src: `img/patches/${patch}.webp`, x: L - 48, y: 52, size: 72 } : undefined} onClick={() => useWall.setState({ on: p.id })} />;
+        return <Paper key={p.id} id={id} w={W} layout={L} at={place(i)} turn={Math.sin(i * 7.3 + 1) * 0.02 * s} lift={on === p.id ? 0.05 : 0} over={on === p.id ? 0.012 : 0} away={coming === p.id} brought={newest === p.id} guess={300} patch={patch ? { src: `img/patches/${patch}.webp`, x: L - 48, y: 52, size: 72 } : undefined} onClick={() => useWall.setState({ on: p.id })} />;
       })}
+      {past.length <= KEPT && cards.map((p, i) => coming === p.id && <FreePlace key={`kept-${p.id}`} at={place(i)} />)}
       {free.map((i) => <React.Fragment key={i}><Paper id={`free-${i}`} bare w={W} layout={L} at={place(i)} guess={FREE_H} /><FreePlace at={place(i)} /></React.Fragment>)}
       {!narrow && pins.length > 1 && <Thread pins={pins} />}
     </OnWall>
