@@ -3,17 +3,22 @@
 // Heights are drawn larger than life so that a few hundred kilometres can be seen and held.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { AdditiveBlending, Color, CustomBlending, DoubleSide, Euler, MathUtils, Matrix4, OneFactor, OneMinusSrcAlphaFactor, Plane, Quaternion, RingGeometry, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, type Camera, type Group } from 'three';
+import { AdditiveBlending, BoxGeometry, Color, CustomBlending, DoubleSide, Euler, MathUtils, LatheGeometry, Matrix3, Matrix4, OneFactor, OneMinusSrcAlphaFactor, Plane, Quaternion, RingGeometry, ShaderMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3, type Camera, type Group } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { camera } from '../core/camera';
 import type { ISODate } from '../core/contracts';
 import { reducedMotion } from '../core/settings';
 import { planDensityAt } from '../core/sky';
 import { SKY } from '../../skyData';
-import { Globe, monthMap, placeDir } from '../sky/Earth';
+import { monthMap, placeDir } from '../sky/Earth';
 import { BLACK, SEA } from '../sky/earthShader';
 import { usePicture } from '../sky/textures';
 import { ROOM } from './ControlRoom';
 import { useDispose } from './build';
+import { G, globeMaterial, sunOver } from './room/globe';
+import { sharedMaterial } from '../look';
+import { RoomLamp } from '../core/RoomLamps';
+import { useSettings } from '../state/settingsStore';
 
 type OrbitKind = 'SSO' | 'ISS51.6';
 export const HEIGHT_DRAWN = 5;
@@ -25,7 +30,7 @@ export const ringR = (km: number): number => R * (1 + (km * HEIGHT_DRAWN) / 6371
 const RAD = Math.PI / 180;
 export const inclination = (type: OrbitKind): number => (type === 'SSO' ? 97.5 : 51.6);
 /** The plane of the orbit: its axis leans from the pole by the inclination. */
-const tilt = (type: OrbitKind): Euler => new Euler(Math.PI / 2 - inclination(type) * RAD, 0.5, 0);
+export const tilt = (type: OrbitKind): Euler => new Euler(Math.PI / 2 - inclination(type) * RAD, 0.5, 0);
 
 /** 0 where the air is next to nothing (700 km, quiet Sun), 1 where it stops an orbit in weeks. Seven powers of ten do not fit on a screen, so this is a logarithm. */
 export function airFeel(type: OrbitKind, km: number, date: ISODate): number {
@@ -35,7 +40,7 @@ export function airFeel(type: OrbitKind, km: number, date: ISODate): number {
 
 // ---- the ring ---------------------------------------------------------------------------------
 const ringMaterial = (): ShaderMaterial => new ShaderMaterial({
-  transparent: true, depthWrite: false,
+  transparent: true, // it writes depth, or the lens would blur it like the wall behind
   uniforms: { uC: { value: new Color() }, uSat: { value: 0 }, uDrag: { value: 0 }, uHold: { value: 0 }, uFade: { value: 1 }, uTrail: { value: 0 }, uFat: { value: 0 } },
   vertexShader: 'uniform float uFat; varying float vA; void main(){ vA = uv.x; vec3 c = normalize(vec3(position.xy, 0.0)); vec3 p = c + (position - c) * (1.0 + uFat); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
   // Behind the satellite the air it runs into glows: longer and hotter where the air is thicker.
@@ -77,7 +82,8 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
   useDispose(fat);
   useDispose(mat);
   const lean = useMemo(() => tilt(type), [type]);
-  const plane = useMemo(() => { const q = new Quaternion().setFromEuler(lean); return { x: new Vector3(1, 0, 0).applyQuaternion(q), y: new Vector3(0, 1, 0).applyQuaternion(q) }; }, [lean]);
+  const plane = useMemo(() => { const q = new Quaternion().setFromEuler(lean); return { x: new Vector3(1, 0, 0).applyQuaternion(q), y: new Vector3(0, 1, 0).applyQuaternion(q), n: new Vector3(0, 0, 1).applyQuaternion(q) }; }, [lean]);
+  useEffect(() => () => { if (sat) G.uPathC.value.set(0, 0, 0); }, [sat]); // its mirror image goes with it
   mat.uniforms.uC!.value.set(color);
   mat.uniforms.uFade!.value = dim ? 0.55 : 1;
   // The grip, the bead and the ring are all in the transparent pass, after the air that would veil them.
@@ -108,6 +114,7 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
     const lit = g ? 1 : over.current ? 0.6 : 0;
     u.uHold!.value = MathUtils.damp(u.uHold!.value as number, lit, 12, dt);
     u.uFat!.value = 0.9 * (u.uHold!.value as number);
+    if (sat) { G.uPath.value.set(plane.n.x, plane.n.y, plane.n.z, r); G.uPathC.value.set((u.uC!.value as Color).r, (u.uC!.value as Color).g, (u.uC!.value as Color).b); }
     if (pull && grip.current) {
       // The grip sits on the near side of the ring, up and to the left as the viewer sees it, clear of the panel.
       const right = new Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
@@ -159,7 +166,7 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
       </group>
       {pull && (
         <group ref={grip}>
-          <mesh renderOrder={6}><sphereGeometry args={[0.018, 28, 18]} /><meshStandardMaterial transparent color="#E9BE72" metalness={0.75} roughness={0.3} emissive="#C98A34" emissiveIntensity={0.85} /></mesh>
+          <mesh renderOrder={6}><sphereGeometry args={[0.018, 28, 18]} /><meshStandardMaterial transparent color="#E9BE72" metalness={0.85} roughness={0.24} emissive="#C98A34" emissiveIntensity={0.5} /></mesh>
           {[1, -1].map((s) => <mesh key={s} position-y={s * 0.032} rotation-z={s > 0 ? 0 : Math.PI} renderOrder={6}><coneGeometry args={[0.011, 0.019, 16]} /><meshBasicMaterial transparent color="#FFE0A3" toneMapped={false} /></mesh>)}
         </group>
       )}
@@ -169,31 +176,40 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
 }
 
 // ---- what a rocket can reach: a band in the plane of its orbit -----------------------------------
-const bandMaterial = (): ShaderMaterial => new ShaderMaterial({
-  side: DoubleSide, transparent: true, depthWrite: false, blending: AdditiveBlending,
+const bandMaterial = (edge: boolean): ShaderMaterial => new ShaderMaterial({
+  side: DoubleSide, transparent: true, depthWrite: edge, blending: AdditiveBlending, defines: edge ? { EDGE: 1 } : {},
   uniforms: { uC: { value: new Color() }, uK: { value: 0 }, uOwn: { value: 1 }, uA: { value: 0 }, uB: { value: 1 } },
   vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform vec3 uC; uniform float uK, uOwn, uA, uB; varying vec2 vP;
     void main(){
       float r = length(vP), a = atan(vP.y, vP.x), px = fwidth(r) * 1.3;
       float edge = max(smoothstep(px, 0.0, abs(r - uA)), smoothstep(px, 0.0, abs(r - uB)));
-      edge *= mix(step(0.5, fract(a * 14.3239)), 1.0, uOwn); // the other rocket's edges are dashed
-      float fill = step(uA, r) * step(r, uB);
-      gl_FragColor = vec4(uC * uK * (edge * mix(0.55, 0.9, uOwn) + fill * mix(0.02, 0.045, uOwn)), 1.0);
+      edge *= mix(step(0.72, fract(a * 28.6479)), 1.0, uOwn); // the other rocket's edges are short strokes, as on a dial
+      #ifdef EDGE
+        if (edge < 0.3) discard; // only the line itself is a thing in the room
+        gl_FragColor = vec4(uC * uK * edge * mix(0.42, 0.62, uOwn), 1.0);
+      #else
+        // the band itself: engraved with a stroke for every degree and a half, stronger at every tenth
+        float deg = a * 38.1972, h = abs(fract(deg) - 0.5), px2 = fwidth(deg);
+        float fill = step(uA, r) * step(r, uB), hatch = (1.0 - smoothstep(0.05, 0.05 + px2, 0.5 - h)) * smoothstep(0.7, 0.2, px2);
+        gl_FragColor = vec4(uC * uK * fill * (mix(0.012, 0.026, uOwn) + hatch * mix(0.02, 0.055, uOwn)), 1.0);
+      #endif
     }`,
 });
 export function Reach({ from, to, type, own, strong }: { from: number; to: number; type: OrbitKind; own: boolean; strong?: boolean }): React.JSX.Element {
-  const mat = useMemo(bandMaterial, []);
+  const [mat, fill] = useMemo(() => [bandMaterial(true), bandMaterial(false)], []);
   const geo = useMemo(() => new RingGeometry(ringR(from) - 0.004, ringR(to) + 0.004, 160, 1), [from, to]);
   useDispose(mat);
+  useDispose(fill);
   useDispose(geo);
   const u = mat.uniforms;
+  fill.uniforms = u;
   u.uC!.value.set(own ? '#E8C07A' : '#A9B6CC');
   u.uOwn!.value = own ? 1 : 0;
   u.uA!.value = ringR(from);
   u.uB!.value = ringR(to);
   useFrame((_, dt) => { u.uK!.value = MathUtils.damp(u.uK!.value as number, strong ? 1.5 : own ? 1 : 0.55, 7, Math.min(dt, 0.1)); });
-  return <mesh geometry={geo} material={mat} rotation={tilt(type)} renderOrder={4} raycast={() => null} />;
+  return <group rotation={tilt(type)}><mesh geometry={geo} material={fill} renderOrder={4} raycast={() => null} /><mesh geometry={geo} material={mat} renderOrder={5} raycast={() => null} /></group>;
 }
 
 // ---- the air ------------------------------------------------------------------------------------
@@ -219,7 +235,7 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
         float r = length(uEye + d * (t0 + (float(i) + jit) * step1));
         float km = (r / uR - 1.0) * ${(6371 / HEIGHT_DRAWN).toFixed(3)};
         float k = airAt(km) * smoothstep(${TOP}.0, ${TOP - 90}.0, km);
-        vec3 col = mix(vec3(0.06, 0.16, 0.62), vec3(0.26, 0.50, 1.0), k * k);
+        vec3 col = mix(vec3(0.05, 0.14, 0.34), vec3(0.24, 0.46, 0.74), k * k);
         sum += col * k * k * k * (0.25 + 2.6 * k * k);
         sum += vec3(0.55, 0.62, 0.9) * uHold * (0.5 + 1.5 * k) * exp(-pow((km - uKm) / 16.0, 2.0)); // the height in the hand
       }
@@ -227,9 +243,9 @@ const airMaterial = (): ShaderMaterial => new ShaderMaterial({
       float disc = smoothstep(-0.004, 0.02, g);
       float inside = g > 0.0 ? sqrt(g) / uR : 0.0; // 0 at the rim, 1 in the middle of the disc
       // Thickest against the rim and gone well before the ring: a skin, not a balloon.
-      float skin = mix(0.3, 1.15, exp(-max(0.0, sqrt(max(0.0, c - b * b)) / uR - 1.0) * 11.0));
+      float skin = mix(0.10, 0.80, exp(-max(0.0, sqrt(max(0.0, c - b * b)) / uR - 1.0) * 17.0));
       vec3 air = skin * (1.0 - exp(-sum * step1 * 1.4)) * mix(0.17, 0.14 * pow(1.0 - min(1.0, inside), 3.0), disc);
-      gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.9, 0.6, disc), 0.0, 0.86));
+      gl_FragColor = vec4(air, clamp(max(air.r, max(air.g, air.b)) * mix(1.3, 0.6, disc), 0.0, 0.86));
       #include <colorspace_fragment>
     }`,
 });
@@ -266,52 +282,98 @@ function useRested(month: number): number {
   return worn;
 }
 
-// ---- the globe under a lamp: the same map as a painted ball, with a light side, a dark side and varnished seas -------
-const lampMaterial = (): ShaderMaterial => new ShaderMaterial({
-  uniforms: { uDay: { value: SEA }, uWater: { value: BLACK } },
-  vertexShader: 'varying vec2 vUv; varying vec3 vN, vW; void main(){ vUv = uv; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform sampler2D uDay, uWater; varying vec2 vUv; varying vec3 vN, vW;
-    void main(){
-      vec3 n = normalize(vN), e = normalize(cameraPosition - vW), l = normalize(vec3(0.42, 0.58, 0.72)); // over the viewer's left shoulder
-      vec3 c = texture2D(uDay, vUv).rgb;
-      float sea = texture2D(uWater, vUv).r;
-      vec3 land = max(mix(vec3(dot(c, vec3(0.21, 0.72, 0.07))), c, 1.3), 0.0);
-      c = mix(land, mix(c * 0.6, vec3(0.006, 0.026, 0.060), 0.35), sea);
-      float lit = smoothstep(-0.22, 0.95, dot(n, l)), rim = 1.0 - max(dot(n, e), 0.0);
-      vec3 col = c * (vec3(0.055, 0.070, 0.100) + vec3(1.0, 0.87, 0.70) * lit * 1.0);
-      col += c * vec3(0.10, 0.14, 0.24) * smoothstep(0.2, 1.0, -n.y); // the ring of light in the table
-      col *= 1.0 - 0.6 * rim * rim * rim;
-      col += vec3(0.10, 0.27, 0.70) * pow(rim, 6.0) * (0.12 + 0.6 * lit);
-      float h = max(dot(n, normalize(l + e)), 0.0);
-      col += vec3(1.0, 0.84, 0.62) * sea * (0.11 * pow(h, 18.0) + 0.18 * pow(h, 220.0));
-      gl_FragColor = vec4(col, 1.0);
-    }`,
-});
+// ---- the globe itself: glass, lit from inside, turned by hand on a brass half-ring ------------------------------------
 const BALL = new SphereGeometry(R, 160, 96);
-function LampGlobe({ lat, lon, month }: { lat: number; lon: number; month: number }): React.JSX.Element {
-  const m = useMemo(lampMaterial, []);
+/** Half a ring of flat brass from pole to pole, graduated, with a turned screw at each end. */
+function Meridian(): React.JSX.Element {
+  const made = useMemo(() => {
+    const q = [[-0.0045, -0.010], [0.0045, -0.010], [0.0058, -0.0085], [0.0058, 0.0085], [0.0045, 0.010], [-0.0045, 0.010], [-0.0058, 0.0085], [-0.0058, -0.0085], [-0.0045, -0.010]].map(([x, y]) => new Vector2(R * 1.052 + x!, y!));
+    const arc = new LatheGeometry(q, 72, 0, Math.PI); // round y; stood up so that it runs from pole to pole
+    arc.rotateX(Math.PI / 2);
+    arc.rotateZ(-Math.PI / 2);
+    const knob = new LatheGeometry([[0.004, -0.02], [0.004, -0.006], [0.013, -0.002], [0.013, 0.009], [0.005, 0.012], [0.005, 0.019], [0.0095, 0.022], [0.0095, 0.031], [0.007, 0.034], [0, 0.034]].map(([x, y]) => new Vector2(x!, y!)), 28);
+    const marks = mergeGeometries(Array.from({ length: 35 }, (_, i) => { const a = ((i + 1) * 5 - 90) * RAD, long = (i + 1) % 6 === 0; return new BoxGeometry(0.0006, long ? 0.0016 : 0.001, long ? 0.015 : 0.007).translate(R * 1.052 + 0.0059, 0, 0).applyMatrix4(new Matrix4().makeRotationZ(a)); }))!;
+    return { arc, knob, marks };
+  }, []);
+  useEffect(() => () => { for (const g of Object.values(made)) g.dispose(); }, [made]);
+  const brass = sharedMaterial('brass');
+  return (
+    <>
+      <mesh geometry={made.arc} material={brass} castShadow />
+      <mesh geometry={made.marks} material={sharedMaterial('steel_dark')} />
+      {[1, -1].map((s) => <mesh key={s} geometry={made.knob} material={brass} position-y={s * R * 1.052} rotation-x={s > 0 ? 0 : Math.PI} />)}
+    </>
+  );
+}
+export interface Pin { lat: number; lon: number }
+/** A brass pin where an earlier flight went to look. */
+function Pinned({ at }: { at: Pin }): React.JSX.Element {
+  const out = useMemo(() => placeDir(at.lat, at.lon), [at]);
+  const turn = useMemo(() => new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out), [out]);
+  return (
+    <group position={out.clone().multiplyScalar(R)} quaternion={turn}>
+      <mesh position-y={0.007} material={sharedMaterial('steel_screw')}><cylinderGeometry args={[0.0008, 0.0008, 0.016, 6]} /></mesh>
+      <mesh position-y={0.017} material={sharedMaterial('brass')}><sphereGeometry args={[0.0048, 18, 12]} /></mesh>
+    </group>
+  );
+}
+const m3 = new Matrix3();
+function GlassGlobe({ lat, lon, date, pins, burn }: { lat: number; lon: number; date: ISODate; pins?: readonly Pin[]; burn?: { current: number } }): React.JSX.Element {
+  const quality = useSettings((s) => s.quality);
+  const fine = quality === 'high';
+  const month = useRested(Number(date.slice(5, 7)));
+  const m = useMemo(() => globeMaterial(fine), [fine]);
   useDispose(m);
-  m.uniforms.uDay!.value = usePicture(monthMap(month), true) ?? SEA;
-  m.uniforms.uWater!.value = usePicture(SKY.earthDetail.water.src, true, true) ?? BLACK;
-  const turn = useMemo(() => new Quaternion().setFromUnitVectors(placeDir(0, lon), new Vector3(0, 0, 1)).premultiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), lat * 0.5 * RAD)), [lat, lon]);
+  G.uDay.value = usePicture(monthMap(month, !fine), true) ?? SEA;
+  G.uWater.value = usePicture(SKY.earthDetail.water.src, true, true) ?? BLACK;
+  G.uCity.value = usePicture(SKY.earthDetail.lights.small ?? SKY.earthDetail.lights.src, true, true) ?? BLACK;
+  G.uCloud.value = usePicture(fine ? SKY.earthDetail.clouds.small ?? SKY.earthDetail.clouds.src : null, true, true) ?? BLACK;
+  const spin = useRef<Group>(null);
+  const goal = useMemo(() => new Quaternion().setFromUnitVectors(placeDir(0, lon), new Vector3(0, 0, 1)).premultiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), lat * 0.5 * RAD)), [lat, lon]);
+  const sun = useMemo(() => sunOver(date, lon, new Vector3()), [date, lon]);
+  const first = useRef(true);
+  useEffect(() => () => { G.uBurn.value = 0; }, []);
+  useFrame(({ clock }, raw) => {
+    const g = spin.current;
+    if (!g) return;
+    const dt = Math.min(raw, 0.1);
+    const calm = reducedMotion() || first.current;
+    if (calm) { g.quaternion.copy(goal); G.uSun.value.copy(sun); } else { g.quaternion.slerp(goal, 1 - Math.exp(-2.5 * dt)); G.uSun.value.lerp(sun, 1 - Math.exp(-6 * dt)).normalize(); }
+    first.current = false;
+    g.updateWorldMatrix(true, false);
+    G.uTurn.value.copy(m3.setFromMatrix4(g.matrixWorld)).transpose();
+    G.uBall.value.set(GLOBE_AT.x, GLOBE_AT.y, GLOBE_AT.z, R);
+    G.uBurn.value = MathUtils.damp(G.uBurn.value, burn?.current ?? 1, 3.2, dt);
+    if (!reducedMotion()) G.uDrift.value = (clock.elapsedTime * 0.00035) % 1;
+  });
   const out = useMemo(() => placeDir(lat, lon), [lat, lon]);
   const pin = useMemo(() => new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), out), [out]);
   return (
-    <group quaternion={turn}>
-      <mesh geometry={BALL} material={m} />
-      <group position={out.clone().multiplyScalar(R * 1.003)} quaternion={pin}>
-        <mesh><circleGeometry args={[R * 0.012, 24]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
-        <mesh><ringGeometry args={[R * 0.028, R * 0.036, 40]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+    <group name="globe">
+      <group ref={spin}>
+        <mesh geometry={BALL} material={m} />
+        {/* its brass half-ring stands behind the evening side */}
+        <group rotation-y={(lon + 112) * RAD}><Meridian /></group>
+        <group position={out.clone().multiplyScalar(R * 1.004)} quaternion={pin}>
+          <mesh><circleGeometry args={[R * 0.013, 24]} /><meshBasicMaterial color="#FFE6B4" toneMapped={false} /></mesh>
+          <mesh><ringGeometry args={[R * 0.030, R * 0.038, 48]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>
+          {[0, 1, 2, 3].map((k) => <mesh key={k} rotation-z={(k * Math.PI) / 2} position={[Math.cos((k * Math.PI) / 2) * R * 0.049, Math.sin((k * Math.PI) / 2) * R * 0.049, 0]}><planeGeometry args={[R * 0.016, R * 0.0045]} /><meshBasicMaterial color="#FFE0A3" toneMapped={false} /></mesh>)}
+        </group>
+        {pins?.map((p) => <Pinned key={`${p.lat},${p.lon}`} at={p} />)}
       </group>
     </group>
   );
 }
-export function TableGlobe({ target, date, type, air = true, lamp, seat = -0.165, hold, children }: { /** Which way the viewer sits, from x towards z: the target turns to them. */ seat?: number; target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; /** Lit by the room's lamp, for a close look. */ lamp?: boolean; hold?: RingHold; children?: React.ReactNode }): React.JSX.Element {
-  const month = useRested(Number(date.slice(5, 7)));
+const STEM: [number, number][] = [[0.0165, -0.02], [0.0165, 0.004], [0.0125, 0.010], [0.0085, 0.022], [0.0075, 0.040], [0.0105, 0.048], [0.0105, 0.056], [0.0075, 0.062], [0.0070, 0.086], [0.0115, 0.094], [0.0150, 0.104], [0.0150, 0.110], [0.0095, 0.114]];
+export function TableGlobe({ target, date, type, air = true, seat = -0.165, hold, pins, burn, children }: { /** Which way the viewer sits, from x towards z: the target turns to them. */ seat?: number; target: { lat: number; lon: number }; date: ISODate; type: OrbitKind; air?: boolean; hold?: RingHold; /** Places of earlier flights. */ pins?: readonly Pin[]; /** How strongly its lamp burns, read every frame. */ burn?: { current: number }; children?: React.ReactNode }): React.JSX.Element {
+  const stem = useMemo(() => new LatheGeometry(STEM.map(([x, y]) => new Vector2(x, y)), 32), []);
+  useDispose(stem);
   return (
     <group position={GLOBE_AT} name="table_globe">
-      <group rotation-y={Math.PI / 2 - seat}>{lamp ? <LampGlobe lat={target.lat} lon={target.lon} month={month} /> : <Globe radius={R} lat={target.lat} lon={target.lon} month={month} mark />}</group>
-      <mesh position-y={-R - LIFT / 2}><cylinderGeometry args={[0.007, 0.011, LIFT + 0.03, 16]} /><meshStandardMaterial color="#B98F4B" metalness={0.92} roughness={0.32} /></mesh>
+      <group rotation-y={Math.PI / 2 - seat}><GlassGlobe lat={target.lat} lon={target.lon} date={date} pins={pins} burn={burn} /></group>
+      <mesh geometry={stem} material={sharedMaterial('brass')} position-y={-R - LIFT} />
+      {/* its light on the papers and the brass round it */}
+      <RoomLamp position={[0.10, -0.02, 0.08]} color="#CFE9F2" intensity={0.42} distance={1.9} gain={burn} />
       {air && <Air type={type} date={date} hold={hold} />}
       {children}
     </group>

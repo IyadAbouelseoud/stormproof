@@ -2,6 +2,8 @@
   "mission.select_title": "اختر مهمتك",
   "mission.select_hint": "اختر مهمة من اللوحة.",
   "mission.challenges": "التحديات",
+  "board.bundle": "افتحها متى شئت.",
+  "board.bundle_open": "افتح التحديات، وعددها {n}",
   "mission.challenge": "تحدٍّ",
   "mission.angola.title": "راقب كونيني",
   "mission.angola.place": "جنوب أنغولا",

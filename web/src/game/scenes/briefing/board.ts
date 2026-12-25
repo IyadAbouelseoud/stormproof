@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { ALL_CHALLENGES, JEDDAH_CHALLENGES, type Challenge } from '../../../challenges';
 import { SITE } from '../../core/contracts';
 import { dressingOf } from '../../core/dressing';
+import { useGame } from '../../core/mission';
 import { usePapers, type BoardFrame, type Rect, scaleOf } from '../../hud/paper';
 
 export const BOARD: BoardFrame = { center: SITE.board.center, right: [0, 0, -1], normal: [1, 0, 0] };
@@ -20,8 +21,11 @@ export const COLUMNS = ['angola', 'jeddah-flood', 'challenges'] as const;
 export type Column = (typeof COLUMNS)[number];
 export type MissionId = 'angola' | 'jeddah-flood';
 
-/** `col`: the column a small screen looks at. `notes`: the long notes are out. */
-export const useBoard = create<{ col: Column; notes: boolean }>(() => ({ col: 'angola', notes: false }));
+/** `col`: the column a small screen looks at. `notes`: the long notes are out. `open`: a newcomer has opened the envelope of challenges. */
+export const useBoard = create<{ col: Column; notes: boolean; open: boolean }>(() => ({ col: 'angola', notes: false, open: false }));
+/** Until the first flight the challenges wait in one envelope and the two missions have the board. */
+export const useFolded = (): boolean => { const open = useBoard((s) => s.open); const flown = useGame((s) => s.past.length > 0); return !flown && !open; };
+export const BUNDLE_L = 220;
 
 export interface PrintSpec { key: string; src: string; date: string; credit: string; mission: MissionId; layout: number; rain?: boolean; /** What somebody wrote on it: text key board.note.<note>. */ note: string }
 const PICK: { mission: MissionId; date: string; place: string; layout: number; note: string }[] = [
@@ -44,7 +48,7 @@ const SLIP = 0.151;
 export interface Spot { at: [number, number]; w: number; turn: number; over?: number; away?: boolean }
 export const SHEET_IDS = ['angola', 'jeddah-flood', ...ALL_CHALLENGES.map((c) => c.id)] as const;
 /** Every sheet's place for what is taken up now. */
-export function spots(onId: string | null, small: boolean, rtl: boolean, notes = false): Record<string, Spot> {
+export function spots(onId: string | null, small: boolean, rtl: boolean, notes = false, folded = false): Record<string, Spot> {
   const s = rtl ? -1 : 1;
   const out: Record<string, Spot> = {};
   const put = (id: string, x: number, y: number, w: number, turn: number, more: Partial<Spot> = {}): void => { out[id] = { at: [x * s, y], w, turn: turn * s, ...more }; };
@@ -56,7 +60,8 @@ export function spots(onId: string | null, small: boolean, rtl: boolean, notes =
   const jw: Partial<Spot> = mission && mission !== 'jeddah-flood' ? gone : {};
   put('angola', -0.765, CARD_TOP, W, 0.008, { ...aw, away: Boolean(c) || Boolean(aw.away) });
   put('jeddah-flood', 0, CARD_TOP, W, -0.007, { ...jw, away: Boolean(c) || Boolean(jw.away) });
-  ALL_CHALLENGES.forEach((x, i) => put(x.id, 0.765 + [0.008, -0.006, 0.004, -0.009][i % 4]!, TOP - i * SLIP, W, [0.008, -0.007, 0.005, -0.009][i % 4]!, { away: Boolean(mission) && x.id !== onId }));
+  ALL_CHALLENGES.forEach((x, i) => put(x.id, 0.765 + [0.008, -0.006, 0.004, -0.009][i % 4]!, TOP - i * SLIP, W, [0.008, -0.007, 0.005, -0.009][i % 4]!, { away: (Boolean(mission) || folded) && x.id !== onId }));
+  put('bundle', small ? 0.765 : 1.0, small ? 0.36 : 0.3, small ? 0.5 : 0.4, 0.03, { away: Boolean(mission) || !folded });
   put('print-0', -0.94, TOP, 0.352, 0.014, aw);
   put('print-1', -0.592, TOP - 0.045, 0.352, -0.022, { over: 0.003, ...aw });
   put('print-2', -0.765, TOP, 0.3, 0.02, gone);
@@ -64,6 +69,16 @@ export function spots(onId: string | null, small: boolean, rtl: boolean, notes =
   put('print-4', -0.2, TOP, 0.3, 0.011, jw);
   put('print-5', 0.1, TOP, 0.3, -0.02, gone);
   put('calendar', 0.155, TOP - 0.03, 0.372, -0.012, jw);
+  if (!mission && folded && !small) {
+    // a newcomer's board: two missions, large, each under its own pictures
+    put('angola', -0.80, 0.055, 0.74, 0.008);
+    put('jeddah-flood', 0.02, 0.055, 0.74, -0.007);
+    put('print-0', -1.0, TOP, 0.42, 0.016);
+    put('print-1', -0.605, TOP - 0.035, 0.42, -0.02, { over: 0.003 });
+    put('print-4', -0.17, TOP + 0.005, 0.36, 0.011);
+    put('calendar', 0.21, TOP - 0.03, 0.40, -0.014, { over: 0.003 });
+    return out;
+  }
   if (!mission || !onId) return out;
   // one mission's corner
   if (small) {

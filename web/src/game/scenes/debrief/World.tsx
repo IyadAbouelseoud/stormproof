@@ -15,6 +15,8 @@ import { Paper, PaperSync, poseOn, scaleOf, useBoardView, usePapers, useRoom, ty
 import { ROOM } from '../../places/ControlRoom';
 import { SunWall } from '../../places/SunWall';
 import { OrbitRing, TableGlobe } from '../../places/TableGlobe';
+import { Walk } from '../../places/room/Walk';
+import { lamps } from '../../places/room/seen';
 import { HANG, K, L, OnWall, W, WALL } from '../archive/wall';
 import { COLUMNS, eventDay, finishRun, useDebrief, type Column } from './state';
 
@@ -54,12 +56,28 @@ function Replay(): null {
   return null;
 }
 
+/** How the room took it: a lamp that burns on, or one that has been turned down. Read every frame. */
+const mood = { down: 0, good: true, burn: { current: 1 } };
+function RoomMood(): null {
+  const flight = useMission((s) => s.flight);
+  const step = useDebrief((s) => s.step);
+  const won = flight ? challengeResult(flight.truth) : null;
+  mood.good = won ?? flight?.truth.score.requirements.every((r) => r.met) ?? true;
+  useEffect(() => () => { lamps.level = 1; mood.burn.current = 1; mood.down = 0; }, []);
+  useFrame(() => {
+    const told = step === 'said' || step === 'wall';
+    mood.burn.current = (told && mood.good ? 1.12 : 1) * (1 - (mood.good ? 0.25 : 0.72) * mood.down);
+    lamps.level = step === 'wall' ? 1 : told ? (mood.good ? 1.15 : 0.45) : 0.72;
+  });
+  return null;
+}
 function Table(): React.JSX.Element | null {
   const flight = useMission((s) => s.flight);
   const step = useDebrief((s) => s.step);
   const day = useDebrief((s) => (s.step === 'flood' ? eventDay() ?? 0 : s.day));
   const planDay = useDebrief((s) => (s.step === 'flood' ? eventDay() ?? 0 : s.planDay));
   const beat = useDebrief((s) => s.beat);
+  const heights = useMemo(() => flight?.truth.timeline.slice(0, lastDay() + 1).map((d) => d.altitudeKm) ?? [], [flight]);
   if (!flight) return null;
   const { truth, plan, design } = flight;
   const end = lastDay();
@@ -72,8 +90,9 @@ function Table(): React.JSX.Element | null {
   const sun = at(truth.timeline, Math.round((Math.min(3, Math.floor((day / Math.max(1, end)) * 3.999)) / 3) * end)).date;
   return (
     <>
-      <TableGlobe target={dressingOf(design.scenarioId).target} date={truth.eventReplay ? truth.eventReplay.date : truth.timeline[0]!.date /* one month's map for the whole replay */} type={type} air={false} lamp>
+      <TableGlobe target={dressingOf(design.scenarioId).target} date={truth.eventReplay ? truth.eventReplay.date : truth.timeline[0]!.date /* one month's map for the whole replay */} type={type} air={false} burn={mood.burn}>
         {(beat > 0 || step !== 'run') && planDay < plan.timeline.length - 1 && <OrbitRing km={at(plan.timeline, planDay).altitudeKm} type={type} color="#93A6FF" dim={!down} />}
+        {step !== 'flood' && heights.length > 1 && <Walk heights={heights} day={day} end={end} type={type} fell={truth.outcome.kind === 'reentered'} onDown={(k) => { mood.down = k; }} />}
         {there && !down && <OrbitRing km={real.altitudeKm} type={type} color={real.altitudeKm < 230 ? '#FF7A3C' : '#FFE9C9'} sat />}
       </TableGlobe>
       {/* A little of the globe's own light on the brass and the glass under it. */}
@@ -155,6 +174,7 @@ export function World(): React.JSX.Element | null {
   return (
     <>
       <Replay />
+      <RoomMood />
       <PaperSync />
       <Table />
       <OnWall lit={step === 'wall'}>{step === 'wall' && <Sheets />}</OnWall>

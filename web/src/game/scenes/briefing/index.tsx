@@ -9,7 +9,7 @@ import { useText } from '../../core/text';
 import { Button, HudLayer, Icon, Prompt, Readout, Segmented, WhoseCall, goalLine, say } from '../../hud';
 import { BoardFoot, Sheet, poseOn, useRoom } from '../../hud/paper';
 import { preloadHall, fillHall } from '../../places/Hall';
-import { BOARD, CALENDAR, COLUMNS, L, PRINTS, isSmall, missionOf, useBoard, wholeBoard, type Column, type PrintSpec } from './board';
+import { BOARD, CALENDAR, COLUMNS, L, PRINTS, isSmall, missionOf, useBoard, useFolded, BUNDLE_L, wholeBoard, type Column, type PrintSpec } from './board';
 import { BoardWorld } from './World';
 import { Hand } from './Hand';
 import './briefing.css';
@@ -95,6 +95,22 @@ function Notes(): React.JSX.Element {
   );
 }
 
+/** Every challenge in one envelope: nothing is locked, it only waits. */
+function BundleSheet(): React.JSX.Element {
+  const { t, num } = useText();
+  const open = (): void => {
+    useBoard.setState({ open: true });
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-testid="pick-${ALL_CHALLENGES[0]!.id}"]`)?.focus({ preventScroll: true }), 120);
+  };
+  return (
+    <Sheet id="bundle" layout={BUNDLE_L} onPick={open} pickLabel={t('board.bundle_open', { n: num(ALL_CHALLENGES.length) })} pickId="open-challenges" className="sp-bundle">
+      <h3>{t('mission.challenges')}</h3>
+      <p className="sp-bundle__n">{num(ALL_CHALLENGES.length)}</p>
+      <p className="sp-small">{t('board.bundle')}</p>
+    </Sheet>
+  );
+}
+
 function Hud(): React.JSX.Element {
   const { t } = useText();
   const challengeId = useGame((s) => s.challengeId);
@@ -104,6 +120,7 @@ function Hud(): React.JSX.Element {
   const flown = useGame((s) => mayFlyFree(s.past));
   const { col, notes } = useBoard();
   const onId = picked ? challengeId ?? scenarioId : null;
+  const folded = useFolded();
   useRoom();
   const small = isSmall();
   useEffect(() => { useBoard.setState({ notes: false }); }, [onId]);
@@ -121,6 +138,7 @@ function Hud(): React.JSX.Element {
         <Calendar iso={dressingOf('jeddah-flood').eventDate!} />
         <MissionSheet id="jeddah-flood" on={onId === 'jeddah-flood'} first={false} covered={notes} />
         {ALL_CHALLENGES.map((c) => <ChallengeSlip key={c.id} id={c.id} on={onId === c.id} covered={notes && Boolean(challengeId)} />)}
+        {folded && <BundleSheet />}
         {notes && <Notes />}
       </div>
       <BoardFoot label={t('act.briefing')}>

@@ -13,7 +13,9 @@ import { Paper, PaperSync, poseOn, useBoardView, usePapers, useRoom, type PaperP
 import { sharedMaterial } from '../../look';
 import { Solids, once } from '../../places/build';
 import { ALL_CHALLENGES, patchOf } from '../../../challenges';
-import { BOARD, CALENDAR, L, PRINTS, SHEET_IDS, W, isSmall, look, missionOf, spots, useBoard } from './board';
+import { Bundle } from './Bundle';
+import { Rake } from './Rake';
+import { BOARD, CALENDAR, L, PRINTS, SHEET_IDS, W, isSmall, look, missionOf, spots, useBoard, useFolded, BUNDLE_L } from './board';
 
 // ---- things on the ledge --------------------------------------------------------------------------
 const LEDGE = -0.643;
@@ -77,7 +79,8 @@ export function BoardWorld(): React.JSX.Element {
   const room = useRoom();
   const small = isSmall();
   useBoardView(() => poseOn(BOARD, look(onId, notes, col, rtl), rtl ? -0.1 : 0.1), [onId, notes, col, rtl, small && height, room]);
-  const at = spots(onId, small, rtl, notes);
+  const folded = useFolded();
+  const at = spots(onId, small, rtl, notes, folded);
   const s = rtl ? -1 : 1;
   const card = onId ? at[onId]! : null;
   const taken = (id: string): Partial<PaperProps> => (id === onId ? { lift: 0.022, over: 0.012 } : {});
@@ -92,6 +95,9 @@ export function BoardWorld(): React.JSX.Element {
         const c = ALL_CHALLENGES.find((x) => x.id === id);
         return <Paper key={id} id={id} layout={L} guess={c ? 82 : 220} {...at[id]!} {...taken(id)} patch={c && { src: `img/patches/${patchOf(id)}.webp`, x: 42, y: 41, size: 54 }} onClick={() => { if (id !== onId) pickMission(c ? missionOf(c) : id, c?.id ?? null); }} />;
       })}
+      <Paper id="bundle" layout={BUNDLE_L} guess={190} over={0.006} {...at.bundle!} onClick={() => useBoard.setState({ open: true })} />
+      <Bundle />
+      <Rake side={s} />
       <Paper id="notes" w={W} layout={L} at={[card?.at[0] ?? 0, 0.585]} turn={-0.006 * s} lift={0.03} over={0.034} away={!notes} guess={440} />
       <group position={[0, LEDGE, 0.03]}>
         {only !== 'jeddah-flood' && <group position={[(only ? -0.56 : -0.62) * s, 0, 0]} scale={only ? 1.8 : 1.45}><Solids of={angolaThings()} /><group position={[-0.075 * s, 0, 0.008]}><Pods /></group></group>}
@@ -99,9 +105,10 @@ export function BoardWorld(): React.JSX.Element {
       </group>
       {/* The hall's own picture lamp, lit: close to the top edge, so the light falls away down the board. */}
       <mesh position={[0, 0.858, 0.2]} material={sharedMaterial('light_lamp')}><boxGeometry args={[0.66, 0.006, 0.026]} /></mesh>
-      <RoomLamp position={[-0.5, 0.86, 0.36]} color="#FFDDB4" intensity={0.62} distance={4} />
-      <RoomLamp position={[0.5, 0.86, 0.36]} color="#FFDDB4" intensity={0.62} distance={4} />
-      <RoomLamp position={[card ? card.at[0] + 0.25 * s : 0, 0.1, 1.25]} color="#FFEBD2" intensity={1.15} distance={3.2} />
+      {/* It rakes: one lamp high at the reading side, close to the cork; what fills the rest is the hall's evening. */}
+      <RoomLamp position={[-1.02 * s, 0.86, 0.34]} color="#FFCF9A" intensity={1.05} distance={4.2} />
+      <RoomLamp position={[0.35 * s, 0.90, 0.30]} color="#FFD7A8" intensity={0.55} distance={3.4} />
+      <RoomLamp position={[card ? card.at[0] + 0.25 * s : 0, 1.75, 1.5]} color="#DDE6F2" intensity={2.0} distance={5} />
     </group>
   );
 }

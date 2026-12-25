@@ -9,6 +9,7 @@ import { audio } from '../../audio';
 import type { SceneModule } from '../../core/contracts';
 import { director } from '../../core/director';
 import { flyAgain, livedMonths, openCode, pastResult, promiseOf, shareCode, useGame, type PastFlight } from '../../core/mission';
+import { printCard } from '../../hud/photo';
 import { useText } from '../../core/text';
 import { Button, HeightChart, HudLayer, SunStrip } from '../../hud';
 import { BoardFoot, Paper, PaperSync, Sheet, poseOn, scaleOf, useBoardView, usePapers, useRoom, type Rect } from '../../hud/paper';
@@ -156,7 +157,8 @@ function CodeSlip(): React.JSX.Element {
 }
 
 function Hud(): React.JSX.Element {
-  const { t, num, dir } = useText();
+  const tx = useText();
+  const { t, num, dir } = tx;
   const past = useGame((s) => s.past);
   const cards = useMemo(() => hung(past), [past]);
   const { page, on } = useWall();
@@ -172,7 +174,7 @@ function Hud(): React.JSX.Element {
   const turn = (d: number): void => { audio.play('ui.page'); useWall.setState({ page: (page + d + pages) % pages }); };
   const arrow = (d: number): React.JSX.Element => <button type="button" className="sp-round" aria-label={t(d < 0 ? 'wall.back' : 'wall.next')} onClick={() => turn(d)} data-testid={d < 0 ? 'col-back' : 'col-next'}><span aria-hidden="true" dir="ltr">{(d < 0) === (dir === 'ltr') ? '‹' : '›'}</span></button>;
   return (
-    <HudLayer>
+    <HudLayer className="sp-archive">
       <Knows /><CodeSlip />
       {cards.map((p) => <Card key={p.id} p={p} n={past.indexOf(p) + 1} />)}
       {waiting(past).map((i) => <Sheet key={i} id={`free-${i}`} layout={L} className="sp-freeplace"><p>{t('box.flight', { n: num(i + 1) })}</p><small>{t('box.waiting')}</small></Sheet>)}
@@ -180,6 +182,7 @@ function Hud(): React.JSX.Element {
         {pages > 1 && <div className="sp-pager">{arrow(-1)}<span className="sp-num" aria-live="polite">{num(page + 1)}/{num(pages)}</span>{arrow(1)}</div>}
         {sel && <Button look="primary" onClick={() => void flyAgain(sel.design, 'planning', sel.challengeId)} testId="fly-past">{t('box.fly', { n: num(past.indexOf(sel) + 1) })}</Button>}
         {sel && <Button onClick={() => copy(sel)} testId="copy-code">{t(copied === sel.id ? 'debrief.code_copied' : 'debrief.copy_code')}</Button>}
+        {sel && <Button look="quiet" onClick={() => void printCard(past.indexOf(sel) + 1, tx)} testId="print-card">{t('card.make')}</Button>}
         <Button look={sel ? 'key' : 'primary'} data-autofocus onClick={() => { useGame.setState({ picked: false }); void director.go('briefing'); }} testId="new-mission">{t('debrief.new_mission')}</Button>
       </BoardFoot>
     </HudLayer>

@@ -47,3 +47,5 @@ html[lang='ar'] .sp-flightcard h2 { font-size: calc(24px * var(--text-scale)); }
   .sp-again { inline-size: 100%; gap: 8px; } .sp-again > .sp-key { flex: 1 1 auto; padding-inline: 10px; } .sp-again > .sp-key--primary { flex-basis: 100%; min-inline-size: 0; }
   .sp-flood { gap: 10px; padding: 0 8px; } .sp-flood figure { inline-size: min(300px, 100%); padding: 7px 7px 5px; } .sp-flood__pair { gap: 7px; } .sp-flood__pair > div { font-size: 13px; } .sp-flood dt { font-size: 22px; } .sp-flood dd { font-size: 16px; } .sp-flood__order { display: none; }
 }
+.sp-debrief .sp-paper.sp-print { background: none; z-index: auto; }
+.sp-debrief .sp-paper { transition: none; } /* ink is on the sheet from the first moment: half-faded words look washed out */

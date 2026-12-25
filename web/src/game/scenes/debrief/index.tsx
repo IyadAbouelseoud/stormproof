@@ -9,6 +9,7 @@ import { people } from '../../core/crew';
 import { useDirector, director } from '../../core/director';
 import { dressingOf, floodPicture } from '../../core/dressing';
 import { challengeResult, flyAgain, lastDay, slipMonths, useGame } from '../../core/mission';
+import { printCard } from '../../hud/photo';
 import { useText } from '../../core/text';
 import { Button, Dock, HeightChart, HudLayer, Icon, StationGlyph, Tag } from '../../hud';
 import { hush } from '../../hud/kit';
@@ -309,7 +310,8 @@ function CrewSheet(): React.JSX.Element {
 // ---- keys ---------------------------------------------------------------------------------------
 /** The one change first and largest. It can be pressed as soon as the sentence has been said. */
 function Again({ wall }: { wall?: boolean }): React.JSX.Element {
-  const { t } = useText();
+  const tx = useText();
+  const { t } = tx;
   const c = useChange();
   const advice = useDebrief((s) => s.advice);
   const flight = useFlight();
@@ -324,6 +326,7 @@ function Again({ wall }: { wall?: boolean }): React.JSX.Element {
           <Button control="debrief.fix" onClick={() => void flyAgain(undefined, 'planning')} testId="fly-again">{t('debrief.change_plan')}</Button>
           {!(c.bench && !advice?.needsRadar) && <Button look="quiet" onClick={() => void flyAgain(undefined, 'hangar')} testId="to-bench">{t('debrief.change_build')}</Button>}
           <Button look="quiet" onClick={() => { if (good) useGame.setState({ picked: false }); void director.go(good ? 'briefing' : 'archive'); }} testId={good ? 'to-next' : 'to-archive'}>{t(good ? 'debrief.new_mission' : 'act.archive')}</Button>
+          <Button look="quiet" onClick={() => void printCard(useGame.getState().past.length, tx)} testId="print-card">{t('card.make')}</Button>
         </>
       ) : <Button onClick={() => useDebrief.setState({ step: 'wall' })} testId="see-why">{t('debrief.see_why')}</Button>}
     </>
@@ -356,14 +359,14 @@ function Hud(): React.JSX.Element | null {
   if (!flight) return null;
   if (step === 'wall') {
     return (
-      <HudLayer>
+      <HudLayer className="sp-debrief">
         <FlightSheet /><FixSheet /><WhySheet /><PhotoSheets /><StormSheet />{team && <CrewSheet />}
         <BoardFoot label={t('act.debrief')}>{isNarrow() && <Pager />}<div className="sp-again" data-testid="fix"><Again wall /></div></BoardFoot>
       </HudLayer>
     );
   }
   return (
-    <HudLayer>
+    <HudLayer className="sp-debrief">
       <Dock side="start" wide label={t('act.debrief')}>
         {step === 'flood' ? <Flood /> : <Verdict />}
         <div className="sp-again" data-testid={step === 'said' ? 'fix' : undefined}>

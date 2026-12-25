@@ -5,16 +5,22 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
-  BackSide, DoubleSide, ImageBitmapLoader, Mesh, MeshBasicMaterial, SRGBColorSpace, ShaderMaterial, Texture, Vector3, Vector4, type Group, type Material, type Object3D, type Scene,
+  BackSide, DoubleSide, ImageBitmapLoader, Mesh, SRGBColorSpace, ShaderMaterial, Texture, Vector3, Vector4, type Group, type Material, type Object3D, type Scene,
 } from 'three';
 import { useMission } from '../../store';
 import { RoomLamp } from '../core/RoomLamps';
 import { camera } from '../core/camera';
-import { placeOf } from '../core/dressing';
 import { useDirector } from '../core/director';
+import { reducedMotion } from '../core/settings';
 import { applySharedMaterials, captureRoom, loadLightMaps, look, sharedMaterial, type LightMaps } from '../look';
 import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
 import { U } from '../look/state';
+import { dressingOf, placeOf } from '../core/dressing';
+import { useSettings } from '../state/settingsStore';
+import { RoomLife, bulbs } from './room/Life';
+import { tableGlass } from './room/globe';
+import { screens } from './room/screens';
+import { LAMP_AT, R as ROOM_U } from './room/seen';
 
 type V3 = [number, number, number];
 /** Points other scenes compose with, in site metres. */
@@ -50,7 +56,7 @@ const NO_LIGHT = /glass|bulb_desk|well_light|led_|monitor_pic/;
 const BASE = import.meta.env?.BASE_URL ?? '/';
 
 interface Manifest { light?: { range?: { night: number; lamp: number; work: number } } }
-interface Built { root: Group; light: LightMaps | undefined; full: Vector3; pictures: MeshBasicMaterial }
+interface Built { root: Group; light: LightMaps | undefined; full: Vector3 }
 const nameOf = (m: Mesh): string => (Array.isArray(m.material) ? m.material[0]?.name : m.material.name) ?? '';
 
 let picture: Promise<Texture> | null = null;
@@ -89,6 +95,7 @@ const WEAR: Record<string, string> = {
     }`,
   // Agglomerated cork: grains of bark in every brown, three panels butted together, paler where sheets never hung.
   cork_board: `
+    diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.21, 0.72, 0.07))), diffuseColor.rgb, 0.72) * vec3(0.70, 0.72, 0.76);
     vec2 q = p.xy; vec3 grain = wCell(q * 105.0); vec3 lump = wCell(q * 38.0 + 7.0);
     float big = wFbm(q * 1.7 + 3.0);
     diffuseColor.rgb *= mix(0.74, 1.20, grain.x) * mix(0.93, 1.06, lump.x);
@@ -116,7 +123,11 @@ const WEAR: Record<string, string> = {
     }`,
 };
 const WEAR_PARS = `
-varying vec3 vWear;
+varying vec3 vWear; uniform float uOn[6]; uniform vec3 uLampAt[6]; uniform float uDusk;
+/** Which lamp lights this spot, by distance: one map holds them all. And a little more depth between pool and corner. */
+vec3 wLamp(vec3 p, float x){ float a = 0.0, b = 0.0;
+  for (int i = 0; i < 6; i++) { vec3 d = p - uLampAt[i]; float w = dot(d, d) + 0.03; w = 1.0 / (w * w); a += w * uOn[i]; b += w; }
+  return vec3(0.98, 1.0, 1.06) * (a / b) * mix(0.42, 1.18, smoothstep(0.012, 0.16, x)); }
 float wHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float wNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + 1.0), f.x), f.y); }
 float wFbm(vec2 p){ return 0.5 * wNoise(p) + 0.3 * wNoise(p * 2.13 + 3.1) + 0.2 * wNoise(p * 4.31 + 7.7); }
@@ -126,19 +137,27 @@ vec3 wCell(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; vec
   float far = clamp(max(fwidth(p.x), fwidth(p.y)) * 1.1, 0.0, 1.0);
   return mix(vec3(wHash(id + 31.0), sqrt(b) - sqrt(a), wHash(id + 53.0)), vec3(0.5, 0.5, 0.0), far); }
 `;
+/** The baked light, with a hand on it: dusk is blue, a lamp's share goes when it is switched off, and pools stay pools. */
+function light(src: string): string {
+  const out = src.replace('lkN = mix( vec3( lkLum( lkN ) ), lkN, 0.45 );', 'lkN = lkLum( lkN ) * vec3( 0.62, 0.92, 1.55 ) * ( 0.35 + 1.55 * uDusk );')
+    .replace('uGroups.y * uLightRange.y * lkL * lkL', 'uGroups.y * uLightRange.y * lkL * lkL * wLamp( vWear, lkLum( lkL * lkL ) * uLightRange.y )');
+  if (!out.includes('wLamp') && src.includes('lightMap')) console.warn('[room] the baked light has changed: lamps have no switch');
+  return out;
+}
 const worn = new WeakSet<Material>();
 /** Only this room's own variants are touched: they carry its light map, so no other place shares them. */
 function wear(m: Material): void {
-  const by = WEAR[m.name];
-  if (!by || worn.has(m)) return;
+  const by = WEAR[m.name] ?? '';
+  if (worn.has(m)) return;
   worn.add(m);
   const [first, key] = [m.onBeforeCompile, m.customProgramCacheKey()];
   m.onBeforeCompile = (sh, r) => {
     first.call(m, sh, r);
+    Object.assign(sh.uniforms, { uOn: ROOM_U.uOn, uLampAt: ROOM_U.uLampAt, uDusk: ROOM_U.uDusk });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWear;').replace('#include <project_vertex>', '#include <project_vertex>\nvWear = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${WEAR_PARS}`).replace('#include <metalnessmap_fragment>', `{ vec3 p = vWear; ${by} }\n#include <metalnessmap_fragment>`);
+    sh.fragmentShader = light(sh.fragmentShader).replace('#include <common>', `#include <common>\n${WEAR_PARS}`).replace('#include <metalnessmap_fragment>', `{ vec3 p = vWear; ${by} }\n#include <metalnessmap_fragment>`);
   };
-  m.customProgramCacheKey = () => `${key}:worn:${m.name}`;
+  m.customProgramCacheKey = () => `${key}:room:${by ? m.name : ''}`;
 }
 
 let room: Promise<Built> | null = null;
@@ -153,19 +172,25 @@ export function loadControlRoom(): Promise<Built> {
         range ? loadLightMaps('control', (g) => `${BASE}models/control/light/${g}.webp`, range, true).catch(() => undefined) : undefined,
         loadPictures().catch(() => null),
       ]);
-      const pictures = new MeshBasicMaterial({ map, color: map ? '#ffffff' : '#0b1220' });
+      screens.uniforms.uPage!.value = map;
       root.traverse((o) => {
         const m = o as Mesh;
         if (!m.isMesh) return;
         const n = nameOf(m);
         if (NO_LIGHT.test(n)) m.geometry.deleteAttribute('uv1'); // these shine or reflect; they carry no baked light
-        if (n === 'monitor_pic') m.material = pictures;
-        if (n === 'glass_table') m.renderOrder = 1;
       });
       applySharedMaterials(root, { light });
-      if (light) root.traverse((o) => { const m = o as Mesh; if (m.isMesh && m.geometry.hasAttribute('uv1')) for (const x of [m.material].flat()) wear(x); });
+      root.traverse((o) => {
+        const m = o as Mesh;
+        if (!m.isMesh) return;
+        const n = nameOf(m);
+        if (n === 'monitor_pic') m.material = screens;
+        if (n === 'bulb_desk') m.material = bulbs;
+        if (n === 'glass_table') { m.material = tableGlass; m.renderOrder = 1; m.name = 'table_pane'; }
+        if (light && m.geometry.hasAttribute('uv1')) for (const x of [m.material].flat()) wear(x);
+      });
       shadows(root, false);
-      return { root, light, full: light ? light.range.clone() : new Vector3(1, 1, 1), pictures };
+      return { root, light, full: light ? light.range.clone() : new Vector3(1, 1, 1) };
     })();
     room.catch(() => { room = null; });
   }
@@ -199,8 +224,8 @@ const OUTSIDE = new ShaderMaterial({
       float el = d.y / max( d.x, 0.05 ), az = d.z / max( d.x, 0.05 );
       float up = max( el, 0.0 );
       float glow = exp( - ( az - 0.25 ) * ( az - 0.25 ) * 1.6 );
-      vec3 low = vec3( 0.150, 0.182, 0.232 );
-      vec3 c = mix( low, vec3( 0.036, 0.066, 0.135 ), 1.0 - exp( - up * 3.4 ) );
+      vec3 low = vec3( 0.150, 0.198, 0.275 );
+      vec3 c = mix( low, vec3( 0.030, 0.070, 0.165 ), 1.0 - exp( - up * 3.4 ) );
       c += vec3( 0.105, 0.052, 0.022 ) * glow * exp( - up * 11.0 );
       float cloud = n2( vec2( az * 4.0 + 3.0, el * 38.0 ) ) * 0.6 + n2( vec2( az * 11.0, el * 85.0 ) ) * 0.4;
       c *= 1.0 - 0.20 * smoothstep( 0.42, 0.85, cloud ) * smoothstep( 0.03, 0.10, el ) * smoothstep( 0.45, 0.12, el );
@@ -230,6 +255,11 @@ const OUTSIDE = new ShaderMaterial({
       float haze = exp( - length( ( p - vec2( - 3.0, 10.0 ) ) * vec2( 0.8, 0.8 ) ) * 0.05 );
       c += vec3( 0.075, 0.072, 0.062 ) * haze;
       for ( int i = 0; i < 4; i ++ ) { float x = i == 0 ? - 36.0 : i == 1 ? - 16.0 : i == 2 ? 14.0 : 33.0; float r = length( p - vec2( x, 5.5 ) ); c += vec3( 1.0, 0.95, 0.82 ) * ( 0.8 * exp( - r * r * 0.5 ) + 0.05 * exp( - r * 0.35 ) ); }
+      // now and then a car on the coast road: two lamps, their light on the ground before them
+      float run = fract( uT / 47.0 ), car = mix( -0.62, 0.52, run ), ey = dune - 0.0155;
+      vec2 k = vec2( az - car, el - ey ) * 520.0; float go = smoothstep( 0.0, 0.04, run ) * smoothstep( 0.62, 0.56, run );
+      for ( int i = 0; i < 2; i ++ ) { float r = length( k - vec2( float( i ) * 1.5, 0.0 ) ); c += vec3( 1.0, 0.88, 0.66 ) * go * ( 0.7 * exp( - r * r * 1.6 ) + 0.03 * exp( - r * 0.5 ) ); }
+      c += vec3( 0.10, 0.085, 0.06 ) * go * exp( - pow( ( k.x - 9.0 ) / 7.0, 2.0 ) - pow( ( k.y + 1.4 ) / 1.1, 2.0 ) );
       gl_FragColor = vec4( c * uK, 1.0 );
     }`,
 });
@@ -241,13 +271,14 @@ function Outside(): React.JSX.Element {
     const p = pad.current;
     if (clock.elapsedTime - p.at > 0.2) { p.at = clock.elapsedTime; p.there = Boolean(scene.getObjectByName('pad_exterior')); }
     if (ref.current) ref.current.visible = !p.there;
-    OUTSIDE.uniforms.uT!.value = clock.elapsedTime;
+    OUTSIDE.uniforms.uT!.value = reducedMotion() ? 0 : clock.elapsedTime;
+    OUTSIDE.uniforms.uK!.value = 0.35 + 0.65 * ROOM_U.uDusk.value;
   });
   return <mesh ref={ref} position={[11.32, 4.325, -11.6]} rotation-y={Math.PI / 2} material={OUTSIDE} raycast={() => null}><planeGeometry args={[6.2, 2.4]} /></mesh>;
 }
 
 /** Drawn light over the table (the air, the ring, labels) belongs to the eye, not to the room: no window mirrors it. */
-const UNSEEN = ['table_globe', 'sun_track', 'rocket_models'];
+const UNSEEN = ['table_globe', 'sun_track', 'rocket_models', 'table_pane'];
 const veil = (scene: Scene, name: string): { visible: boolean } => {
   let o: Object3D | undefined;
   return { get visible() { o = scene.getObjectByName(name); return Boolean(o?.visible); }, set visible(v) { if (o) o.visible = v; } };
@@ -284,6 +315,8 @@ function RoomLight({ built }: { built: Built }): null {
   return null;
 }
 
+/** The live lamps follow the switches too. */
+const on = LAMP_AT.map((_, i) => ({ get current(): number { return ROOM_U.uOn.value[i]!; }, set current(_v: number) { /* the switch decides */ } }));
 export function ControlRoom(): React.JSX.Element {
   const built = useLoaded(loadControlRoom, 'control');
   const mission = useMission((s) => s.design.scenarioId);
@@ -310,17 +343,19 @@ export function ControlRoom(): React.JSX.Element {
     const { night, lamp, work } = built.light;
     return () => { for (const t of [night, lamp, work]) t.dispose(); };
   }, [built]);
-  useFrame(() => { built?.pictures.color.setScalar(0.5); });
+  const fine = useSettings((s) => s.quality) !== 'low';
+  useEffect(() => { if (fine === Boolean(tableGlass.defines.FINE)) return; if (fine) tableGlass.defines.FINE = 1; else delete tableGlass.defines.FINE; tableGlass.needsUpdate = true; }, [fine]);
   return (
     <group name="control_room">
       {built && <primitive object={built.root} dispose={null} />}
       {built && <RoomLight built={built} />}
       {!built && <mesh position={[ROOM.table[0], ROOM.table[1], ROOM.table[2]]} material={sharedMaterial('anodised_black')}><cylinderGeometry args={[1, 1, 0.05, 48]} /></mesh>}
+      {built && <RoomLife target={dressingOf(mission).target} />}
       <Outside />
       <LampBlock />
       {/* For what is not in the bake: the flight cards under the picture lights, and what the scenes put on the table. */}
-      {!launch && [5.25, 7.55].map((x) => <RoomLamp key={x} position={[x, 5.15, -14.1]} color="#FFC58F" intensity={1.5} distance={3.2} />)}
-      {!launch && <RoomLamp position={[8.3, 4.75, -12.3]} color="#FFC890" intensity={0.5} distance={3.2} />}
+      {!launch && [5.25, 7.55].map((x, i) => <RoomLamp key={x} position={[x, 5.15, -14.1]} color="#FFC58F" intensity={1.35} distance={3.2} gain={on[i + 4]} />)}
+      {!launch && <RoomLamp position={[8.3, 4.75, -12.3]} color="#FFC890" intensity={0.5} distance={3.2} gain={on[3]} />}
     </group>
   );
 }

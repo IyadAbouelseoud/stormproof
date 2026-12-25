@@ -2,6 +2,8 @@
   "mission.select_title": "Choose your mission",
   "mission.select_hint": "Choose a mission from the board.",
   "mission.challenges": "Challenges",
+  "board.bundle": "Open them any time.",
+  "board.bundle_open": "Open the {n} challenges",
   "mission.challenge": "Challenge",
   "mission.angola.title": "Watch the Cunene",
   "mission.angola.place": "Southern Angola",

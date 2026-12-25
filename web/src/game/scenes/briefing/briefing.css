@@ -13,3 +13,5 @@
 .sp-calendar__days [data-ring]::after { content: ''; position: absolute; inset: -5px -4px -4px -5px; border: 2.4px solid #2b3f9c; border-radius: 48% 52% 55% 45% / 55% 46% 54% 45%; rotate: -14deg; }
 .sp-notes ul { display: grid; gap: 8px; font-size: calc(15px * var(--text-scale)); }
 .sp-notes .sp-paper__body { gap: 11px; }
+.sp-board .sp-paper.sp-print { background: none; z-index: auto; }
+.sp-bundle .sp-paper__body { padding: 84px 16px 16px; justify-items: center; text-align: center; gap: 2px; } .sp-bundle h3 { font-size: calc(21px * var(--text-scale)); } .sp-bundle__n { font: 800 34px / 1 var(--display); color: #2b3f9c; }

@@ -12,7 +12,7 @@ import { audio } from '../../audio';
 import type { ControlId, ISODate, SceneModule } from '../../core/contracts';
 import { crew, stationOf, useStation } from '../../core/crew';
 import { dressingOf } from '../../core/dressing';
-import { finishPlan, promiseOf, type Promise2019 } from '../../core/mission';
+import { useGame, finishPlan, promiseOf, type Promise2019 } from '../../core/mission';
 import { planDensityAt, planSunMonths } from '../../core/sky';
 import { useDevice } from '../../core/input';
 import { useText } from '../../core/text';
@@ -116,6 +116,9 @@ function World(): React.JSX.Element {
   const rocket = rocketById(design.rocketId)!;
   const ask = useCallback((control: ControlId): boolean => { if (!mine) void crew.handTo(stationOf(control), { key: 'handover.control', params: {}, en: '' }); return mine; }, [mine]);
   const goal = d.free ? null : goalOf(p, slow.launchDate, d.eventDate);
+  const past = useGame((s) => s.past);
+  // Where earlier flights went to look, one pin each, but not under the mark of this one.
+  const pins = useMemo(() => [...new Map(past.map((f) => dressingOf(f.design.scenarioId).target).filter((q) => q.lat !== d.target.lat || q.lon !== d.target.lon).map((q) => [`${q.lat},${q.lon}`, q])).values()], [past, d.target]);
   const near = useMemo(() => new Vector3(), []);
   useEffect(() => () => useHand.setState({ ring: false, rocket: null }), []);
   useFrame(({ camera, size }) => {
@@ -125,7 +128,7 @@ function World(): React.JSX.Element {
   });
   return (
     <>
-      <TableGlobe target={d.target} date={design.launchDate} type={type} seat={SEAT} hold={ring}>
+      <TableGlobe target={d.target} date={design.launchDate} type={type} seat={SEAT} hold={ring} pins={pins}>
         {rockets().map((r) => r.orbits.map((o) => {
           const own = r.id === design.rocketId;
           // The other path of the same rocket shows only when it is being weighed up.

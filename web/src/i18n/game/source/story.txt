@@ -2,6 +2,8 @@
 mission.select_title | Choose your mission | اختر مهمتك
 mission.select_hint | Choose a mission from the board. | اختر مهمة من اللوحة.
 mission.challenges | Challenges | التحديات
+board.bundle | Open them any time. | افتحها متى شئت.
+board.bundle_open | Open the {n} challenges | افتح التحديات، وعددها {n}
 mission.challenge | Challenge | تحدٍّ
 mission.angola.title | Watch the Cunene | راقب كونيني
 mission.angola.place | Southern Angola | جنوب أنغولا
