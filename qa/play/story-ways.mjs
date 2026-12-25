@@ -119,11 +119,11 @@ for (;;) {
     if (id === 'commit') committed = true;
     if (/^(strip-[sh]|storm-)/.test(id)) stops++;
     if (/^(strip-[sh]|storm-)|carry-on/.test(id) && o.reload && !reloaded && stops >= 3) {
-      reloaded = true; fast = false; day = await p.locator('.sp-reads__day b').innerText();
+      reloaded = true; fast = false; day = await p.locator('.sp-reads__day > b').innerText();
       await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.arrived === 'title', null, { timeout: 60000 }); await look('title-continue');
       if (o.input === 'keyboard') await p.keyboard.press('Tab');
       await press('continue'); await p.getByTestId('ready-card').waitFor();
-      const after = await p.locator('.sp-reads__day b').innerText(); if (after !== day) fault(`resumed on "${after}", left on "${day}"`); await look('resumed'); mark('reloaded'); did = 'reload'; break;
+      const after = await p.locator('.sp-reads__day > b').innerText(); if (after !== day) fault(`resumed on "${after}", left on "${day}"`); await look('resumed'); mark('reloaded'); did = 'reload'; break;
     }
     try { await press(id); } catch (e) { if (await live(id)) { fault(`press ${id}: ${String(e).slice(0, 120)}`); missed++; } }
     mark(id); did = id;

@@ -43,7 +43,7 @@ html[dir='rtl'] .sp-hold__fill { transform-origin: right; }
 .sp-ascent__facts { inline-size: fit-content; display: grid; gap: 4px; font-size: calc(14px * var(--text-scale)); transition: opacity 900ms linear; } .sp-ascent__facts > div { display: grid; grid-template-columns: 6em auto; gap: 10px; } .sp-ascent__facts dt { color: var(--bone-2); }
 @media (max-width: 760px) {
   .sp-ascent { inset-block-start: 74px; } .sp-ascent__facts > div:nth-child(n + 3) { display: none; } .sp-ascent__count { font-size: calc(56px * var(--text-scale)); }
-  .sp-poll li { grid-template-columns: auto minmax(0, 1fr); padding: 7px 4px; } .sp-poll__lamp, .sp-poll .sp-key { grid-column: 2; justify-self: start; }
+  .sp-poll li { padding: 9px 4px; } .sp-poll .sp-key, .sp-poll__lamp--last { grid-column: 2; justify-self: start; }
   .sp-poll__lamp--last { max-inline-size: none; text-align: start; }
   .sp-slip__sun, .sp-slip__sun img { inline-size: 92px; block-size: auto; } .sp-calendar { font-size: calc(26px * var(--text-scale)); }
   .sp-hold__key { min-block-size: 52px; }
