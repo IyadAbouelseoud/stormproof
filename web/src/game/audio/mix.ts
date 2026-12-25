@@ -7,7 +7,7 @@ export const MIX = {
   duck: { music: -6, world: -6, effects: -5, interface: -4, voice: 0 } as Record<Bus, number>,
   dip: { hz: 2000, q: 0.55, db: -13 },
   /** Voice files are kept at -17 LUFS; this brings them to about -18 behind the usual sliders. */
-  voice: 1.42,
+  voice: 1,
   duckIn: 0.07, duckOut: 0.38,
   /** Seconds for a sound to die by 60 dB, how much of it comes back, and how dull. */
   rooms: {

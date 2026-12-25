@@ -6,7 +6,7 @@ const fx = (name: string, more: Partial<CueDef> = {}): CueDef => ({ files: [`aud
 const bed = (name: string, more: Partial<CueDef> = {}): CueDef => fx(name, { loop: true, ...more });
 
 // The one loud place in the game: these go well above the rest.
-const LOUD = 1.8;
+const LOUD = 1.45;
 
 export const LAUNCH_CUES: CueTable = {
   'launch.go.1': fx('go.1'), 'launch.go.2': fx('go.2'), 'launch.go.3': fx('go.3'), 'launch.go.4': fx('go.4'),
@@ -24,7 +24,7 @@ export const LAUNCH_CUES: CueTable = {
   'launch.hull': bed('hull'),
   'launch.second': bed('second'),
   'launch.cutoff': fx('cutoff', { gain: 0.8 }),
-  'launch.stage': fx('stage', { gain: 1.4 }),
+  'launch.stage': fx('stage', { gain: 1.2 }),
   'launch.relight': fx('relight', { gain: 0.6 }),
   'launch.fairing': fx('fairing', { gain: 0.9 }),
   'launch.sun': fx('sun', { gain: 0.8 }),

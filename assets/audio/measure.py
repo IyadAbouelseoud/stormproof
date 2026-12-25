@@ -24,8 +24,12 @@ amp = lambda d: 10 ** (d / 20)
 
 
 def decode(path):
-    raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-ar", str(SR), "-f", "f32le", "-ac", "2", "-"], capture_output=True).stdout
-    return np.frombuffer(raw, "<f4").reshape(-1, 2).T
+    """Two channels. The browser gives one channel to both speakers as it is; ffmpeg would take 3 dB off, so it is asked not to."""
+    raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-ar", str(SR), "-f", "wav", "-c:a", "pcm_f32le", "-bitexact", "-"], capture_output=True).stdout
+    at = raw.find(b"data")
+    if at < 0: return np.zeros((2, 0), np.float32)
+    n = int.from_bytes(raw[22:24], "little"); x = np.frombuffer(raw[at + 8:len(raw) - (len(raw) - at - 8) % (4 * n)], "<f4").reshape(-1, n).T
+    return np.repeat(x, 2, 0) if n == 1 else x[:2]
 
 
 def fast(n):
