@@ -172,7 +172,7 @@
   "ev.height": "Passing {x} km on the way down.",
   "ev.sun_high": "Strongest Sun since we launched. F10.7 is {x}.",
   "cadet.ev.sun_high": "The Sun is the busiest it has been since we launched.",
-  "ev.year": "{years:year} in orbit today.",
+  "ev.year": "{years:years_gone} in orbit today.",
   "ev.turns": "About {n} turns round the Earth so far.",
   "ev.promise": "Today is the day the forecast said we would fall. Still here.",
   "ev.order": "New photo order: {n} of {of}. Three strips again.",

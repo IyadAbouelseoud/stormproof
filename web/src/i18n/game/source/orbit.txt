@@ -171,7 +171,7 @@ ev.gap_over | We are {x} km above the line the forecast drew. The Sun has been k
 ev.height | Passing {x} km on the way down. | نمر بارتفاع {x} كم في طريق الهبوط.
 ev.sun_high | Strongest Sun since we launched. F10.7 is {x}. | أقوى نشاط للشمس منذ الإطلاق. F10.7 يساوي {x}.
 cadet.ev.sun_high | The Sun is the busiest it has been since we launched. | الشمس في أقصى نشاط لها منذ الإطلاق.
-ev.year | {years:year} in orbit today. | مرّت {years:year} في المدار اليوم.
+ev.year | {years:years_gone} in orbit today. | مرّت {years:years_gone} في المدار اليوم.
 ev.turns | About {n} turns round the Earth so far. | نحو {n} دورة حول الأرض حتى الآن.
 ev.promise | Today is the day the forecast said we would fall. Still here. | اليوم هو الموعد الذي توقعوا فيه سقوطنا. وما زلنا هنا.
 ev.order | New photo order: {n} of {of}. Three strips again. | طلب تصوير جديد: {n} من {of}. ثلاثة أشرطة مرة أخرى.

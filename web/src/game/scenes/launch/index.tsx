@@ -4,7 +4,7 @@ import { useMission } from '../../../store';
 import { rocketName } from '../../../content';
 import { sunNear } from '../../../skyData';
 import { CONSTANTS, scenario } from '../../../engineAdapter';
-import { audio } from '../../audio';
+import { audio, speakLabel } from '../../audio';
 import type { RoleId, SceneModule, StormPolicy } from '../../core/contracts';
 import { crew } from '../../core/crew';
 import { director } from '../../core/director';
@@ -73,6 +73,7 @@ function Poll(): React.JSX.Element {
     const r = list.find((x) => x.role === role)!;
     audio.play(r.verdict === 'hold' ? 'launch.nogo' : `launch.go.${given.length + 1}`);
     if (r.verdict === 'risk') audio.play('ui.warn', { gain: 0.6 });
+    speakLabel(`verdict.${r.verdict}`, role);
     setGiven((g) => (g.includes(role) ? g : [...g, role]));
   };
   // In solo the stations answer one after the other on the loop.

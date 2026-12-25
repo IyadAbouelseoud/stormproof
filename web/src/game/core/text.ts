@@ -34,6 +34,8 @@ const COUNTED: Record<string, Record<Language, [string, string, string, string, 
   day: { en: ['# day', '# days', '# days', '# days', '# days'], ar: ['يوم واحد', 'يومين', '# أيام', '# يومًا', '# يوم'] },
   month: { en: ['# month', '# months', '# months', '# months', '# months'], ar: ['شهرًا واحدًا', 'شهرين', '# أشهر', '# شهرًا', '# شهر'] },
   year: { en: ['# year', '# years', '# years', '# years', '# years'], ar: ['سنة واحدة', 'سنتين', '# سنوات', '# سنة', '# سنة'] },
+  // The one who does something, not the one it is done to: two years "have passed".
+  years_gone: { en: ['# year', '# years', '# years', '# years', '# years'], ar: ['سنة واحدة', 'سنتان', '# سنوات', '# سنة', '# سنة'] },
   time: { en: ['once', 'twice', '# times', '# times', '# times'], ar: ['مرة واحدة', 'مرتين', '# مرات', '# مرة', '# مرة'] },
   more_job: { en: ['# more job done', '# more jobs done', '# more jobs done', '# more jobs done', '# more jobs done'], ar: ['مهمة إضافية', 'مهمتان إضافيتان', '# مهام إضافية', '# مهمة إضافية', '# مهمة إضافية'] },
   strip: { en: ['# strip', '# strips', '# strips', '# strips', '# strips'], ar: ['شريط واحد', 'شريطين', '# أشرطة', '# شريطًا', '# شريط'] },

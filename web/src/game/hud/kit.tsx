@@ -254,7 +254,7 @@ export function Warning({ level, title, children, live = true }: { level: 'note'
 interface Line { id: number; key: string; params?: Params; from: RoleId | 'ground' }
 export const useLoop = create<{ lines: Line[] }>(() => ({ lines: [] }));
 let lineId = 1;
-/** A call on the loop: subtitle now, and its recording when there is one (cue `voice.<key>`). */
+/** A call on the loop: the subtitle. Its voice listens to the loop itself (audio/index.ts). */
 export function say(key: string, from: RoleId | 'ground' = 'ground', params?: Params, seconds?: number): void {
   // A station somebody sits at has no radio voice: its line is a note for that person to read out, and gets the time for it.
   const held = from !== 'ground' && useMission.getState().teamMode;
@@ -262,7 +262,6 @@ export function say(key: string, from: RoleId | 'ground' = 'ground', params?: Pa
   const ms = (seconds ?? Math.max(2.6, 1.2 + words * (held ? 0.5 : 0.36))) * 1000;
   const id = lineId++;
   useLoop.setState((s) => ({ lines: [...s.lines.slice(-1), { id, key, params, from }] }));
-  if (!held && audio.has(`voice.${key}`)) audio.play(`voice.${key}`);
   whileRunning(ms, () => useLoop.setState((s) => ({ lines: s.lines.filter((l) => l.id !== id) })));
 }
 /** A timer that stands still while the game is held, as the voice does: the words stay as long as they are spoken. */

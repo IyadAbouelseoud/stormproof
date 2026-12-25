@@ -11,5 +11,5 @@ const take = async (p, name) => { await p.evaluate(() => { document.documentElem
 { const p = await open('scene=planning&mission=jeddah-flood'); await p.waitForTimeout(9000); await take(p, 'plan'); await p.close(); }
 { const p = await open('scene=orbit&mission=angola'); await p.waitForTimeout(8000); await take(p, 'orbit'); await p.close(); }
 { const p = await open('scene=launch&mission=angola'); await p.waitForTimeout(3000); await p.evaluate(() => window.__launch.go());
-  for (const [name, t] of [['launch', 31], ['fairing', 69]]) { await p.waitForFunction((x) => window.__launch.ascent.t >= x, t, { timeout: 90000, polling: 20 }); await take(p, name); } await p.close(); }
+  for (const [name, t] of [['launch', 31], ['fairing', 80.6]]) { await p.waitForFunction((x) => window.__launch.ascent.t >= x, t, { timeout: 90000, polling: 20 }); await take(p, name); } await p.close(); }
 await b.close();

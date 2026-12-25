@@ -205,7 +205,7 @@ vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
   float s = shadow(p, d / l, min(h, l * 0.24));
   // White-gold beside the flame, peach further in; where little of it is left the colour goes, and the cold of the sky takes over.
   float lum = L.r * s;
-  return lum * mix(vec3(1.0, 0.53, 0.40), vec3(1.0, 0.57, 0.24), smoothstep(0.05, 1.6, lum));
+  return lum * mix(vec3(1.0, 0.50, 0.38), vec3(1.0, 0.49, 0.22), smoothstep(0.05, 1.6, lum));
 }
 #endif
 void main(){
@@ -302,7 +302,9 @@ void main(){
         { vec3 q = p - uFireAt; float below = uTop - p.y; float side = length(p.xz - vec2(uFireAt.x, 0.0)); float w = 2.4 * uS + 0.16 * max(below, 0.0);
           float near = smoothstep(w * 1.9, w * 0.5, side) * smoothstep(-2.0, 3.0, below) * smoothstep(uTail * 1.5, uTail * 0.6, below);
           float heart = near * near * near;
-          light += (vec3(1.0, 0.46, 0.12) * near * 5.0 + vec3(1.0, 0.80, 0.46) * heart * (hi_ ? 9.0 : 30.0)) * step(1.0, uFire.r); h.dens *= 1.0 - 0.80 * near; }
+          light += (vec3(1.0, 0.46, 0.12) * near * 5.0 + vec3(1.0, 0.70, 0.38) * heart * (hi_ ? 9.0 : 30.0)) * step(1.0, uFire.r); h.dens *= 1.0 - 0.80 * near; }
+        // Film rolls the brightest smoke off instead of burning it out: the folds stay to be seen.
+        light /= 1.0 + 0.30 * max(max(light.r, light.g) - 1.7, 0.0);
         // Steam off the water is whiter than what the engines burn.
         vec3 tone = mix(mix(vec3(0.84, 0.83, 0.84), vec3(0.97, 0.98, 1.0), smoothstep(6.0, 60.0, p.z) * smoothstep(60.0, 20.0, p.y)), vec3(0.62, 0.53, 0.43), h.dust);
 #ifdef HIGH
@@ -313,12 +315,16 @@ void main(){
           vec3 cl = uSky * (0.22 + 1.10 * above * (0.25 + 0.75 * hh)) + uEast * vec3(1.35, 1.0, 0.72) * through * (0.75 + 3.4 * glow) * (0.20 + 0.80 * hh);
           if (p.y < 600.0 || ro.y < 200.0) cl = uSky * (0.34 + 0.9 * above) + uEast * vec3(1.25, 1.0, 0.78) * through * (0.55 + 2.4 * glow); // the rags are too low for the first light
           vec3 v = uFireAt - p; float l2 = dot(v, v), l = sqrt(l2);
-          float glowIn = uFire.r * 23.0 / (l2 + 900.0 * uS * uS) * exp(-l / (75.0 * uS + 25.0));
+          float glowIn = uFire.r * 60.0 / (l2 + 900.0 * uS * uS) * exp(-l / (110.0 * uS + 40.0));
           cl += glowIn * mix(vec3(1.0, 0.42, 0.24), vec3(1.0, 0.58, 0.27), smoothstep(0.1, 4.0, glowIn));
           light = mix(light, cl, h.deck); tone = mix(tone, vec3(0.97), h.deck);
           float far_ = 1.0 - exp(-max(t - 500.0, 0.0) / 6500.0); far_ = max(far_, smoothstep(3400.0, 7600.0, t)); light = mix(light, hz, far_ * h.deck); tone = mix(tone, vec3(1.0), far_ * h.deck);
         }
 #endif
+#endif
+#if defined(HIGH) && !defined(VAPOUR)
+        // Under the ceiling the rags run by on either side: whoever flies the camera keeps the rocket in a gap.
+        if (h.deck > 0.0 && p.y < 600.0 && ro.y > 200.0) { vec3 to = uFireAt - ro, q = p - ro; float dl = length(to), al = dot(q, to / dl); if (al < dl) h.dens *= mix(0.10, 1.0, smoothstep(40.0, 150.0, length(q - to / dl * al))); }
 #endif
         float a = 1.0 - exp(-h.dens * dt);
         sum += T * a * light * tone; T *= 1.0 - a;
