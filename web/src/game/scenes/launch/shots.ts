@@ -103,7 +103,7 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
     const h = s.height;
     const y = climb(t);
     at.set(PX + eastAt(y), PY + y, PZ);
-    const eye = at.clone().add(new Vector3(-h * mix(2.5, 2.1, k), h * mix(0.75, 0.55, k), -h * mix(1.3, 1.75, k)).multiplyScalar(mix(1.3, 1, b)));
+    const eye = at.clone().add(new Vector3(-h * mix(2.5, 2.1, k), h * mix(0.75, 0.55, k), -h * mix(1.3, 1.75, k)).multiplyScalar(mix(1.3, 1.14, b)));
     return { id: 'cone', hand: 1.5, pose: { position: arr(eye), target: [at.x, at.y + h * mix(0.42, 0.32, k), at.z], fov: 32, keep: h * 0.34, look: LOCK } };
   }
   if (t < BEATS.down) {

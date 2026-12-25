@@ -46,7 +46,7 @@ void main() {
   col *= 0.80 + 0.42 * texture2D( uBreak, p * vec2( 0.0016, 0.00042 ) + t * 0.0004 ).r;
   // the fire's path on the water
   vec3 f = normalize( uFire.xyz - oW ); vec3 h = normalize( f - v );
-  col += vec3( 1.0, 0.5, 0.2 ) * uFire.w * 0.5 * pow( max( dot( n, h ), 0.0 ), 90.0 ) / ( 4000.0 + dot( uFire.xyz - oW, uFire.xyz - oW ) );
+  col += vec3( 1.0, 0.5, 0.2 ) * uFire.w * 0.5 * ( 1.0 - 0.75 * smoothstep( 150.0, 1200.0, cameraPosition.y ) ) * pow( max( dot( n, h ), 0.0 ), 90.0 ) / ( 4000.0 + dot( uFire.xyz - oW, uFire.xyz - oW ) );
   // foam: a crest that breaks, the sheet it leaves behind, the lace at the edge
   float crest = smoothstep( 0.80, 0.995, sin( ph ) ) * smoothstep( 74.0, 20.0, d ) * smoothstep( 2.0, 10.0, d );
   float lace = texture2D( uBreak, p * 0.12 + vec2( t * 0.012, 0.0 ) ).g, holes = texture2D( uBreak, p * 0.42 ).g;

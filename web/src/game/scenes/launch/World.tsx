@@ -3,7 +3,7 @@
 // the sound (sound.ts). The player does the last two things by hand.
 import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Group, MathUtils, Matrix4, Quaternion, Vector3, type PerspectiveCamera, type Vector3Tuple } from 'three';
+import { Group, MathUtils, Matrix4, Quaternion, Vector3, type Object3D, type PerspectiveCamera, type Vector3Tuple } from 'three';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
 import { hushPlace } from '../../audio/places';
@@ -139,6 +139,9 @@ export function World(): React.JSX.Element {
   const space = useDirector((s) => s.space);
   const flashes = useGameSettings((s) => s.flashes);
   const canvas = useThree((s) => s.gl.domElement);
+  const world = useThree((s) => s.scene);
+  const hall = useRef<Object3D | undefined>(undefined);
+  useEffect(() => () => { if (hall.current) hall.current.visible = true; }, []);
   const spec = rocketSpec(design.rocketId);
   const size = cloudSize(spec);
   const drive = useRef(stillRocket());
@@ -225,6 +228,9 @@ export function World(): React.JSX.Element {
     const before = a.t;
     if (!QA.still) advance(a, dt);
     const { t } = a;
+    // From kilometres back the hall is less than a dot, and it cost as much as all the rest of the picture.
+    hall.current ??= world.getObjectByName('hall');
+    if (hall.current) hall.current.visible = !(flying && t > BEATS.down);
     const beat = beatAt(a);
     const b = useBeat.getState();
     if (b.beat !== beat || (beat === 'count' && b.count !== countAt(t))) useBeat.setState({ beat, count: countAt(t) });
