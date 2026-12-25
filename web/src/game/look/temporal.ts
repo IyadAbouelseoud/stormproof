@@ -78,6 +78,31 @@ void main() {
 }`;
 const COPY = 'varying vec2 vUv; uniform sampler2D tNow; uniform vec2 uTexel; uniform float uSharp; void main() { vec3 c = texture2D( tNow, vUv ).rgb; if ( uSharp > 0.0 ) { vec3 a = texture2D( tNow, vUv + vec2( uTexel.x, 0.0 ) ).rgb, b = texture2D( tNow, vUv - vec2( uTexel.x, 0.0 ) ).rgb, d = texture2D( tNow, vUv + vec2( 0.0, uTexel.y ) ).rgb, e = texture2D( tNow, vUv - vec2( 0.0, uTexel.y ) ).rgb; vec3 lo = min( c, min( min( a, b ), min( d, e ) ) ), hi = max( c, max( max( a, b ), max( d, e ) ) ); c = clamp( c + ( c - 0.25 * ( a + b + d + e ) ) * uSharp, lo, hi ); } gl_FragColor = vec4( c, 1.0 ); }';
 
+/** The same picture as a camera with an open shutter takes it: what moves is drawn out along its way. */
+const SMEAR = /* glsl */ `
+varying vec2 vUv;
+uniform sampler2D tNow, tDepth, tMove; uniform mat4 uBack, uHere; uniform vec2 uTexel; uniform float uMoves, uOpen, uFrame;
+vec2 way( vec2 uv, out float d ) {
+  d = texture2D( tDepth, uv ).r; vec4 clip = vec4( uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0 ), a = uHere * clip, b = uBack * clip; vec2 m = ( a.xy / a.w - b.xy / b.w ) * 0.5;
+  if ( uMoves > 0.5 ) { vec4 v = texture2D( tMove, uv ); if ( v.a > 0.5 && v.z <= d + 1e-5 + ( 1.0 - d ) * 0.002 ) m = v.xy; }
+  m *= uOpen; float l = length( m / uTexel ); return l > 36.0 ? m * 36.0 / l : m;
+}
+void main() {
+  vec3 c = texture2D( tNow, vUv ).rgb; float d, e; vec2 mine = way( vUv, d ), far = mine; float most = length( mine / uTexel );
+  // something quick next to a still point is drawn out over it
+  for ( int i = 0; i < 4; i ++ ) { vec2 m = way( vUv + ( vec2( float( i & 1 ), float( i >> 1 ) ) * 2.0 - 1.0 ) * uTexel * 9.0, e ); float l = length( m / uTexel ); if ( l > most + 1.0 && l > 3.0 ) { most = l; far = m; } }
+  if ( most > 1.0 ) {
+    float jit = fract( 52.9829189 * fract( dot( gl_FragCoord.xy + 5.588238 * uFrame, vec2( 0.06711056, 0.00583715 ) ) ) ), own = length( mine / uTexel ), w = 1.0; vec3 sum = c;
+    for ( int i = 0; i < 10; i ++ ) {
+      float k = ( float( i ) + jit ) / 10.0 - 0.5; vec2 uv = vUv + far * k; float ds; vec2 ms = way( uv, ds );
+      float reach = abs( k ) * most, take = max( step( reach, length( ms / uTexel ) * 0.5 + 0.5 ) * step( ds, d + ( 1.0 - d ) * 0.02 ), step( reach, own * 0.5 + 0.5 ) * step( d, ds + ( 1.0 - ds ) * 0.02 ) );
+      sum += texture2D( tNow, uv ).rgb * take; w += take;
+    }
+    c = sum / w;
+  }
+  gl_FragColor = vec4( c, 1.0 );
+}`;
+
 /** Draws how far each moving thing has come since the last frame. */
 const MOVE_VERT = /* glsl */ `
 uniform mat4 uWas, uIs, uPrevVP, uNowVP; varying vec4 vA, vB;
@@ -91,6 +116,8 @@ void main() {
 }`;
 const MOVE_FRAG = 'varying vec4 vA, vB; void main() { gl_FragColor = vec4( ( vA.xy / vA.w - vB.xy / vB.w ) * 0.5, gl_FragCoord.z, 1.0 ); }';
 
+const same = (a: Matrix4, b: Matrix4): boolean => { for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i]! - b.elements[i]!) > 1e-5 * (1 + Math.abs(a.elements[i]!))) return false; return true; };
+
 interface Known { was: Matrix4; seen: number }
 
 export class TemporalPass extends Pass {
@@ -101,6 +128,8 @@ export class TemporalPass extends Pass {
   most = 48;
   sky = 6;
   sharp = 0.22;
+  /** How long the shutter stands open, in seconds. 0 = every frame is frozen. */
+  shutter = 0;
   private past: WebGLRenderTarget[];
   private flip = 0;
   private count = 0;
@@ -108,6 +137,7 @@ export class TemporalPass extends Pass {
   private depth: Texture | null = null;
   private resolve: ShaderMaterial;
   private copy: ShaderMaterial;
+  private smear: ShaderMaterial;
   private move: WebGLRenderTarget;
   private moving = new Scene();
   private pool: Mesh[] = [];
@@ -132,6 +162,8 @@ export class TemporalPass extends Pass {
       uniforms: { tNow: { value: null }, tPast: { value: null }, tDepth: { value: null }, tMove: { value: this.move.texture }, uBack: { value: new Matrix4() }, uHere: { value: new Matrix4() }, uTexel: { value: new Vector2() }, uShift: { value: this.shift }, uMost: { value: 1 }, uKeep: { value: 8 }, uSky: { value: 4 }, uMoves: { value: 0 }, uExposure: { value: 1 } },
     });
     this.copy = new ShaderMaterial({ ...plain, vertexShader: FULL, fragmentShader: COPY, uniforms: { tNow: { value: null }, uTexel: { value: new Vector2() }, uSharp: { value: 0 } } });
+    const r = this.resolve.uniforms;
+    this.smear = new ShaderMaterial({ ...plain, vertexShader: FULL, fragmentShader: SMEAR, uniforms: { ...FRAME, tNow: { value: null }, tDepth: r.tDepth!, tMove: r.tMove!, uBack: r.uBack!, uHere: r.uHere!, uTexel: r.uTexel!, uMoves: r.uMoves!, uOpen: { value: 0 } } });
     this.moving.matrixWorldAutoUpdate = false;
   }
 
@@ -224,7 +256,7 @@ export class TemporalPass extends Pass {
     (p.material as ShaderMaterial).side = (Array.isArray(of.material) ? of.material[0]! : of.material).side;
   }
 
-  override render(renderer: WebGLRenderer, inputBuffer: WebGLRenderTarget, outputBuffer: WebGLRenderTarget | null): void {
+  override render(renderer: WebGLRenderer, inputBuffer: WebGLRenderTarget, outputBuffer: WebGLRenderTarget | null, dt = 0): void {
     const u = this.resolve.uniforms;
     const c = this.cam as PerspectiveCamera;
     const a = this.past[this.flip]!;
@@ -244,13 +276,16 @@ export class TemporalPass extends Pass {
     u.uKeep!.value = this.keep;
     u.uSky!.value = this.sky;
     u.uExposure!.value = Math.max(this.exposure, 1e-3);
+    const open = this.fresh || !this.depth || dt <= 0 || dt > 0.1 ? 0 : Math.min(this.shutter / dt, 1);
     this.fresh = false;
     this.fullscreenMaterial = this.resolve;
     renderer.setRenderTarget(b);
     renderer.render(this.scene, this.camera);
-    this.copy.uniforms.tNow!.value = b.texture;
+    const last = open > 0 && (moved > 0 || !same(this.prevVP, this.nowVP)) ? this.smear : this.copy;
+    last.uniforms.tNow!.value = b.texture;
+    this.smear.uniforms.uOpen!.value = open;
     this.copy.uniforms.uSharp!.value = this.sharp;
-    this.fullscreenMaterial = this.copy;
+    this.fullscreenMaterial = last;
     renderer.setRenderTarget(this.renderToScreen ? null : outputBuffer);
     renderer.render(this.scene, this.camera);
   }
@@ -265,7 +300,7 @@ export class TemporalPass extends Pass {
     super.dispose();
     for (const t of this.past) t.dispose();
     this.move.dispose();
-    this.resolve.dispose(); this.copy.dispose();
+    this.resolve.dispose(); this.copy.dispose(); this.smear.dispose();
     for (const p of this.pool) (p.material as Material).dispose();
     FRAME.uFrame.value = 0;
   }

@@ -91,6 +91,8 @@ interface Rig {
   /** Metres to what the lens is sharp at (the camera's subject), and how wide it is open: 0 = everything sharp. */
   focus: number;
   open: number;
+  /** Seconds the shutter stands open: what moves is drawn out along its way. 0 with reduced motion. */
+  shutter: number;
   /** How much the air of a room shows in the light. 1 = a hall with a little dust. */
   air: number;
   /** Candela and linear colour of the bench lamp and of one tent panel, from hall.json, as baked. */
@@ -117,6 +119,7 @@ export const look: Rig = {
   focus: 1.6,
   open: 1,
   air: 1,
+  shutter: 0.011,
   lampLight: { cd: 2.2, color: [1, 0.66, 0.36] },
   panelLight: { cd: 7.2, color: [1, 0.87, 0.71] },
   moon: { cd: 3, from: [-2.75, 2.35, -1.9], color: [0.78, 0.89, 1] },

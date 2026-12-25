@@ -10,6 +10,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import type { WebGLRenderer } from 'three';
 import { useI18n } from '../../i18n';
 import { qualityProfile, readDeviceHints, useSettings } from '../state/settingsStore';
+import { useSteady } from './steady';
 
 /** Dev/test builds only: Vite replaces MODE statically, so the production bundle drops this code. */
 export const DEBUG_3D = import.meta.env.DEV || import.meta.env.MODE === 'test';
@@ -81,6 +82,8 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
   const quality = useSettings((s) => s.level);
   const hints = useMemo(readDeviceHints, []);
   const profile = qualityProfile(quality, hints);
+  const share = useSteady((s) => s.share);
+  const dots = Math.min(profile.dpr[1], Math.max(profile.dpr[0], window.devicePixelRatio || 1));
 
   const [lost, setLost] = useState(false);
   const [sceneGen, setSceneGen] = useState(0); // bump = re-mount the scene inside the same canvas
@@ -157,7 +160,7 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
         key={canvasKey}
         aria-label={label}
         role={role}
-        dpr={profile.dpr}
+        dpr={live ? dots * share : profile.dpr}
         frameloop={lost ? 'never' : live || continuous > 0 ? 'always' : 'demand'}
         shadows={live ? 'percentage' : false}
         gl={{ antialias, powerPreference: 'high-performance', alpha: !live }}

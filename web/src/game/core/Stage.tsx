@@ -12,7 +12,9 @@ import { useDirector } from './director';
 import { drawn } from './drawn';
 import { GameCanvas } from './GameCanvas';
 import { RoomLamps } from './RoomLamps';
+import { useSettings } from '../state/settingsStore';
 import { SiteStage } from './SiteStage';
+import { Pace, useSteady } from './steady';
 import { useText } from './text';
 
 function Heartbeat(): null {
@@ -22,10 +24,15 @@ function Heartbeat(): null {
   // For looking and measuring in development, never in the shipped game.
   if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS } });
   const last = useRef(0);
+  const level = useSettings((s) => s.level);
+  const pace = useMemo(() => new Pace(), []);
+  useEffect(() => { pace.reset(); useSteady.setState({ share: 1 }); }, [pace, level]);
   useEffect(() => { drawn.live = true; return () => { drawn.live = false; }; }, []);
   useFrame(({ gl }, dt) => {
     if (gl.info.render.frame !== last.current) { last.current = gl.info.render.frame; drawn.count++; }
     tickClock(dt);
+    // Never while a script takes pictures or times: those must compare like with like.
+    if (!navigator.webdriver && !document.hidden && pace.push(dt)) useSteady.setState({ share: pace.share });
     camera.getWorldDirection(forward);
     look.focus = rig.distance;
     audio.setListener(camera.position.toArray(), forward.toArray());

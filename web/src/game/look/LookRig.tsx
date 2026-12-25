@@ -15,6 +15,7 @@ import { setMaterialQuality } from './materials';
 import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
+import { reducedMotion } from '../core/settings';
 import { LensPass } from './lens';
 import { TemporalPass } from './temporal';
 import { waiting } from './waiting';
@@ -342,6 +343,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       // The Earth turns under a standing camera: what it showed long ago is of no use.
       t.most = mood === 'space' ? 10 : 48;
       t.keep = mood === 'space' ? 6 : 9;
+      t.shutter = reducedMotion() ? 0 : look.shutter;
       t.before();
     }
     post.composer.render(dt);
