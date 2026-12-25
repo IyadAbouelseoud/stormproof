@@ -1,0 +1,1027 @@
+{
+ "note": "Synthetic speech, made on this computer by assets/audio/voices.py. No recording of a person was used, not as a source and not as a reference. English: Kokoro-82M v1.0 (hexgrad, Apache-2.0; ONNX export by onnx-community, revision 1939ad2a), stock voices systems-lead: bm_george, science: bf_emma, power-spacecraft: am_fenrir, orbit-comms: af_sarah, ground: am_onyx. Arabic: SILMA TTS v1 (silma-ai, Apache-2.0, revision 226dd7a6), speaking in the voice of a clip made with Kokoro; sound from its frames by Vocos (charactr/vocos-mel-24khz, MIT). The models do not ship. Radio sound added by the same script.",
+ "made": "2026-12-25",
+ "licence": "Clips: made for this project. Models: Apache-2.0 (Kokoro, SILMA), MIT (Vocos).",
+ "files": [
+  {
+   "file": "voice/en-79c9ce8e.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "The ground is dry here. We need to see how far the green goes.",
+   "seconds": 3.73,
+   "lufs": -17.0,
+   "peakDb": -3.9,
+   "bytes": 15380
+  },
+  {
+   "file": "voice/en-adebeeff.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "Heavy rain, and the streets filled with water.",
+   "seconds": 2.91,
+   "lufs": -17.0,
+   "peakDb": -4.9,
+   "bytes": 12116
+  },
+  {
+   "file": "voice/en-8d5fc56a.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "Go",
+   "seconds": 0.86,
+   "lufs": -17.0,
+   "peakDb": -5.7,
+   "bytes": 3860
+  },
+  {
+   "file": "voice/en-3a261a77.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "Go, with a risk",
+   "seconds": 1.45,
+   "lufs": -17.0,
+   "peakDb": -4.4,
+   "bytes": 6260
+  },
+  {
+   "file": "voice/en-de33f467.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "No-go",
+   "seconds": 1.04,
+   "lufs": -17.0,
+   "peakDb": -5.0,
+   "bytes": 4628
+  },
+  {
+   "file": "voice/en-ef12a714.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "Go",
+   "seconds": 0.88,
+   "lufs": -17.0,
+   "peakDb": -4.6,
+   "bytes": 3956
+  },
+  {
+   "file": "voice/en-6b013483.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "Go, with a risk",
+   "seconds": 1.28,
+   "lufs": -17.0,
+   "peakDb": -4.8,
+   "bytes": 5588
+  },
+  {
+   "file": "voice/en-e02786eb.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "No-go",
+   "seconds": 1.19,
+   "lufs": -17.0,
+   "peakDb": -5.1,
+   "bytes": 5204
+  },
+  {
+   "file": "voice/en-2969d221.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Go",
+   "seconds": 0.64,
+   "lufs": -17.0,
+   "peakDb": -6.1,
+   "bytes": 2996
+  },
+  {
+   "file": "voice/en-5d79cc3a.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Go, with a risk",
+   "seconds": 1.02,
+   "lufs": -17.0,
+   "peakDb": -4.3,
+   "bytes": 4532
+  },
+  {
+   "file": "voice/en-1a4bc30c.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "No-go",
+   "seconds": 0.8,
+   "lufs": -17.0,
+   "peakDb": -6.5,
+   "bytes": 3668
+  },
+  {
+   "file": "voice/en-a7a0b188.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Go",
+   "seconds": 0.67,
+   "lufs": -17.0,
+   "peakDb": -5.9,
+   "bytes": 3092
+  },
+  {
+   "file": "voice/en-42f9e76b.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Go, with a risk",
+   "seconds": 1.11,
+   "lufs": -17.0,
+   "peakDb": -4.7,
+   "bytes": 4916
+  },
+  {
+   "file": "voice/en-7b6af020.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "No-go",
+   "seconds": 0.8,
+   "lufs": -17.0,
+   "peakDb": -5.3,
+   "bytes": 3668
+  },
+  {
+   "file": "voice/en-02f8752d.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "Design locked. Send it to the calendar.",
+   "seconds": 2.62,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 10964
+  },
+  {
+   "file": "voice/en-7e2e6695.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "Pad is clear. Sea is clear.",
+   "seconds": 2.3,
+   "lufs": -17.0,
+   "peakDb": -4.7,
+   "bytes": 9620
+  },
+  {
+   "file": "voice/en-1357d04a.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "Ten seconds.",
+   "seconds": 1.27,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 5492
+  },
+  {
+   "file": "voice/en-c4e79c45.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Water is on.",
+   "seconds": 0.94,
+   "lufs": -17.0,
+   "peakDb": -5.7,
+   "bytes": 4244
+  },
+  {
+   "file": "voice/en-008f9e8c.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "Ignition.",
+   "seconds": 1.03,
+   "lufs": -17.0,
+   "peakDb": -5.7,
+   "bytes": 4532
+  },
+  {
+   "file": "voice/en-d8ca948e.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Liftoff.",
+   "seconds": 0.85,
+   "lufs": -17.0,
+   "peakDb": -5.1,
+   "bytes": 3860
+  },
+  {
+   "file": "voice/en-2afbd0ac.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "Clear of the tower.",
+   "seconds": 1.63,
+   "lufs": -17.0,
+   "peakDb": -5.7,
+   "bytes": 6932
+  },
+  {
+   "file": "voice/en-2d215cef.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "On course.",
+   "seconds": 0.9,
+   "lufs": -17.0,
+   "peakDb": -4.9,
+   "bytes": 4052
+  },
+  {
+   "file": "voice/en-7b807efe.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "The air is getting thin. Look how the flame spreads.",
+   "seconds": 2.78,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 11540
+  },
+  {
+   "file": "voice/en-f8a42d30.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "First engines off.",
+   "seconds": 1.11,
+   "lufs": -17.0,
+   "peakDb": -5.1,
+   "bytes": 4916
+  },
+  {
+   "file": "voice/en-7c7e3904.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Stage separation.",
+   "seconds": 1.23,
+   "lufs": -17.0,
+   "peakDb": -5.2,
+   "bytes": 5396
+  },
+  {
+   "file": "voice/en-18865c8c.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "Second engine is lit.",
+   "seconds": 1.93,
+   "lufs": -17.0,
+   "peakDb": -4.4,
+   "bytes": 8180
+  },
+  {
+   "file": "voice/en-25da57ac.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "Fairing away. There is the Sun.",
+   "seconds": 1.84,
+   "lufs": -17.0,
+   "peakDb": -5.2,
+   "bytes": 7796
+  },
+  {
+   "file": "voice/en-0cc2b32b.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "Engine off. You are in orbit.",
+   "seconds": 2.33,
+   "lufs": -17.0,
+   "peakDb": -7.1,
+   "bytes": 9812
+  },
+  {
+   "file": "voice/en-cc5b1bf8.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "It is free.",
+   "seconds": 0.94,
+   "lufs": -17.0,
+   "peakDb": -5.4,
+   "bytes": 4244
+  },
+  {
+   "file": "voice/en-ef9e0a47.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Both wings locked.",
+   "seconds": 1.13,
+   "lufs": -17.0,
+   "peakDb": -5.8,
+   "bytes": 5012
+  },
+  {
+   "file": "voice/en-dffab834.mp3",
+   "lang": "en",
+   "station": "ground",
+   "words": "We have a signal.",
+   "seconds": 1.47,
+   "lufs": -17.0,
+   "peakDb": -5.3,
+   "bytes": 6356
+  },
+  {
+   "file": "voice/en-bf761553.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Sending it down now.",
+   "seconds": 1.27,
+   "lufs": -17.0,
+   "peakDb": -4.2,
+   "bytes": 5492
+  },
+  {
+   "file": "voice/en-4d4f42b6.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "Holding. It stays on board until the next pass.",
+   "seconds": 2.6,
+   "lufs": -17.0,
+   "peakDb": -3.3,
+   "bytes": 10868
+  },
+  {
+   "file": "voice/en-b5eae027.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "It is getting thick down here. The frame is warming up.",
+   "seconds": 2.88,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 12020
+  },
+  {
+   "file": "voice/en-941c06f3.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "That was the last measured day. From here the Sun is a forecast.",
+   "seconds": 3.47,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 14324
+  },
+  {
+   "file": "voice/en-9c3c796e.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Staying on. Hold tight.",
+   "seconds": 1.34,
+   "lufs": -17.0,
+   "peakDb": -5.0,
+   "bytes": 5780
+  },
+  {
+   "file": "voice/en-49f3f7f7.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "Going to safe mode. Back in a day.",
+   "seconds": 1.9,
+   "lufs": -17.0,
+   "peakDb": -4.2,
+   "bytes": 8084
+  },
+  {
+   "file": "voice/en-6ada0ddb.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Big storm coming thr... losing y... say again, we are los...",
+   "seconds": 3.93,
+   "lufs": -17.0,
+   "peakDb": -4.0,
+   "bytes": 16148
+  },
+  {
+   "file": "voice/en-8726bbc0.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 5 km below the line the forecast drew.",
+   "seconds": 2.83,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 11732
+  },
+  {
+   "file": "voice/en-9306c16a.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 6 km below the line the forecast drew.",
+   "seconds": 2.77,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 11540
+  },
+  {
+   "file": "voice/en-5bd7cb16.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 12 km below the line the forecast drew.",
+   "seconds": 2.84,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 11828
+  },
+  {
+   "file": "voice/en-811aa894.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 13 km below the line the forecast drew.",
+   "seconds": 2.9,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 12020
+  },
+  {
+   "file": "voice/en-7062faad.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 25 km below the line the forecast drew.",
+   "seconds": 3.1,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 12884
+  },
+  {
+   "file": "voice/en-439488ed.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 26 km below the line the forecast drew.",
+   "seconds": 3.03,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12596
+  },
+  {
+   "file": "voice/en-998c1edc.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 27 km below the line the forecast drew.",
+   "seconds": 3.13,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12980
+  },
+  {
+   "file": "voice/en-15c78405.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 50 km below the line the forecast drew.",
+   "seconds": 2.84,
+   "lufs": -17.0,
+   "peakDb": -3.4,
+   "bytes": 11828
+  },
+  {
+   "file": "voice/en-1d1e9eda.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 51 km below the line the forecast drew.",
+   "seconds": 3.05,
+   "lufs": -17.0,
+   "peakDb": -3.4,
+   "bytes": 12692
+  },
+  {
+   "file": "voice/en-1bb99e88.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 100 km below the line the forecast drew.",
+   "seconds": 3.0,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 12500
+  },
+  {
+   "file": "voice/en-defbe103.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 101 km below the line the forecast drew.",
+   "seconds": 3.13,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12980
+  },
+  {
+   "file": "voice/en-6594a575.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 200 km below the line the forecast drew.",
+   "seconds": 3.08,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12788
+  },
+  {
+   "file": "voice/en-7af9585c.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 201 km below the line the forecast drew.",
+   "seconds": 3.2,
+   "lufs": -17.0,
+   "peakDb": -3.4,
+   "bytes": 13268
+  },
+  {
+   "file": "voice/en-75cf3758.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 202 km below the line the forecast drew.",
+   "seconds": 3.15,
+   "lufs": -17.0,
+   "peakDb": -3.4,
+   "bytes": 13076
+  },
+  {
+   "file": "voice/en-b0e8b3dc.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 203 km below the line the forecast drew.",
+   "seconds": 3.25,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 13460
+  },
+  {
+   "file": "voice/en-904f5c0d.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 4 km above the line the forecast drew. The Sun has been kind so far.",
+   "seconds": 4.34,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 17780
+  },
+  {
+   "file": "voice/en-f9601756.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 5 km above the line the forecast drew. The Sun has been kind so far.",
+   "seconds": 4.44,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 18260
+  },
+  {
+   "file": "voice/en-cedecf29.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "We are 6 km above the line the forecast drew. The Sun has been kind so far.",
+   "seconds": 4.37,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 17972
+  },
+  {
+   "file": "voice/en-8ad625d7.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 250 km on the way down.",
+   "seconds": 2.88,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 12020
+  },
+  {
+   "file": "voice/en-8f5e80c4.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 300 km on the way down.",
+   "seconds": 2.51,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 10484
+  },
+  {
+   "file": "voice/en-da15dc5f.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 350 km on the way down.",
+   "seconds": 2.83,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 11732
+  },
+  {
+   "file": "voice/en-a93d7ed5.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 400 km on the way down.",
+   "seconds": 2.58,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 10772
+  },
+  {
+   "file": "voice/en-d12a64d4.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 450 km on the way down.",
+   "seconds": 2.91,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 12116
+  },
+  {
+   "file": "voice/en-2557f83c.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 500 km on the way down.",
+   "seconds": 2.58,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 10772
+  },
+  {
+   "file": "voice/en-f0fa791d.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Passing 550 km on the way down.",
+   "seconds": 2.91,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12116
+  },
+  {
+   "file": "voice/en-96c1f420.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "1 year in orbit today.",
+   "seconds": 2.05,
+   "lufs": -17.0,
+   "peakDb": -4.1,
+   "bytes": 8660
+  },
+  {
+   "file": "voice/en-df7dda9f.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "2 years in orbit today.",
+   "seconds": 2.21,
+   "lufs": -17.0,
+   "peakDb": -4.1,
+   "bytes": 9332
+  },
+  {
+   "file": "voice/en-a0afca2c.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "3 years in orbit today.",
+   "seconds": 2.28,
+   "lufs": -17.0,
+   "peakDb": -4.4,
+   "bytes": 9620
+  },
+  {
+   "file": "voice/en-520b515c.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "4 years in orbit today.",
+   "seconds": 2.26,
+   "lufs": -17.0,
+   "peakDb": -4.2,
+   "bytes": 9524
+  },
+  {
+   "file": "voice/en-215d4db5.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "5 years in orbit today.",
+   "seconds": 2.31,
+   "lufs": -17.0,
+   "peakDb": -4.2,
+   "bytes": 9716
+  },
+  {
+   "file": "voice/en-82a0d17e.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "6 years in orbit today.",
+   "seconds": 2.27,
+   "lufs": -17.0,
+   "peakDb": -4.0,
+   "bytes": 9524
+  },
+  {
+   "file": "voice/en-c6ddd000.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "7 years in orbit today.",
+   "seconds": 2.39,
+   "lufs": -17.0,
+   "peakDb": -3.9,
+   "bytes": 10004
+  },
+  {
+   "file": "voice/en-df8aa547.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "8 years in orbit today.",
+   "seconds": 2.22,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 9332
+  },
+  {
+   "file": "voice/en-f6e6aaae.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 5000 turns round the Earth so far.",
+   "seconds": 2.67,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 11156
+  },
+  {
+   "file": "voice/en-684bbcc8.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 10000 turns round the Earth so far.",
+   "seconds": 2.59,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 10772
+  },
+  {
+   "file": "voice/en-8c72370b.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 15000 turns round the Earth so far.",
+   "seconds": 2.74,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 11444
+  },
+  {
+   "file": "voice/en-75bfdf63.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 20000 turns round the Earth so far.",
+   "seconds": 2.68,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 11156
+  },
+  {
+   "file": "voice/en-0c0c97a1.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 25000 turns round the Earth so far.",
+   "seconds": 3.03,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 12596
+  },
+  {
+   "file": "voice/en-3189b7c2.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 30000 turns round the Earth so far.",
+   "seconds": 2.66,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 11060
+  },
+  {
+   "file": "voice/en-24cfa015.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 35000 turns round the Earth so far.",
+   "seconds": 3.03,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 12596
+  },
+  {
+   "file": "voice/en-5403ceb5.mp3",
+   "lang": "en",
+   "station": "power-spacecraft",
+   "words": "About 40000 turns round the Earth so far.",
+   "seconds": 2.73,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 11348
+  },
+  {
+   "file": "voice/en-9c86b6de.mp3",
+   "lang": "en",
+   "station": "systems-lead",
+   "words": "Today is the day the forecast said we would fall. Still here.",
+   "seconds": 3.74,
+   "lufs": -17.0,
+   "peakDb": -3.6,
+   "bytes": 15380
+  },
+  {
+   "file": "voice/en-3397391d.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 2 of 6. Three strips again.",
+   "seconds": 3.1,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12884
+  },
+  {
+   "file": "voice/en-5721a107.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 3 of 6. Three strips again.",
+   "seconds": 3.1,
+   "lufs": -17.0,
+   "peakDb": -4.0,
+   "bytes": 12884
+  },
+  {
+   "file": "voice/en-03046dac.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 4 of 6. Three strips again.",
+   "seconds": 3.07,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 12692
+  },
+  {
+   "file": "voice/en-c899ec88.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 5 of 6. Three strips again.",
+   "seconds": 3.1,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12884
+  },
+  {
+   "file": "voice/en-eaa3aaaa.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 6 of 6. Three strips again.",
+   "seconds": 3.12,
+   "lufs": -17.0,
+   "peakDb": -3.2,
+   "bytes": 12980
+  },
+  {
+   "file": "voice/en-16982166.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 2 of 9. Three strips again.",
+   "seconds": 3.02,
+   "lufs": -17.0,
+   "peakDb": -3.5,
+   "bytes": 12500
+  },
+  {
+   "file": "voice/en-64075381.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 3 of 9. Three strips again.",
+   "seconds": 3.09,
+   "lufs": -17.0,
+   "peakDb": -4.0,
+   "bytes": 12788
+  },
+  {
+   "file": "voice/en-583fa01d.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 4 of 9. Three strips again.",
+   "seconds": 3.04,
+   "lufs": -17.0,
+   "peakDb": -4.1,
+   "bytes": 12596
+  },
+  {
+   "file": "voice/en-221e7e1d.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 5 of 9. Three strips again.",
+   "seconds": 3.16,
+   "lufs": -17.0,
+   "peakDb": -3.9,
+   "bytes": 13076
+  },
+  {
+   "file": "voice/en-2c27dbfa.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 6 of 9. Three strips again.",
+   "seconds": 3.11,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 12884
+  },
+  {
+   "file": "voice/en-86fb1f47.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 7 of 9. Three strips again.",
+   "seconds": 3.19,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 13172
+  },
+  {
+   "file": "voice/en-eb467f8e.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 8 of 9. Three strips again.",
+   "seconds": 3.09,
+   "lufs": -17.0,
+   "peakDb": -3.3,
+   "bytes": 12788
+  },
+  {
+   "file": "voice/en-c14d35a0.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "New photo order: 9 of 9. Three strips again.",
+   "seconds": 3.07,
+   "lufs": -17.0,
+   "peakDb": -4.1,
+   "bytes": 12692
+  },
+  {
+   "file": "voice/en-a0938213.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "A new picture of the Sun is in. Have a look.",
+   "seconds": 2.49,
+   "lufs": -17.0,
+   "peakDb": -3.3,
+   "bytes": 10388
+  },
+  {
+   "file": "voice/en-2f606d7c.mp3",
+   "lang": "en",
+   "station": "science",
+   "words": "The Sun is the busiest it has been since we launched.",
+   "seconds": 2.67,
+   "lufs": -17.0,
+   "peakDb": -3.4,
+   "bytes": 11156
+  },
+  {
+   "file": "voice/en-2046b079.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 7 and climb... losing y... say again, we are los...",
+   "seconds": 4.27,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 17492
+  },
+  {
+   "file": "voice/en-c7a9197e.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 7.3 and climb... losing y... say again, we are los...",
+   "seconds": 4.67,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 19124
+  },
+  {
+   "file": "voice/en-56de4e80.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 7.7 and climb... losing y... say again, we are los...",
+   "seconds": 4.84,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 19796
+  },
+  {
+   "file": "voice/en-659289c9.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 8 and climb... losing y... say again, we are los...",
+   "seconds": 4.24,
+   "lufs": -17.0,
+   "peakDb": -3.7,
+   "bytes": 17396
+  },
+  {
+   "file": "voice/en-c10eabfc.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 8.3 and climb... losing y... say again, we are los...",
+   "seconds": 4.58,
+   "lufs": -17.0,
+   "peakDb": -3.9,
+   "bytes": 18740
+  },
+  {
+   "file": "voice/en-f2fc7135.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 8.7 and climb... losing y... say again, we are los...",
+   "seconds": 4.75,
+   "lufs": -17.0,
+   "peakDb": -3.8,
+   "bytes": 19412
+  },
+  {
+   "file": "voice/en-9c4d7e32.mp3",
+   "lang": "en",
+   "station": "orbit-comms",
+   "words": "Kp 9 and climb... losing y... say again, we are los...",
+   "seconds": 4.2,
+   "lufs": -17.0,
+   "peakDb": -4.1,
+   "bytes": 17300
+  }
+ ]
+}
