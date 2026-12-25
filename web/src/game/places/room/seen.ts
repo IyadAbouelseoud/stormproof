@@ -7,8 +7,8 @@ import { audio } from '../../audio';
 export const LAMP_AT: readonly (readonly [number, number, number])[] = [
   [2.4566, 3.9669, -9.265], [3.078, 3.9888, -14.5017], [10.4441, 3.9876, -10.9487], [8.1261, 4.2606, -13.1508], [5.25, 5.33, -14.6], [7.55, 5.33, -14.6],
 ];
-/** 1 = lit. `goal` is what the switch says, `now` follows it as a filament does. `level`: a scene's own hand on all of them. */
-export const lamps = { goal: [1, 1, 1, 1, 1, 1], now: [1, 1, 1, 1, 1, 1], level: 1, levelNow: 1 };
+/** 1 = lit. `goal` is what the switch says, `now` follows it as a filament does. `level`: a scene's own hand on all of them. `wall`: only the cork is looked at, and the evening outside is forgotten. */
+export const lamps = { goal: [1, 1, 1, 1, 1, 1], now: [1, 1, 1, 1, 1, 1], level: 1, levelNow: 1, wall: false };
 export function toggleLamp(i: number): void {
   lamps.goal[i] = lamps.goal[i] ? 0 : 1;
   audio.play('lamp.switch');

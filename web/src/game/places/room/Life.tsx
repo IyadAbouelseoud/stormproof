@@ -17,7 +17,7 @@ import { SKY } from '../../../skyData';
 import { useDispose } from '../build';
 import { BoardPapers } from './board';
 import { G, sunOver } from './globe';
-import { LAMP_AT, R, lampStep, toggleLamp } from './seen';
+import { LAMP_AT, R, lampStep, lamps, toggleLamp } from './seen';
 import { noSun, screens, sunData } from './screens';
 
 type V3 = [number, number, number];
@@ -109,7 +109,7 @@ export function RoomLife({ target }: { target: { lat: number; lon: number } }): 
     stir.current = MathUtils.damp(stir.current, 0, 1.2, dt);
     STEAM.uniforms.uK!.value = 1 + stir.current;
     // on the way to the window the evening goes
-    R.uDusk.value = MathUtils.damp(R.uDusk.value, scene === 'launch' ? 0.55 : scene === 'debrief' || scene === 'archive' ? 0.65 : 1, 0.5, dt);
+    R.uDusk.value = MathUtils.damp(R.uDusk.value, lamps.wall ? 0 : scene === 'launch' ? 0.55 : scene === 'debrief' || scene === 'archive' ? 0.65 : 1, 0.5, dt);
   });
   return (
     <>
