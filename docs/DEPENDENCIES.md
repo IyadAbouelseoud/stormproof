@@ -23,6 +23,10 @@ Peer check: `pnpm install` reports no unmet peers with React 19.3.1, react-dom 1
 |---|---|---|---|
 | Blender | 5.3.0 on the owner's machine (`BLENDER_BIN`) | GPL-2.0-or-later (the tool; exported GLBs are our own output) | Runs `assets/blender/*.py` headless through `node assets/blender/build.mjs` |
 | `numpy`, `scipy`, `pillow`, `openexr` | newest, through `uv run --with` | BSD-3-Clause, BSD-3-Clause, MIT-CMU, BSD-3-Clause | Build-time only: textures (`assets/textures/build.py`), sound (`assets/audio/build.py`), sky pictures (`pipeline/fetch_sky.py`). Never shipped or added to a project file |
+| Kokoro-82M (through `kokoro-onnx` 0.6.1 and `onnxruntime` 1.32.0) | revision 1939ad2 | Apache-2.0 model; MIT packages | Build-time only, on this computer: the English radio calls (`assets/audio/voices.py`). `assets/audio/voices_fetch.py` gets it once and checks its checksums. Never shipped, git-ignored |
+| SILMA TTS v1, with the Vocos vocoder and `torch` 2.16.0 | revisions 226dd7a, 0feb3fd | Apache-2.0; MIT; BSD-3-Clause | The same for the Arabic calls, speaking in invented voices; no recording of a person is used |
+| `pocketsphinx` | 5.1.1 | BSD-2-Clause | Listens to the finished English calls to check the words. Build-time only |
+| `ffmpeg` | on the owner's machine | LGPL/GPL (the tool) | Packs sound as MP3 |
 | `bpy` | 5.0.1 via `uv run --no-project --python 3.11 --with bpy==5.0.1` | GPL-2.0-or-later | Fallback when `BLENDER_BIN` is unset. Never added to `pyproject.toml` |
 
 ## Offline traps: banned imports
