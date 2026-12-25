@@ -72,6 +72,85 @@
       },
       "start": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NDkwfnNwYWNleC1yaWRlc2hhcmV-MjAyMi0wOS0wMX50fjEzfn4",
       "solution": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NDkwfnNwYWNleC1yaWRlc2hhcmV-MjAyMi0wMy0wMX50fjEzfn4"
+    },
+    {
+      "id": "one-shot",
+      "rule": {
+        "kind": "limits",
+        "maxCostUsd": 900000,
+        "look": "useful"
+      },
+      "title": {
+        "en": "One shot",
+        "ar": "لقطة واحدة"
+      },
+      "text": {
+        "en": "Bring home one useful look at Jeddah after the flood, for at most 900,000 dollars in all. Nothing else counts.",
+        "ar": "أحضر صورة مفيدة واحدة لجدة بعد السيل، بتكلفة لا تتجاوز 900,000 دولار. ولا شيء غيرها يُحسب."
+      },
+      "start": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NTAwfnNwYWNleC1yaWRlc2hhcmV-MjAyMS0wNi0wMX50fjIxfn4",
+      "solution": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLXNtYWxsfmJhdHRlcnktc21hbGx-cmFkaW8tZmFzdH5jb21wdXRlci1iYXNpY35wb2ludGluZy1zdGFuZGFyZH5mdWVsLXNtYWxsfjZVflN-NTAwfmVsZWN0cm9ufjIwMjEtMDYtMDF-dH4yMX5-"
+    },
+    {
+      "id": "through-the-cloud",
+      "rule": {
+        "kind": "limits",
+        "goals": true,
+        "look": "on-the-day"
+      },
+      "title": {
+        "en": "Through the cloud",
+        "ar": "عبر السحب"
+      },
+      "text": {
+        "en": "See Jeddah on 24 November 2022 itself, under the storm cloud, and meet every goal.",
+        "ar": "شاهد جدة يوم 24 نوفمبر 2022 نفسه، تحت سحب العاصفة، وحقّق كل الأهداف."
+      },
+      "start": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1idWRnZXR-cGFuZWxzLWxhcmdlfmJhdHRlcnktbWVkaXVtfnJhZGlvLWZhc3R-Y29tcHV0ZXItc3RhbmRhcmR-cG9pbnRpbmctcHJlY2lzZX5mdWVsLXNtYWxsfjZVflN-NTAwfnNwYWNleC1yaWRlc2hhcmV-MjAyMS0wNi0wMX50fjM5fn4",
+      "solution": "SP1-amVkZGFoLWZsb29kfmNhbWVyYS1yYWRhcn5wYW5lbHMtbWVkaXVtfmJhdHRlcnktc21hbGx-cmFkaW8tZmFzdH5jb21wdXRlci1iYXNpY35wb2ludGluZy1zdGFuZGFyZH5mdWVsLXNtYWxsfjZVfkl-NTEwfmVsZWN0cm9ufjIwMjEtMDYtMDF-dH4zOX5-"
+    }
+  ],
+  "_note_more": "Wave 3: more Angola challenges, apart from the three above, which the classic screens list. Rule kind 'limits': every check passes and each limit given is kept. Limits and seeds are game-balanced; shares of designs that solve each: content/evidence/jeddah-win.md. Locked by web/test/challenges.test.ts.",
+  "angola_more": [
+    {
+      "id": "under-the-storm",
+      "rule": {
+        "kind": "limits",
+        "launchTo": "2022-01-31",
+        "maxAltitudeKm": 330,
+        "upOn": "2022-03-31",
+        "launchFrom": "2021-12-01"
+      },
+      "title": {
+        "en": "Under the storm",
+        "ar": "تحت العاصفة"
+      },
+      "text": {
+        "en": "Launch in December 2021 or January 2022, no higher than 330 km, and still be up on 1 April. The February storms lie in between.",
+        "ar": "أطلق في ديسمبر 2021 أو يناير 2022، على ارتفاع لا يتجاوز 330 كم، وابقَ في المدار حتى 1 أبريل. وبينهما عواصف فبراير."
+      },
+      "start": "SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1zdGFuZGFyZH5mdWVsLXNtYWxsfjZVflN-MzAwfmVsZWN0cm9ufjIwMjItMDEtMDF-dH44fn4",
+      "solution": "SP1-YW5nb2xhfmNhbWVyYS1idWRnZXR-cGFuZWxzLXNtYWxsfmJhdHRlcnktc21hbGx-cmFkaW8tZmFzdH5jb21wdXRlci1iYXNpY35wb2ludGluZy1zdGFuZGFyZH5mdWVsLWxhcmdlfjZVflN-MzMwfmVsZWN0cm9ufjIwMjItMDEtMDF-dH44fn4"
+    },
+    {
+      "id": "long-watch",
+      "rule": {
+        "kind": "limits",
+        "launchFrom": "2019-01-01",
+        "launchTo": "2020-12-31",
+        "minDays": 1700,
+        "goals": true
+      },
+      "title": {
+        "en": "The long watch",
+        "ar": "المراقبة الطويلة"
+      },
+      "text": {
+        "en": "Launch into the quiet Sun of 2019 or 2020. Stay up 1,700 days, but come down before the five-year rule is broken. Meet every goal.",
+        "ar": "أطلق تحت شمس هادئة في 2019 أو 2020. ابقَ 1,700 يوم في المدار، لكن انزل قبل أن تخالف قاعدة السنوات الخمس. وحقّق كل الأهداف."
+      },
+      "start": "SP1-YW5nb2xhfmNhbWVyYS1zdGFuZGFyZH5wYW5lbHMtbGFyZ2V-YmF0dGVyeS1tZWRpdW1-cmFkaW8tZmFzdH5jb21wdXRlci1zdGFuZGFyZH5wb2ludGluZy1zdGFuZGFyZH5mdWVsLXNtYWxsfjZVflN-NTAwfmVsZWN0cm9ufjIwMjAtMDEtMDF-dH4xNH5-",
+      "solution": "SP1-YW5nb2xhfmNhbWVyYS1idWRnZXR-cGFuZWxzLXNtYWxsfmJhdHRlcnktc21hbGx-cmFkaW8tZmFzdH5jb21wdXRlci1iYXNpY35wb2ludGluZy1zdGFuZGFyZH5mdWVsLWxhcmdlfjZVflN-NDcwfmVsZWN0cm9ufjIwMTktMTAtMDF-dH4xNH5-"
     }
   ]
 }

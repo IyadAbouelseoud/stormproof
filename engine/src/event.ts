@@ -26,6 +26,8 @@ export interface EventInputs {
   fit: FitVerdict[];
   cloud: CloudTagFile | undefined;
   seed: number;
+  /** v2: crossingGain of the orbit at this altitude over this latitude. Absent = 1, as before. */
+  gain?: (altKm: number, latDeg: number) => number;
 }
 
 export const cameraKind = (p: Part): 'optical' | 'radar' => p.cameraType ?? 'optical';
@@ -57,7 +59,8 @@ export function eventReplay(x: EventInputs): EventReplay | undefined {
   const swath = lookSwathKm(x.camera, x.pointing, altKm);
   const kind = cameraKind(x.camera);
   // Radar does not need daylight: it can look on the night crossing too, halving the mean revisit. game-balanced.
-  const R = swath > 0 ? revisitDays(swath, altKm, lat) / (kind === 'radar' ? 2 : 1) : Infinity;
+  const wide = swath * (x.gain?.(altKm, lat) ?? 1);
+  const R = wide > 0 ? revisitDays(wide, altKm, lat) / (kind === 'radar' ? 2 : 1) : Infinity;
   const ok = (c: string): boolean => x.fit.find((f) => f.check === c)?.pass ?? false;
   const powered = ok('power') && ok('energy') && ok('data');
   const tags = new Map<string, CloudTag>((x.cloud?.days ?? []).map((d) => [d.date, d.tag]));

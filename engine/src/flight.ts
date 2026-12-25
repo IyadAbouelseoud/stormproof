@@ -33,7 +33,7 @@ import { fitCheck, resolveDesign } from './launch';
 import { encodeMission } from './mission-code';
 import { r1 } from './msg';
 import { operations, resolveOpsStorms, stormDays } from './operations';
-import { fundaPasses, groundTrack, gsdM, revisitDays, type PassStats } from './orbit';
+import { crossingGain, fundaPasses, groundTrack, gsdM, revisitDays, type PassStats } from './orbit';
 import { powerBudget } from './power';
 import { createRng } from './rng';
 import { disposalFit, disposalVerdict, gauge } from './rules';
@@ -101,6 +101,7 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
   const fuel = part('fuel');
   const pointing = part('pointing');
   const targetLatDeg = res.scenario.targetLatDeg ?? TARGET_LAT_DEG;
+  const v2 = design.rules === 2;
 
   // ---- design-time budgets (at the design altitude) ----
   const power = powerBudget(res.parts, alt);
@@ -129,6 +130,7 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
   const plan = fly(planTab, design.launchDate);
   const truthNoSlip = fly(truthTab, design.launchDate);
   const truth = slip > 0 ? fly(truthTab, truthLaunch) : truthNoSlip;
+  const lifeAsked = res.scenario.ownPromise ? Math.max(1, plan.days) : res.scenario.lifetimeMinDays;
   const isTruth = design.mode === 'truth';
   const f = isTruth ? truth : plan;
 
@@ -196,7 +198,7 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
     budget: gauge('budget', Math.round(res.costUsd), res.scenario.budgetUsd, 'USD', 0),
     data: gauge('data', r1(dataGen), r1(dlCap), 'MB/day', 0),
     comms: gauge('comms', r1(needMin), r1(passes.contactMinPerDay), 'min/day', 0),
-    time: gauge('time', lifetimeDays, res.scenario.lifetimeMinDays, 'days', 0, 'min'),
+    time: gauge('time', lifetimeDays, lifeAsked, 'days', 0, 'min'),
   };
   const ev = eventReplay({
     scenario: res.scenario,
@@ -206,9 +208,12 @@ export function simulate(design: MissionDesign, data: EngineData): SimResult {
     fit,
     cloud: res.scenario.event ? data.content.cloudTags?.[res.scenario.event.cloudTagsFile] : undefined,
     seed: design.seed,
+    ...(v2 ? { gain: (km: number, lat: number) => crossingGain(design.orbit.type, km, lat) } : {}),
   });
-  const sc = score(res.scenario, {
-    revisitDays: revisitDays(lookSwathKm(camera, pointing, alt), alt, targetLatDeg),
+  const revisit = revisitDays(lookSwathKm(camera, pointing, alt), alt, targetLatDeg);
+  const sc = score(res.scenario.ownPromise ? { ...res.scenario, lifetimeMinDays: lifeAsked } : res.scenario, {
+    // v2: the tilt's wider crossings, and radar's night looks (as eventReplay counts them).
+    revisitDays: v2 ? revisit / crossingGain(design.orbit.type, alt, targetLatDeg) / (cameraKind(camera) === 'radar' ? 2 : 1) : revisit,
     gsdM: gsdM(camera.gsdAt500M ?? Infinity, alt),
     dataDeliveredGB: deliveredMB / 1000,
     lifetimeDays,

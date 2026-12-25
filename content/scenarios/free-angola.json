@@ -1,0 +1,16 @@
+{
+  "id": "free-angola",
+  "name": "Free flight, Angola",
+  "budgetUsd": 3000000,
+  "revisitMaxDays": 30,
+  "gsdMaxM": 60,
+  "dataDeliveredMinGB": 0,
+  "lifetimeMinDays": 1095,
+  "targetLatDeg": -16.0,
+  "targetLonDeg": 13.5,
+  "requirementSet": [
+    "lifetime"
+  ],
+  "ownPromise": true,
+  "src": "game-balanced: no goal but the design's own 2019 forecast; the budget only has to be larger than any design; 1,095 days spread the photo orders; target point as in the mission"
+}

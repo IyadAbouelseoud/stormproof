@@ -18,11 +18,13 @@ declare const process: { env: Record<string, string | undefined>; stdout: { writ
 const data = realEngineData();
 const json = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../../content/demo/${p}`, import.meta.url), 'utf8')) as T;
 type Demo = { missions: { id: string; code: string }[] };
-type Quest = { id: string; start: string; solution: string };
+type Quest = { id: string; start: string; solution: string; rule: { maxAltitudeKm?: number } };
 const codes: [string, string][] = [
   ...json<Demo>('jeddah-demo.json').missions.map((m): [string, string] => [m.id, m.code]),
   ...json<Demo>('angola-demo.json').missions.map((m): [string, string] => [m.id, m.code]),
   ...Object.values(json<{ challenges: Quest[]; jeddah: Quest[] }>('challenges.json')).filter((x) => Array.isArray(x)).flat()
+    // A challenge flown under a ceiling is over in weeks by design, so it is not one of the typical flights this measures.
+    .filter((c) => !c.rule.maxAltitudeKm)
     .flatMap((c): [string, string][] => [[`${c.id} start`, c.start], [`${c.id} solution`, c.solution]]),
 ];
 const ops = (r: SimResult): OperationsResult => r.operations!;

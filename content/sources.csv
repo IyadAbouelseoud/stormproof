@@ -125,3 +125,7 @@ sky-target-angola,15,dated pictures,sourced,"NASA GIBS, HLS S30 30 m (NASA/USGS 
 sky-target-jeddah,8,dated pictures,sourced,"NASA GIBS, HLS S30 30 m, 2018-2024; web/public/img/target/manifest.json",Seasons from different years
 sky-rain-jeddah,14,half-hour frames,sourced,"NASA GPM IMERG 30 min via GIBS, 24-25 Nov 2022",An estimate at about 10 km from space: not a rain gauge
 sky-sun-171-count,262,pictures,sourced,web/public/img/sun/manifest.json,Corrects the 264 in row sky-sun-171: two of the days asked for in March 2026 share a picture with a neighbouring day
+orbit-crossing-gain,1.26 Jeddah; 1.23 Angola,x,computed,"engine/src/orbit.ts crossingGain; checked against propagated passes in engine/test/tilt.test.ts (within about 3 %)","How much more often a 51.6 deg orbit crosses the target than a sun-synchronous one. Used only by designs with rules 2"
+revisit-radar-night,2,x,game-balanced,"engine/src/flight.ts, rules 2; same halving as the event looks (row cam-radar-study)","A radar images on night crossings too, so its average revisit is half an optical camera's"
+challenge-limits,"330 km; 900000 USD; 1700 d",-,game-balanced,"content/demo/challenges.json angola_more, jeddah (rule kind limits)","Limits chosen so that 0.04 to 0.4 % of legal designs solve each; content/evidence/jeddah-win.md"
+free-flight-scenario,"budget 3 M USD; no goal but own forecast",-,game-balanced,"content/scenarios/free-angola.json, free-jeddah.json",Budget only has to be larger than any design

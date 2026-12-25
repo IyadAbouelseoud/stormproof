@@ -76,6 +76,8 @@ export interface Scenario {
   event?: { id: string; date: string; label: string; cloudTagsFile: string };
   /** Requirements scored, in order. Default: the five Angola requirements. */
   requirementSet?: RequirementId[];
+  /** Free flight: the only goal is the player's own promise, so the lifetime asked for is the design's own 2019 forecast. */
+  ownPromise?: boolean;
 }
 
 export type CloudTag = 'clear' | 'partly' | 'cloudy' | 'no-image';

@@ -61,6 +61,27 @@ export function revisitDays(swathKmAtAlt: number, altKm: number, latDeg: number)
 }
 
 /**
+ * How much wider a camera's strip lies along the target's parallel on a tilted orbit than on the sun-synchronous one,
+ * which revisitDays was written for. A track that climbs steeply crosses the parallel square on; one near the top of its
+ * range runs almost along it, so the same strip covers more of it. 1 for SSO; 0 if the orbit never gets that far north.
+ * Checked against the propagated passes (engine/test/tilt.test.ts).
+ */
+export function crossingGain(type: OrbitType, altKm: number, latDeg: number): number {
+  if (type === 'SSO') return 1;
+  const lat = latDeg * DEG;
+  // Strip along the parallel / strip across the track = 1 / cos(heading over the turning ground).
+  const slant = (t: OrbitType): number => {
+    const sinAz = Math.cos(inclinationDeg(t, altKm) * DEG) / Math.cos(lat);
+    if (Math.abs(sinAz) >= 1) return 0;
+    const v = (2 * Math.PI) / periodS(altKm); // rad/s along the track
+    const north = v * Math.sqrt(1 - sinAz * sinAz);
+    const east = v * sinAz - OMEGA_EARTH_RAD_S * Math.cos(lat);
+    return Math.hypot(north, east) / north;
+  };
+  return slant(type) / slant('SSO');
+}
+
+/**
  * One day of the circular ground track at 30 s steps (same geometry and epoch as fundaPasses),
  * decimated to at most maxPoints [latDeg, lonDeg] pairs. Deterministic. (G2: SimResult.groundTrack)
  */

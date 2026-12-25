@@ -73,6 +73,12 @@ export interface MissionDesign {
   stormPolicy?: StormPolicy;
   /** v2 (additive): player operations in orbit. Absent = the frozen pre-v2 behaviour, byte for byte. */
   ops?: OperationsPlan;
+  /**
+   * v2 (additive): 2 = the revisit counts how the orbit's tilt crosses the target, and radar's night looks, as the event
+   * replay already does. The game sets it on every design it puts on the table; absent = the frozen pre-v2 behaviour.
+   * Not in the mission code: a code is an old mission until somebody flies it again.
+   */
+  rules?: 2;
 }
 
 // ---------------------------------------------------------------------------
