@@ -3,8 +3,8 @@ import React, { useEffect, useMemo } from 'react';
 import { ALL_CHALLENGES } from '../../../challenges';
 import { useMission } from '../../../store';
 import type { SceneModule } from '../../core/contracts';
-import { dressingOf } from '../../core/dressing';
-import { acceptMission, pastResult, pickMission, promiseOf, useGame, type PastFlight } from '../../core/mission';
+import { dressingOf, isFree } from '../../core/dressing';
+import { acceptMission, flyFree, mayFlyFree, pastResult, pickMission, promiseOf, useGame, type PastFlight } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Button, HudLayer, Icon, Prompt, Readout, Segmented, WhoseCall, goalLine, say } from '../../hud';
 import { BoardFoot, Sheet, poseOn, useRoom } from '../../hud/paper';
@@ -28,6 +28,7 @@ function MissionSheet({ id, on, first, covered }: { id: string; on: boolean; fir
   const tx = useText();
   const { t } = tx;
   const key = `mission.${id}`;
+  const flown = useGame((s) => mayFlyFree(s.past));
   return (
     <Sheet id={id} layout={L} max={402} covered={on && covered} onPick={on ? undefined : () => pickMission(id)} pickLabel={`${t(`${key}.title`)}. ${t(`${key}.card`)}`} pickId={`pick-${id}`} autoFocus={first} testId={on ? 'brief' : undefined} className="sp-mission">
       {on && <WhoseCall control="mission.accept" />}
@@ -36,6 +37,7 @@ function MissionSheet({ id, on, first, covered }: { id: string; on: boolean; fir
       <p className="sp-mission__card">{t(`${key}.card`)}</p>
       {on && <>
         <p>{t(`${key}.danger`)}</p>
+        {flown && <p className="sp-small">{t('board.free_why')}</p>}
       </>}
       <Memory scenarioId={id} />
     </Sheet>
@@ -95,9 +97,11 @@ function Notes(): React.JSX.Element {
 
 function Hud(): React.JSX.Element {
   const { t } = useText();
-  const picked = useGame((s) => s.picked);
   const challengeId = useGame((s) => s.challengeId);
   const scenarioId = useMission((s) => s.design.scenarioId);
+  // A free flight has no sheet of its own: coming back from one, the whole board is open.
+  const picked = useGame((s) => s.picked) && !isFree(scenarioId);
+  const flown = useGame((s) => mayFlyFree(s.past));
   const { col, notes } = useBoard();
   const onId = picked ? challengeId ?? scenarioId : null;
   useRoom();
@@ -123,6 +127,7 @@ function Hud(): React.JSX.Element {
         {onId ? (
           <>
             <Button look="primary" icon="arrow" data-autofocus control="mission.accept" onClick={() => void acceptMission()} testId="accept">{t('brief.accept')}</Button>
+            {flown && !challengeId && <Button control="mission.accept" onClick={() => void flyFree(scenarioId)} testId="fly-free">{t('board.free')}</Button>}
             <Button aria-pressed={notes} onClick={() => useBoard.setState({ notes: !notes })} testId="notes">{t(notes ? 'brief.notes_back' : 'brief.notes')}</Button>
             <Button onClick={() => useGame.setState({ picked: false })} testId="change-mission">{t('brief.change_mission')}</Button>
           </>

@@ -6,12 +6,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useMission } from '../../../store';
 import { RoomLamp } from '../../core/RoomLamps';
 import { SITE } from '../../core/contracts';
+import { isFree } from '../../core/dressing';
 import { pickMission, useGame } from '../../core/mission';
 import { useText } from '../../core/text';
 import { Paper, PaperSync, poseOn, useBoardView, usePapers, useRoom, type PaperProps } from '../../hud/paper';
 import { sharedMaterial } from '../../look';
 import { Solids, once } from '../../places/build';
-import { ALL_CHALLENGES } from '../../../challenges';
+import { ALL_CHALLENGES, patchOf } from '../../../challenges';
 import { BOARD, CALENDAR, L, PRINTS, SHEET_IDS, W, isSmall, look, missionOf, spots, useBoard } from './board';
 
 // ---- things on the ledge --------------------------------------------------------------------------
@@ -64,11 +65,11 @@ function Coral(): React.JSX.Element {
   return <mesh geometry={g} position={[0, 0.026, 0]} material={sharedMaterial('coral_stone')} castShadow receiveShadow />;
 }
 
-export const patchOf = (id: string): string => `img/patches/${id === 'jeddah-in-time' ? 'jeddah-flood' : id}.webp`;
 export function BoardWorld(): React.JSX.Element {
   const { dir } = useText();
   const rtl = dir === 'rtl';
-  const picked = useGame((s) => s.picked);
+  const free = useMission((s) => isFree(s.design.scenarioId));
+  const picked = useGame((s) => s.picked) && !free;
   const challengeId = useGame((s) => s.challengeId);
   const scenarioId = useMission((s) => s.design.scenarioId);
   const { col, notes } = useBoard();
@@ -90,7 +91,7 @@ export function BoardWorld(): React.JSX.Element {
       <Paper id="calendar" layout={CALENDAR} guess={230} {...at.calendar!} />
       {SHEET_IDS.map((id) => {
         const c = ALL_CHALLENGES.find((x) => x.id === id);
-        return <Paper key={id} id={id} layout={L} guess={c ? 130 : 220} {...at[id]!} {...taken(id)} patch={c && { src: patchOf(id), x: 58, y: 66, size: 82 }} onClick={() => { if (id !== onId) pickMission(c ? missionOf(c) : id, c?.id ?? null); }} />;
+        return <Paper key={id} id={id} layout={L} guess={c ? 82 : 220} {...at[id]!} {...taken(id)} patch={c && { src: `img/patches/${patchOf(id)}.webp`, x: 42, y: 41, size: 54 }} onClick={() => { if (id !== onId) pickMission(c ? missionOf(c) : id, c?.id ?? null); }} />;
       })}
       <Paper id="notes" w={W} layout={L} at={[card?.at[0] ?? 0, 0.585]} turn={-0.006 * s} lift={0.03} over={0.034} away={!notes} guess={440} />
       <group position={[0, LEDGE, 0.03]}>

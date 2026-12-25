@@ -38,6 +38,8 @@ export const PRINTS: PrintSpec[] = PICK.flatMap((p, i) => {
   return x ? [{ key: `print-${i}`, src: x.src, date: x.date, credit: x.credit, mission: p.mission, layout: p.layout, rain: x.kind === 'rain', note: p.note }] : [];
 });
 export const CALENDAR = 220;
+/** From one challenge slip to the next: eight of them fill the column. */
+const SLIP = 0.156;
 
 export interface Spot { at: [number, number]; w: number; turn: number; over?: number; away?: boolean }
 export const SHEET_IDS = ['angola', 'jeddah-flood', ...ALL_CHALLENGES.map((c) => c.id)] as const;
@@ -54,7 +56,7 @@ export function spots(onId: string | null, small: boolean, rtl: boolean, notes =
   const jw: Partial<Spot> = mission && mission !== 'jeddah-flood' ? gone : {};
   put('angola', -0.765, CARD_TOP, W, 0.008, { ...aw, away: Boolean(c) || Boolean(aw.away) });
   put('jeddah-flood', 0, CARD_TOP, W, -0.007, { ...jw, away: Boolean(c) || Boolean(jw.away) });
-  ALL_CHALLENGES.forEach((x, i) => put(x.id, 0.765 + [0.008, -0.006, 0.004, -0.009][i % 4]!, TOP - i * 0.302, W, [0.012, -0.01, 0.006, -0.013][i % 4]!, { away: Boolean(mission) && x.id !== onId }));
+  ALL_CHALLENGES.forEach((x, i) => put(x.id, 0.765 + [0.008, -0.006, 0.004, -0.009][i % 4]!, TOP - i * SLIP, W, [0.008, -0.007, 0.005, -0.009][i % 4]!, { away: Boolean(mission) && x.id !== onId }));
   put('print-0', -0.94, TOP, 0.352, 0.014, aw);
   put('print-1', -0.592, TOP - 0.045, 0.352, -0.022, { over: 0.003, ...aw });
   put('print-2', -0.765, TOP, 0.3, 0.02, gone);

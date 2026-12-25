@@ -62,6 +62,8 @@ import partsJson from '../../content/parts.json';
 import rocketsJson from '../../content/rockets.json';
 import angolaJson from '../../content/scenarios/angola.json';
 import jeddahJson from '../../content/scenarios/jeddah-flood.json';
+import freeAngolaJson from '../../content/scenarios/free-angola.json';
+import freeJeddahJson from '../../content/scenarios/free-jeddah.json';
 import jeddahCloudJson from '../../content/evidence/jeddah-cloud-2022-11.json';
 import jeddahDemoJson from '../../content/demo/jeddah-demo.json';
 
@@ -76,20 +78,25 @@ export const JEDDAH_ON = import.meta.env.VITE_JEDDAH !== '0';
 const CONTENT: Content = {
   parts: (partsJson as unknown as { parts: Part[] }).parts,
   rockets: (rocketsJson as unknown as { rockets: Rocket[] }).rockets,
-  scenarios: [angolaJson as unknown as Scenario, ...(JEDDAH_ON ? [jeddahJson as unknown as Scenario] : [])],
+  scenarios: [angolaJson as unknown as Scenario, ...(JEDDAH_ON ? [jeddahJson as unknown as Scenario] : []), freeAngolaJson as unknown as Scenario, ...(JEDDAH_ON ? [freeJeddahJson as unknown as Scenario] : [])],
   cloudTags: { 'jeddah-cloud-2022-11': jeddahCloudJson as unknown as NonNullable<Content['cloudTags']>[string] },
 };
 
-export const SCENARIO_IDS: readonly string[] = CONTENT.scenarios.map((s) => s.id);
+/** The missions. Free flights are apart: they ask for nothing but the player's own promise. */
+export const SCENARIO_IDS: readonly string[] = CONTENT.scenarios.filter((s) => !s.ownPromise).map((s) => s.id);
 
-/** Starting design per scenario (Jeddah: demo mission 1, the optical 6U that the storm cloud blinds). */
+const JEDDAH_START = (jeddahDemoJson as unknown as { missions: { design: MissionDesign }[] }).missions[0]!.design;
+/**
+ * Starting design per scenario. Jeddah: demo mission 1, the optical 6U that the storm cloud blinds, with plainer pointing, so
+ * that the first design never wins by luck: it misses the revisit, and the plan says so (content/evidence/jeddah-win.md).
+ */
 const DEFAULTS: Record<string, MissionDesign> = {
   angola: {
     scenarioId: 'angola',
     parts: { camera: 'camera-standard', panels: 'panels-large', battery: 'battery-medium', radio: 'radio-fast', computer: 'computer-standard', pointing: 'pointing-standard', fuel: 'fuel-small' },
     formFactor: '6U', orbit: { type: 'SSO', altitudeKm: 500 }, rocketId: 'spacex-rideshare', launchDate: '2023-04-15', mode: 'truth', seed: (mockResultJson as unknown as SimResult).design.seed,
   },
-  'jeddah-flood': (jeddahDemoJson as unknown as { missions: { design: MissionDesign }[] }).missions[0]!.design,
+  'jeddah-flood': { ...JEDDAH_START, parts: { ...JEDDAH_START.parts, pointing: 'pointing-standard' } },
 };
 
 /** Jeddah demo missions (content/demo/jeddah-demo.json). */
@@ -230,7 +237,8 @@ export function isLive(): boolean {
 
 /** The starting design of a scenario (Angola by default). */
 export function defaultDesign(scenarioId = 'angola'): MissionDesign {
-  return structuredClone(DEFAULTS[scenarioId] ?? DEFAULTS.angola!);
+  const free = scenario(scenarioId)?.ownPromise ? { 'free-angola': 'angola', 'free-jeddah': 'jeddah-flood' }[scenarioId] : undefined;
+  return { ...structuredClone(DEFAULTS[free ?? scenarioId] ?? DEFAULTS.angola!), ...(free ? { scenarioId } : {}) };
 }
 
 export function mockResult(): SimResult {
@@ -341,6 +349,15 @@ export function planDensityAt(type: OrbitType, altitudeKm: number, date: ISODate
 // ---------------------------------------------------------------------------
 // Catalog (content)
 // ---------------------------------------------------------------------------
+
+/** The same satellite on the leaning path. Only the light rocket flies there, so the rocket changes with it. */
+export function leaned(d: MissionDesign): MissionDesign | null {
+  const able = (id: string): boolean => rocketById(id)?.orbits.includes('ISS51.6') ?? false;
+  const rocketId = able(d.rocketId) ? d.rocketId : CONTENT.rockets.find((r) => able(r.id))?.id;
+  if (!rocketId) return null;
+  const r = rocketById(rocketId)!;
+  return { ...d, rocketId, orbit: { type: 'ISS51.6', altitudeKm: Math.max(r.minAltKm, Math.min(r.maxAltKm, d.orbit.altitudeKm)) } };
+}
 
 /** Parts offered in a slot; parts with a `scenarios` list show only there (the radar study is Jeddah only). */
 export function partsFor(slot: PartSlot, scenarioId?: string): Part[] {

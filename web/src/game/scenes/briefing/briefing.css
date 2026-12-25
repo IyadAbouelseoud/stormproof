@@ -1,8 +1,8 @@
 .sp-paper.sp-mission .sp-paper__body { padding-block-start: 30px; gap: 8px; }
 .sp-mission__card { font-size: calc(17.5px * var(--text-scale)); line-height: 1.38; }
 .sp-paper__stamp { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(14.5px * var(--text-scale)); color: #2c6b47; }
-.sp-slip .sp-paper__body { padding: 20px 20px 14px; }
-.sp-slip__row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .sp-slip__patch { inline-size: 82px; block-size: 92px; } .sp-slip__row > div { display: grid; gap: 4px; }
+.sp-slip .sp-paper__body { padding: 13px 16px 9px; }
+.sp-slip__row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .sp-slip__patch { inline-size: 54px; block-size: 56px; } .sp-slip__row > div { display: grid; gap: 4px; }
 .sp-print .sp-paper__body { padding: 5px 12px 9px; gap: 0; line-height: 1.3; font-size: 14px; font-weight: 600; } .sp-paper.sp-print small { font-size: 12px; font-weight: 400; }
 .sp-print--noted .sp-paper__body { grid-template-columns: 1fr auto; column-gap: 8px; } .sp-print--noted p, .sp-print--noted small { grid-column: 1; } .sp-print--noted small { white-space: nowrap; }
 .sp-print--noted em { grid-area: 1 / 2 / 3 / 3; align-self: center; justify-self: end; text-align: center; font: italic 500 15px/1.1 var(--ui); color: #2b3f9c; rotate: -4deg; text-wrap: balance; } .sp-print--noted em svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } html[lang='ar'] .sp-print--noted em { font-style: normal; font-size: 14px; line-height: 1.25; rotate: 3deg; }

@@ -1,0 +1,25 @@
+# Rules lane: free flight, new advice. The new challenges' words are in content/demo/challenges.json.
+mission.free-angola.title | Free flight, Cunene | رحلة حرة، كونيني
+mission.free-angola.short | Free, Angola | حرة، أنغولا
+mission.free-angola.place | Southern Angola | جنوب أنغولا
+mission.free-angola.card | The river again, in any month you like. | النهر من جديد، في أي شهر تختاره.
+mission.free-angola.danger | Nobody asks for anything. The only goal is your own promise. | لا أحد يطلب شيئًا. الهدف الوحيد هو وعدك أنت.
+mission.free-angola.limit1 | One small satellite sees a place every few days, not every hour. | يرى القمر الصغير المكان مرة كل بضعة أيام، لا كل ساعة.
+mission.free-angola.limit2 | Some figures and estimates come from secondary sources. | تستند بعض الأرقام والتقديرات إلى مصادر ثانوية.
+mission.free-angola.orders | {n} photo orders over the Cunene, for the pleasure of it. | {n} من طلبات التصوير فوق كونيني، لمتعة التصوير.
+mission.free-jeddah.title | Free flight, Jeddah | رحلة حرة، جدة
+mission.free-jeddah.short | Free, Jeddah | حرة، جدة
+mission.free-jeddah.place | Saudi Arabia | السعودية
+mission.free-jeddah.card | The city by the sea, in any month you like. | المدينة على البحر، في أي شهر تختاره.
+mission.free-jeddah.danger | Nobody asks for anything. The only goal is your own promise. | لا أحد يطلب شيئًا. الهدف الوحيد هو وعدك أنت.
+mission.free-jeddah.limit1 | One small satellite sees a place every few days, not every hour. | يرى القمر الصغير المكان مرة كل بضعة أيام، لا كل ساعة.
+mission.free-jeddah.limit2 | The Sun only decides how long the satellite stays up. | الشمس تقرر فقط كم يبقى القمر في المدار.
+mission.free-jeddah.limit3 | The 6U radar camera is a design study, not a flown instrument. | كاميرا الرادار لقمر 6U دراسة تصميمية، وليست جهازًا سبق أن طار.
+mission.free-jeddah.orders | {n} photo orders over Jeddah, for the pleasure of it. | {n} من طلبات التصوير فوق جدة، لمتعة التصوير.
+board.free | Fly free here | رحلة حرة هنا
+board.free_why | Or fly free: this place, any month, and no goal but your own promise. | أو انطلق في رحلة حرة: المكان نفسه، وأي شهر، ولا هدف إلا وعدك.
+fix.tilt | The same satellite on the leaning path. It passes over the place more often, and only the light rocket flies it. | القمر نفسه على المسار المائل. يمر فوق المكان أكثر، ولا يصل إليه إلا الصاروخ الخفيف.
+fix.do.tilt | Fly it on the leaning path | أطلقه على المسار المائل
+fix.again | Nothing on this satellite needs changing. The pass came at the wrong hour, and another launch has another chance. | لا شيء في هذا القمر يحتاج إلى تغيير. جاء المرور في ساعة غير مناسبة، وللإطلاق التالي فرصة أخرى.
+fix.odds | {won} of {of} such launches do every job | {won} من كل {of} عملية إطلاق كهذه تنجز كل المهام
+fix.do.again | Launch it again | أطلقه من جديد

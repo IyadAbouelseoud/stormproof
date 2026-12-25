@@ -62,6 +62,11 @@ export type Act =
 export const ORDER: readonly PartSlot[] = ['panels', 'battery', 'computer', 'pointing', 'fuel', 'camera', 'radio'];
 const HISTORY = 100;
 
+/**
+ * Frames the bench offers. In a 1U or a 3U no choice of parts ever passes the volume check (content/evidence/jeddah-win.md),
+ * so only the 6U is offered; a design that came in a small frame, from an old code, may keep it or leave it.
+ */
+export const framesFor = (ff: FormFactor): readonly FormFactor[] => (ff === '6U' ? ['6U'] : [ff, '6U']);
 export const emptyDoc = (ff: FormFactor): AssemblyDoc => ({ formFactor: ff, installed: Object.fromEntries(ORDER.map((s) => [s, null])) as AssemblyDoc['installed'] });
 export const missing = (d: AssemblyDoc): PartSlot[] => ORDER.filter((s) => !d.installed[s]);
 export const start = (doc: AssemblyDoc): Corner => ({
@@ -161,7 +166,7 @@ export function corner(s: Corner, a: Act): Corner {
       return say(s, 'removed', a.slot, old.partId, { ...step(s, without(s.doc, a.slot)), slot: a.slot });
     }
     case 'frame': {
-      if (busy(s) || s.hand || s.power === 'starting' || s.power === 'opening' || a.ff === s.doc.formFactor) return s;
+      if (busy(s) || s.hand || s.power === 'starting' || s.power === 'opening' || a.ff === s.doc.formFactor || !framesFor(s.doc.formFactor).includes(a.ff)) return s;
       const plan = planFrameChange(s.doc, a.ff);
       return say(s, 'frame', null, null, { ...step(s, plan.doc), power: 'off', framing: { from: s.doc.formFactor, to: a.ff, returned: plan.returned }, slot: plan.returned[0] ?? s.slot });
     }

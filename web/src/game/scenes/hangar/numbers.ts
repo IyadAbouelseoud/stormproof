@@ -76,10 +76,11 @@ export function consequence(before: AssemblyDoc, after: AssemblyDoc, slot: PartS
   return { key: `hangar.gives.${key}`, params, tone: 'plain', slot };
 }
 
-/** Which mount to look at first for a check that fails. */
+/** Which mount to look at first for a check that fails. The radar eye is what the rest makes room for: it is never named while anything else can shrink. */
 const FIRST: Record<BenchCheck, PartSlot> = { volume: 'battery', mass: 'camera', budget: 'camera', power: 'panels', energy: 'battery' };
+const eye = (doc: AssemblyDoc, slot: PartSlot): boolean => partById(doc.installed[slot]!.partId)?.cameraType === 'radar';
 const biggest = (doc: AssemblyDoc, of: 'units' | 'massKg' | 'costUsd', scenarioId: string, smaller: (slot: PartSlot, id: string, sc: string) => boolean): PartSlot | null =>
-  [...ORDER].filter((s) => doc.installed[s] && smaller(s, doc.installed[s]!.partId, scenarioId)).sort((x, y) => partById(doc.installed[y]!.partId)![of] - partById(doc.installed[x]!.partId)![of])[0] ?? null;
+  [...ORDER].filter((s) => doc.installed[s] && smaller(s, doc.installed[s]!.partId, scenarioId)).sort((x, y) => Number(eye(doc, x)) - Number(eye(doc, y)) || partById(doc.installed[y]!.partId)![of] - partById(doc.installed[x]!.partId)![of])[0] ?? null;
 
 export interface Trouble { check: BenchCheck; slot: PartSlot; stops: boolean; verdict: FitVerdict }
 /** What is wrong with the build, worst first, and the mount where a change helps most. */

@@ -13,6 +13,7 @@ import { useMission, type Flight, type Votes } from '../../store';
 import { flightClock, resetClock, useClock } from './clock';
 import { SCENE_IDS, type OperationsPlan, type OpsMoment, type RoleId, type SceneId, type StormPolicy, type StripAction } from './contracts';
 import { crew, useCrew } from './crew';
+import { freeOf, placeOf } from './dressing';
 import { director } from './director';
 import { safeStorage, type Store } from './settings';
 
@@ -197,7 +198,7 @@ export function resumeMission(s: Saved | null = pendingSave): SceneId | null {
   if (!s) return null;
   pendingSave = null;
   useMission.setState({ teamMode: s.crew.on, names: s.crew.names, flight: null, baseline: null });
-  useMission.getState().loadDesign(s.design);
+  useMission.getState().loadDesign(onTable(s.design));
   useCrew.setState({ holder: s.crew.holder, handover: null, vote: null });
   useGame.setState({ challengeId: s.challengeId, picked: true, accepted: s.accepted, built: s.built, standingOrder: s.standingOrder, fixedSeed: s.fixedSeed, past: s.past, phase: s.flying?.phase ?? null, votes: s.flying?.votes ?? {}, resume: null });
   resetClock(0);
@@ -212,17 +213,45 @@ export function resumeMission(s: Saved | null = pendingSave): SceneId | null {
 // ---- before the flight ------------------------------------------------------------------------
 export const challengeById = (id: string | null): Challenge | undefined => ALL_CHALLENGES.find((c) => c.id === id);
 
-/** Pin a mission (or a challenge) on the board. Starts from that mission's starting design. */
+/** Every design the game puts on the table flies by the v2 rules: the revisit counts the orbit's tilt and radar's night looks. */
+const onTable = (d: MissionDesign): MissionDesign => ({ ...d, mode: 'truth', rules: 2 });
+
+/**
+ * Pin a mission (or a challenge) on the board. A challenge starts from its own design; a mission from its starting design
+ * the first time, and from the last satellite flown there after that.
+ */
 export function pickMission(scenarioId: string, challengeId: string | null = null): void {
   const m = useMission.getState();
   const c = challengeById(challengeId);
-  const design = (c && decodeMission(c.start)) || defaultDesign(scenarioId);
+  const { past } = useGame.getState();
+  const last = c ? undefined : past.filter((p) => p.design.scenarioId === scenarioId && !p.challengeId).at(-1);
+  const { ops: _ops, roles: _roles, ...design } = (c && decodeMission(c.start)) || last?.design || defaultDesign(scenarioId);
   useMission.setState({ flight: null, baseline: null });
-  m.loadDesign({ ...design, mode: 'truth' });
+  m.loadDesign(onTable(design));
   crew.reset();
   resetClock(0);
-  useGame.setState({ challengeId: c ? c.id : null, fixedSeed: Boolean(c), picked: true, accepted: false, built: false, phase: null, votes: {}, resume: null });
+  useGame.setState({ challengeId: c ? c.id : null, fixedSeed: Boolean(c), picked: true, accepted: false,
+    // Seven parts by hand once. After that the satellite stands on the bench whole, and the puzzle is what to change.
+    built: Boolean(last) || (Boolean(c) && past.length > 0),
+    phase: null, votes: {}, resume: null });
   save();
+}
+/** A free flight opens once any flight is over. */
+export const mayFlyFree = (past: PastFlight[] = useGame.getState().past): boolean => past.length > 0;
+/** No goal but your own promise: any month, the camera over either mission's place. Starts from the last satellite flown there. */
+export async function flyFree(mission: string): Promise<void> {
+  if (!mayFlyFree()) return;
+  const id = freeOf(mission);
+  const last = useGame.getState().past.filter((p) => placeOf(p.design.scenarioId) === placeOf(mission)).at(-1);
+  pickMission(id);
+  if (last) {
+    const { ops: _ops, roles: _roles, ...plain } = last.design;
+    useMission.getState().loadDesign(onTable({ ...plain, scenarioId: id }));
+  }
+  useGame.setState({ accepted: true, built: true });
+  save();
+  await crew.handTo('orbit-comms', { key: 'handover.plan', params: {}, en: 'Plan the orbit and the launch.' });
+  await director.go('planning');
 }
 export async function acceptMission(): Promise<void> {
   useGame.setState({ accepted: true });
@@ -284,6 +313,43 @@ export function pastResult(p: PastFlight): SimResult {
   let r = flown.get(p.design);
   if (!r) { r = simulate({ ...p.design, mode: 'truth' }); flown.set(p.design, r); }
   return r;
+}
+/** The flight to beat: how high the best earlier one stood on every day it was up. */
+export interface BestFlight {
+  flight: PastFlight;
+  /** Height at the start of each whole day since its own launch, km. The last entry is its last real day. */
+  altitudeKm: readonly number[];
+  /** Real days it flew: until it fell, or until the record ends. */
+  days: number;
+  fell: boolean;
+  /** Height on a day of flight, fractions included; null once it is over. */
+  at: (day: number) => number | null;
+}
+const bests = new WeakMap<PastFlight, BestFlight>();
+function bestOf(p: PastFlight): BestFlight {
+  let b = bests.get(p);
+  if (!b) {
+    const r = pastResult(p);
+    const cut = r.timeline.findIndex((d) => d.forecast);
+    const alt = (cut > 0 ? r.timeline.slice(0, cut + 1) : r.timeline).map((d) => d.altitudeKm);
+    const days = alt.length - 1;
+    b = { flight: p, altitudeKm: alt, days, fell: r.outcome.kind === 'reentered', at: (day) => { if (day < 0 || day > days) return null; const i = Math.floor(day); return alt[i]! + (alt[Math.min(i + 1, days)]! - alt[i]!) * (day - i); } };
+    bests.set(p, b);
+  }
+  return b;
+}
+/**
+ * The longest earlier flight of the same mission (a challenge races its own flights), for a second ghost beside the forecast's.
+ * Null on a first flight. In the debrief the flight that has just ended is on the wall already: it never races itself.
+ */
+export function bestBefore(past: PastFlight[] = useGame.getState().past): BestFlight | null {
+  const { flight } = useMission.getState();
+  const { challengeId, phase } = useGame.getState();
+  const id = (flight?.design ?? useMission.getState().design).scenarioId;
+  const earlier = flight && phase === 'over' ? past.slice(0, -1) : past;
+  let best: BestFlight | null = null;
+  for (const p of earlier) if (p.design.scenarioId === id && p.challengeId === challengeId) { const b = bestOf(p); if (!best || b.days > best.days) best = b; }
+  return best;
 }
 /** Months of real Sun this crew has lived through. */
 export function livedMonths(past: PastFlight[]): Set<string> {
@@ -387,7 +453,7 @@ export async function flyAgain(design?: MissionDesign, to: SceneId = 'planning',
   const m = useMission.getState();
   const { ops: _ops, ...plain } = design ?? m.flight?.design ?? m.design;
   m.keepBaseline();
-  m.loadDesign(plain as MissionDesign);
+  m.loadDesign(onTable(plain));
   resetClock(0);
   useGame.setState({ phase: null, votes: {}, accepted: true, built: true, picked: true, challengeId, fixedSeed: Boolean(challengeId) });
   save();
@@ -408,7 +474,7 @@ export function openCode(code: string): boolean {
   if (!d || !scenario(d.scenarioId)) return false;
   const { roles: _roles, ...rest } = d;
   pickMission(d.scenarioId);
-  useMission.getState().loadDesign({ ...(rest as MissionDesign), mode: 'truth' });
+  useMission.getState().loadDesign(onTable(rest));
   useGame.setState({ fixedSeed: true });
   save();
   return true;
@@ -443,7 +509,7 @@ if (import.meta.env?.DEV || import.meta.env?.VITE_QA) {
       const d = decodeMission(code);
       if (!d) return false;
       fixtureMission('briefing', d.scenarioId);
-      useMission.getState().loadDesign({ ...d, mode: 'truth' });
+      useMission.getState().loadDesign(onTable(d));
       commitLaunch();
       setPhase('orbit');
       resetClock(Math.min(day, lastDay()));

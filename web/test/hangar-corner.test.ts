@@ -104,12 +104,15 @@ describe('the whole bench', () => {
     m.useMission.setState({ setBuild: real });
   }, 30_000);
   it('changing the frame keeps the parts and is one step to undo', () => {
-    let s = run(c.start(c.emptyDoc('6U')), ...fit('panels-large', 'panels'), ...fit('battery-large', 'battery'), { do: 'frame', ff: '1U' });
-    expect([s.framing?.to, c.nextStep(s), c.canUndo(s)]).toEqual(['1U', 'wait', false]);
+    // A small frame comes only with an old code: it may grow into the 6U, and the 6U never shrinks into one that fits nothing.
+    const built = (ff: '3U' | '6U'): ReturnType<typeof run> => run(c.start(c.emptyDoc(ff)), ...fit('panels-large', 'panels'), ...fit('battery-large', 'battery'));
+    expect(run(built('6U'), { do: 'frame', ff: '1U' }).framing).toBeFalsy();
+    let s = run(built('3U'), { do: 'frame', ff: '6U' });
+    expect([s.framing?.to, c.nextStep(s), c.canUndo(s)]).toEqual(['6U', 'wait', false]);
     s = run(s, { do: 'framed' });
-    expect([s.doc.formFactor, s.doc.installed.battery?.partId]).toEqual(['1U', 'battery-large']);
+    expect([s.doc.formFactor, s.doc.installed.battery?.partId]).toEqual(['6U', 'battery-large']);
     s = run(s, { do: 'undo' });
-    expect([s.framing?.to, s.doc.formFactor]).toEqual(['6U', '6U']);
+    expect([s.framing?.to, s.doc.formFactor]).toEqual(['3U', '3U']);
   });
   it('will not wake with a gap or with a design that cannot work, and says where to look', () => {
     begin('angola');
@@ -155,8 +158,8 @@ describe('two satellites worth flying, built by hand', () => {
   it('a Jeddah radar in the 6U', () => {
     begin('jeddah-flood');
     build({ panels: 'panels-medium', battery: 'battery-small', computer: 'computer-basic', pointing: 'pointing-standard', fuel: 'fuel-small', camera: 'camera-radar', radio: 'radio-fast' });
-    // Every check passes. How often it comes by is a matter of the orbit and of finer pointing, which this body has no room for.
-    passes(['revisit']);
+    // Every check passes. A radar eye works at night too, so it comes by often enough with the plainer pointing (the v2 rules).
+    passes([]);
   });
   it('says what a part broke and what the next one put right', () => {
     begin('jeddah-flood');

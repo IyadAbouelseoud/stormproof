@@ -71,10 +71,12 @@ describe('skyAt', () => {
 
 describe('Jeddah challenge', () => {
   it('start misses the flood, solution meets every goal, with or without decisions in orbit', async () => {
-    const { ALL_CHALLENGES, JEDDAH_CHALLENGES, challengeMet } = await import('../src/challenges');
-    expect(ALL_CHALLENGES).toHaveLength(3 + JEDDAH_CHALLENGES.length);
+    const { ALL_CHALLENGES, CHALLENGES, JEDDAH_CHALLENGES, challengeMet } = await import('../src/challenges');
+    expect(ALL_CHALLENGES.slice(0, 3)).toEqual(CHALLENGES);
+    expect(ALL_CHALLENGES.slice(-JEDDAH_CHALLENGES.length)).toEqual(JEDDAH_CHALLENGES);
     expect(JEDDAH_CHALLENGES.length).toBeGreaterThanOrEqual(1);
-    for (const c of JEDDAH_CHALLENGES) {
+    // The ones with limits have tests of their own: rules-more.test.ts.
+    for (const c of JEDDAH_CHALLENGES.filter((x) => x.rule.kind !== 'limits')) {
       const [s, f] = [a.decodeMission(c.start)!, a.decodeMission(c.solution)!];
       expect(s.scenarioId).toBe('jeddah-flood');
       const [rs, rf] = [a.simulate(s), a.simulate(f)];

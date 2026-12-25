@@ -3,7 +3,7 @@
 .plan .sp-dock { inline-size: min(330px, 30vw); }
 .plan .sp-opt { padding: 9px 11px; } .plan .sp-opt__detail { font-size: calc(12.5px * var(--text-scale)); }
 .plan-goal { padding-inline-start: 12px; border-inline-start: 3px solid var(--amber); } .plan-goal[data-met='true'] { border-color: var(--good); }
-.plan-tip { color: var(--brass-hi); } .plan-rocket { display: none; }
+.plan-tip { color: var(--brass-hi); } .plan-why { color: var(--bone-2); margin-block-start: -4px; } .plan-rocket { display: none; }
 .plan-note { color: var(--bone-3); font-size: calc(12.5px * var(--text-scale)); }
 .sp-game .plan-more[open] { display: grid; gap: 12px; } .plan-more summary { cursor: pointer; min-block-size: 44px; display: flex; align-items: center; gap: 8px; color: var(--brass-hi); font-weight: 600; font-size: calc(14px * var(--text-scale)); } .plan-more[open] > :not(summary) { margin-block-end: 12px; }
 .plan-more summary::before { content: '+'; font-family: var(--mono); } .plan-more[open] summary::before { content: '\2212'; }

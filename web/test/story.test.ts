@@ -35,7 +35,7 @@ describe('one change', () => {
     }
   });
   it('knows when the flood was hidden by cloud', () => {
-    const r = flown('jeddah-flood');
+    const r = flown('jeddah-flood', 500, { parts: { ...e.defaultDesign('jeddah-flood').parts, pointing: 'pointing-precise' } });
     expect(blindOverEvent(r)).toBe(true);
     const a = adviceNow(r.design, r);
     expect(a.needsRadar || a.change?.kind === 'camera').toBe(true);

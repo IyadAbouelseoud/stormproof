@@ -3,9 +3,9 @@
 // Everything here comes from the 2019 forecast (core/mission promiseOf); the real Sun is not known yet.
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Vector3 } from 'three';
+import { Euler, TorusGeometry, Vector3 } from 'three';
 import { create } from 'zustand';
-import { partsFor, rocketById, rockets } from '../../../engineAdapter';
+import { leaned, partsFor, rocketById, rockets, type MissionDesign } from '../../../engineAdapter';
 import { rocketName } from '../../../content';
 import { useMission } from '../../../store';
 import { audio } from '../../audio';
@@ -19,7 +19,7 @@ import { useText } from '../../core/text';
 import { Button, Choice, Dock, Gauge, GoalGauges, HudLayer, Panel, Readout, Segmented, Slider, Tag, Warning, WhoseCall, useRunning } from '../../hud';
 import { ROOM } from '../../places/ControlRoom';
 import { SunWall, useWallDate, wallPicture } from '../../places/SunWall';
-import { GLOBE_AT, OrbitRing, Reach, TableGlobe, airFeel, type RingHold } from '../../places/TableGlobe';
+import { GLOBE_AT, OrbitRing, Reach, TableGlobe, airFeel, inclination, ringR, type RingHold } from '../../places/TableGlobe';
 import { RocketModels } from './RocketModels';
 import { SEAT, SunTrack } from './SunTrack';
 import './planning.css';
@@ -40,6 +40,35 @@ function setRocket(id: string): void {
   if (!r.orbits.includes(m.design.orbit.type)) m.setOrbitType(r.orbits[0]!);
   m.setAltitude(clampKm(useMission.getState().design.orbit.altitudeKm, id));
 }
+type Tilt = MissionDesign['orbit']['type'];
+/** Over the poles or leaning. Only the light rocket flies the leaning path: choosing it takes that rocket too. */
+function setTilt(type: Tilt): void {
+  const m = useMission.getState();
+  if (type === m.design.orbit.type) return;
+  audio.play('plan.click', { gain: 0.6 });
+  if (type === 'SSO') { m.setOrbitType(type); return; }
+  const d = leaned(m.design);
+  if (!d) return;
+  m.setRocket(d.rocketId);
+  m.setOrbitType(type);
+  m.setAltitude(d.orbit.altitudeKm);
+}
+/** The path not taken, faint on the table: a tap on it leans the orbit over, or stands it up again. */
+function OtherPath({ type, km, onPick }: { type: Tilt; km: number; onPick: () => void }): React.JSX.Element {
+  const [over, setOver] = useState(false);
+  const fat = useMemo(() => new TorusGeometry(1, 0.06, 6, 64), []);
+  const lean = useMemo(() => new Euler(Math.PI / 2 - (inclination(type) * Math.PI) / 180, 0.5, 0), [type]);
+  useEffect(() => () => { fat.dispose(); document.body.style.cursor = ''; }, [fat]);
+  return (
+    <>
+      <OrbitRing km={km} type={type} color={over ? '#E8C07A' : '#5F6C8C'} dim={!over} />
+      <mesh
+        name="other_path" geometry={fat} rotation={lean} scale={ringR(km)} onClick={(e) => { e.stopPropagation(); onPick(); }}
+        onPointerOver={(e) => { e.stopPropagation(); setOver(true); document.body.style.cursor = 'pointer'; }} onPointerOut={() => { setOver(false); document.body.style.cursor = ''; }}
+      ><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} /></mesh>
+    </>
+  );
+}
 /** Month `i` of the forecast, on the same day of the month as now. */
 function setMonth(i: number): void {
   const months = planSunMonths() ?? [];
@@ -52,7 +81,7 @@ function setMonth(i: number): void {
 }
 const dayAfter = (d: ISODate, n: number): ISODate => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
-/** What the plan has to reach: the flood's own day in Jeddah, the days the mission asks for in Angola. */
+/** What the plan has to reach (a free flight: nothing): the flood's own day in Jeddah, the days the mission asks for in Angola. */
 export function goalOf(p: Pick<Promise2019, 'requirements' | 'timeline'>, launch: ISODate, event: ISODate | undefined): { date: ISODate; met: boolean; days: number } | null {
   const end = p.timeline.at(-1)!.date;
   if (event) return { date: event, met: launch < event && end > event, days: 0 };
@@ -86,7 +115,7 @@ function World(): React.JSX.Element {
   const type = design.orbit.type;
   const rocket = rocketById(design.rocketId)!;
   const ask = useCallback((control: ControlId): boolean => { if (!mine) void crew.handTo(stationOf(control), { key: 'handover.control', params: {}, en: '' }); return mine; }, [mine]);
-  const goal = goalOf(p, slow.launchDate, d.eventDate);
+  const goal = d.free ? null : goalOf(p, slow.launchDate, d.eventDate);
   const near = useMemo(() => new Vector3(), []);
   useEffect(() => () => useHand.setState({ ring: false, rocket: null }), []);
   useFrame(({ camera, size }) => {
@@ -103,6 +132,7 @@ function World(): React.JSX.Element {
           if (o !== type && !(over === r.id)) return null;
           return <Reach key={r.id + o} from={r.minAltKm} to={r.maxAltKm} type={o} own={own && o === type} strong={over === r.id} />;
         }))}
+        <OtherPath type={type === 'SSO' ? 'ISS51.6' : 'SSO'} km={design.orbit.altitudeKm} onPick={() => { if (ask('orbit.type')) setTilt(type === 'SSO' ? 'ISS51.6' : 'SSO'); }} />
         <OrbitRing
           km={design.orbit.altitudeKm} type={type} sat date={design.launchDate} hold={ring}
           pull={{ onDrag: setKm, canDrag: () => ask('orbit.altitude'), limits: [rocket.minAltKm, rocket.maxAltKm], onHold: (on) => { audio.play(on ? 'plan.take' : 'plan.leave'); useHand.setState({ ring: on }); }, onStop: () => audio.play('plan.stop') }}
@@ -135,7 +165,6 @@ function Hud(): React.JSX.Element {
   const mine = useStation('orbit.altitude').mine;
   const tag = useRef<HTMLDivElement>(null);
   useEffect(() => { label.el = tag.current; return () => { label.el = null; }; }, []);
-  const m = useMission.getState();
   const rocket = rocketById(design.rocketId)!;
   const months = planSunMonths() ?? [];
   const at = Math.max(0, months.findIndex((x) => x.month === design.launchDate.slice(0, 7)));
@@ -146,11 +175,23 @@ function Hud(): React.JSX.Element {
   const wall = useWallDate(design.launchDate);
   const pic = wallPicture(wall.date);
   const fails = p.fit.filter((f) => !f.pass);
-  const event = dressingOf(design.scenarioId).eventDate;
-  const goal = goalOf(p, slow.launchDate, event);
+  const { eventDate: event, free } = dressingOf(design.scenarioId);
+  const goal = free ? null : goalOf(p, slow.launchDate, event);
   // What would help, tried in the engine: the same satellite as high as this rocket goes.
   const rare = p.requirements.some((r) => r.id === 'revisit' && !r.met);
-  const higher = useMemo(() => rare && promiseOf({ ...slow, orbit: { ...slow.orbit, altitudeKm: rocketById(slow.rocketId)!.maxAltKm } }).requirements.some((r) => r.id === 'revisit' && r.met), [rare, slow]);
+  const higher = useMemo(() => {
+    const q = rare ? promiseOf({ ...slow, orbit: { ...slow.orbit, altitudeKm: rocketById(slow.rocketId)!.maxAltKm } }) : null;
+    return q !== null && q.requirements.every((r) => r.met || (r.id !== 'revisit' && p.requirements.some((o) => o.id === r.id && !o.met)));
+  }, [rare, slow, p]);
+  // Or the leaning path, which crosses the place more often. For the flood it helps even a plan that already meets its goals.
+  const lean = useMemo(() => {
+    const d = (rare || event) && slow.orbit.type === 'SSO' ? leaned(slow) : null;
+    if (!d) return null;
+    const q = promiseOf(d);
+    const [now, then] = [p, q].map((x) => x.requirements.find((r) => r.id === 'revisit')?.value ?? 0) as [number, number];
+    const sound = q.fit.every((f) => f.pass || p.fit.some((g) => g.check === f.check && !g.pass)) && q.requirements.every((r) => r.met || p.requirements.some((o) => o.id === r.id && !o.met));
+    return sound && then < now * 0.95 ? { now, then, cures: q.requirements.some((r) => r.id === 'revisit' && r.met) } : null;
+  }, [rare, event, slow, p]);
   // Or one other camera or pointing that breaks nothing else. For the radar there is none: better pointing costs more than the budget.
   const cure = useMemo(() => rare && !higher && (['pointing', 'camera'] as const).some((slot) => partsFor(slot, slow.scenarioId).some((x) => {
     if (x.id === slow.parts[slot] || (slot === 'camera' && (x.id === 'camera-radar') !== (slow.parts.camera === 'camera-radar'))) return false;
@@ -174,10 +215,13 @@ function Hud(): React.JSX.Element {
           <p className="sp-promise"><strong className="sp-num">{count}</strong> <span>{t('plan.days')}</span></p>
           {goal && <p className="sp-small plan-goal" data-met={goal.met}>{t(event ? (goal.met ? (p.lowerBound ? 'plan.there_on' : 'plan.there') : 'plan.not_there') : goal.met ? 'plan.enough' : 'plan.short', { target: num(goal.days), date: event ? tx.date(event) : '', end: tx.date(p.timeline.at(-1)!.date) })}</p>}
           {cadet && missed.length > 0 && <GoalGauges goals={missed} />}
-          {rare && <p className="sp-small plan-tip">{t(higher ? 'plan.tip_up' : cure ? 'plan.tip_camera' : 'plan.tip_trade')}</p>}
+          {free && <p className="sp-small plan-goal" data-met>{t('plan.free')}</p>}
+          {rare && !lean?.cures && <p className="sp-small plan-tip">{t(higher ? 'plan.tip_up' : cure ? 'plan.tip_camera' : 'plan.tip_trade')}</p>}
+          {lean && (lean.cures || !rare) && <p className="sp-small plan-tip" data-testid="tip-tilt">{t('plan.tip_tilt', { now: num(lean.now, 1), then: num(lean.then, 1) })}</p>}
+          <Segmented label={t('orbit.type')} value={design.orbit.type} onChange={(v) => { if (mine) setTilt(v); else void crew.handTo(stationOf('orbit.type'), { key: 'handover.control', params: {}, en: '' }); }} testId="orbit-type" options={[{ id: 'SSO', text: t('orbit.sso') }, { id: 'ISS51.6', text: t('orbit.iss') }]} />
+          <p className="sp-small plan-why">{t(design.orbit.type === 'SSO' ? 'orbit.sso_why' : 'orbit.iss_why')}</p>
           <p className="sp-small plan-rocket"><b>{rocketName(rocket.id, tx.lang, rocket.name)}</b> <span>{t('plan.reach', { lo: num(rocket.minAltKm), hi: num(rocket.maxAltKm) })}</span></p>
           {fails.map((f) => <Warning key={f.check} level="caution" title={t(`check.${f.check}`)} live={false}>{tx.msg(f.reason)}</Warning>)}
-          {rocket.orbits.length > 1 && <Segmented label={t('orbit.type')} value={design.orbit.type} onChange={(v) => m.setOrbitType(v)} testId="orbit-type" options={rocket.orbits.map((o) => ({ id: o, text: t(o === 'SSO' ? 'orbit.sso' : 'orbit.iss') }))} />}
           <details className="plan-more" data-testid="plan" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
             <summary data-testid="plan-exact">{t('plan.exact')}</summary>
             <Slider label={t('orbit.altitude')} control="orbit.altitude" value={km} min={rocket.minAltKm} max={rocket.maxAltKm} step={10} ticks={(rocket.maxAltKm - rocket.minAltKm) / 50} text={`${num(km)} ${t('unit.km')}`} onChange={setKm} testId="altitude" />
@@ -186,7 +230,7 @@ function Hud(): React.JSX.Element {
             {!cadet && (
               <>
                 {rho !== null && <Gauge id="air" value={`${rho.toExponential(1)} kg/m³`} plain={air} now={Math.log10(rho) + 14} max={4} tone="forecast" />}
-                <GoalGauges goals={p.requirements} />
+                {!free && <GoalGauges goals={p.requirements} />}
                 <Readout id="disposal" value={t('disposal.years', { x: num(p.disposal.lifetimeYears, 1) })} tone={p.disposal.fcc.pass ? 'good' : 'warn'} />
                 <p className="sp-read__note">{t('plan.drawn')}{pic ? ` ${t(wall.real ? 'plan.wall_real' : 'plan.wall_2019', { date: tx.date(pic.date) })}` : ''}</p>
               </>
