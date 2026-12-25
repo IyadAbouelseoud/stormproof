@@ -10,5 +10,5 @@ await p.keyboard.press('p'); await p.waitForSelector('[data-testid=photo]'); awa
 const t = await p.evaluate(() => window.__stage.get().clock.elapsedTime); await p.waitForTimeout(300); console.log('world stands still:', t === await p.evaluate(() => window.__stage.get().clock.elapsedTime));
 await p.screenshot({ path: `qa/play/shots/${o.out}-mode.jpg`, type: 'jpeg', quality: 88 });
 await p.click('[data-testid=photo-take]'); await p.waitForSelector('[data-testid=print]', { timeout: 40000 }); await p.waitForTimeout(800);
-console.log('picture', await p.evaluate(() => { const i = document.querySelector('.sp-print img'); return `${i.naturalWidth}x${i.naturalHeight}`; })); await p.screenshot({ path: `qa/play/shots/${o.out}-print.jpg`, type: 'jpeg', quality: 88 });
+console.log('picture', await p.evaluate(() => { const i = document.querySelector('.sp-photoprint img'); return `${i.naturalWidth}x${i.naturalHeight}`; })); await p.screenshot({ path: `qa/play/shots/${o.out}-print.jpg`, type: 'jpeg', quality: 88 });
 await p.click('[data-testid=print-close]'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); console.log('closed:', await p.locator('[data-testid=photo]').count() === 0, [...bad].join('\n') || 'no errors'); await b.close();

@@ -16,15 +16,13 @@ export interface DeepLink {
   /** The mission has been flown before (planning and briefing may show the real Sun). */
   flown?: boolean;
 }
-export type Route = { kind: 'game'; link: DeepLink | null } | { kind: 'kit' } | { kind: 'classic' };
+export type Route = { kind: 'game'; link: DeepLink | null } | { kind: 'kit' };
 
-const CLASSIC = new Set(['classic', 'gallery', 'tokens', 'swatches']);
-/** Development pages of the old build that no longer exist; they open the scene that replaced them. */
+/** Pages of the old build that no longer exist open the scene that replaced them; its other addresses open the title. */
 const REDIRECT: Record<string, SceneId> = { hangar: 'hangar', spike3d: 'hangar', assets3d: 'hangar' };
 
 export function parseRoute(hash: string): Route {
   const h = hash.replace(/^#/, '');
-  if (CLASSIC.has(h)) return { kind: 'classic' };
   if (h === 'kit') return { kind: 'kit' };
   if (REDIRECT[h]) return { kind: 'game', link: { scene: REDIRECT[h]!, mission: 'angola' } };
   if (!h.includes('scene=')) return { kind: 'game', link: null };

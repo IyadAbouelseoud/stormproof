@@ -47,7 +47,7 @@ export function Stage({ onLeave }: { onLeave: () => void }): React.JSX.Element {
   const { scene, leaving, mods, mood } = useDirector();
   const ids = [...new Set([leaving, scene])].filter((x) => x !== null);
   return (
-    <GameCanvas live label={t('stage.canvas')} className="sp-stage" role="group" onFallback={onLeave} lostText={{ body: t('error.lost'), restore: t('error.restore'), leave: t('error.classic') }}>
+    <GameCanvas live label={t('stage.canvas')} className="sp-stage" role="group" onFallback={onLeave} lostText={{ body: t('error.lost'), restore: t('error.restore'), leave: t('error.help') }}>
       <color attach="background" args={['#05070a']} />
       <Heartbeat />
       <RoomLamps />

@@ -46,7 +46,7 @@ Once, in the first set of runs, the script could not reach the x8 speed with the
 - Each launch by a player draws its own luck; challenges, codes and demos keep theirs.
 - The orbit picture turns once in 150 seconds, since a real day would be a blur. The gap to the forecast's satellite is not to scale, and Engineer says so.
 - A storm's outcome shows only after the player has answered.
-- The old 3D test pages are gone; `#classic` stays until release.
+- The old 3D test pages and `#classic` are gone.
 
 ## Arabic to check
 الراحة (Comfort), انطلاق أم توقف (Go or no-go), أشرطة (strips), الصندوق الأسود (black box), موزونة للعبة (game-balanced), ركّب جزء التوجيه الأفضل (better pointing part), واصل / آمن (vote buttons), نفتح الحظيرة (opening the hangar), نضبط الإضاءة (setting the light), المرحّل الرئيسي (main relay), عجلات التوجيه (wheels), يحرر القفل الأجنحة (the latch frees the wings), استيقظ القمر (it is awake), and dual forms such as يومين used in every position.

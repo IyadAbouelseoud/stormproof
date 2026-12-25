@@ -1,4 +1,4 @@
-// The game: one canvas, one shell, one scene at a time. Loaded by main.tsx unless the address asks for #classic.
+// The game: one canvas, one shell, one scene at a time.
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import '../styles/fonts.css';
 import './hud/hud.css';
@@ -18,7 +18,6 @@ import type { SceneId } from './core/contracts';
 const Stage = lazy(() => import('./core/Stage').then((m) => ({ default: m.Stage })));
 const Kit = lazy(() => import('./hud/KitPage').then((m) => ({ default: m.KitPage })));
 
-const toClassic = (): void => { window.location.hash = '#classic'; };
 /** Before the launch every step can be undone with the back button. After it, back opens the menu. */
 const LOCKED: readonly SceneId[] = ['launch', 'orbit'];
 
@@ -72,7 +71,7 @@ function boot(link: DeepLink | null): Promise<boolean> {
 export default function GameApp(): React.JSX.Element {
   const { t } = useText();
   const [route] = useState(() => parseRoute(window.location.hash));
-  const [webgl] = useState(() => detectWebGL2());
+  const [webgl, setWebgl] = useState(() => detectWebGL2());
   const [data, setData] = useState<'loading' | 'ready' | 'failed'>('loading');
   const { scene, travelling, veil, mods } = useDirector();
   const presentation = useGameSettings((s) => s.presentation);
@@ -100,14 +99,15 @@ export default function GameApp(): React.JSX.Element {
       <main className="sp-game sp-plain" data-testid="no-webgl">
         <h1>STORMPROOF</h1>
         <p>{t('error.webgl')}</p>
-        <p><a href="#classic">{t('error.classic')}</a></p>
+        <p>{t('error.webgl_how')}</p>
+        <button type="button" className="sp-key" onClick={() => window.location.reload()}>{t('common.retry')}</button>
       </main>
     );
   }
   const Hud = scene && !travelling ? mods[scene]?.Hud : undefined;
   return (
     <main className="sp-game" data-scene={scene ?? 'boot'} data-depth={presentation}>
-      <Suspense fallback={null}><Stage onLeave={toClassic} /></Suspense>
+      <Suspense fallback={null}><Stage onLeave={() => setWebgl(false)} /></Suspense>
       <div className="sp-veil" data-on={veil > 0} />
       {data === 'failed' ? (
         <div className="sp-plain" role="alert"><p>{t('error.data')}</p><button type="button" className="sp-key" onClick={() => window.location.reload()}>{t('common.retry')}</button></div>

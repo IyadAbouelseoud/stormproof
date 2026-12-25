@@ -8,5 +8,5 @@ const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--u
 const p = await b.newPage({ viewport: { width, height } }); const bad = new Set(); p.on('pageerror', (e) => bad.add(String(e).slice(0, 300))); p.on('console', (m) => m.type() === 'error' && bad.add(m.text().slice(0, 300)));
 await p.goto(`http://localhost:${o.port}/#${o.q}&quality=low`); await p.waitForFunction(() => document.documentElement.dataset.arrived, null, { timeout: 40000 });
 await p.click('[data-testid=menu]'); await p.click('[data-testid=pause-card]', { timeout: 8000 }); await p.waitForSelector('[data-testid=print] img', { timeout: 15000 }); await p.waitForTimeout(900);
-const url = await p.evaluate(async () => { const r = await fetch(document.querySelector('.sp-print img').src); const f = new FileReader(); f.readAsDataURL(await r.blob()); return new Promise((ok) => { f.onload = () => ok(f.result); }); });
+const url = await p.evaluate(async () => { const r = await fetch(document.querySelector('.sp-photoprint img').src); const f = new FileReader(); f.readAsDataURL(await r.blob()); return new Promise((ok) => { f.onload = () => ok(f.result); }); });
 writeFileSync(`qa/play/shots/${o.out}.png`, Buffer.from(url.split(',')[1], 'base64')); console.log([...bad].join('\n') || 'no errors'); await b.close();

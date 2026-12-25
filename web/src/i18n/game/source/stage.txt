@@ -2,8 +2,9 @@
 stage.canvas | The game world. Every action has a button or a key. | عالم اللعبة. لكل فعل زر أو مفتاح.
 error.lost | The 3D picture stopped. | توقّفت الصورة ثلاثية الأبعاد.
 error.restore | Bring it back | أعد تشغيلها
-error.classic | Open the first version, without 3D | افتح النسخة الأولى من دون عرض ثلاثي الأبعاد
-error.webgl | This browser cannot draw the 3D world. The first version of the game still works here. | لا يستطيع هذا المتصفح رسم العالم ثلاثي الأبعاد. النسخة الأولى من اللعبة تعمل هنا.
+error.help | It keeps stopping | تتوقّف مرارًا
+error.webgl | This browser cannot draw the 3D world right now. | لا يستطيع هذا المتصفح رسم العالم ثلاثي الأبعاد الآن.
+error.webgl_how | Close other tabs, then in the browser's settings turn on hardware acceleration, or open the game in another browser. Your flights are kept. | أغلق الصفحات الأخرى، ثم فعّل تسريع الأجهزة في إعدادات المتصفح، أو افتح اللعبة في متصفح آخر. رحلاتك محفوظة.
 error.data | The mission data did not load. | لم تُحمّل بيانات المهمة.
 error.scene | That part of the game did not load. | لم يُحمّل هذا الجزء من اللعبة.
 error.invalid_code | This mission code is not valid. Check it and try again. | رمز المهمة غير صالح. تحقّق منه ثم حاول مجددًا.

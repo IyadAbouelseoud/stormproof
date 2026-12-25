@@ -2,7 +2,7 @@
 // Blender-as-code build runner (rebuild Phase 1, amendment A7). The ONLY way GLBs are exported.
 //
 //   node assets/blender/build.mjs            # every v2 model (hall/, satellite/, launch/, control-room/)
-//   node assets/blender/build.mjs hall       # one folder; or one script: hall/bench.py, or an old one: camera.py
+//   node assets/blender/build.mjs hall       # one folder; or one script: hall/bench.py
 //   pnpm models                              # same as the first line
 //   node assets/blender/build.mjs --out <dir> # dry run into another folder (e.g. to test the bpy fallback)
 //
@@ -25,11 +25,11 @@ const outFlag = argv.indexOf('--out');
 const modelsOut = outFlag >= 0 ? path.resolve(argv[outFlag + 1]) : path.join(root, 'web/public/models');
 const manifestPath = path.join(modelsOut, 'manifests/models.json');
 const LANE_FOLDERS = ['hall', 'satellite', 'launch', 'control-room']; // v2 models, one folder per lane
-const NOT_MODELS = new Set(['common.py', 'family.py', 'materials.py', 'sheet.py']);
+const NOT_MODELS = new Set(['common.py', 'materials.py', 'sheet.py']);
 const gltfTransform = path.join(root, 'node_modules/@gltf-transform/cli/bin/cli.js');
 
 const wanted = argv.filter((a, i) => !(outFlag >= 0 && (i === outFlag || i === outFlag + 1)));
-// With no names: every v2 model. Name a script (hall/bench.py), a folder (hall) or an old root script (camera.py).
+// With no names: every v2 model. Name a script (hall/bench.py) or a folder (hall).
 // Files starting with _ are helpers or bakes, never models.
 const isModel = (f) => f.endsWith('.py') && !NOT_MODELS.has(f) && !f.startsWith('_');
 const inFolder = (d) => (fs.existsSync(path.join(here, d)) ? fs.readdirSync(path.join(here, d)).filter(isModel).map((f) => `${d}/${f}`) : []);

@@ -1,56 +1,7 @@
-// Rebuild Phase 1: 3D foundation helpers, tested with plain three objects (no WebGL needed).
+// Can this browser draw, and how well should it.
 import { describe, expect, it } from 'vitest';
-import {
-  BoxGeometry,
-  DataTexture,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  ShaderMaterial,
-  SphereGeometry,
-  type BufferGeometry,
-  type Material,
-  type Texture,
-} from 'three';
-import { disposeObject3D } from '../src/game/three/dispose';
-import { detectWebGL2 } from '../src/game/three/webgl';
+import { detectWebGL2 } from '../src/game/core/webgl';
 import { createSettingsStore, qualityProfile, suggestQuality, type DeviceHints } from '../src/game/state/settingsStore';
-
-const watch = (x: BufferGeometry | Material | Texture): (() => number) => {
-  let n = 0;
-  x.addEventListener('dispose', () => (n += 1));
-  return () => n;
-};
-
-describe('disposeObject3D', () => {
-  it('disposes each geometry, material and texture exactly once, shared ones included', () => {
-    const map = new DataTexture(new Uint8Array(4), 1, 1);
-    const normal = new DataTexture(new Uint8Array(4), 1, 1);
-    const shared = new MeshStandardMaterial({ map, normalMap: normal });
-    const boxG = new BoxGeometry();
-    const sphereG = new SphereGeometry();
-    const uniTex = new DataTexture(new Uint8Array(4), 1, 1);
-    const shader = new ShaderMaterial({ uniforms: { tex: { value: uniTex }, arr: { value: [map] } } });
-    const root = new Group();
-    const a = new Mesh(boxG, shared);
-    const b = new Mesh(boxG, shared); // shares geometry and material with a
-    const child = new Group();
-    child.add(new Mesh(sphereG, [shared, shader]));
-    root.add(a, b, child);
-
-    const counts = [boxG, sphereG, shared, shader, map, normal, uniTex].map(watch);
-    const result = disposeObject3D(root);
-
-    expect(result).toEqual({ geometries: 2, materials: 2, textures: 3 });
-    expect(counts.map((c) => c())).toEqual([1, 1, 1, 1, 1, 1, 1]);
-    // the graph is left intact so callers can still detach it
-    expect(root.children).toHaveLength(3);
-  });
-
-  it('is safe on objects without geometry or material', () => {
-    expect(disposeObject3D(new Group())).toEqual({ geometries: 0, materials: 0, textures: 0 });
-  });
-});
 
 describe('detectWebGL2', () => {
   it('is true when a webgl2 context is created, and releases the probe context', () => {

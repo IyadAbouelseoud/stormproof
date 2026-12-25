@@ -2,7 +2,7 @@
 // - DPR clamp comes from the quality setting (settingsStore). Tone mapping, exposure, environment and
 //   lights belong to look/LookRig; nothing here touches them after the context is made.
 // - `live` (the game): frames run all the time and the context is never rebuilt when quality changes.
-//   Without it (the old #classic 3D bay) the canvas draws on demand; useContinuousFrames asks for more.
+//   Without it the canvas draws on demand; useContinuousFrames asks for more.
 // - webglcontextlost: preventDefault, pause, show error.webgl_lost with Restore / 2D buttons;
 //   webglcontextrestored: re-mount the scene.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,7 +45,7 @@ export interface GameCanvasProps {
   role?: 'img' | 'group';
   /** The game: continuous frames, shadows on, opaque, one context for the session. */
   live?: boolean;
-  /** Text of the lost-context notice; defaults to the #classic dictionary. */
+  /** Text of the lost-context notice. */
   lostText?: { body: string; restore: string; leave: string };
 }
 

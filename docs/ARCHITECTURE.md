@@ -36,7 +36,7 @@ The types are in `web/src/game/core/contracts.ts`, with comments, and that file 
 
 | Part | File in `web/src/game/` | How to use it |
 |---|---|---|
-| Start | `main.tsx`, `GameApp.tsx`, `core/route.ts` | The game or `#classic`, never both; going between them reloads. Boot: save, title, and only when the lamp is on (or the player goes on sooner) the engine's tables and the far end of the hall. Every scene but the title waits for the numbers (`setGate` in the director). A deep link loads the numbers first. |
+| Start | `main.tsx`, `GameApp.tsx`, `core/route.ts` | Boot: save, title, and only when the lamp is on (or the player goes on sooner) the engine's tables and the far end of the hall. Every scene but the title waits for the numbers (`setGate` in the director). A deep link loads the numbers first. |
 | Canvas | `core/Stage.tsx`, `core/GameCanvas.tsx` | One canvas for the session. A lost graphics context pauses and offers Restore. |
 | Rooms | `core/SiteStage.tsx`, `places/` | Hall, control room and pad stand in one world in metres (`SITE`). A scene names the rooms it sees in `places`; its own `World` never mounts them. |
 | Scenes | `core/director.ts`, `scenes/<id>/index.tsx` | Each exports a `SceneModule`. `director.go(id)` moves the camera inside the site and fades to space; reduced motion cuts. It waits until the new picture has been drawn (`core/drawn.ts`). `director.stage({ mood, space })` changes light or space inside a scene. |
@@ -100,14 +100,10 @@ Every model, room, bake and review render is a Python script in `assets/blender/
 ## Offline
 The shipped game makes no network request. Libraries that fetch by default need their local option: drei `Environment` presets and `Text` without a font, Draco decoder paths, detect-gpu, and star or cloud data in `@takram/*`. The play-through scripts count external requests and must find none.
 
-## Old code
-| Keep and use | Behind `#classic` until release, then delete |
-|---|---|
-| `engine/`, `engineAdapter.ts`, `store.ts`, `i18n/` | `web/src/screens/`, `web/src/ui/`, `App.tsx`, `classic.tsx`, `styles/` except the fonts |
-| `game/state/settingsStore.ts` | `game/assembly/{HangarWorld,HangarHud}.tsx`, `HangarGate.tsx`, `scenes/HangarScene.tsx`, `game.css`, `game/three/` (thin re-exports of `core/`, studio lights, fallback meshes) |
-| `game/assembly/AssemblyValidator.ts`, `game/state/assemblyStore.ts` and their tests | `web/public/models/{satellite,spike}/` and their part scripts in `assets/blender/` |
+## From the first version
+The seven old screens (`#classic`), their styles, pictures and models were removed in wave 3; they are in git before that, and on `main` until release. What the game still uses from then: `engine/`, `engineAdapter.ts`, `store.ts`, `content.ts`, `i18n/`, `game/state/`, `game/assembly/` (which part fits where) and `content/assembly/` (its data). `node qa/reach.mjs` lists source files the game no longer reaches.
 
-`#hangar`, `#spike3d` and `#assets3d` open the hangar scene. A browser without WebGL 2 gets a plain message and a link to `#classic`.
+Old addresses still open: `#hangar`, `#spike3d` and `#assets3d` the hangar, `#classic`, `#gallery` and `#tokens` the title. A browser without WebGL 2 gets a plain page that says what to do.
 
 ## Local ports
 `.claude/launch.json` has one dev server per lane so parallel worktrees do not collide: see the file for the numbers.

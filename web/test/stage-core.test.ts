@@ -108,7 +108,7 @@ describe('camera', () => {
 describe('links and settings', () => {
   it('opens scenes, the old build and what replaced its test pages', () => {
     for (const id of SCENE_IDS) expect(parseRoute(`#scene=${id}&mission=jeddah-flood&crew=1`)).toMatchObject({ kind: 'game', link: { scene: id, mission: 'jeddah-flood', crew: true } });
-    for (const h of ['#classic', '#gallery', '#tokens']) expect(parseRoute(h).kind).toBe('classic');
+    for (const h of ['#classic', '#gallery', '#tokens']) expect(parseRoute(h)).toEqual({ kind: 'game', link: null }); // old addresses open the title
     for (const h of ['#hangar', '#spike3d', '#assets3d']) expect(parseRoute(h)).toMatchObject({ link: { scene: 'hangar' } });
     for (const h of ['', '#scene=nowhere', '#%%%', '#lang=ar']) expect(parseRoute(h)).toEqual({ kind: 'game', link: null });
   });

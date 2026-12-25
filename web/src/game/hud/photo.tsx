@@ -49,7 +49,7 @@ export function PrintSheet(): React.JSX.Element | null {
   if (!p) return null;
   const share = typeof navigator.canShare === 'function' && navigator.canShare({ files: [p.file] });
   return (
-    <div className="sp-scrim sp-print" data-testid="print">
+    <div className="sp-scrim sp-photoprint" data-testid="print">
       <div className="sp-print__in" ref={ref} role="dialog" aria-modal="true" aria-label={t(p.card ? 'card.title' : 'photo.print')} tabIndex={-1}>
         <img src={p.url} alt={p.alt} className={p.card ? 'is-card' : undefined} />
         <div className="sp-actions">

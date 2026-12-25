@@ -1,6 +1,6 @@
 // Player settings that belong to the device, not to a mission. One guarded localStorage entry.
 // Quality lives in state/settingsStore (the look reads it there); language and Cadet/Engineer are
-// mirrored into i18n so the old #classic screens agree.
+// mirrored into i18n for the engine's own words.
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { useI18nStore, useMode, type Language } from '../../i18n';

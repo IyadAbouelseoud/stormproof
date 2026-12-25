@@ -65,7 +65,7 @@ const SOFT_BASIC = /* glsl */ `
   }
 `;
 
-// The old #classic bay may still compile with three's own soft maps: leave those alone.
+// A material may still compile with three's own soft maps: leave those alone.
 const KIND = `
 #if defined( SHADOWMAP_TYPE_PCF ) || defined( SHADOWMAP_TYPE_VSM )
   #define LK_SPOT_SHADOW getShadow
