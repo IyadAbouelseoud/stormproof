@@ -2,7 +2,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import en from '../src/i18n/en.json';
 import couplings from '../../content/text/couplings.json';
 
 const dataDir = resolve(__dirname, '../public/data');
@@ -10,25 +9,6 @@ beforeAll(() => {
   vi.stubGlobal('fetch', async (url: string) => {
     const buf = readFileSync(resolve(dataDir, String(url).split('/').pop()!));
     return { ok: true, status: 200, json: async () => JSON.parse(buf.toString('utf8')), arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) };
-  });
-});
-
-describe('H1 Cadet mode', () => {
-  it('every cadet.* key overrides an existing key with the same placeholders', () => {
-    const e = en as Record<string, string>;
-    const ph = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-    for (const k of Object.keys(e).filter((k) => k.startsWith('cadet.'))) {
-      const base = k.slice('cadet.'.length);
-      expect(e[base], `${k} has no Engineer key`).toBeDefined();
-      expect(ph(e[k]!).every((p) => ph(e[base]!).includes(p) || p === 'level'), k).toBe(true);
-    }
-  });
-  it('translate switches wording by mode and leaves numbers alone', async () => {
-    const { translate } = await import('../src/i18n');
-    expect(translate('en', 'part.dv', undefined, 'engineer')).toBe('Delta-v');
-    expect(translate('en', 'part.dv', undefined, 'cadet')).not.toMatch(/delta/i);
-    expect(translate('en', 'cml.cocktail_napkin', undefined, 'cadet')).toBe('1 Idea');
-    expect(translate('en', 'storm.title', { kp: 7 }, 'cadet')).toContain('7 of 9');
   });
 });
 

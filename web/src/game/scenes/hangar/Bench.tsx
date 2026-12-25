@@ -51,6 +51,8 @@ export const table = {
   goal: null as number | null,
   nudge(dir: number, hold = 160): void { this.push = dir; this.pushUntil = performance.now() + hold; this.goal = null; },
 };
+/** The title's bench is for looking, but its white button still works: the satellite wakes for a moment and goes back to sleep. */
+export const poke = { press: (): void => undefined };
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---- glow round a mount or a part in the tray ---------------------------------------------------
@@ -189,6 +191,17 @@ export function BenchSet({ live, finished = false }: { live: boolean; finished?:
   const flash = useRef(0);
   /** For a second after the right part goes in, what has power shows it. */
   const [pulse, setPulse] = useState(false);
+  useEffect(() => {
+    if (!finished) return undefined;
+    let wait = 0;
+    poke.press = () => {
+      play('switch.press', 1, TRAY_AT); button.current = 1;
+      clearTimeout(wait);
+      setTimeout(() => { play('relay.click', 0.7); play('fixture.answer', 0.6); if (audio.has('wheel.spinup')) play('wheel.spinup', 0.4); setPulse(true); }, 140);
+      wait = window.setTimeout(() => { setPulse(false); play('relay.click', 0.5); }, 6500);
+    };
+    return () => { clearTimeout(wait); poke.press = () => undefined; };
+  }, [finished]);
   const glow = useMemo(() => ({ ring: glowMaterial(), pad: glowMaterial(), geo: new PlaneGeometry(0.4, 0.4), lamp: new MeshBasicMaterial(), bulb: new CylinderGeometry(0.0034, 0.0034, 0.0026, 18), lead: leadGeometry(), plug: new BoxGeometry(0.0076, 0.0092, 0.0052) }), []);
   useEffect(() => () => { for (const x of Object.values(glow)) x.dispose(); }, [glow]);
 

@@ -8,7 +8,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { WebGLRenderer } from 'three';
-import { useI18n } from '../../i18n';
 import { dotsFor, qualityProfile, readDeviceHints, useSettings } from '../state/settingsStore';
 import { useSteady } from './steady';
 
@@ -46,7 +45,7 @@ export interface GameCanvasProps {
   /** The game: continuous frames, shadows on, opaque, one context for the session. */
   live?: boolean;
   /** Text of the lost-context notice. */
-  lostText?: { body: string; restore: string; leave: string };
+  lostText: { body: string; restore: string; leave: string };
 }
 
 interface LossWatchProps {
@@ -78,7 +77,6 @@ function LossWatch({ onLost, onRestored, onRenderer }: LossWatchProps): null {
 }
 
 export function GameCanvas({ children, onFallback, label, onRenderer, camera, className, onPointerMissed, role = 'img', live = false, lostText }: GameCanvasProps): React.JSX.Element {
-  const { t } = useI18n();
   const quality = useSettings((s) => s.level);
   const hints = useMemo(readDeviceHints, []);
   const profile = qualityProfile(quality, hints);
@@ -182,13 +180,13 @@ export function GameCanvas({ children, onFallback, label, onRenderer, camera, cl
       </Canvas>
       {lost && (
         <div className="game-canvas__lost" role="alert" data-testid="webgl-lost">
-          <p className="type-body">{lostText?.body ?? t('error.webgl_lost')}</p>
+          <p className="type-body">{lostText.body}</p>
           <div className="game-canvas__actions">
             <button type="button" ref={restoreBtn} className="sp-btn sp-btn--primary" onClick={restore}>
-              {lostText?.restore ?? t('error.restore')}
+              {lostText.restore}
             </button>
             <button type="button" className="sp-btn sp-btn--secondary" onClick={onFallback}>
-              {lostText?.leave ?? t('error.try_map')}
+              {lostText.leave}
             </button>
           </div>
         </div>

@@ -1,9 +1,7 @@
 // Web logic tests: adapter (real engine on the shipped data), store rules, i18n.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import en from '../src/i18n/en.json';
-import ar from '../src/i18n/ar.json';
 import engineAr from '../src/i18n/engine-ar.json';
 
 const dataDir = resolve(__dirname, '../public/data');
@@ -22,14 +20,19 @@ beforeAll(() => {
   });
 });
 
-const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
+const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)(?::\w+)?\}/g)].map((m) => m[1]!).sort();
 
 describe('i18n', () => {
-  it('en and ar have the same keys and the same placeholders', () => {
-    const e = en as Record<string, string>;
-    const a = ar as Record<string, string>;
-    expect(Object.keys(a).sort()).toEqual(Object.keys(e).sort());
-    for (const k of Object.keys(e)) expect(placeholders(a[k]!), k).toEqual(placeholders(e[k]!));
+  it('the game has the same lines in both languages, with the same placeholders', () => {
+    const dir = resolve(__dirname, '../src/i18n/game');
+    const read = (f: string): Record<string, string> => JSON.parse(readFileSync(resolve(dir, f), 'utf8')) as Record<string, string>;
+    const lanes = readdirSync(dir).filter((f) => f.endsWith('.en.json'));
+    expect(lanes.length).toBeGreaterThan(5);
+    for (const f of lanes) {
+      const e = read(f), a = read(f.replace('.en.', '.ar.'));
+      expect(Object.keys(a).sort(), f).toEqual(Object.keys(e).sort());
+      for (const k of Object.keys(e)) expect(new Set(placeholders(a[k]!)), `${f} ${k}`).toEqual(new Set(placeholders(e[k]!)));
+    }
   });
 
   it('engine Arabic falls back to English when a param is missing', async () => {

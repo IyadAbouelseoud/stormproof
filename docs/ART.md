@@ -32,7 +32,7 @@ Every light has a visible source in the scene. Shadows always. Exposure adapts w
 
 Before the launch, Sol appears only in the picture of the Sun. Real hardware keeps its real colours (Kapton gold, solar-cell blue-black, solder-mask green) at natural saturation.
 
-Type: Big Shoulders Display 800, IBM Plex Sans, IBM Plex Sans Arabic, IBM Plex Mono for readings. Tokens in `design/tokens.json`.
+Type: Big Shoulders Display 800, IBM Plex Sans, IBM Plex Sans Arabic, IBM Plex Mono for readings. Tokens at the top of `web/src/game/hud/hud.css`.
 
 ## Materials
 One shared library, named the same in Blender and in the game, so a bolt on the satellite and a bolt on the tower are the same steel. Every material has roughness variation and the marks of use: fingerprints on black anodise, wiped arcs on steel, scuffs at foot height, dust where nobody reaches, tape and cable ties where people actually work. No perfect edges: bevels everywhere the camera comes close. If it looks like plastic, the fix is nearly always roughness variation, a larger light and something real to reflect.

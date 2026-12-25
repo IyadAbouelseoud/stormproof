@@ -9,6 +9,7 @@ import { hallReady } from '../../places/Hall';
 import { FINISHED_PARTS, preloadSatellite } from '../../satellite/Satellite';
 import { BenchSet } from '../hangar/Bench';
 import { dressBench } from '../hangar/store';
+import { Patches, TitleHands, lampKey } from './Hands';
 
 /** Seconds of darkness once the room is there, before the switch. */
 const DARK = 1.2;
@@ -47,6 +48,15 @@ export function TitleWorld(): React.JSX.Element {
   useFrame(() => {
     if (lit) {
       lampIsOn();
+      if (lampKey.at) {
+        // Off: the wire cools through red in a quarter of a second. On: as the first time. The eye follows more slowly.
+        const s = (performance.now() - lampKey.at) / 1000;
+        look.lamp = lampKey.on ? filament(s) : Math.exp(-s / 0.09);
+        const open = MOODS.dark.exposure / MOODS.lamp.exposure;
+        look.exposure = lampKey.on ? 1 : 1 + (open - 1) * Math.min(1, s / 1.6);
+        if (lampKey.on && s > 2) { look.lamp = null; lampKey.at = 0; }
+        if (!lampKey.on) { hum.current?.(); hum.current = null; return; }
+      }
       hum.current ??= audio.loop('lamp.hum', { at: look.bulb, gain: 0.25, fade: 2 });
       return;
     }
@@ -64,5 +74,5 @@ export function TitleWorld(): React.JSX.Element {
     look.lamp = filament(on - 0.05);
     if (on > 2) { lit = true; look.lamp = null; }
   });
-  return <BenchSet live={false} finished />;
+  return <><BenchSet live={false} finished /><Patches /><TitleHands /></>;
 }

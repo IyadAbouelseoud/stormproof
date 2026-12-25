@@ -146,7 +146,7 @@ export function Readout({ id, value, plain, tone = 'plain', tag, size = 'm', tes
         )}
         <span className={cx('sp-read__value', cadet && plain !== undefined && 'is-plain')}>
           {(tone === 'warn' || tone === 'bad' || tone === 'good') && <Icon name={tone === 'good' ? 'ok' : tone === 'warn' ? 'warn' : 'fail'} size={16} />}
-          <bdi>{shown}</bdi>
+          <bdi><Rolling text={shown} /></bdi>
         </span>
       </div>
       {children}
@@ -159,6 +159,17 @@ export function Readout({ id, value, plain, tone = 'plain', tag, size = 'm', tes
       )}
       {!cadet && hasKey(`note.${id}`) && <p className="sp-read__note">{t(`note.${id}`)}</p>}
     </div>
+  );
+}
+/** A counter's drums: when a figure changes, only the digits that differ turn. Text in Arabic letters is left as it is. */
+export function Rolling({ text }: { text: string }): React.JSX.Element {
+  if (!/\d/.test(text) || /[\u0600-\u06ff]/.test(text)) return <>{text}</>;
+  const n = text.length;
+  return (
+    <span className="sp-roll" dir="ltr">
+      <span className="sp-hidden">{text}</span>
+      <span aria-hidden="true">{[...text].map((c, i) => (/\d/.test(c) ? <i key={n - i} style={{ '--d': c } as React.CSSProperties} /> : <span key={n - i} data-c={c} />))}</span>
+    </span>
   );
 }
 export function Tag({ kind }: { kind: 'forecast' | 'balanced' | 'estimate' | 'record' }): React.JSX.Element {

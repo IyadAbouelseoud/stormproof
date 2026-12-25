@@ -3,7 +3,7 @@
 // mirrored into i18n for the engine's own words.
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
-import { useI18nStore, useMode, type Language } from '../../i18n';
+import { useI18nStore, type Language } from '../../i18n';
 import { useSettings } from '../state/settingsStore';
 import type { Bus, Presentation } from './contracts';
 
@@ -119,7 +119,6 @@ export const useGameSettings = create<GameSettings & { set: (p: Partial<GameSett
 function mirror(): void {
   const s = useGameSettings.getState();
   if (useI18nStore.getState().lang !== s.language) useI18nStore.getState().setLanguage(s.language);
-  if (useMode.getState().mode !== s.presentation) useMode.getState().setMode(s.presentation);
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.style.setProperty('--text-scale', String(s.textScale));

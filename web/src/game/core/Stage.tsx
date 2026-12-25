@@ -8,7 +8,7 @@ import { audio } from '../audio';
 import { CameraRig, camera as rig } from './camera';
 import { tickClock } from './clock';
 import { Contained } from './Contained';
-import { useDirector } from './director';
+import { director, useDirector } from './director';
 import { drawn } from './drawn';
 import { GameCanvas } from './GameCanvas';
 import { RoomLamps } from './RoomLamps';
@@ -27,7 +27,7 @@ function Heartbeat(): null {
   const level = useSettings((s) => s.level);
   const pace = useMemo(() => new Pace(), []);
   // For looking and measuring in development, never in the shipped game.
-  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS, pace, steady: useSteady } });
+  if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS, pace, steady: useSteady, director } });
   useEffect(() => { pace.reset(); useSteady.setState({ share: 1 }); }, [pace, level]);
   useEffect(() => { drawn.live = true; return () => { drawn.live = false; }; }, []);
   useFrame(({ gl }, dt) => {
