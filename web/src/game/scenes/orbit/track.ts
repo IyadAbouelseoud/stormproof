@@ -35,7 +35,7 @@ const HOURS: readonly { sun: number; lat: number; lon: number }[] = [
   { sun: -34, lat: 27, lon: 20 }, // day over the Sahara
   { sun: -116.5, lat: 30, lon: 74 }, // sunrise, over northern India
   { sun: -92, lat: 4, lon: 122 }, // the first hour of the day: long shadows of tropical cloud
-  { sun: -164, lat: 46, lon: -75 }, // night: down the east coast of North America
+  { sun: -164, lat: 42, lon: 121 }, // night: down the coast of East Asia to Java
   { sun: -8, lat: 22, lon: -76 }, // noon: straight down past her on the Bahamas
 ];
 class Track {

@@ -3,7 +3,9 @@ Status: done
 
 Unverified: nobody new to the game has flown it yet.
 
-- **Hours of the orbit** (`track.ts` `next()`, `HOURS`): the cut back to her after a strip goes through eight set hours: three just before sunrise, three at night, two by day. Which hour is the picture's choice, as her place always was; day, height and Kp are the engine's. Near the Sun's rise and set the view slows to a fifth (`orbitView.ease`).
+- **Hours of the orbit** (`track.ts` `next()`, `HOURS`): the cut back to her after a strip goes through eight set hours, chosen so that there is always ground to see: three by day, two gold, two at night over cities, one noon looking down. Which hour is the picture's choice; day, height and Kp are the engine's. In free flight the day passes at half speed, the night faster, and the Sun's rise and set slowly (`orbitView.ease`).
+- **From outside** (`outsidePose`): the whole Earth with its night side, the camera on the Sun's side of her. She and the forecast are drawn far too large, the gap is stretched. The way out and back is one path (`outAt`).
+- **Night light**: starlight on ground and cloud (`uStar`) is stronger when the Moon is down, so no night is empty. City light is points in three lamp colours placed by NASA's night map: the map says how much, the points are drawn.
 - **Camera** (`views.ts` `REEL`): one closed path by the Sun's angle: ahead over the cities, along the limb at sunrise, down past her at noon, back at sunset. Reduced motion keeps the old still pose.
 - **Moon** (`moon.ts`, `MoonDisc.tsx`): direction from the Sun and phase by the Astronomical Almanac's short formula, tested on known dates. Its face is a procedural illustration, 3.4 times wider than life like the Sun; its light on the clouds is stronger than life.
 - **Lightning** (`storms.ts`): 170 places of thick tropical cloud on NASA's map; the moments are drawn. At most two flashes begin in a second; none with flashes off or reduced motion.

@@ -458,10 +458,10 @@ export function World(): React.JSX.Element | null {
       let inside = true;
       if (on && h) {
         tmp.copy(h.position);
-        if (out) tmp.lerp(frame.p, 0.5); else tmp.x -= 0.26;
+        if (out) tmp.lerp(frame.p, 0.35); else tmp.x -= 0.26;
         tmp.project(cam as PerspectiveCamera);
         inside = tmp.z < 1 && Math.abs(tmp.x) < 0.96 && Math.abs(tmp.y) < 0.9;
-        const beside = out ? 40 : 14;
+        const beside = out ? Math.max(40, size.height * 0.085) : 14;
         // On the side with room for it: away from the telemetry, and never over the edge of a phone.
         const x = ((tmp.x + 1) / 2) * size.width, w = label.offsetWidth, rtl = document.documentElement.dir === 'rtl';
         const left = rtl ? x - beside - w > 8 : x + beside + w > size.width - 8;

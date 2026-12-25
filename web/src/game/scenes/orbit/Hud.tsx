@@ -9,6 +9,7 @@ import type { StormPolicy, StripAction } from '../../core/contracts';
 import { useCrew } from '../../core/crew';
 import { director, useDirector } from '../../core/director';
 import { dressingOf, floodPicture, orderPicture } from '../../core/dressing';
+import { pictured } from '../../core/drawn'; // the clock waits for a picture: a slow phone may still be building it
 import { useKeys } from '../../core/input';
 import { lastDay, setStandingOrder, useGame } from '../../core/mission';
 import { useReducedMotion } from '../../core/settings';
@@ -237,7 +238,7 @@ function ReadyCard(): React.JSX.Element {
         <p>{t(day > 0 ? 'ops.back_body' : `mission.${id}.orders`, { day: num(day), n: num(o?.orders.length ?? 0), e: num(e ?? 0) })}</p>
         {day === 0 && <p className="sp-small sp-lapis">{t('ops.ghost_is')}</p>}
       </Panel>
-      <div className="sp-actions sp-actions--dock"><Button look="primary" icon="play" data-autofocus onClick={fly} testId="start-clock">{t(day > 0 ? 'ops.play' : 'ops.start')}</Button></div>
+      <div className="sp-actions sp-actions--dock"><Button look="primary" icon="play" data-autofocus onClick={() => void pictured(4000).then(fly)} testId="start-clock">{t(day > 0 ? 'ops.play' : 'ops.start')}</Button></div>
     </>
   );
 }
