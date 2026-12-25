@@ -16,7 +16,7 @@ You start wave 3        7 Finish                                      ► you ge
 | 4 | [Launch](4-launch.md) | Pad, rockets, takeoff, separation | 1 |
 | 5 | [Orbit](5-orbit.md) | Planning table, Earth, Sun, storms, the flight, the end | 1 and 2 |
 | 6 | [Story](6-story.md) | Title, briefing, control room, debrief, black box, crew, voice, music | 1 |
-| 7 | [Finish](7-finish.md) | Everything joined, played, tuned, shipped | 3, 4, 5, 6 |
+| 7 | [Finish](7-finish.md) | The whole game taken far past wave 2: picture, life, sound, more to play; then checked and ready to ship | 3, 4, 5, 6 |
 
 Every lane builds its scenes for both missions, Angola and Jeddah, and for all four ways to play: Cadet or Engineer, solo or crew of four.
 
