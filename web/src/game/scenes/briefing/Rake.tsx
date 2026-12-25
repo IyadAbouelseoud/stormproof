@@ -30,6 +30,8 @@ export function Rake({ side }: { /** 1 = the lamp stands at the left. */ side: n
   useDispose(mat);
   const pins = useMemo(() => { const m = new InstancedMesh(geo, mat, MOST); m.frustumCulled = false; m.raycast = () => undefined; for (let i = 0; i < MOST; i++) m.setColorAt(i, WHITE); m.renderOrder = 3; return m; }, [geo, mat]);
   const sheets = useMemo(() => { const m = new InstancedMesh(geo, mat, MOST); m.frustumCulled = false; m.raycast = () => undefined; for (let i = 0; i < MOST; i++) m.setColorAt(i, BLACK); m.renderOrder = 1; return m; }, [geo, mat]);
+  useDispose(pins);
+  useDispose(sheets);
   const o = useMemo(() => new Object3D(), []);
   useFrame(() => {
     const board = root.current?.parent;
