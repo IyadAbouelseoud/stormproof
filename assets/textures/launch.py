@@ -171,14 +171,14 @@ def lay(c, m, rgb):
 def crust(w: Wrap, lo, hi, k, soft=1.0, most=1.0):
     """Ice on a cold tank, 0..1: how long each spot keeps it. Sharp where the dome is, ragged at the top, thin over the ribs inside."""
     rag = w.noise(1.2 * k, 0.03 * k, 0.8, 6.0)
-    shape = rise(w.y + 0.05 * k * rag, lo - 0.06 * k, lo + 0.14 * k + (soft - 1) * 0.35 * k) * (1 - rise(w.y + 0.22 * k * rag, hi - 1.7 * k, hi - 0.05 * k))
+    shape = rise(w.y + (0.05 if soft == 1 else 0.02) * k * rag, lo - 0.06 * k, lo + 0.14 * k + (soft - 1) * 0.35 * k) * (1 - rise(w.y + (0.22 if soft == 1 else 0.09) * k * rag, hi - 1.7 * k, hi - 0.05 * k))
     depth = 1 - 0.32 * rise(w.y, lo + 0.45 * (hi - lo), hi)
     grain = 0.035 * w.noise(0.16 * k, 0.03 * k, 0.6) + 0.12 * w.noise(3.0 * k, 0.1 * k, 1.2, 5.0) + 0.05 * w.noise(0.5 * k, 0.05 * k, 0.8)
     ribs = np.maximum(np.exp(-((((w.y - lo) / (0.62 * k)) % 1 - 0.5) * 0.62 * k / (0.035 * k)) ** 2), np.exp(-(((w.a * 15 / np.pi) % 1 - 0.5) * w.rad * np.pi / 15 / (0.03 * k)) ** 2))
     flaked = rise(w.noise(1.4 * k, 0.06 * k, 1.1, 3.0), 2.5, 3.2)          # a sheet has already dropped off here
     for y in w.s["welds"] + w.s["welds2"]:          # thick metal conducts: a thinner line over every weld
         ribs = np.maximum(ribs, 1.9 * w.ring(y, 0.05 * k, 0.05 * k))
-    return np.clip(shape * most * (0.80 * depth + grain * (1 if soft == 1 else 0.5) - 0.13 * ribs - (0.45 if soft == 1 else 0) * flaked), 0, 1)
+    return np.clip(shape * most * (0.80 * depth + grain * (1 if soft == 1 else 0.5) - (0.13 if soft == 1 else 0.055) * ribs - (0.45 if soft == 1 else 0) * flaked), 0, 1)
 
 
 def close(cols):
