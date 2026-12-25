@@ -5,6 +5,7 @@
 import { Pass } from 'postprocessing';
 import { HalfFloatType, LinearFilter, Matrix4, NearestFilter, NoBlending, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, type PerspectiveCamera, type SpotLight, type Texture, type WebGLRenderer } from 'three';
 import { SHADOW_FAR, SHADOW_NEAR } from './shadows';
+import { FAN } from './state';
 import { FRAME } from './temporal';
 
 const HEAD = /* glsl */ `
@@ -14,7 +15,8 @@ uniform mat4 uInv, uLampM;
 uniform vec3 uEye, uAhead, uLamp, uLampDir, uLampCol, uMoon, uMoonCol, uWork;
 uniform vec4 uLens; // focus in metres, blur per metre away from it (in picture heights), most blur, how far the blur is on
 uniform vec2 uTexel, uNearFar;
-uniform float uFrame, uTime, uAir, uCone;
+uniform float uFrame, uTime, uAir, uCone, uFanCol;
+uniform vec2 uFan;
 float hash( vec2 p ) { return fract( 52.9829189 * fract( dot( p + 5.588238 * uFrame, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 float viewZ( vec2 uv ) { float d = texture2D( tDepth, uv ).r; return uNearFar.x * uNearFar.y / ( uNearFar.y - d * ( uNearFar.y - uNearFar.x ) ); }
 // What lies in front of the subject is what the player works with: it goes soft far less than a true lens would have it.
@@ -34,6 +36,14 @@ float moonAt( vec3 p ) {
   return x * y * mix( 1.0, smoothstep( 0.71, 0.62, b ), exp( - t * 0.10 ) );
 }`;
 const AIR = HEAD + /* glsl */ `
+/** Yard light through the turning fan. */
+float fanAt( vec3 p ) {
+  vec3 f = vec3( ${FAN.at.map((x) => x.toFixed(3)).join(', ')} ), d = vec3( ${FAN.dir.map((x) => x.toFixed(3)).join(', ')} );
+  float t = ( p.z - f.z ) / d.z; if ( t < 0.0 ) return 0.0;
+  vec2 q = ( p - d * t - f ).xy; float r = length( q ) / uFan.x, s = 0.03 + 0.02 * t; if ( r > 1.4 ) return 0.0;
+  float b = abs( fract( ( atan( q.y, q.x ) - uFan.y ) * 0.7957747 ) - 0.5 );
+  return smoothstep( 1.0 + s, 1.0 - s, r ) * smoothstep( 0.1, 0.24, r ) * mix( 0.12, 1.0, smoothstep( 0.20 - s, 0.20 + s, b ) ) * exp( - t * 0.16 );
+}
 void main() {
   float z = viewZ( vUv ), jit = hash( gl_FragCoord.xy );
     vec4 q = uInv * vec4( vUv * 2.0 - 1.0, 0.0, 1.0 ); vec3 dir = normalize( q.xyz / q.w - uEye );
@@ -59,7 +69,7 @@ void main() {
         vec3 p = uEye + dir * ( ( float( i ) + jit ) * dt );
         if ( abs( p.x ) > 11.95 || abs( p.z ) > 7.95 || p.y > 9.9 ) continue;
         float n = 0.45 + 1.1 * noise( p * vec3( 0.7, 1.1, 0.7 ) + vec3( uTime * 0.045, 0.0, uTime * 0.02 ) );
-        add += uMoonCol * moonAt( p ) * n * dt;
+        add += ( uMoonCol * moonAt( p ) + vec3( 0.55, 0.74, 1.0 ) * uFanCol * fanAt( p ) ) * n * dt;
         // the pendants: three pools of light under the roof, hazier near the lamp
         for ( int k = 0; k < 3; k ++ ) {
           vec3 l = k == 0 ? vec3( -4.8, 8.395, 3.6 ) : k == 1 ? vec3( 0.0, 8.395, -3.6 ) : vec3( 9.6, 8.395, 3.6 ), v = p - l; float d2 = dot( v, v );
@@ -117,6 +127,8 @@ export class LensPass extends Pass {
   air = 1;
   moon = 0;
   work = 0;
+  /** What the night outside is doing (look.night). */
+  night = 1;
   /** Dust in the lamp's cone. */
   beam = 0.0022;
   private uniforms: Record<string, { value: unknown }>;
@@ -130,7 +142,7 @@ export class LensPass extends Pass {
     this.uniforms = {
         ...FRAME, tNow: { value: null }, tDepth: { value: null }, tShade: { value: null }, tAirNow: { value: this.rt[0]!.texture }, tSmall: { value: this.rt[1]!.texture }, tSoft: { value: this.rt[2]!.texture }, uInv: { value: new Matrix4() }, uLampM: { value: new Matrix4() }, uEye: { value: new Vector3() }, uAhead: { value: new Vector3() },
         uLamp: { value: new Vector3() }, uLampDir: { value: new Vector3() }, uLampCol: { value: new Vector3() }, uMoon: { value: new Vector3(0.7447, -0.3351, -0.5772).normalize() }, uMoonCol: { value: new Vector3() }, uWork: { value: new Vector3() },
-        uLens: { value: new Vector4() }, uTexel: { value: new Vector2() }, uNearFar: { value: new Vector2() }, uTime: { value: 0 }, uAir: { value: 0 }, uCone: { value: 0.6 },
+        uLens: { value: new Vector4() }, uTexel: { value: new Vector2() }, uNearFar: { value: new Vector2() }, uTime: { value: 0 }, uAir: { value: 0 }, uCone: { value: 0.6 }, uFan: FAN.turn, uFanCol: { value: 0 },
     };
     const make = (fragmentShader: string): ShaderMaterial => new ShaderMaterial({
       depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false, defines: { LENS_TAPS: fine ? 20 : 12, AIR_STEPS: fine ? 10 : 6 }, uniforms: this.uniforms,
@@ -162,7 +174,8 @@ export class LensPass extends Pass {
       (u.uLampCol!.value as Vector3).set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * this.beam);
       u.uCone!.value = Math.cos(l.angle);
     } else (u.uLampCol!.value as Vector3).set(0, 0, 0);
-    (u.uMoonCol!.value as Vector3).set(0.42, 0.62, 1).multiplyScalar(this.moon);
+    (u.uMoonCol!.value as Vector3).set(0.42, 0.62, 1).multiplyScalar(this.moon * this.night);
+    u.uFanCol!.value = this.moon * this.night * 1.9;
     (u.uWork!.value as Vector3).set(1, 0.87, 0.71).multiplyScalar(this.work);
     // A 50 mm lens at f/2 on a small sensor, a little exaggerated, as product photographs are.
     const f = 1 / (2 * Math.tan((c.fov * Math.PI) / 360));

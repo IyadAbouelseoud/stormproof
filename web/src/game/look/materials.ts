@@ -93,6 +93,8 @@ export interface Variant {
   light?: LightMaps;
   /** Re-entry glow, 0..1, shared with the owner of the object. */
   heat?: IUniform<number>;
+  /** Hangs and breathes in the draught. */
+  sway?: boolean;
 }
 
 const PARS = /* glsl */ `
@@ -331,6 +333,14 @@ function patch(shader: WebGLProgramParametersWithUniforms, v: Variant): void {
       .replace('#include <common>', '#include <common>\nvarying vec3 vHotP, vHotW, vHotN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHotP = position; vHotW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vHotN = ( modelMatrix * vec4( normal, 0.0 ) ).xyz;');
   }
+  if (v.sway) {
+    // Strips of vinyl hang from the frame: still at the top, a slow breath at the hem, each strip a little late.
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', `#include <begin_vertex>
+  { vec3 w = ( modelMatrix * vec4( position, 1.0 ) ).xyz; float hang = clamp( ( 2.7 - w.y ) / 2.7, 0.0, 1.0 ); float k = hang * hang * 0.028 / length( modelMatrix[ 0 ].xyz );
+    float g = 0.6 + 0.4 * sin( uWind * 0.13 );
+    transformed.x += k * g * ( sin( uWind * 0.71 + w.z * 2.1 + w.y * 0.8 ) + 0.4 * sin( uWind * 1.7 + w.z * 5.0 ) );
+    transformed.z += k * g * ( sin( uWind * 0.63 + w.x * 2.3 + w.y * 0.8 ) + 0.4 * sin( uWind * 1.9 + w.x * 5.0 ) ); }`);
+  }
   let f = shader.fragmentShader;
   const swap = (chunk: string, by: string): void => { f = f.replace(`#include <${chunk}>`, by); };
   swap('envmap_physical_pars_fragment', `${PARS}\n${ENV}`);
@@ -402,8 +412,9 @@ function build(name: string, v: Variant): MeshStandardMaterial {
   if (name === 'solar_cell') { defines.LK_CELL = 1; defines.USE_UV = ''; }
   if (!v.light && !glass) defines.LK_FINE = name === 'kapton_gold' ? '0.27' : name === 'alu_brushed' ? '0.45' : d.metal && d.metal > 0.5 ? '0.5' : '0.3';
   m.defines = defines;
+  if (name === 'vinyl_clear') v = { ...v, sway: true };
   m.onBeforeCompile = (s) => patch(s, v);
-  m.customProgramCacheKey = () => `lk:${v.ao ? 1 : 0}${v.light ? 1 : 0}${v.heat ? 1 : 0}`;
+  m.customProgramCacheKey = () => `lk:${v.ao ? 1 : 0}${v.light ? 1 : 0}${v.heat ? 1 : 0}${v.sway ? 1 : 0}`;
   loose.add(m);
   return m;
 }

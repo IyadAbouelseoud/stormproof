@@ -1,6 +1,6 @@
 // What the light is doing right now. One set of uniforms that every shared material reads, so a mood
 // change is a few numbers and never a recompile. LookRig eases them; scenes may take the lamp by hand.
-import { Vector3, Vector4, type CubeTexture, type Texture } from 'three';
+import { Vector2, Vector3, Vector4, type CubeTexture, type Texture } from 'three';
 import type { Pass } from 'postprocessing';
 import type { LightMood } from '../core/contracts';
 import { FRAME } from './temporal';
@@ -17,6 +17,8 @@ export const U = {
   ...FRAME,
   /** Strength of each baked group and of its reflections. */
   uGroups: { value: new Vector3(1, 0, 0) },
+  /** Seconds, for what sways. */
+  uWind: { value: 0 },
   /** Strength of glowing materials in each group (they differ from uGroups only while the room is captured). */
   uGlow: { value: new Vector3(1, 0, 0) },
   /** The room as seen from the bench, by group. Night is scene.environment itself. */
@@ -93,6 +95,8 @@ interface Rig {
   open: number;
   /** Seconds the shutter stands open: what moves is drawn out along its way. 0 with reduced motion. */
   shutter: number;
+  /** What the night outside is doing: 1 = a clear Moon, less under a cloud, more in a flash of lightning. */
+  night: number;
   /** How much the air of a room shows in the light. 1 = a hall with a little dust. */
   air: number;
   /** Candela and linear colour of the bench lamp and of one tent panel, from hall.json, as baked. */
@@ -120,8 +124,12 @@ export const look: Rig = {
   open: 1,
   air: 1,
   shutter: 0.011,
+  night: 1,
   lampLight: { cd: 2.2, color: [1, 0.66, 0.36] },
   panelLight: { cd: 7.2, color: [1, 0.87, 0.71] },
   moon: { cd: 3, from: [-2.75, 2.35, -1.9], color: [0.78, 0.89, 1] },
 };
 export const captureRoom = (): void => { look.captureWanted++; };
+
+/** The big fan in the hall's north wall, with the yard light behind it: where, how large, which way its light falls, and how it turns now. */
+export const FAN = { at: [-3.75, 3.2, -7.86] as const, radius: 0.72, dir: [0.02, -0.42, 0.91] as const, turn: { value: new Vector2(0.72, 0) } };

@@ -6,6 +6,7 @@ import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type Group, type Mesh, type Object3D } from 'three';
 import { SITE } from '../core/contracts';
 import { applySharedMaterials, captureRoom, loadLightMaps, look, sharedMaterial, type LightMaps } from '../look';
+import { HallLife } from './hall/Life';
 import { loadJson, loadModel, nodes, shadows, useLoaded } from '../look/models';
 
 export interface HallProps {
@@ -144,6 +145,7 @@ export function Hall({ door = 0 }: HallProps): React.JSX.Element {
   return (
     <group name="hall">
       {[bench, room, shut, props].map((b) => b && <primitive key={b.id} object={b.root} dispose={null} />)}
+      {room && <HallLife />}
       {!room && (
         <>
           <mesh rotation-x={-Math.PI / 2} material={sharedMaterial('floor_epoxy')} receiveShadow><planeGeometry args={[w, d]} /></mesh>

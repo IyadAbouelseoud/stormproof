@@ -192,7 +192,9 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     const goal = def.exposure * look.exposure;
     look.now.exposure = snap ? goal : Math.exp(ease(Math.log(look.now.exposure), Math.log(goal), goal < look.now.exposure ? 0.9 : 1.6, dt));
     U.uGroups.value.copy(g);
-    U.uGlow.value.set(Math.max(g.x, 0.25), g.y, g.z);
+    U.uGroups.value.x *= look.night;
+    U.uGlow.value.set(Math.max(g.x, 0.25) * look.night, g.y, g.z);
+    U.uWind.value = reducedMotion() ? 0 : U.uWind.value + dt;
 
     // ---- live lights ----
     const place = (l: SpotLight, at: readonly number[], aim: readonly number[]): void => {
@@ -338,6 +340,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       n.focus = look.focus;
       n.open = look.open * (def.open ?? 1);
       n.air = look.air;
+      n.night = look.night;
       n.moon = to(n.moon, mix(def.shafts?.moon ?? 0, D.shafts?.moon ?? 0) , 1);
       n.work = to(n.work, def.shafts?.work ?? 0, 1);
     }
