@@ -502,7 +502,9 @@ if __name__ == "__main__":
     for w in want:
         print(f"{w:10} {save(w) / 1024:7.0f} KB")
     total = sum(os.path.getsize(os.path.join(b, x)) for b, _, fs in os.walk(OUT) for x in fs)
-    json.dump({"generatedBy": "assets/textures/build.py", "provenance": "procedural: numpy, fixed seeds, no photographs or AI pictures used",
+    path = os.path.join(OUT, "manifest.json")
+    old = json.load(open(path, encoding="utf8")) if os.path.exists(path) else {}  # other makers (launch.py, the control room) keep their entries
+    json.dump({**old, "generatedBy": "assets/textures/build.py", "provenance": "procedural: numpy, fixed seeds, no photographs or AI pictures used",
                "convention": "color and rough are linear multipliers, 0.5 = unchanged; normal is OpenGL tangent space; paintworn/color carries coverage in alpha",
-               "sets": {k: v[1] for k, v in SETS.items()}}, open(os.path.join(OUT, "manifest.json"), "w", newline="\n"), indent=2)
+               "sets": {**old.get("sets", {}), **{k: v[1] for k, v in SETS.items()}}}, open(path, "w", newline="\n", encoding="utf8"), indent=2)
     print(f"total {total / 1048576:.2f} MB;", sheet(list(SETS) if len(want) > 5 or not sys.argv[1:] else want))

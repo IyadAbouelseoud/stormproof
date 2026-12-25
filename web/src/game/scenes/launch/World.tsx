@@ -158,7 +158,16 @@ export function World(): React.JSX.Element {
   const done = useRef(new Set<string>());
   const blind = useRef(0);
   const sound = useRef<LaunchSound | null>(null);
-  const fire = useMemo(() => ({ main: { current: 0 }, trench: { current: 0 }, second: { current: 0 }, bounce: { current: 0 }, dawn: { current: 0 } }), []);
+  /** Where the two lights of the climb's dark part stand: beyond her where the Sun will come, and below on the near side. */
+  const edge = useMemo(() => {
+    const h = spec.height, flat = FRAME.toSun.clone().setY(0).normalize(), right = flat.clone().cross(new Vector3(0, 1, 0));
+    const mid = FRAME.axis.clone().multiplyScalar(-h * 0.3);
+    return {
+      rim: mid.clone().addScaledVector(flat, h * 0.95).addScaledVector(right, h * 0.55).add(new Vector3(0, h * 0.7, 0)).toArray() as Vector3Tuple,
+      lift: mid.clone().addScaledVector(flat, -h * 0.75).addScaledVector(right, -h * 0.5).add(new Vector3(0, -h * 0.55, 0)).toArray() as Vector3Tuple,
+    };
+  }, [spec.height]);
+  const fire = useMemo(() => ({ main: { current: 0 }, trench: { current: 0 }, second: { current: 0 }, bounce: { current: 0 }, dawn: { current: 0 }, rim: { current: 0 }, lift: { current: 0 } }), []);
   const hand = useRef({ shot: '' as string, seen: 0, speed: 0, last: 0 });
   const metres = PX - standPose(spec).position[0];
 
@@ -335,6 +344,9 @@ export function World(): React.JSX.Element {
     // White paint in full sun: the half that leaves on the camera's side lights the side of her that faces us.
     // At rest a weak one stands in for the sunlit cloud on her near side: she is the brightest thing there.
     const rest = t >= BEATS.cutoff;
+    // Up here the Sun reaches her before it reaches the ground: a burning edge that grows until it is there itself.
+    fire.rim.current = (0.35 + 0.65 * smoothstep(t, BEATS.space + 1, BEATS.fairing)) * smoothstep(t, BEATS.space, BEATS.space + 2) * (1 - smoothstep(t, BEATS.sunrise, BEATS.sunrise + 1.2));
+    fire.lift.current = smoothstep(t, BEATS.space + 1, BEATS.staging) * (1 - smoothstep(t, BEATS.sunrise, BEATS.sunrise + 1.2));
     fire.bounce.current = rest ? 0.125 * (1 - smoothstep(a.released, 0.3, 1)) : smoothstep(t, BEATS.sunrise + 0.3, BEATS.sunrise + 2.2);
     bounce.current?.position.copy(rest ? REST_BOUNCE : BOUNCE);
     if (t >= BEATS.cutoff) {
@@ -434,6 +446,8 @@ export function World(): React.JSX.Element {
             <Breath at={[0, spec.split, 0]} size={spec.r * 2.4} since={() => ascent.t - BEATS.staging} lit={() => 0.35} />
             <Breath at={[0, spec.fairing + spec.rf, 0]} size={spec.rf * 1.3} since={() => ascent.t - BEATS.fairing} lit={() => 0.3} />
           </group>
+          <group position={edge.rim}><RoomLamp position={[0, 0, 0]} color="#FF8B45" intensity={spec.height ** 2 * 2.6} distance={spec.height * 8} gain={fire.rim} /></group>
+          <group position={edge.lift}><RoomLamp position={[0, 0, 0]} color="#7FA9E8" intensity={spec.height ** 2 * 0.36} distance={spec.height * 8} gain={fire.lift} /></group>
           <group ref={bounce} position={BOUNCE}><RoomLamp position={[0, 0, 0]} color="#FFDDB4" intensity={125} distance={12} gain={fire.bounce} /></group>
           <group ref={sat} quaternion={FRAME.turn}><Satellite formFactor={design.formFactor} parts={design.parts} drive={deploy} power={phase === 'wings' ? 'on' : 'safe'} /></group>
         </group>
