@@ -9,10 +9,10 @@ export const CARD = { w: 1080, h: 1350 } as const;
 const C = { night: '#0b111b', deep: '#05080d', bone: '#ece5d8', soft: '#b9b3a6', faint: '#7f7c74', brass: '#e6c68c', sol: '#ff5a1f', amber: '#ffc766', lapis: '#93a6ff', paper: '#f1ebdf' };
 const css = (name: string, fall: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || getComputedStyle(document.querySelector('.sp-game') ?? document.body).getPropertyValue(name).trim() || fall;
 
-/** The days that really happened: until it fell, or until the record ends. */
+/** The days that really happened, launch day first: until it fell, or until the record ends. */
 export function realDays(r: SimResult): SimResult['timeline'] {
   const cut = r.timeline.findIndex((d) => d.forecast);
-  return cut > 0 ? r.timeline.slice(0, cut) : r.timeline;
+  return cut > 0 ? r.timeline.slice(0, cut + 1) : r.timeline;
 }
 const warmth = (f: number): string => {
   const k = Math.min(1, Math.max(0, (f - 70) / 150));

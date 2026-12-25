@@ -221,6 +221,7 @@ export function World(): React.JSX.Element | null {
   }, []);
   useEffect(() => () => { for (const l of Object.values(lines)) l.drop(); }, [lines]);
   const brackets = useMemo(bracketMark, []);
+  useEffect(() => () => { for (const b of brackets) { b.geometry.dispose(); (b.material as MeshBasicMaterial).dispose(); } }, [brackets]);
   const wake = useMemo(wakeMaterial, []);
   useDispose(wake);
   const wakeShape = useMemo(() => { const g = new SphereGeometry(1, 40, 28); g.rotateX(Math.PI / 2); return g; }, []);
@@ -304,7 +305,7 @@ export function World(): React.JSX.Element | null {
     const now = skyAt(flight, useClock.getState().day);
     const v = orbitView.view;
     v.altitudeKm = now.altitudeKm;
-    const k = stepOps(dt);
+    const k = stepOps(flightClock.held ? 0 : dt); // the menu stops a pass too
 
     // ---- where she is ----
     if (track.following && s.stop && s.stop.kind !== 'storm' && s.stop.kind !== 'event') {

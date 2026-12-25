@@ -7,7 +7,7 @@ import { look } from '../look';
 import { useSettings } from '../state/settingsStore';
 import { camera as rig } from './camera';
 import { useDirector } from './director';
-import { START, freeze, handOver, lensOf, photoCamera, pictureWanted, real, usePhoto } from './photo';
+import { START, cancelPicture, freeze, handOver, lensOf, photoCamera, pictureWanted, real, usePhoto } from './photo';
 import { reducedMotion } from './settings';
 
 /** Frames gathered for one picture, and its size in millions of dots. */
@@ -30,6 +30,7 @@ export function PhotoRig(): null {
     usePhoto.setState({ ...START, blur: space === 'site' && mood !== 'dawn' ? 1 : 0, lens: Math.round(lensOf(cam.fov)) });
     return () => {
       thaw();
+      cancelPicture();
       Object.assign(look, keep);
       if (job.current) { get().setDpr(job.current.dpr); job.current = null; }
     };

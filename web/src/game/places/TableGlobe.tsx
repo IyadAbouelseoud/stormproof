@@ -127,6 +127,8 @@ export function OrbitRing({ km, type, color = '#C9D3FF', dim, sat, date, pull, h
       if (hold) { hold.km = shown.current; hold.held = Boolean(g); const far = ringR(725); hold.at.copy(plane.x).multiplyScalar(Math.cos(at) * far).addScaledVector(plane.y, Math.sin(at) * far).add(GLOBE_AT); }
     }
   });
+  // Leaving in the middle of a pull gives the view back.
+  useEffect(() => () => { grab.current?.free(); if (over.current) document.body.style.cursor = ''; }, []);
   // Distance of the pointer from the globe's centre, on a plane through it that faces the viewer.
   const reach = (e: ThreeEvent<PointerEvent>): number => {
     const p = new Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new Vector3()), GLOBE_AT);

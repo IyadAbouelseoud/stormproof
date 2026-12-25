@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { camera } from './camera';
 import type { CameraPose, Director, LightMood, SceneId, SceneModule, SitePlace, SpaceId, Travel } from './contracts';
 import { pictured } from './drawn';
+import { usePhoto } from './photo';
 import { reducedMotion } from './settings';
 
 type Loader = () => Promise<{ default: SceneModule }>;
@@ -127,6 +128,7 @@ async function travel(to: SceneId, how: Travel | undefined, history: 'push' | 'r
     useDirector.setState({ failed: to, veil: 0 });
     return;
   }
+  usePhoto.setState({ on: false }); // the camera has to be free to travel
   const from = before.scene;
   const first = from === null;
   const sameSpace = !first && before.space === mod.space;

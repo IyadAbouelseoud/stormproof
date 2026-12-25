@@ -138,8 +138,10 @@ export function cropOf(shape: Shape, w: number, h: number): { x: number; y: numb
 }
 
 /** A picture asked for: the canvas gathers it, larger than the screen where the machine can, and hands over a copy. */
-let wanted: ((c: HTMLCanvasElement) => void) | null = null;
-export const takePicture = (): Promise<HTMLCanvasElement> => new Promise((r) => { wanted = r; });
+let wanted: ((c: HTMLCanvasElement | null) => void) | null = null;
+export const takePicture = (): Promise<HTMLCanvasElement | null> => new Promise((r) => { wanted = r; });
+/** The camera was put away before the shutter closed. */
+export const cancelPicture = (): void => { wanted?.(null); wanted = null; };
 export const pictureWanted = (): boolean => wanted !== null;
 export function handOver(from: HTMLCanvasElement): void {
   const c = document.createElement('canvas');

@@ -318,7 +318,7 @@ function Again({ wall }: { wall?: boolean }): React.JSX.Element {
   const good = flight.truth.score.requirements.every((r) => r.met);
   return (
     <>
-      {advice?.change && !c.bench && <Button look="primary" data-autofocus control="debrief.fix" onClick={() => void flyAgain(advice.change!.design, 'planning')} testId="fly-fix">{c.label}</Button>}
+      {advice?.change && !c.bench && <Button look="primary" data-autofocus control="debrief.fix" onClick={() => void flyAgain(advice.change!.design, 'planning', undefined, Boolean(advice.odds))} testId="fly-fix">{c.label}</Button>}
       {c.bench && <Button look="primary" data-autofocus control="debrief.fix" onClick={() => void flyAgain(undefined, 'hangar')} testId="fly-fix">{t(advice?.needsRadar ? 'fix.do.radar' : 'debrief.change_build')}</Button>}
       {!advice && <Button look="primary" disabled testId="fix-wait">{t('fix.working')}</Button>}
       {wall ? (

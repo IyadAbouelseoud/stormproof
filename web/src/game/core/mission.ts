@@ -450,14 +450,14 @@ export function suggestion(): Suggestion | null {
   const { best } = bestNextFix(plain as MissionDesign, f.truth);
   return best && { kind: best.kind, design: best.design, gain: best.gain };
 }
-/** Back to the control room with this design on the table, ready to launch. */
-export async function flyAgain(design?: MissionDesign, to: SceneId = 'planning', challengeId = useGame.getState().challengeId): Promise<void> {
+/** Back to the control room with this design on the table, ready to launch. A challenge keeps its luck, unless the advice was to try another day's (newLuck). */
+export async function flyAgain(design?: MissionDesign, to: SceneId = 'planning', challengeId = useGame.getState().challengeId, newLuck = false): Promise<void> {
   const m = useMission.getState();
   const { ops: _ops, ...plain } = design ?? m.flight?.design ?? m.design;
   m.keepBaseline();
   m.loadDesign(onTable(plain));
   resetClock(0);
-  useGame.setState({ phase: null, votes: {}, accepted: true, built: true, picked: true, challengeId, fixedSeed: Boolean(challengeId) });
+  useGame.setState({ phase: null, votes: {}, accepted: true, built: true, picked: true, challengeId, fixedSeed: Boolean(challengeId) && !newLuck });
   save();
   await crew.handTo(to === 'hangar' ? 'power-spacecraft' : to === 'planning' ? 'orbit-comms' : 'systems-lead', { key: to === 'hangar' ? 'handover.build' : 'handover.plan', params: {}, en: '' });
   await director.go(to);

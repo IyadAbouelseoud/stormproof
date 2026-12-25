@@ -120,6 +120,7 @@ function Camera(): React.JSX.Element {
     setBusy(true);
     audio.play('photo.shutter' as Parameters<typeof audio.play>[0]);
     const c = await takePicture();
+    if (!c) return;
     if (p.caption) sign(c, line, dir === 'rtl');
     await toPrint(c, `stormproof-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}`, line || 'STORMPROOF', false);
     setBusy(false);
