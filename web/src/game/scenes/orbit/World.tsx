@@ -25,12 +25,12 @@ import { beatClock, BEATS, FALL_SECONDS, fell, operations, passOf, stepOps, stri
 import { sunUpTo } from './sun';
 import { hologram } from './ghost';
 import { GROUND_SPEED, phase, track } from './track';
-import { COMING, LAST, LAST_NEAR, LEAVE, REST, ORBIT, ARRIVE, HIT, OUTSIDE, SHIP_OUT, STORM, between, flightPose, lens, useViews, viewFor, type View } from './views';
+import { COMING, LAST, LAST_NEAR, LEAVE, REST, ORBIT, ARRIVE, HIT, SHIP_OUT, STORM, between, flightPose, lens, outsidePose, useViews, viewFor, type View } from './views';
 
 /** Metres beside the satellite for a gap in kilometres: small ones can be told apart, large ones stay in view. */
 export const gapNear = (km: number): number => Math.sign(km) * 1.25 * (1 - Math.exp(-Math.abs(km) / 60));
 /** Kilometres as drawn from outside: small gaps larger than life so the eye finds them, large ones smaller. */
-export const gapOut = (km: number): number => Math.sign(km) * 330 * (1 - Math.exp(-Math.abs(km) / 95));
+export const gapOut = (km: number): number => Math.sign(km) * 1100 * (1 - Math.exp(-Math.abs(km) / 95));
 /** The label that hangs on the gap: World places it, Hud writes it. */
 export const gapLabel: { el: HTMLElement | null } = { el: null };
 /** Seconds a rain picture stands. */
@@ -184,8 +184,10 @@ export function World(): React.JSX.Element | null {
   /** The bright ground on her back while the camera stands behind her and a place comes up. */
   const back = useRef(0);
   /** The lit rim of the Earth and the first sunlight, on the side of her the camera sees at sunrise and sunset. */
-  const rimIn = useRef(0);
-  const rimOut = useRef(0);
+  const rim = useRef(0);
+  const rimAt = useRef<Group>(null);
+  /** The blue of the Earth on her other side while the Sun is low. */
+  const shine = useRef(0);
   const dressed = useRef(-1);
   const outK = useRef(0);
   /** The flight's camera takes over from the pose the last move ended on, bit by bit. */
@@ -203,10 +205,12 @@ export function World(): React.JSX.Element | null {
     // A few metres of its path on either side of the pale one, gone before they reach a panel.
     const fade: number[] = [];
     for (let i = 0; i <= 80; i++) { const z = ((i - 40) / 40) ** 3 * 9; along[i * 3 + 1] = -z * z * 0.0016; along[i * 3 + 2] = z; fade.push(Math.max(0, 1 - Math.abs(z) / 2.6) ** 1.6); }
+    // From outside each path is light left behind: brightest just after her, faint where she has yet to come.
+    const glowing = Array.from({ length: 361 }, (_, i) => 0.16 + 0.84 * Math.exp(-(((360 - i) % 360) / 360) * 4.2));
     return {
       nearPlan: new PathLine(along, { color: '#93a6ff', width: 1.1, opacity: 0.4, gain: 1.2, fade }),
-      ours: new PathLine(ringPoints(), { color: '#f3ead9', width: 2.4, opacity: 0.95, gain: 1.7 }),
-      plan: new PathLine(ringPoints(), { color: '#93a6ff', width: 2.6, opacity: 0.95, gain: 1.6 }),
+      ours: new PathLine(ringPoints(), { color: '#ffe2b0', width: 2.6, opacity: 1, gain: 2.4, fade: glowing }),
+      plan: new PathLine(ringPoints(), { color: '#7f97ff', width: 2, opacity: 1, gain: 1.8, fade: glowing }),
       gap: new PathLine([0, 0, 0, 0, 1, 0], { color: '#93a6ff', width: 1.6, opacity: 0.9, gain: 1.4, dash: [0.03, 0.02] }),
     };
   }, []);
@@ -269,7 +273,7 @@ export function World(): React.JSX.Element | null {
       camera.frame = frame;
       outK.current = reducedMotion() ? 1 : 0;
       void camera.to(LEAVE, { seconds: 0 });
-      void camera.to(OUTSIDE, { seconds: 2.6 });
+      void camera.to(outsidePose(orbitView.view.sun, frame.p.length()), { seconds: 2.6 });
       return;
     }
     camera.frame = null;
@@ -281,7 +285,7 @@ export function World(): React.JSX.Element | null {
       else { void camera.to({ ...DOWN_POSE, fov: 60 }, { seconds: 0 }); void camera.to(DOWN_POSE, { seconds: 1.8 }); }
       return;
     }
-    const pose: CameraPose = shot === 'coming' ? COMING : shot === 'arrive' ? ARRIVE : shot === 'storm' ? STORM : shot === 'hit' ? HIT : shot === 'last' ? (fell() ? LAST : REST) : before === 'down' && !reducedMotion() ? flightPose(phase()) : ORBIT;
+    const pose: CameraPose = shot === 'coming' ? COMING : shot === 'arrive' ? ARRIVE : shot === 'storm' ? STORM : shot === 'hit' ? HIT : shot === 'last' ? (fell() ? LAST : REST) : before === 'down' ? flightPose(reducedMotion() ? -0.6 : phase()) : ORBIT;
     // Up from the lens is a cut; between places near her the camera moves.
     void camera.to(pose, { seconds: before === 'down' ? 0 : shot === 'last' ? 4.5 : shot === 'arrive' ? 2.8 : shot === 'hit' ? 1.1 : shot === 'coming' ? 1.7 : 2.1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -320,8 +324,12 @@ export function World(): React.JSX.Element | null {
     back.current = damp(back.current, s.beat === 'coming' ? orbitView.lit : 0, 3, dt);
     const ph = phase() * (180 / Math.PI), near = orbitView.from === 'near' && !last.current && !rest.current && s.stop?.kind !== 'storm' ? 1 : 0;
     const swell = (a: number, b: number, c: number, d: number): number => near * MathUtils.smoothstep(ph, a, b) * (1 - MathUtils.smoothstep(ph, c, d));
-    rimIn.current = swell(-128, -116, -104, -80) * (0.10 + 0.9 * orbitView.lit);
-    rimOut.current = swell(86, 108, 119, 130) * (0.10 + 0.9 * orbitView.lit);
+    const up1 = swell(-121, -115, -100, -72), down1 = swell(78, 100, 116, 121);
+    rim.current = (up1 + down1) * (0.1 + 0.9 * orbitView.lit);
+    shine.current = swell(-135, -116, -95, -70) + swell(80, 100, 120, 140);
+    // It stands close to her edge, so that it grazes: hot there and gone a hand further on. It moves with the Sun, and its glint over the cells.
+    const low = MathUtils.clamp((119 - Math.abs(ph)) / 40, 0, 1), sway = Math.sin(clock.elapsedTime * 0.23) * 0.12;
+    rimAt.current?.position.set(-0.66 + 0.12 * low + sway, -0.05 + 0.5 * low, ph < 0 ? 0.24 : -0.24);
     green.current = orbitView.from === 'outside' || v.sun.y > 0 ? 0 : MathUtils.smoothstep(v.kp, 6, 9);
 
     // ---- her own movements ----
@@ -339,7 +347,7 @@ export function World(): React.JSX.Element | null {
     const g = ship.current, tilt = shipTurn.current;
     const out = orbitView.from === 'outside';
     if (out) follow();
-    outK.current = out ? damp(outK.current, from !== want ? 0 : 1, from !== want ? 5 : 1.5, dt) : 0;
+    outK.current = out ? damp(outK.current, from !== want ? 0 : 1, from !== want ? 5 : 1.2, dt) : 0;
     const big = out ? MathUtils.lerp(SHIP_OUT.start, SHIP_OUT.end, outK.current) : 1;
     const gone = Math.max(0, (k - 0.8) / 0.2);
     if (g && tilt) {
@@ -417,13 +425,13 @@ export function World(): React.JSX.Element | null {
       if (gap !== null) {
         if (out) {
           const km = gapOut(gap);
-          orbitView.satOut(h.position, -0.012, now.altitudeKm + km);
-          h.quaternion.copy(frame.q);
+          orbitView.satOut(h.position, -0.26, now.altitudeKm + km);
+          h.quaternion.copy(frame.q).multiply(turn.setFromAxisAngle(X, 0.26 * outK.current));
           h.scale.setScalar(big);
           L.gap.position.copy(frame.p);
           L.gap.quaternion.copy(frame.q);
           const units = (km / EARTH_R_KM) * OUT_R;
-          L.gap.put([0, 0, 0, 0, units, 0.012 * OUT_R]);
+          L.gap.put([0, 0, 0, 0, units, 0]);
           L.plan.scale.setScalar(OUT_R * (1 + (now.altitudeKm + km) / EARTH_R_KM));
         } else {
           const y = gapNear(gap), far = Math.abs(y);
@@ -458,12 +466,15 @@ export function World(): React.JSX.Element | null {
     if (mark.current) mark.current.visible = s.beat === 'coming' || s.beat === 'rain' || out;
 
     // ---- a camera that is never quite still ----
-    if (from === 'near' && want === 'near' && shot === 'near' && !camera.moving && !reducedMotion()) {
+    const free = from === 'near' && want === 'near' && shot === 'near';
+    if ((free || (from === 'outside' && want === 'outside')) && !camera.moving) {
+      const calm = reducedMotion();
       rest0.current ??= { pose: camera.pose, at: t };
-      const go = flightPose(phase()), since = t - rest0.current.at;
-      const k = MathUtils.smootherstep(since, 0, 7);
+      const since = t - rest0.current.at, k = calm ? 1 : MathUtils.smootherstep(since, 0, free ? 5 : 3);
+      // Before the clock runs she stands as the launch left her. With reduced motion one view is held.
+      const go = !free ? outsidePose(orbitView.view.sun, frame.p.length()) : s.mode === 'ready' ? ORBIT : flightPose(calm ? -0.6 : phase());
       const p = k < 1 ? between(rest0.current.pose, go, k) : go;
-      camera.hold({ ...p, position: [p.position[0], p.position[1] + Math.sin(since * 0.11) * 0.02, p.position[2]] });
+      camera.hold(calm || !free ? p : { ...p, position: [p.position[0], p.position[1] + Math.sin(since * 0.11) * 0.02, p.position[2]] });
     }
     if (s.beat === 'rain') { const i = rainAt(beatClock.t, rain.length); if (i !== hour) setHour(i); } else if (hour) setHour(0);
   });
@@ -491,8 +502,8 @@ export function World(): React.JSX.Element | null {
         <RoomLamp position={[1.3, 1.1, -1.5]} color="#9db4e6" intensity={1.5} distance={9} gain={night} />
         <RoomLamp position={[-1.7, 0.9, -1.3]} color="#8fa9de" intensity={22} distance={12} gain={last} />
         <RoomLamp position={[-1.7, 0.9, 1.3]} color="#8fa9de" intensity={15} distance={12} gain={rest} />
-        <RoomLamp position={[-1.9, 0.1, 0.55]} color="#ffc08e" intensity={24} distance={12} gain={rimIn} />
-        <RoomLamp position={[-1.9, 0.1, -0.55]} color="#ffc08e" intensity={24} distance={12} gain={rimOut} />
+        <group ref={rimAt}><RoomLamp position={[0, 0, 0]} color="#ffab66" intensity={1.15} distance={6} gain={rim} /></group>
+        <RoomLamp position={[1.5, -1.2, 0.7]} color="#3f78e0" intensity={9} distance={9} gain={shine} />
         <RoomLamp position={[1.1, -0.9, 1.7]} color="#dfe6ee" intensity={13} distance={12} gain={back} />
         <RoomLamp position={[-0.35, 0.12, -0.95]} color="#ff8038" intensity={6} distance={7} gain={flame} />
         <RoomLamp position={[0.1, -0.75, -0.35]} color="#ff5a1e" intensity={7} distance={6} gain={flame} />

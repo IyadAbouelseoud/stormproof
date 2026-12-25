@@ -87,12 +87,12 @@ export function SpaceStage({ month, sunImage, waiting = false, from = 'near', re
     moonDir(dir.current, out ? NORTH : moon.pole.copy(NORTH).applyQuaternion(turn.current), moon, orbitView.moon);
     orbitView.moonLight = MathUtils.damp(orbitView.moonLight, moon.light, 2, dt);
     // The eye: closed down over the day side, opening once the ground below and the limb ahead are dark.
-    const night = out ? 0.5 * MathUtils.smoothstep(-face.copy(camera.position).normalize().dot(dir.current), 0, 0.6) * (1 - most) : MathUtils.smoothstep(-v.sun.y, 0.16, 0.42) * (1 - most) ** 1.6;
+    const night = out ? 0.5 * MathUtils.smoothstep(-face.copy(camera.position).normalize().dot(dir.current), 0, 0.6) * (1 - most) : MathUtils.smoothstep(-v.sun.y, 0, 0.32) * (1 - 0.42 * most);
     // It closes a little more while the Sun itself stands in the picture.
     const facing = most * MathUtils.smoothstep(camera.getWorldDirection(face).dot(dir.current), 0.8, 0.94);
     glare.current = MathUtils.damp(glare.current, facing, 3, dt);
     look.exposure = NIGHT_EYE ** night * (1 - 0.3 * glare.current * sum[1]);
-    seen.current = MathUtils.damp(seen.current, night, 0.9, dt);
+    seen.current = MathUtils.damp(seen.current, out ? 0.42 : night * (1 - 0.5 * most), 0.9, dt);
     // The surroundings (earthLight.ts) bring most of the Earth's light; this is what it lacks: a little from the whole sky below.
     earthshine.value = out ? 0 : 0.136 - 0.04 * MathUtils.smoothstep(v.sun.y, 0, 0.3) + 0.1 * Math.max(0, v.sun.y);
   });

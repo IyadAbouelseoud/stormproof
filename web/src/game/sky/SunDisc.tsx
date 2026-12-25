@@ -8,6 +8,7 @@ import { AdditiveBlending, Color, ShaderMaterial, Vector2, Vector3, type Group, 
 import { sunNear } from '../../skyData';
 import type { ISODate, SkyState } from '../core/contracts';
 import { useDispose } from '../places/build';
+import { look } from '../look';
 import { SCREEN } from './Earth';
 import { usePicture } from './textures';
 
@@ -25,9 +26,9 @@ export function SunDisc({ image, dir, air, edge, read = 0 }: { image: SkyState['
   // Behind the Earth's air: the disc and its corona. The Earth covers them as it should.
   const disc = useMemo(() => new ShaderMaterial({
     depthTest: false, depthWrite: false, transparent: false, blending: AdditiveBlending,
-    uniforms: { uMap: { value: null }, uHas: { value: 0 }, uRead: { value: 0 }, uAir: { value: new Color(1, 1, 1) }, uLow: { value: new Color(1, 1, 1) }, uTop: { value: new Color(1, 1, 1) }, uFlat: { value: 1 }, uUp: { value: new Vector2(0, 1) } }, vertexShader: quad,
+    uniforms: { uMap: { value: null }, uHas: { value: 0 }, uRead: { value: 0 }, uAir: { value: new Color(1, 1, 1) }, uLow: { value: new Color(1, 1, 1) }, uTop: { value: new Color(1, 1, 1) }, uFlat: { value: 1 }, uDim: { value: 1 }, uUp: { value: new Vector2(0, 1) } }, vertexShader: quad,
     // The 171 picture's disc fills 78% of its frame; the plane is two frames wide.
-    fragmentShader: `uniform sampler2D uMap; uniform float uHas, uRead, uFlat; uniform vec3 uAir, uLow, uTop; uniform vec2 uUp; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D uMap; uniform float uHas, uRead, uFlat, uDim; uniform vec3 uAir, uLow, uTop; uniform vec2 uUp; varying vec2 vUv;
       void main(){ vec2 p = vUv - 0.5; float h = dot(p, uUp); p += uUp * h * (1.0 / uFlat - 1.0); h = dot(p, uUp);
         vec2 q = p * 2.0 + 0.5; float r = length(p) * 4.0 / 0.78;
         vec3 pic = uHas > 0.5 && q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0 ? texture2D(uMap, q).rgb : vec3(0.0);
@@ -37,7 +38,7 @@ export function SunDisc({ image, dir, air, edge, read = 0 }: { image: SkyState['
         vec3 tint = mix(uLow, uTop, clamp(h * 2.0 / 0.39 * 0.5 + 0.5, 0.0, 1.0));
         // Through the rim of the air it can be looked at: a deep orange disc. It whitens as it climbs out.
         float up = smoothstep(0.12, 0.88, tint.g); vec3 hue = tint / max(tint.r, 1e-4); hue = mix(vec3(1.0, 0.30 + 0.5 * hue.g, 0.05 + 0.6 * hue.b), hue, up);
-        vec3 low = bare / 13.0 * hue * mix(0.34, 13.0, up * up) * smoothstep(0.0, 0.02, tint.r);
+        vec3 low = bare / 13.0 * hue * mix(0.34, 13.0, up * up) * smoothstep(0.0, 0.02, tint.r) * uDim;
         gl_FragColor = vec4(mix(low, read * max(uAir.r, 0.0), uRead), 1.0); }`,
   }), []);
   // In the lens: a hot small bloom that falls off steeply, a wide faint veil, and no star.
@@ -46,9 +47,15 @@ export function SunDisc({ image, dir, air, edge, read = 0 }: { image: SkyState['
     uniforms: { uK: { value: 0 }, uAir: { value: new Color(1, 1, 1) } }, vertexShader: quad,
     fragmentShader: `uniform float uK; uniform vec3 uAir; varying vec2 vUv;
       void main(){ vec2 p = (vUv - 0.5) * 2.0; float r = length(p); if (r > 1.0) discard;
-        float out1 = (1.0 - r) * (1.0 - r);
-        float veil = 0.00042 / (r * r + 0.00028) + 0.07 * exp(-r * 21.0) + 0.012 * exp(-r * 4.5);
-        gl_FragColor = vec4(mix(vec3(1.0, 0.95, 0.88), vec3(0.86, 0.93, 1.0), smoothstep(0.0, 0.35, r)) * veil * out1 * uK * uAir.r * mix(vec3(1.0, 0.46, 0.16), vec3(1.0), smoothstep(0.05, 0.9, uAir.g / max(uAir.r, 1e-4)) * uAir.r), 1.0); }`,
+        // In widths of the disc. The light of the burning middle runs over its edge, falls off steeply and ends in a thin warm veil.
+        float s = r / 0.0286, out1 = (1.0 - r) * (1.0 - r);
+        float core = 15.0 / (1.0 + pow(s / 1.12, 5.0)) + 0.16 / (1.0 + s * s * 0.25), veil = 0.085 * exp(-s / 2.6) + 0.010 * exp(-s / 12.0);
+        // The blades of the aperture: six fine needles.
+        float ray = 0.0; for (int i = 0; i < 3; i++) { float a = 0.26 + float(i) * 1.04720; ray += exp(-abs(dot(p, vec2(-sin(a), cos(a)))) / 0.0017); }
+        ray *= 0.75 / (1.0 + s * s * 0.045) * exp(-s / 9.0);
+        float white = smoothstep(0.05, 0.9, uAir.g / max(uAir.r, 1e-4)) * uAir.r;
+        vec3 c = mix(vec3(1.0, 0.95, 0.86), vec3(1.0, 0.50, 0.18), smoothstep(0.9, 3.6, s)) * (core + ray) + vec3(1.0, 0.56, 0.24) * veil;
+        gl_FragColor = vec4(c * out1 * uK * uAir.r * mix(vec3(0.62, 0.17, 0.03), vec3(1.0), white), 1.0); }`,
   }), []);
   // Light that has bounced between the glasses of the lens: a few faint discs on the line through the middle of the picture.
   const inside = useMemo(() => new ShaderMaterial({
@@ -57,8 +64,7 @@ export function SunDisc({ image, dir, air, edge, read = 0 }: { image: SkyState['
     vertexShader: 'varying vec2 vP; uniform float uWide; void main(){ vP = position.xy * vec2(uWide, 1.0); gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `uniform vec2 uAt; uniform vec3 uK; varying vec2 vP;
       float ring(vec2 c, float r, float soft, float hollow){ float d = length(vP - c) / r; return (1.0 - smoothstep(1.0 - soft, 1.0, d)) * mix(1.0, d * d, hollow); }
-      void main(){ vec3 c = vec3(0.10, 0.34, 0.30) * ring(-uAt * 0.42, 0.055, 0.25, 0.7) + vec3(0.30, 0.16, 0.34) * ring(-uAt * 0.78, 0.12, 0.12, 0.85)
-          + vec3(0.12, 0.20, 0.40) * ring(uAt * 0.45, 0.035, 0.5, 0.2) + vec3(0.32, 0.20, 0.10) * ring(-uAt * 1.25, 0.21, 0.08, 0.93);
+      void main(){ vec3 c = vec3(0.10, 0.34, 0.30) * ring(-uAt * 0.42, 0.055, 0.25, 0.7)          + vec3(0.12, 0.20, 0.40) * ring(uAt * 0.45, 0.028, 0.6, 0.2) + vec3(0.30, 0.18, 0.10) * ring(-uAt * 0.8, 0.022, 0.6, 0.2);
         gl_FragColor = vec4(c * uK, 1.0); }`,
   }), []);
   useDispose(disc);
@@ -75,10 +81,12 @@ export function SunDisc({ image, dir, air, edge, read = 0 }: { image: SkyState['
     g.current.quaternion.copy(camera.quaternion);
     const u = disc.uniforms;
     if (air?.current) { u.uAir!.value.copy(air.current); u.uLow!.value.copy(edge?.current.low ?? air.current); u.uTop!.value.copy(edge?.current.top ?? air.current); glare.uniforms.uAir!.value.copy(air.current); }
+    // However wide the eye stands open, the Sun burns out no more of the picture than by day.
+    u.uDim!.value = 1 / Math.max(1, look.exposure);
     u.uFlat!.value = edge?.current.flat ?? 1;
     at.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
     (u.uUp!.value as Vector2).set(at.x, at.y).normalize();
-    glare.uniforms.uK!.value = 1 - read * 0.93;
+    glare.uniforms.uK!.value = (1 - read * 0.93) / Math.max(1, look.exposure);
     // The bounced light goes as the Sun leaves the picture.
     const cam = camera as PerspectiveCamera, m = ghosts.current;
     at.copy(g.current.position).project(cam);

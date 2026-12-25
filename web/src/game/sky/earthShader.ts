@@ -36,7 +36,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
       uSunAir: { value: air.sun }, uSoft: { value: air.soft },
       uSun: { value: new Vector3(1, 0, 0) }, uEye: { value: new Vector3(0, 1.08, 0) }, uEye2: { value: 0.16 }, uFix: { value: new Matrix3() },
       uPix: { value: 0.0007 }, uE: { value: SUN_E }, uLamps: { value: 1 }, uAurora: { value: new Vector4(0, 1, 0, 0) }, uKp: { value: 0 },
-      uMoon: { value: new Vector3(0, -1, 0) }, uMoonE: { value: new Color(0, 0, 0) }, uBolt: { value: [new Vector4(), new Vector4(), new Vector4()] }, uDrift: { value: 0 }, uFrame: FRAME.uFrame,
+      uMoon: { value: new Vector3(0, -1, 0) }, uMoonE: { value: new Color(0, 0, 0) }, uBolt: { value: [new Vector4(), new Vector4(), new Vector4()] }, uDrift: { value: 0 }, uStar: { value: 1 }, uFrame: FRAME.uFrame,
     },
     vertexShader: /* glsl */ `
       out vec3 vRay;
@@ -51,7 +51,7 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
       uniform sampler3D uNoise;
       uniform vec4 uBox, uAurora;
       uniform mat3 uFix;
-      uniform float uHasDay, uPix, uE, uLamps, uKp, uDrift, uFrame;
+      uniform float uHasDay, uPix, uE, uLamps, uKp, uDrift, uFrame, uStar;
       uniform vec3 uMoon, uMoonE; uniform vec4 uBolt[3];
       in vec3 vRay;
       ${AIR_GLSL}
@@ -63,7 +63,8 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
       // The block repeats. Turned so that no axis of it lies along the ground anywhere near a target, its cut never does:
       // straight on, it drew a square grid over land on the equator at 0 and 90 degrees east.
       const mat3 TURN = mat3(0.4932, 0.6511, -0.5769, -0.8318, 0.5530, -0.0869, 0.2624, 0.5227, 0.8111);
-      vec2 fineAt(vec3 e, float f) { e = TURN * e; return textureLod(uNoise, e * f, max(0.0, gLod + log2(f) - 0.7)).rg; }
+      // It is also bent a little, or a low Sun shows it as weave: the same lump every 16 km.
+      vec2 fineAt(vec3 e, float f) { e = TURN * e; e += 0.0024 * sin(e.yzx * 83.0 + e.zxy * 47.0) + 0.0008 * sin(e.zxy * 311.0 + e.yzx * 173.0); return textureLod(uNoise, e * f, max(0.0, gLod + log2(f) - 0.7)).rg; }
       float gRift = 0.0; // where a closed deck is torn open: 0 whole, 1 down to the sea
       float gCoast = 0.0; // the map has a thin false line of cloud along every shore
       /**
@@ -90,6 +91,16 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
         float near = max(z.x, 0.0);
         if (hit) return max(0.0, a.x - near) * RE;
         return max(0.0, z.y - near - (a.x > 1e8 ? 0.0 : a.y - max(a.x, 0.0))) * RE;
+      }
+      vec3 hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      /** Lamps as points: balls strewn through space, cut by the ground, so that no two are the same size. size: km from one to the next; wide: km to a dot of the screen. */
+      vec3 lampsAt(vec3 e, float size, float wide, float lamp) {
+        vec3 p = e * RE / size, i = floor(p), h = hash3(i), k = hash3(i + 71.7);
+        float w = clamp(wide / size, 0.02, 1.0), r = 0.10 + 0.24 * k.x * k.x, d = length(fract(p) - 0.32 - 0.36 * h);
+        float on = 1.0 - smoothstep(r - w * 0.5, r + w, d);
+        on = mix(on * (0.35 + 1.5 * k.y * k.y), 0.09, smoothstep(0.35, 0.9, w)) * smoothstep(k.z - 0.12, k.z + 0.12, lamp) * smoothstep(0.03, 0.16, lamp);
+        // Old sodium, then white, and here and there a cold one.
+        return on * (h.x < 0.62 ? vec3(1.0, 0.47, 0.13) : h.x < 0.92 ? vec3(1.0, 0.80, 0.56) : vec3(0.72, 0.88, 1.0));
       }
       /** Lightning inside the cloud at a place: a hot core and a wide glow round it. */
       float boltAt(vec3 e) {
@@ -274,6 +285,9 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float skyF = 0.02 + 0.98 * pow(1.0 - muV, 5.0) * 0.35;
           col += wet * skyF * softAir(2.0, mu) * uE * 1.4;
 
+          // The blue hour: light of the bright sky beyond the horizon, stronger than life, so that the dawn has a ground to rise over.
+          col += (0.7 * alb + 0.3 * dot(alb, vec3(0.3333)) + 0.004) * uE * vec3(0.0055, 0.0085, 0.0150) * smoothstep(-0.34, -0.02, mu) * (1.0 - smoothstep(0.0, 0.2, mu));
+
           // The night side: moonlight on land and sea, and the lamps. The map of lamps has dots of 5 km: noise breaks them into streets.
           float dark = smoothstep(0.02, -0.1, mu);
           if (dark > 0.0) {
@@ -288,12 +302,17 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             float halo1 = textureGrad(uLights, uv, gGx + vec2(5e-4, 0.0), gGy + vec2(0.0, 1e-3)).r;
             float halo2 = textureLod(uLights, uv, 4.3).r;
             lampGlow = 0.45 * halo1 + 0.55 * halo2;
-            float street = fineAt(e0.zxy, 1100.0).g, grain = 0.12 + 1.5 * n2.g * n2.g * (0.4 + 1.2 * n1.g) + 2.4 * street * street * street;
-            float core = lamp * mix(lamp, halo1, 0.4);
-            vec3 amber = vec3(1.0, 0.52, 0.20), white = vec3(1.0, 0.83, 0.62);
-            col += dark * uLamps * (core * grain * mix(amber, white, smoothstep(0.35, 0.9, halo1 + 0.3 * lamp)) * 1.5
-              + amber * (0.10 * halo1 + 0.20 * halo1 * halo1 + 0.05 * halo2));
-            col += (alb + 0.004) * vec3(0.0016, 0.0021, 0.0030) * dark; // starlight and airglow: only just not black
+            #ifdef FINE
+              float wideKm = max(length(dx), length(dy)) * RE, dense = clamp(lamp * 1.1 + 0.25 * halo1, 0.0, 1.0);
+              vec3 pts = lampsAt(e0, 9.0, wideKm, dense * 1.2) * 1.5 + lampsAt(e0.zxy, 3.4, wideKm, dense) * 1.1;
+              // Roads: threads along the valleys of the noise, between the towns only.
+              float road = smoothstep(0.075, 0.0, abs(fineAt(e0.yzx, 240.0).r - 0.5)) * smoothstep(0.03, 0.22, halo1) * (0.4 + 0.6 * n2.g);
+              vec3 town = pts * (0.25 + 1.6 * lamp) + vec3(1.0, 0.52, 0.18) * (road * 0.14 + 0.16 * lamp * lamp + 0.16 * halo1 * halo1 + 0.40 * pow(halo2, 3.0) + 0.02 * halo2);
+            #else
+              vec3 town = vec3(1.0, 0.58, 0.26) * lamp * halo1;
+            #endif
+            col += dark * uLamps * town / (1.0 + 0.5 * dot(town, vec3(0.3333)));
+            col += (mix(vec3(dot(alb, vec3(0.3, 0.5, 0.2))), alb, 0.3) + 0.004) * vec3(0.0013, 0.0021, 0.0036) * uStar * dark; // starlight and airglow: only just not black
           }
         }
         // Orbit photographs are taken through a haze filter: looking down, two thirds of the blue veil go; towards the limb it is all there.
@@ -351,8 +370,9 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
           float ahead = 1.0 + 0.9 * pow(max(cs, 0.0), 4.0) * (1.0 - solid * 0.6);
           vec3 c = white / PI * (sunC * lit * mix(0.32, 1.0, open) * ahead + softAir(hk, mu) * PI * uE * (0.75 + 0.5 * high) * (1.0 + 0.5 * noon));
           float dark = smoothstep(0.02, -0.12, mu);
-          c += dark * white * vec3(0.0016, 0.0021, 0.0030);
+          c += dark * white * vec3(0.0016, 0.0021, 0.0030) * uStar * (0.6 + 0.8 * high);
           c += dark * white / PI * uMoonE * max(0.0, max(muM, 0.0) + (slopeM * 0.36 + puff * 0.5) * sqrt(max(0.0, 1.0 - muM * muM))) * smoothstep(-0.02, 0.08, muM);
+          c += white * uE * vec3(0.0060, 0.0080, 0.0135) * (0.4 + 1.2 * high) * smoothstep(-0.34, -0.02, mu) * (1.0 - smoothstep(0.0, 0.2, mu));
           // A city under cloud: its light soaks through and spreads.
           c += dark * uLamps * vec3(1.0, 0.56, 0.24) * (0.5 * lampGlow * lampGlow + 0.05 * lampGlow) * (1.15 - high);
           c += dark * vec3(0.72, 0.82, 1.25) * boltAt(ec) * (0.25 + 1.5 * g1.g * g1.g) * smoothstep(0.15, 0.7, high + 0.2) * 3.0;
@@ -375,6 +395,14 @@ export function earthMaterial(q: EarthDetail, fill = 0): ShaderMaterial {
             }
           }
         #endif
+        // ---- the rim where the Sun comes up or goes: its light runs far along the air, orange below, then gold, then white-blue ----
+        float muR = dot(normalize(pNear), s), graze = smoothstep(-0.10, 0.0, muR) * (1.0 - smoothstep(0.06, 0.30, muR));
+        if (graze > 0.0) {
+          float lowR = hit ? 0.0 : airHeight(b, near), arc = 0.75 * exp(-(1.0 - cs) * 9.0) + 0.9 * exp(-(1.0 - cs) * 90.0);
+          vec3 hue = mix(mix(vec3(1.0, 0.27, 0.05), vec3(1.0, 0.62, 0.22), smoothstep(3.0, 15.0, lowR)), vec3(0.50, 0.70, 1.0), smoothstep(14.0, 34.0, lowR));
+          float deepAir = hit ? exp(-max(0.0, -dot(normalize(pNear), d)) * 16.0) * (1.0 - 0.5 * solid) : exp(-max(0.0, lowR - 6.0) / 13.0);
+          back += uE * hue * arc * graze * deepAir * 0.05;
+        }
         // ---- the air's own light at night: green oxygen in a thin shell, orange sodium under it, a red veil far above ----
         float muN = dot(normalize(pNear), s), late = smoothstep(-0.05, -0.32, muN);
         if (late > 0.0) {

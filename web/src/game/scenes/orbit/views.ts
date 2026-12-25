@@ -43,9 +43,18 @@ export const LAST_NEAR: CameraPose = { position: [-0.98, 0.2, -0.82], target: [0
 /** Still at work: from behind, with the next sunrise ahead of her. */
 export const REST: CameraPose = { position: [-1.5, 0.34, 0.92], target: [0, 0.05, -0.36], fov: 46, keep: 0.9, look: { yaw: 0.5, pitch: 0.3 } };
 /** The two paths running out over the edge of the Earth. */
-export const OUTSIDE: CameraPose = { position: [2.5, 0.72, -2.1], target: [0, 0.05, 0.75], fov: 36, keep: 1.15, look: { yaw: 3.1, pitch: 0.55 } };
+/**
+ * The whole Earth with her in front of it: the camera goes with her round the world, always where part of the day side and part
+ * of the night side are seen. `sun`: the way to it in her own axes; `far`: from the Earth's middle to her. In her own axes.
+ */
+export function outsidePose(sun: { x: number; y: number; z: number }, far: number): CameraPose {
+  const m = Math.max(-0.8, Math.min(0.8, sun.y)), over = 0.7, lit = 0.34;
+  const b = (lit - over * m) / (1 - m * m), a = over - b * m, rest = Math.sqrt(Math.max(0, 1 - (over * a + lit * b)));
+  const c = [b * sun.x + rest * sun.z, a + b * sun.y, b * sun.z - rest * sun.x], n = 31 / Math.hypot(c[0]!, c[1]!, c[2]!);
+  return { position: [c[0]! * n, c[1]! * n - far, c[2]! * n], target: [0, 2.2 - far, 0], fov: 44, keep: 11, look: { yaw: 3.1, pitch: 0.9 } };
+}
 /** How big she is drawn from outside, as metres to units: first as big as from near, so the cut is not seen. */
-export const SHIP_OUT = { start: 0.12, end: 0.36 };
+export const SHIP_OUT = { start: 0.12, end: 1.75 };
 export const LEAVE: CameraPose = { ...ORBIT_POSE, position: ORBIT_POSE.position.map((x) => x * SHIP_OUT.start) as [number, number, number], target: ORBIT_POSE.target.map((x) => x * SHIP_OUT.start) as [number, number, number], keep: 0.5 * SHIP_OUT.start };
 /** Through the camera: a lens long enough to see `km` of ground from this height, with north at the top on a southbound pass. */
 export function lens(km: number, altitudeKm: number): CameraPose {
@@ -61,8 +70,8 @@ export const ORBIT = ORBIT_POSE;
  * to the right; and down), how far to the side of the picture's middle she stands (degrees), metres off, lens.
  */
 const REEL: readonly (readonly [number, number, number, number, number, number])[] = [
-  [-152, -26, 25, -9, 1.72, 44], [-130, -30, 17, 10, 1.72, 42], [-114, -32, 14, 13, 1.7, 41], [-99, -38, 14, 11, 1.62, 40],
-  [-56, -118, 17, 3, 1.45, 39], [-6, -140, 35, 5, 1.62, 42], [48, -146, 23, 7, 1.5, 40], [92, -134, 15, 11, 1.55, 40], [116, -124, 14, 13, 1.62, 41], [138, -112, 19, 8, 1.66, 43], [174, -62, 27, -4, 1.72, 45],
+  [-164, -16, 28, -9, 1.72, 46], [-134, -28, 26, 6, 1.72, 45], [-116, -33, 23.5, 12, 1.7, 43], [-98, -38, 25, 12, 1.62, 43],
+  [-72, -44, 27, 10, 1.5, 44], [-34, -116, 31, 8, 1.45, 44], [-6, -140, 50, 7, 1.62, 46], [40, -146, 33, 8, 1.5, 44], [84, -134, 26, 12, 1.55, 43], [116, -126, 24, 13, 1.62, 43], [140, -112, 26, 8, 1.66, 45], [172, -58, 28, -4, 1.72, 46],
 ];
 const DEG = Math.PI / 180;
 /** `a`: radians, see track.phase(). The path is smooth through every line and closes on itself. */

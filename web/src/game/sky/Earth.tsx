@@ -144,6 +144,7 @@ export function Earth({ view, month, region, lamps = 1, live = true }: EarthProp
     u.uMoon!.value.copy(orbitView.moon);
     u.uMoonE!.value.setRGB(0.74, 0.92, 1.20).multiplyScalar(MOON_E * orbitView.moonLight);
     u.uDrift!.value = clock.elapsedTime;
+    u.uStar!.value = 3.5 + 6 * (1 - orbitView.moonLight); // a night without the Moon: the eye opens further, so land and cloud are never lost in black
     if (live) storm.step(Math.min(dt, 0.1), eyeFix.copy(frame.eye).normalize().applyMatrix3(frame.fix), sunFix.copy(frame.sun).normalize().applyMatrix3(frame.fix));
     if (solid.current) solid.current.visible = orbitView.from === 'outside';
   });

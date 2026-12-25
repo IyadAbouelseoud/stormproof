@@ -3,6 +3,7 @@
 import { auroraEdge } from '../../sky/Earth';
 import { BETA, EARTH_R_KM, orbitView } from '../../sky/orbitView';
 import { damp } from '../../core/camera';
+import { reducedMotion } from '../../core/settings';
 
 const RAD = Math.PI / 180;
 /** Speed of the ground under the satellite, radians of orbit a second: 7.1 km/s near 500 km. */
@@ -23,15 +24,19 @@ const FACE = 0.95, BACK = -0.75;
 export const phase = (): number => Math.atan2(Math.sin(orbitView.u - orbitView.noon), Math.cos(orbitView.u - orbitView.noon));
 /** Depth of the horizon under her, as the sine of the angle. */
 const dipNow = (): number => Math.sqrt(1 - (EARTH_R_KM / (EARTH_R_KM + orbitView.view.altitudeKm)) ** 2);
-/** The angle along the orbit from the highest Sun to its rising. */
-const rising = (): number => Math.acos(-Math.min(0.75, dipNow()) / Math.cos(SIDE));
 /**
- * After a pass the picture cuts from the ground back to her. How long after is not said, so it may be any hour of an orbit:
- * mostly the minute before sunrise, which then breaks as the player lets her fly on. `lat`, `lon`: what lies below.
+ * After a pass the picture cuts from the ground back to her. How long after is not said, so it may be any hour of an orbit.
+ * `sun`: how far the Sun has come round, degrees (see phase()); `lat`, `lon`: what lies below. By night always lit country.
  */
-const HOURS: readonly { hour: 'dawn' | 'night' | 'day'; lat: number; lon: number }[] = [
-  { hour: 'dawn', lat: 12, lon: 80 }, { hour: 'night', lat: 50, lon: 14 }, { hour: 'dawn', lat: -6, lon: 118 }, { hour: 'day', lat: 24, lon: -72 },
-  { hour: 'night', lat: 42, lon: 122 }, { hour: 'dawn', lat: 34, lon: -42 }, { hour: 'night', lat: 44, lon: -82 }, { hour: 'day', lat: 6, lon: 134 },
+const HOURS: readonly { sun: number; lat: number; lon: number }[] = [
+  { sun: -84, lat: 6, lon: -28 }, // morning over the Atlantic: the Sun in the sea, cumulus and its shadows
+  { sun: 80, lat: -16, lon: 84 }, // gold before sunset on the Indian Ocean
+  { sun: -164, lat: 53, lon: 13 }, // night: central Europe, then Italy
+  { sun: -34, lat: 27, lon: 20 }, // day over the Sahara
+  { sun: -116.5, lat: 30, lon: 74 }, // sunrise, over northern India
+  { sun: -92, lat: 4, lon: 122 }, // the first hour of the day: long shadows of tropical cloud
+  { sun: -164, lat: 46, lon: -75 }, // night: down the east coast of North America
+  { sun: -8, lat: 22, lon: -76 }, // noon: straight down past her on the Bahamas
 ];
 class Track {
   /** Where the Sun should stand beside the orbit. */
@@ -43,6 +48,7 @@ class Track {
   /** 0 when she has just been sent somewhere, 1 once she follows. */
   private grip = 0;
   private hour = 0;
+  private was = 0;
   /** Radians a second she creeps on while a question stands open. */
   private creep = 0;
   private set(g: Goal | null): void { this.goal = g; this.creep = 0; this.grip = 0; this.beta = SIDE; orbitView.free(); }
@@ -57,11 +63,11 @@ class Track {
   /** The cut back to her after a strip: another hour of another orbit each time. */
   next(): void {
     const at = HOURS[this.hour++ % HOURS.length]!;
-    const g = trackOver(at.lat, at.lon, at.hour === 'day' ? 0.35 : at.hour === 'dawn' ? rising() + 0.045 : -2.72);
+    const g = trackOver(at.lat, at.lon, -at.sun * RAD);
     this.set(g);
     this.offset = 0;
     this.grip = 1;
-    this.creep = at.hour === 'dawn' ? 0.0022 : 0.01;
+    this.creep = Math.abs(at.sun) > 110 && Math.abs(at.sun) < 130 ? 0.004 : 0.01;
     orbitView.u = near(orbitView.u, g.u); orbitView.node = near(orbitView.node, g.node); orbitView.noon = near(orbitView.noon, g.noon);
     orbitView.beta = SIDE;
   }
@@ -77,19 +83,21 @@ class Track {
     this.offset = 0;
   }
   sunrise(angle: number): void { this.set(null); this.noon = angle; this.beta = BETA; }
-  free(): void { this.goal = null; this.creep = 0; orbitView.ease = 1; this.noon = null; this.beta = SIDE; }
+  /** With reduced motion it stays day: nothing sweeps across the picture. */
+  free(): void { this.goal = null; this.creep = 0; orbitView.ease = 1; this.noon = reducedMotion() ? FACE : null; this.beta = SIDE; }
   /** Waiting for the player's word, by day. */
   ready(): void { this.free(); this.noon = FACE; }
   get following(): boolean { return this.goal !== null; }
   /** After <SpaceStage> has taken its own step. `spin`: extra turning while days fly by, radians a second. */
   step(dt: number, spin: number): void {
+    if (QA) spin = (window as { __spin?: number }).__spin ?? spin;
     const g = this.goal;
     orbitView.beta = damp(orbitView.beta, this.beta, 1.3, dt);
     // The Sun on the edge of the Earth is the best of every orbit, and at her pace it would be over in a second: held a little.
     const over = orbitView.view.sun.y + dipNow();
-    orbitView.ease = g ? 1 : 1 - 0.78 * Math.exp(-(((over - 0.012) / (over < 0.012 ? 0.05 : 0.075)) ** 2));
+    orbitView.ease = g ? 1 : 1 - 0.7 * Math.exp(-(((over - 0.012) / (over < 0.012 ? 0.04 : 0.05)) ** 2));
     if (g) {
-      if (this.creep) this.offset = Math.min(this.creep > 0.005 ? 0.4 : 0.03, this.offset + this.creep * dt);
+      if (this.creep) this.offset = Math.min(this.creep > 0.005 ? 0.25 : 0.06, this.offset + this.creep * dt);
       this.grip = Math.min(1, this.grip + dt / 1.1);
       const rate = 3 + 40 * this.grip ** 3;
       orbitView.u = damp(orbitView.u, near(orbitView.u, g.u + this.offset), rate, dt);
@@ -97,9 +105,16 @@ class Track {
       orbitView.noon = damp(orbitView.noon, near(orbitView.noon, g.noon), rate, dt);
     } else {
       orbitView.u += spin * orbitView.ease * dt;
+      // The hours do not pass evenly in the picture: long by day, short by night. Only the light is moved, never the ground.
+      const gone = orbitView.u - this.was;
+      if (this.noon === null && gone > 0 && gone < 0.2) { const a = Math.abs(phase()) / RAD; orbitView.noon += gone * (a < 100 ? 0.5 : a > 128 ? -0.7 : 0); }
       if (this.noon !== null) orbitView.noon = damp(orbitView.noon, near(orbitView.noon, orbitView.u + this.noon), 1.2, dt);
     }
+    this.was = orbitView.u;
     orbitView.step(0);
   }
 }
 export const track = new Track();
+/** For the capture scripts, never in the shipped game. */
+const QA = Boolean(import.meta.env?.DEV || import.meta.env?.VITE_QA) && typeof window !== 'undefined';
+if (QA) Object.assign(window, { __track: track });
