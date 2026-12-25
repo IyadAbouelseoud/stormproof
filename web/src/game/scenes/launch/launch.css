@@ -59,4 +59,11 @@ html[dir='rtl'] .sp-hold__fill { transform-origin: right; }
 /* Once it has left the ground the facts step back. */
 .sp-ascent:is([data-beat='climb'], [data-beat='space'], [data-beat='staged'], [data-beat='open']) .sp-ascent__facts { opacity: 0; } .sp-ascent::before { transition: opacity 900ms linear; }
 .sp-ascent:is([data-beat='climb'], [data-beat='space'], [data-beat='staged'], [data-beat='open'])::before { opacity: 0; }
-@media (max-width: 760px) { .sp-game[data-scene='launch']:has(.sp-ascent):has([data-testid='skip']) .sp-subtitles { inset-block: auto calc(var(--edge-b) + 58px); } }
+/* The count and the facts stand on the dark ground at the foot of the picture, clear of the towers. */
+.sp-game:has([data-testid='skip']) .sp-ascent { inset-block: auto var(--edge-b); }
+.sp-game:has([data-testid='skip']) .sp-ascent[data-beat='count'] .sp-ascent__facts { display: none; }
+@media (max-width: 760px) {
+  .sp-game[data-scene='launch']:has(.sp-ascent):has([data-testid='skip']) .sp-subtitles { inset-block: auto calc(var(--edge-b) + 66px); }
+  /* A narrow picture has the trail in its lower half: there the skip goes under the bar, where the sky is empty. */
+  .sp-game:has(.sp-ascent) .sp-foot:has([data-testid='skip']) { inset-block: 56px auto; }
+}

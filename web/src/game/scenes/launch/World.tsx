@@ -12,6 +12,7 @@ import { openDoor, useSite } from '../../core/SiteStage';
 import { camera, damp } from '../../core/camera';
 import { flightClock } from '../../core/clock';
 import type { RoleId } from '../../core/contracts';
+import { placeOf } from '../../core/dressing';
 import { director, useDirector } from '../../core/director';
 import { commitLaunch, setPhase, useGame } from '../../core/mission';
 import { reducedMotion, useGameSettings, useQualitySettings } from '../../core/settings';
@@ -34,7 +35,7 @@ import { ORBIT_POSE } from '../orbit/pose';
 import { Breath, FarLand, LastBlue, LowEarth, VapourCone } from './Air';
 import { Debris } from './Debris';
 import { Plume, flameLength } from './Plume';
-import { BEATS, DECK, RESUME, SHORT, advance, ascent, beatAt, burnAt, climb, countAt, eastAt, gapAt, leanAt, thinAt, useBeat } from './ascent';
+import { BEATS, DECK, RESUME, SHORT, UNDER_DECK, advance, ascent, beatAt, burnAt, climb, countAt, eastAt, gapAt, leanAt, thinAt, useBeat } from './ascent';
 import { useCalendar } from './calendar';
 import { useHold } from './hold';
 import { light } from './light';
@@ -115,7 +116,7 @@ function useSmoke(on: boolean, spec: RocketSpec): React.RefObject<SmokePass | nu
     void p.warm(gl);
     return () => { pass.current = null; if (look.extra === p) look.extra = null; setTimeout(() => p.dispose(), 100); };
   }, [on, gl, view]);
-  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.3 : quality === 'medium' ? 0.3 : 0.22, quality === 'high' ? 48 : quality === 'medium' ? 44 : 30); }, [quality, on, gl, view]);
+  useEffect(() => { pass.current?.quality(quality === 'high' ? 0.3 : quality === 'medium' ? 0.3 : 0.22, quality === 'high' ? 42 : quality === 'medium' ? 36 : 28); }, [quality, on, gl, view]);
   useEffect(() => {
     const p = pass.current;
     if (!p) return;
@@ -284,9 +285,9 @@ export function World(): React.JSX.Element {
         const lit = t >= BEATS.ignition;
         p.enabled = QA.smoke;
         p.kind = t >= BEATS.track ? 'high' : lit ? 'smoke' : 'vapour';
-        p.u.uCover.value = t < BEATS.deck ? 0.60 : t < BEATS.down ? 0.47 : 3;
+        p.u.uCover.value = t < UNDER_DECK ? 0.60 : t < BEATS.down ? 0.46 : 3;
         p.u.uWide.value = 0.075 + 0.32 * d.thin;
-        p.u.uFarSun.value = t < BEATS.down ? 820 : 1250;
+        p.u.uFarSun.value = t < BEATS.down ? 820 : 1000;
         p.u.uTime.value = t;
         p.u.uAge.value = Math.max(0, t - BEATS.ignition);
         p.u.uUp.value = Math.max(0, t - BEATS.liftoff);
@@ -331,7 +332,7 @@ export function World(): React.JSX.Element {
     fire.bounce.current = rest ? 0.125 * (1 - smoothstep(a.released, 0.3, 1)) : smoothstep(t, BEATS.sunrise + 0.3, BEATS.sunrise + 2.2);
     bounce.current?.position.copy(rest ? REST_BOUNCE : BOUNCE);
     if (t >= BEATS.cutoff) {
-      once('place', () => { const [lat, lon] = QA.place ?? COAST[design.scenarioId] ?? COAST.angola!; orbitView.over(lat, lon); orbitView.step(9); orbitView.free(); look.now.exposure *= REST_EYE / look.exposure; /* a cut for the eye too */ });
+      once('place', () => { const [lat, lon] = QA.place ?? COAST[placeOf(design.scenarioId)] ?? COAST.angola!; orbitView.over(lat, lon); orbitView.step(9); orbitView.free(); look.now.exposure *= REST_EYE / look.exposure; /* a cut for the eye too */ });
       orbitView.u -= dt * 0.018; // she hangs over the coast while the player decides
     }
     if (a.released === 0) {

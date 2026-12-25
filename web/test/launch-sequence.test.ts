@@ -89,4 +89,11 @@ describe('what is heard', () => {
   });
   it('is silent between the two stages and after the last engine', () => { for (const t of [BEATS.engineOff + 0.1, BEATS.staging + 1, BEATS.cutoff + 0.1, BEATS.release]) expect(bedsAt(beds, t)).toEqual([]); });
   it('a skip does not pour out everything it left out', () => { expect(hitsBetween(hits, 20, BEATS.release).length).toBe(0); expect(hitsBetween(hits, BEATS.staging - 0.01, BEATS.staging + 0.01).map((h) => h.key)).toEqual(['stage']); });
+  it('is a third shorter from the second flight on, and a press takes the rest quickly without jumping', () => {
+    const time = (a: AscentState): number => { let s = 0; while (a.released < 1) { advance(a, 1 / 60); s += 1 / 60; } return s; };
+    const full = time(start({ t: BEATS.release, released: 0.001 })), again = time(start({ t: BEATS.release, released: 0.001, short: true }));
+    expect(again / full).toBeCloseTo(2 / 3, 1);
+    const a = start({ t: BEATS.release, released: 0.001, short: true, hurry: true }); advance(a, 1 / 60);
+    expect(a.released).toBeLessThan(0.1); expect(time(a)).toBeLessThan(0.7); expect(a.hurry).toBe(false);
+  });
 });

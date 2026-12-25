@@ -20,6 +20,7 @@ launch.payload | On board | الحمولة
 launch.to | Going to | الوجهة
 launch.illustration | The climb is an illustration. Mass, height and date are your design's. | الصعود توضيحي. أما الكتلة والارتفاع والتاريخ فمن تصميمك.
 launch.skip | Skip to orbit | انتقل إلى المدار
+launch.cut | Skip | تخطَّ
 launch.release | Let go | حرّر القمر
 launch.release_prompt | You are there. Let the satellite go. | وصلت. حرّر القمر.
 launch.wings | Open the wings | افتح الجناحين

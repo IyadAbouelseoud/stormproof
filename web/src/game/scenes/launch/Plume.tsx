@@ -36,7 +36,7 @@ vec3 glow(vec3 p){
   vec3 flow = vec3(p.x / w, p.y * 0.062 + uT * 1.9, p.z / w);
   float n = n1(flow) - 0.5, m = textureLod(uNoise, flow * 2.7 + 0.2, 0.0).g - 0.5;
   vec3 mid = vec3(1.0, 0.27, 0.022), air = vec3(0.0);
-  float thinAir = smoothstep(0.12, 0.85, uThin), jets = 1.0;
+  float thinAir = smoothstep(0.14, 0.60, uThin), jets = 1.0;
   if (uRing > 0.0 && y < 3.5) { // nine nozzles before they run together
     float a = mod(atan(p.z, p.x) + 0.3927, 0.7854) - 0.3927; float d = min(r, length(vec2(r * cos(a) - uRing, r * sin(a)))); jets = mix(1.7 * smoothstep(uNr * 1.25, uNr * 0.55, d), 1.0, smoothstep(0.0, 3.5, y)); }
   if (thinAir < 1.0) {
@@ -58,6 +58,8 @@ vec3 glow(vec3 p){
   float wn = n1(vec3(p.x, p.y * 0.8 + uT * 2.2, p.z) / 32.0) - 0.5; n = wn * 1.3;
   float skin = exp(-pow((x - 0.74 - n * 0.22) / 0.27, 2.0)), fill = exp(-x * x * 2.2);
   vec3 veil = vec3(0.60, 0.66, 0.92) * (skin * 0.13 + fill * 0.42) * (0.80 + 1.1 * n) * (0.018 + 0.42 * sp) * pow(smoothstep(1.0, 0.0, k), 1.7) * smoothstep(1.42, 0.15, x) * mix(2.4, 1.0, uOpen);
+  // shells inside shells, where the jets of the nozzles meet and part again
+  veil += vec3(0.95, 0.60, 0.46) * (exp(-pow((x - 0.34 - n * 0.10) / 0.075, 2.0)) + 0.6 * exp(-pow((x - 0.55 - n * 0.14) / 0.06, 2.0))) * (0.05 + 0.20 * sp) * pow(smoothstep(1.0, 0.0, k), 1.4) * mix(1.0, 0.55, uVac) * uOpen;
   veil += mix(vec3(1.0, 0.62, 0.34), vec3(0.9, 0.86, 0.95), uVac) * exp(-pow(r / (0.55 + 0.16 * y), 2.0)) * exp(-y * 0.42) * 3.6 * mix(jets, 1.0, 0.5);
   veil += mid * (1.0 - uVac) * exp(-x * x * 7.0) * exp(-k * 5.0) * mix(0.17, 0.30, uOpen) * (0.8 + n);
   veil *= smoothstep(0.0, 0.05 + 2.6 * x * x, y);

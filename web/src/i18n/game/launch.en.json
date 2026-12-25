@@ -21,6 +21,7 @@
   "launch.to": "Going to",
   "launch.illustration": "The climb is an illustration. Mass, height and date are your design's.",
   "launch.skip": "Skip to orbit",
+  "launch.cut": "Skip",
   "launch.release": "Let go",
   "launch.release_prompt": "You are there. Let the satellite go.",
   "launch.wings": "Open the wings",

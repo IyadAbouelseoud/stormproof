@@ -86,7 +86,7 @@ vec3 drift( vec3 d, float t ) { return normalize( vec3( d.xz + vec2( - 0.10, 0.1
 export const DOME_VERT = 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); gl_Position = p.xyww; }';
 /** `full` adds the first or last stars and the glow of the flame; the reflections do without. */
 export const domeFragment = (full: boolean): string => /* glsl */ `
-uniform float uK, uTime; uniform vec4 uFire; varying vec3 vD;
+uniform float uK, uTime; uniform vec4 uFire; uniform sampler2D uBreak; varying vec3 vD;
 ${SKY_GLSL}
 ${PANO_GLSL}
 void main() {
@@ -99,7 +99,10 @@ void main() {
     c += vec3( 0.55, 0.6, 0.7 ) * step( 0.9965, h.x ) * h.y * ( 1.0 - smoothstep( 0.0, 0.32, length( f - ( h - 0.5 ) * 0.4 ) ) ) * night * smoothstep( 0.02, 0.3, d.y );
   }` : ''}
   vec4 s = vec4( 0.0, 0.0, 0.0, 1.0 );
-  if ( d.y > 0.0 ) { s = panoAt( drift( d, uTime ) ); s = mix( vec4( 0.0, 0.0, 0.0, 1.0 ), s, smoothstep( 0.0, 0.006, d.y ) * ( 1.0 - 0.55 * uHigh ) ); c = overcast( c, s, d, uK ); }
+  if ( d.y > 0.0 ) { s = panoAt( drift( d, uTime ) );${full ? ` // a long lens sees further into them than the panorama does: ragged edges, finer than its dots
+    { vec2 q = drift( d, uTime ).xz / ( d.y + 0.08 ); float m = 1.0 - s.a, n = texture2D( uBreak, q * 0.42 ).r * 0.45 + texture2D( uBreak, q.yx * 1.3 + 0.3 ).g * 0.33 + texture2D( uBreak, q * 4.1 + 0.6 ).r * 0.22;
+      float g = clamp( 1.0 + ( n - 0.5 ) * 2.6 * ( 1.0 - 0.75 * m ) * smoothstep( 0.04, 0.25, d.y ), 0.0, 1.7 ); s = vec4( s.rgb * g, 1.0 - min( m * g, 1.0 ) ); }` : ''}
+    s = mix( vec4( 0.0, 0.0, 0.0, 1.0 ), s, smoothstep( 0.0, 0.006, d.y ) * ( 1.0 - 0.55 * uHigh ) ); c = overcast( c, s, d, uK ); }
   ${full ? `
   // the engine lights the haze and the undersides of the clouds
   vec3 v = normalize( uFire.xyz - cameraPosition );

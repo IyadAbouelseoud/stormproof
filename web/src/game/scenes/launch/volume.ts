@@ -34,7 +34,7 @@ uniform float uTime;
 uniform vec3 uFire, uFireAt, uMouth, uMouthAt; // light of the flame, and of the fire in the trench
 uniform vec3 uSky, uLow, uEast, uEastDir;
 uniform vec4 uVents[4]; uniform vec3 uVentDir[4]; uniform float uVent, uVentSize;
-uniform float uFrame, uK, uCover, uFarSun, uWide;
+uniform vec2 uShift; uniform float uFrame, uK, uCover, uFarSun, uWide;
 varying vec2 vUv;
 ${SKY_GLSL}
 const vec3 WIND = vec3(-1.1, 0.0, 1.9);
@@ -82,15 +82,17 @@ struct Hit { float dens; float deep; float dust; float gap; float step; float de
 #ifdef HIGH
 // ---- clouds on the way: rags at a few hundred metres, then the broken deck. The rocket parts them; its gas drags them up
 float gRy; // the way the ray climbs
+float gIgn; // where in its first step this dot begins: kept at the layer's face too, or every row begins alike and it combs
 float layer(vec3 p, float lo, float hi, float need, bool fine, inout float gap){
   float hgt = hi - lo;
   float over = length(p.xz - axisAt(p.y, 0.0)) < 190.0 ? hi + 0.75 * hgt : hi; float v = p.y > over ? p.y - over : p.y < lo ? p.y - lo : 0.0; // metres above it, or below
-  gap = min(gap, v == 0.0 ? 34.0 : v * gRy < 0.0 ? abs(v) / max(abs(gRy), 1e-3) + 0.5 : 1e4); // inside it, steps of a billow's size
+  gap = min(gap, v == 0.0 ? 34.0 : v * gRy < 0.0 ? (abs(v) / max(abs(gRy), 1e-3) + 0.5 + gIgn * (lo < 600.0 ? 12.0 : 24.0)) / 0.92 : 1e4); // inside it, steps of a billow's size
   if (v != 0.0) return 0.0;
   float age = max(0.0, uUp - whenAt(p.y)), at = length(p.xz - axisAt(p.y, min(age, 6.0)));
   float up = uTop > lo ? hgt * 0.75 * exp(-at * at / (70.0 * 70.0 * uS * uS)) * smoothstep(0.0, 1.6, age) : 0.0;
   float h = (p.y - lo - up) / hgt; if (h < 0.0 || h > 1.0) return 0.0;
   vec3 w = p + vec3(uTime * 9.0, 0.0, -uTime * 5.0);
+  if (lo < 600.0) w *= vec3(2.0, 1.2, 2.0); // rags are small
   float big = noise(vec3(w.xz / 2600.0, 0.37)).r * 0.62 + noise(vec3(w.zx / 900.0, 0.71)).g * 0.38;
   float c = big - need; if (c < -0.18) return 0.0;
   float mid = noise(vec3(w.x, w.y * 1.5, w.z) / 360.0).r;
@@ -127,7 +129,7 @@ Hit smokeAt(vec3 p, bool fine){
     float dd = smoothstep(-0.5, 5.0, ds + 4.5 * (n - 0.55)) * 0.075 * exp(-max(0.0, uAge - 5.0) / 9.0);
     o.dust = dd / (dd + o.dens + 1e-5); o.dens += dd;
   }
-  o.gap = min(o.gap, gDust - 1.0);
+  o.gap = min(o.gap, gDust > 1.0 ? max(gDust - 1.0, 14.0) : 16.0); // thin dust is walked through, or the ray ends in it before it comes to the cloud
   float y = p.y;
   float end = uTop - uTail;
   if (uUp > 0.0 && end > 0.0) {
@@ -143,7 +145,7 @@ Hit smokeAt(vec3 p, bool fine){
       float n = noise(q).r; float d = s2 + am * (n - 0.56) * 1.7;
       if (fine) { d += am * 0.62 * (noise(q * 2.6 + 0.31).g - 0.5); if (uFar > 0.5) d += am * 0.40 * (noise(q * 6.7 + 0.13).g - 0.5); }
       float den = smoothstep(0.0, r * 0.30, d) * (1.5 * uS / (r + 1.0) + 0.012) * exp(-y / 6500.0) * exp(-age / 80.0);
-      den *= smoothstep(0.0, 12.0 * uS, end - y);
+      den *= smoothstep(0.0, mix(12.0, 46.0, smoothstep(300.0, 1200.0, uTop)) * uS, end - y);
       if (den > o.dens) { o.deep = max(d, 0.0); o.hot = exp(-age * 2.0) * (1.0 - uFar); } o.dens += den; o.dust *= 1.0 - sat(den * 40.0);
     }
     o.gap = min(o.gap, -(s2 + am)); if (-(s2 + am) < 60.0 + r) o.step = max(0.6, max(r * 0.30, -(s2 + am) * 0.9)); // never past it, however far the eye
@@ -207,9 +209,10 @@ vec3 fire(vec3 p, vec3 at, vec3 light, float soft, float h){
 }
 #endif
 void main(){
-  float z = texture2D(tDepth, vUv).r;
-  vec4 far = uInvProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); vec3 vd = far.xyz / far.w;
-  vec4 hit = uInvProj * vec4(vUv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); vec3 vh = hit.xyz / hit.w;
+  vec2 at_ = vUv + uShift / uSize; // the coarse grid moves a little every frame: gathered, it is as fine as the picture
+  float z = texture2D(tDepth, at_).r;
+  vec4 far = uInvProj * vec4(at_ * 2.0 - 1.0, 1.0, 1.0); vec3 vd = far.xyz / far.w;
+  vec4 hit = uInvProj * vec4(at_ * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); vec3 vh = hit.xyz / hit.w;
   float tmax = z >= 0.9999999 ? 1e5 : length(vh);
   vec3 ro = uCam - uBase, rd = normalize(mat3(uWorld) * normalize(vd));
   ivec2 px = ivec2(gl_FragCoord.xy) & 3; ivec2 px2 = px >> 1; px &= 1;
@@ -232,7 +235,7 @@ void main(){
     float lo = lo_; float ta = (lo - ro.y) / rd.y, tb = (hi - ro.y) / rd.y;
     if (abs(rd.y) > 1e-4) { t0 = max(0.0, min(ta, tb)); t1 = min(t1, max(ta, tb)); } else if (ro.y > hi || ro.y < lo) t1 = -1.0;
 #ifdef HIGH
-    t1 = min(t1, uCover < 1.0 ? 8000.0 : 15000.0); gRy = rd.y;
+    t1 = min(t1, uCover < 1.0 ? 8000.0 : 15000.0); gRy = rd.y; gIgn = ign;
 #else
     float R = 330.0 + 1100.0 * uFar + 0.00006 * uTop * uTop; vec2 o2 = ro.xz - vec2(0.00006 * uTop * uTop, 40.0), d2 = rd.xz; float A = dot(d2, d2), B = dot(o2, d2), C = dot(o2, o2) - R * R, Q = B * B - A * C;
     if (Q < 0.0) t1 = -1.0; else if (A > 1e-6) { Q = sqrt(Q); t0 = max(t0, (-B - Q) / A); t1 = min(t1, (-B + Q) / A); }
@@ -267,13 +270,16 @@ void main(){
       Hit h = fieldAt(p, true);
       float dt = max(base, t * 0.0080);
 #ifndef VAPOUR
+      if (h.dens <= 0.0015) dt = max(dt, base * 2.6); // the empty skin of a billow is crossed quickly
+#endif
+#ifndef VAPOUR
       dt = min(dt, h.step);
 #endif
 #ifdef HIGH
       if (h.deck > 0.5) dt = p.y < 600.0 ? 7.0 : clamp(t * 0.014, 8.0, 70.0);
 #endif
 #ifndef VAPOUR
-      if (h.dust > 0.9) dt *= 2.4; // thin and even: long steps do
+      if (h.dust > 0.9) dt = max(dt, clamp(h.gap, dt * 2.0, 13.0)); // thin and even: long steps do
 #endif
       if (h.dens > 0.0015) {
         dt = min(dt * (1.0 + 0.6 * (1.0 - T)), max(0.05, t1 - t + 0.05));
@@ -284,14 +290,14 @@ void main(){
         light += uEast * (0.5 + 2.2 * glow);
         vec3 tone = vec3(0.92, 0.95, 1.0);
 #else
-        light += vec3(0.075, 0.125, 0.245) * uFar * open;
+        light += vec3(0.085, 0.160, 0.340) * uFar * open;
         // gas that has only just left the engines still burns: white-gold, then peach, gone in a second or two
         light += (vec3(1.0, 0.58, 0.24) * 5.5 * h.hot * h.hot * h.hot + vec3(1.0, 0.52, 0.34) * 1.1 * h.hot) * (0.45 + 0.55 * open) * step(1.0, uFire.r);
         light *= 0.62 + 0.38 * smoothstep(uGroundY, uGroundY + 34.0 * uS, p.y); // the foot stands in its own shade
         light += uEast * (0.30 + 1.9 * glow) * shadow(p, uEastDir, 6.0 * uS + 1.0 + 40.0 * uFar);
         light += fire(p, uFireAt, uFire, 5.0 * uS + 1.0, 9.0 * uS + 1.0);
         // Up there the Sun has risen already: gold where it grazes, white higher up.
-        { float up = smoothstep(uFarSun, uFarSun * 2.1, p.y); if (up > 0.0) light += mix(vec3(1.5, 0.62, 0.26), vec3(2.5, 1.95, 1.45), smoothstep(uFarSun * 1.3, uFarSun * 2.6, p.y)) * up * (0.25 + 0.75 * shadow(p, normalize(uEastDir + vec3(0.0, 0.0, 0.55)), 7.0 * uS + 45.0 * uFar)); }
+        { float up = smoothstep(uFarSun, uFarSun * 2.1, p.y); if (up > 0.0) light += mix(vec3(1.9, 0.78, 0.30), vec3(3.2, 2.35, 1.60), smoothstep(uFarSun * 1.3, uFarSun * 2.6, p.y)) * up * (0.25 + 0.75 * shadow(p, normalize(uEastDir + vec3(0.0, 0.0, 0.55)), 7.0 * uS + 45.0 * uFar)); }
         if (uMouth.r > 0.01) { vec3 d = uMouthAt - p; light += uMouth / (dot(d, d) + 81.0) * exp(-length(d) * 0.042 / uS); }
         { vec3 q = p - uFireAt; float below = uTop - p.y; float side = length(p.xz - vec2(uFireAt.x, 0.0)); float w = 2.4 * uS + 0.16 * max(below, 0.0);
           float near = smoothstep(w * 1.9, w * 0.5, side) * smoothstep(-2.0, 3.0, below) * smoothstep(uTail * 1.5, uTail * 0.6, below);
@@ -305,9 +311,9 @@ void main(){
           float g0 = 0.0, s1 = cloudAt(p + uEastDir * 38.0 + vec3(0.0, 6.0, 0.0), false, g0), s2_ = cloudAt(p + vec3(8.0, 45.0, 0.0), false, g0);
           float through = exp(-s1 * 95.0), above = exp(-s2_ * 70.0);
           vec3 cl = uSky * (0.22 + 1.10 * above * (0.25 + 0.75 * hh)) + uEast * vec3(1.35, 1.0, 0.72) * through * (0.75 + 3.4 * glow) * (0.20 + 0.80 * hh);
-          if (p.y < 600.0 || ro.y < 200.0) cl = uSky * (0.55 + 0.9 * above) + uEast * through * (0.30 + 1.1 * glow); // the rags are too low for the first light
+          if (p.y < 600.0 || ro.y < 200.0) cl = uSky * (0.34 + 0.9 * above) + uEast * vec3(1.25, 1.0, 0.78) * through * (0.55 + 2.4 * glow); // the rags are too low for the first light
           vec3 v = uFireAt - p; float l2 = dot(v, v), l = sqrt(l2);
-          float glowIn = uFire.r * 34.0 / (l2 + 900.0 * uS * uS) * exp(-l / (75.0 * uS + 25.0));
+          float glowIn = uFire.r * 23.0 / (l2 + 900.0 * uS * uS) * exp(-l / (75.0 * uS + 25.0));
           cl += glowIn * mix(vec3(1.0, 0.42, 0.24), vec3(1.0, 0.58, 0.27), smoothstep(0.1, 4.0, glowIn));
           light = mix(light, cl, h.deck); tone = mix(tone, vec3(0.97), h.deck);
           float far_ = 1.0 - exp(-max(t - 500.0, 0.0) / 6500.0); far_ = max(far_, smoothstep(3400.0, 7600.0, t)); light = mix(light, hz, far_ * h.deck); tone = mix(tone, vec3(1.0), far_ * h.deck);
@@ -338,15 +344,15 @@ uniform highp sampler2D tDepth; uniform vec2 uNearFar;
 float dist(vec2 uv){ float z = texture2D(tDepth, uv).r; return uNearFar.x * uNearFar.y / (uNearFar.y - z * (uNearFar.y - uNearFar.x)); }`;
 /** The dither pattern of the march is 4 x 4: a box of the same size takes it out, without crossing an edge of the scene. */
 const BLUR = /* glsl */ `
-precision highp float; uniform sampler2D tIn; uniform vec2 uTexel; varying vec2 vUv; ${DEPTH}
-void main(){ float d0 = dist(vUv); vec4 s = vec4(0.0); float w = 0.0;
-  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 uv = vUv + (vec2(float(x), float(y)) + 0.5) * uTexel; uv = (floor(uv / uTexel) + 0.5) * uTexel; float d = dist(uv); float k = abs(d - d0) < 0.08 * d0 ? 1.0 : 0.02; s += texture2D(tIn, uv) * k; w += k; }
+precision highp float; uniform sampler2D tIn; uniform vec2 uTexel, uShift; varying vec2 vUv; ${DEPTH}
+void main(){ float d0 = dist(vUv + uShift * uTexel); vec4 s = vec4(0.0); float w = 0.0;
+  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 uv = vUv + (vec2(float(x), float(y)) + 0.5) * uTexel; uv = (floor(uv / uTexel) + 0.5) * uTexel; float d = dist(uv + uShift * uTexel); float k = abs(d - d0) < 0.08 * d0 || min(d, d0) > 420.0 ? 1.0 : 0.02; s += texture2D(tIn, uv) * k; w += k; }
   gl_FragColor = s / w; }`;
 const LAY = /* glsl */ `
-precision highp float; uniform sampler2D tScene, tIn; uniform vec2 uTexel; varying vec2 vUv; ${DEPTH}
+precision highp float; uniform sampler2D tScene, tIn; uniform vec2 uTexel, uShift; varying vec2 vUv; ${DEPTH}
 void main(){ vec4 scene = texture2D(tScene, vUv); float d0 = dist(vUv);
-  vec2 g = vUv / uTexel - 0.5, i = floor(g), r = g - i; vec4 s = vec4(0.0); float w = 0.0;
-  for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) { vec2 o = vec2(float(x), float(y)); vec2 uv = (i + o + 0.5) * uTexel; vec2 b = mix(1.0 - r, r, o); float k = (b.x * b.y + 1e-3) * (abs(dist(uv) - d0) < 0.08 * d0 ? 1.0 : 0.004); s += texture2D(tIn, uv) * k; w += k; }
+  vec2 g = vUv / uTexel - 0.5 - uShift, i = floor(g + 0.5), r = g - i; vec4 s = vec4(0.0); float w = 0.0; // nine, with soft weights: no steps along an edge
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = vec2(float(x), float(y)); vec2 uv = (i + o + 0.5) * uTexel; vec2 b = max(1.0 - abs(o - r) / 1.5, 0.0); b *= b; float d = dist(uv + uShift * uTexel); float k = (b.x * b.y + 1e-3) * (abs(d - d0) < 0.08 * d0 || min(d, d0) > 420.0 ? 1.0 : 0.004); s += texture2D(tIn, uv) * k; w += k; }
   s /= w; gl_FragColor = vec4(scene.rgb * s.a + s.rgb, scene.a); }`;
 
 const bytes = (): Promise<Uint8Array> => fetch(`${import.meta.env?.BASE_URL ?? '/'}textures/launch/billow.bin`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then((b) => new Uint8Array(b));
@@ -384,7 +390,7 @@ export class SmokePass extends Pass {
     uSky: { value: new Color() }, uLow: { value: new Color() }, uEast: { value: new Color() }, uEastDir: { value: new Vector3(EAST.x, 0.10, EAST.z).normalize() },
     uVents: { value: [0, 1, 2, 3].map(() => new Vector4()) }, uVentDir: { value: [0, 1, 2, 3].map(() => new Vector3(1, 0, 0)) }, uVent: { value: 1 }, uVentSize: { value: 1 },
     uFrame: FRAME.uFrame, uK: OUT.uK, uHigh: OUT.uHigh, uCover: { value: 0.47 }, uFarSun: { value: 900 }, uWide: { value: 0.1 },
-    uNearFar: { value: new Vector2(0.1, 1000) }, tIn: { value: null as Texture | null }, tScene: { value: null as Texture | null }, uTexel: { value: new Vector2() },
+    uNearFar: { value: new Vector2(0.1, 1000) }, tIn: { value: null as Texture | null }, tScene: { value: null as Texture | null }, uTexel: { value: new Vector2() }, uShift: { value: new Vector2() },
   };
   private readonly mats: Record<SmokeKind, ShaderMaterial>;
   private readonly blur: ShaderMaterial;
@@ -431,6 +437,7 @@ export class SmokePass extends Pass {
   override render(gl: WebGLRenderer, input: WebGLRenderTarget, output: WebGLRenderTarget): void {
     const { u, view } = this;
     u.uInvProj.value.copy(view.projectionMatrixInverse); u.uWorld.value.copy(view.matrixWorld); u.uCam.value.setFromMatrixPosition(view.matrixWorld); u.uNearFar.value.set(view.near, view.far);
+    const n = u.uFrame.value; u.uShift.value.set(n ? ((n * 0.7548776662) % 1) - 0.5 : 0, n ? ((n * 0.5698402910) % 1) - 0.5 : 0);
     const steps = u.uSteps.value;
     if (this.kind === 'high') u.uSteps.value = steps * 1.7;
     this.draw(gl, this.mats[this.kind], this.a);

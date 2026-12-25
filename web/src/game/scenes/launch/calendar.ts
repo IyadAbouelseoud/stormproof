@@ -20,9 +20,14 @@ export const dayAt = (from: ISODate, to: ISODate, k: number): ISODate => iso(Mat
 export const runSeconds = (from: ISODate, to: ISODate): number => { const d = day(to) - day(from); return d <= 0 ? 0 : Math.min(6.5, 1.8 + d * 0.0125); };
 
 let turn = 0;
-export function runCalendar(from: ISODate, to: ISODate, onTick: () => void): Promise<void> {
+let hurried = false;
+/** Straight to the real day. */
+export const hurryCalendar = (): void => { hurried = true; };
+/** `share` = part of the full time it takes: shorter once the player has seen it. */
+export function runCalendar(from: ISODate, to: ISODate, onTick: () => void, share = 1): Promise<void> {
   const mine = ++turn;
-  const seconds = runSeconds(from, to);
+  const seconds = runSeconds(from, to) * share;
+  hurried = false;
   if (seconds === 0 || reducedMotion()) { useCalendar.setState({ date: to, running: false }); return Promise.resolve(); }
   const t0 = performance.now();
   let month = from.slice(0, 7);
@@ -30,7 +35,7 @@ export function runCalendar(from: ISODate, to: ISODate, onTick: () => void): Pro
   return new Promise((resolve) => {
     const step = (): void => {
       if (mine !== turn) { resolve(); return; } // the player has left, or a newer run has taken over
-      const k = Math.min(1, (performance.now() - t0) / (seconds * 1000));
+      const k = hurried ? 1 : Math.min(1, (performance.now() - t0) / (seconds * 1000));
       const date = dayAt(from, to, k);
       if (date.slice(0, 7) !== month) { month = date.slice(0, 7); onTick(); }
       if (date !== useCalendar.getState().date) useCalendar.setState({ date });

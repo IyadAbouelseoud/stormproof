@@ -16,7 +16,7 @@ export const BEATS = {
   liftoff: 27,
   under: 33.4,     // from below, as it clears the tower
   track: 38,       // the long lens from the dunes, low cloud rushing by
-  deck: 43.4,      // over the clouds: it comes up through them
+  deck: 45,        // over the clouds: it bursts up through them
   cone: 47.6,      // close by, at the speed of sound
   fall: 50.6,      // looking down along the hull at the coast
   down: 54.6,      // kilometres back, the whole trail
@@ -37,11 +37,13 @@ export const countAt = (t: number): number => Math.max(0, Math.ceil(BEATS.liftof
  * Later flights and the calm version leave shots out instead of running faster, so that motion and sound keep their
  * natural speed. Each pair is [leave at, arrive at] and falls on a cut.
  */
-export const SHORT = { from: BEATS.stand - 1.5, cuts: [[37.7, BEATS.deck + 0.9], [BEATS.cone, BEATS.space + 1.5], [BEATS.relight + 2.8, BEATS.nose + 0.6], [BEATS.sunrise + 5.1, BEATS.cutoff + 3.1]] as readonly (readonly [number, number])[] };
+export const SHORT = { from: BEATS.stand - 1.5, cuts: [[37.7, BEATS.deck], [BEATS.cone, BEATS.space + 1.5], [BEATS.relight + 2.8, BEATS.nose + 0.6], [BEATS.sunrise + 5.1, BEATS.cutoff + 3.1]] as readonly (readonly [number, number])[] };
+/** Between the long lens and the view over the clouds: from an aircraft under the deck, the sea and the dawn behind. */
+export const UNDER_DECK = 40.6;
 /** Where a flight that was interrupted during the climb starts again: the count. */
 export const RESUME = BEATS.wide;
 
-export interface AscentState { t: number; short: boolean; released: number; wings: number }
+export interface AscentState { t: number; short: boolean; released: number; wings: number; /** The player has pressed on: the rest of this move goes quickly by. */ hurry?: boolean }
 /** Seconds are kept here and changed every frame; `useBeat` re-renders only when the beat changes. */
 export const ascent: AscentState = { t: 0, short: false, released: 0, wings: 0 };
 /** Seconds that the drift after release, and the opening of the wings, take. */
@@ -57,8 +59,10 @@ export function advance(a: AscentState, dt: number): void {
     if (a.short) for (const [leave, arrive] of SHORT.cuts) if (from < arrive && to >= leave) to = Math.max(to, arrive);
     a.t = Math.min(BEATS.release, to);
   }
-  if (a.released > 0 && a.released < 1) a.released = Math.min(1, a.released + dt / DRIFT);
-  if (a.wings > 0 && a.wings < 1) a.wings = Math.min(1, a.wings + dt / UNFOLD);
+  // From the second flight on both moves are a third shorter; a press takes the rest at eight times the speed, not as a jump.
+  const k = dt * (a.short ? 1.5 : 1) * (a.hurry ? 8 : 1), moving = (x: number): boolean => x > 0 && x < 1;
+  if (moving(a.released)) { a.released = Math.min(1, a.released + k / DRIFT); if (a.released >= 1) a.hurry = false; }
+  if (moving(a.wings)) { a.wings = Math.min(1, a.wings + k / UNFOLD); if (a.wings >= 1) a.hurry = false; }
 }
 /** Seconds from one point to another as they will be played. */
 export function playTime(from: number, to: number, short: boolean): number {

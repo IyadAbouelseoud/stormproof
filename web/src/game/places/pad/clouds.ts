@@ -78,11 +78,12 @@ void main() {
   // ---- cirrus at nine: hair drawn out by the wind, hooked where it falls into slower air
   {
     vec3 p = d * shell( d.y, 9.0 ); vec2 q = mat2( 0.62, - 0.785, 0.785, 0.62 ) * p.xz;
-    vec2 w = vec2( fbm( q / 40.0, 3 ), fbm( q / 40.0 + 5.2, 3 ) ) - 0.5, z = vec2( fbm( q / 9.0, 4 ), fbm( q / 9.0 + 2.2, 4 ) ) - 0.5;
-    vec2 a = q + w * 16.0 + z * vec2( 2.6, 1.1 );
-    float hair = fbm( vec2( a.x / 11.0, a.y / 1.5 ), 7 ), thread = fbm( vec2( a.x / 5.0 + 3.0, a.y / 0.34 ), 5 );
-    float where = smoothstep( 0.54, 0.76, fbm( q / 26.0 + 1.7, 5 ) );
-    float s = pow( smoothstep( 0.42, 0.92, hair * 0.70 + thread * 0.30 + 0.10 * where ), 1.4 ) * 1.5 * where * smoothstep( 0.012, 0.09, el );
+    // Drawn out, but never far: the wind turns within a few kilometres, so a thread curls, breaks up and starts again.
+    vec2 w = vec2( fbm( q / 34.0, 3 ), fbm( q / 34.0 + 5.2, 3 ) ) - 0.5, z = vec2( fbm( q / 6.5, 4 ), fbm( q / 6.5 + 2.2, 4 ) ) - 0.5, y = vec2( fbm( q / 1.9 + 4.0, 3 ), fbm( q / 1.9 + 8.1, 3 ) ) - 0.5;
+    vec2 a = q + w * 26.0 + z * vec2( 5.5, 5.0 ) + y * vec2( 1.1, 0.9 );
+    float hair = fbm( vec2( a.x / 5.2, a.y / 1.7 ), 7 ), thread = fbm( vec2( a.x / 1.9 + 3.0, a.y / 0.55 ), 6 );
+    float where = smoothstep( 0.55, 0.76, fbm( q / 21.0 + 1.7, 5 ) + 0.10 * ( fbm( q / 3.4 + 6.0, 4 ) - 0.5 ) ) * ( 1.0 - 0.45 * smoothstep( 0.5, 1.0, d.y ) );
+    float s = pow( smoothstep( 0.42, 0.90, hair * 0.62 + thread * 0.38 + 0.10 * where ), 1.4 ) * 1.6 * where * smoothstep( 0.012, 0.09, el );
     s += 0.07 * where * fbm( q / 6.0, 5 ) * smoothstep( 0.02, 0.2, el ); // the veil they hang in
     float al = sat( s * 1.05 ) * 0.72, lit = 0.62 + 0.50 * phase( toSun, 0.45 );
     o.b += o.a * al * lit; o.g += o.a * al * 0.35; o.a *= 1.0 - al * 0.8;

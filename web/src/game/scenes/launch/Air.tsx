@@ -15,7 +15,7 @@ export function LastBlue(): React.JSX.Element {
   const mat = useMemo(() => new ShaderMaterial({
     side: BackSide, depthTest: false, depthWrite: false, blending: AdditiveBlending, uniforms: { uK: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float uK; varying vec3 vD; void main(){ float h = normalize(vD).y; vec3 c = mix(vec3(0.030, 0.066, 0.150), vec3(0.006, 0.014, 0.042), smoothstep(-0.10, 0.40, h)) * smoothstep(-0.55, -0.10, h) + vec3(0.42, 0.185, 0.095) * exp(-abs(h + 0.145) * 26.0) + vec3(0.05, 0.085, 0.11) * exp(-abs(h + 0.10) * 9.0); gl_FragColor = vec4(c * uK, 1.0); }',
+    fragmentShader: 'uniform float uK; varying vec3 vD; void main(){ float h = normalize(vD).y; vec3 c = mix(vec3(0.022, 0.050, 0.118), vec3(0.003, 0.008, 0.026), smoothstep(-0.10, 0.40, h)) * smoothstep(-0.55, -0.10, h) + vec3(0.60, 0.235, 0.095) * exp(-abs(h + 0.145) * 30.0) + vec3(0.05, 0.085, 0.11) * exp(-abs(h + 0.10) * 9.0); gl_FragColor = vec4(c * uK, 1.0); }',
   }), []);
   useDispose(mat);
   useFrame(({ camera }) => {
@@ -151,14 +151,14 @@ export function FarLand(): React.JSX.Element {
         // far to near: how high it stands over the eye's horizon, how rough it is, and how much air lies in front
         for (int i = 0; i < 5; i++) {
           float k = float(i), top = 1.15 - k * 0.42 + (0.50 - 0.055 * k) * wave(az, 3.1 + k * 1.9, k * 4.7 + 1.0) * 0.55;
-          float cover = smoothstep(-w, w, top - el), haze = 0.62 - 0.135 * k;
+          float cover = smoothstep(-w, w, top - el), haze = 0.44 - 0.095 * k;
           haze = min(0.96, haze + 0.13 * smoothstep(0.0, 0.55, top - el)); // mist lies at the foot of each
           c = mix(c, mix(dark, air, haze), cover); a = max(a, cover);
         }
         float down = max(0.02, -el - 0.55), far = 520.0 / down; // metres to the plain, for an eye 9 m up
         vec2 at = vec2(cos(az), sin(az)) * far;
         float grain = texture2D(uBreak, at * 0.0009).r * 0.6 + texture2D(uBreak, at * 0.0051 + 0.3).g * 0.4;
-        vec3 plain = mix(dark * mix(0.55, 1.45, smoothstep(0.3, 0.7, grain)), air, 0.34 * exp(-down * 0.62) + 0.01);
+        vec3 plain = mix(dark * mix(0.55, 1.45, smoothstep(0.3, 0.7, grain)), air, 0.13 * exp(-down * 0.62) + 0.01);
         c = mix(c, plain, smoothstep(0.35, 1.0, -el)); a = max(a, smoothstep(0.35, 0.5, -el));
         // the fire is over the horizon's edge: its light lies on the haze there
         vec3 v = normalize(uFire.xyz - cameraPosition); c += vec3(1.0, 0.52, 0.24) * uFire.w * 1.2e-6 * exp(-7.0 * (1.0 - max(dot(normalize(d.xz), normalize(v.xz)), 0.0)) * 14.0) * a;

@@ -4,7 +4,7 @@ import { MathUtils, Matrix4, Quaternion, Vector3, type Vector3Tuple } from 'thre
 import type { CameraPose } from '../../core/contracts';
 import { PAD_TOP } from '../../places/PadExterior';
 import type { RocketSpec } from '../../places/Rocket';
-import { BEATS, DECK, climb, eastAt } from './ascent';
+import { BEATS, UNDER_DECK, DECK, climb, eastAt } from './ascent';
 
 const [PX, PY, PZ] = PAD_TOP;
 const mix = MathUtils.lerp;
@@ -70,10 +70,20 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
   }
   const at = new Vector3(PX + e, PY + seen, PZ);
   const arr = (v: Vector3): Vector3Tuple => v.toArray() as Vector3Tuple;
-  if (t < BEATS.deck) {
+  const over = BEATS.deck + 0.55 * (1 - b); // the small one is shorter: its nose comes through later
+  if (t >= UNDER_DECK && t < over) {
+    // An aircraft holds beside the climb, under the ceiling of cloud: rags close by, the sea and the dawn far below and behind.
+    // It rises through the whole picture and goes into the ceiling.
+    const k = (t - UNDER_DECK) / (over - UNDER_DECK);
+    const d = mix(210, 520, b);
+    const eye = new Vector3(PX - d * 0.95 - 10 * k, PY + mix(500, 455, b) + 14 * k, PZ - d * 0.32 + 26 * k);
+    const pitch = MathUtils.degToRad(mix(mix(-10, 2, b), mix(44, 21, b), ss(k, -0.1, 1)));
+    return { id: 'track', hand: 1.6, pose: { position: arr(eye), target: [PX + e * 0.8, eye.y + Math.tan(pitch) * d, PZ + d * 0.10], fov: mix(36, 35, b), keep: mix(30, 90, b), look: LOCK } };
+  }
+  if (t < over) {
     // From the dunes behind the pad, on a very long lens, into the dawn: low cloud runs through the picture as the camera tilts.
     const from = new Vector3(PX - 1270, 9, PZ - 60);
-    const k = ss(t, BEATS.track, BEATS.deck);
+    const k = ss(t, BEATS.track, UNDER_DECK + 1);
     at.y += mix(mix(-5, -14, b), mix(0, 4, b), k);
     const high = mix(46, 150, b) * mix(1, 1.35, k);
     return { id: 'track', hand: 2.2, pose: { position: arr(from), target: arr(at), fov: 2 * MathUtils.radToDeg(Math.atan(high / 2 / from.distanceTo(at))), keep: mix(10, 26, b), look: LOCK } };
@@ -93,7 +103,7 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
     const h = s.height;
     const y = climb(t);
     at.set(PX + eastAt(y), PY + y, PZ);
-    const eye = at.clone().add(new Vector3(-h * mix(2.5, 2.1, k), h * mix(0.75, 0.55, k), -h * mix(1.3, 1.75, k)));
+    const eye = at.clone().add(new Vector3(-h * mix(2.5, 2.1, k), h * mix(0.75, 0.55, k), -h * mix(1.3, 1.75, k)).multiplyScalar(mix(1.3, 1, b)));
     return { id: 'cone', hand: 1.5, pose: { position: arr(eye), target: [at.x, at.y + h * mix(0.42, 0.32, k), at.z], fov: 32, keep: h * 0.34, look: LOCK } };
   }
   if (t < BEATS.down) {
@@ -102,7 +112,7 @@ export function siteShot(t: number, s: RocketSpec, seen: number, short: boolean,
     const h = s.height;
     const y = climb(t);
     at.set(PX + eastAt(y), PY + y, PZ);
-    const eye = at.clone().add(new Vector3(-h * mix(0.75, 1.05, k), h * mix(1.75, 2.1, k), -h * mix(0.42, 0.62, k)));
+    const eye = at.clone().add(new Vector3(-h * mix(0.75, 1.05, k), h * mix(1.75, 2.1, k), -h * mix(0.42, 0.62, k)).multiplyScalar(mix(1.25, 1, b)));
     return { id: 'fall', hand: 1.1, pose: { position: arr(eye), target: [at.x + h * mix(0.24, 0.42, k), at.y - h * 0.12, at.z + h * 0.10], fov: 58, keep: h * 0.40, look: LOCK } };
   }
   // Six kilometres back, everything in one picture: the dark land, the glow in the east, the trail from its blue foot to its

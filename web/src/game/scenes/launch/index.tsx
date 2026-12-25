@@ -1,5 +1,5 @@
 // Launch: go or no-go, commit, the slip, the ascent, and the two things done by hand.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useMission } from '../../../store';
 import { rocketName } from '../../../content';
 import { sunNear } from '../../../skyData';
@@ -16,11 +16,14 @@ import { usePad } from '../../places/pad/site';
 import { HoldButton } from './HoldButton';
 import { World } from './World';
 import { BEATS, ascent, useBeat } from './ascent';
-import { daysTo, runCalendar, seasonOf, stopCalendar, useCalendar } from './calendar';
+import { daysTo, hurryCalendar, runCalendar, seasonOf, stopCalendar, useCalendar } from './calendar';
 import { reports, type Report, type Verdict } from './go';
 import { maySpeak, nextToSpeak, pollEnd, wayBack } from './poll';
 import { billow } from './volume';
 import './launch.css';
+
+/** The player has seen all this once: moves are shorter, and one press goes past them. */
+const flownBefore = (): boolean => useGame.getState().past.length > 0;
 
 const ICON: Record<Verdict, string> = { go: 'ok', risk: 'warn', hold: 'fail' };
 
@@ -96,7 +99,7 @@ function Poll(): React.JSX.Element {
     const planned = design.launchDate;
     const f = commitLaunch();
     say('radio.locked', 'systems-lead');
-    await runCalendar(planned, f.truth.timeline[0]!.date, () => audio.play('ui.tick'));
+    await runCalendar(planned, f.truth.timeline[0]!.date, () => audio.play('ui.tick'), flownBefore() ? 0.66 : 1);
   };
 
   if (step === 'order') {
@@ -143,7 +146,15 @@ function Poll(): React.JSX.Element {
 
 function SunOfDay({ date }: { date: string }): React.JSX.Element | null {
   const { t, date: say_ } = useText();
-  const pic = sunNear(date);
+  const near = sunNear(date);
+  // However fast the days go by, the picture never changes more than three times a second.
+  const [pic, setPic] = useState(near);
+  const last = useRef(0);
+  useEffect(() => {
+    const show = (): void => { last.current = performance.now(); setPic(near); };
+    const id = setTimeout(show, Math.max(0, last.current + 340 - performance.now()));
+    return () => clearTimeout(id);
+  }, [near?.src]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!pic) return null;
   return (
     <figure className="sp-slip__sun">
@@ -194,6 +205,7 @@ function Slip(): React.JSX.Element {
       </Panel>
       <div className="sp-actions sp-actions--dock">
         <Button look="primary" data-autofocus disabled={running} control="launch.commit" onClick={() => setPhase('ascent')} testId="rollout">{t('launch.rollout')}</Button>
+        {running && flownBefore() && <Button look="quiet" onClick={hurryCalendar} testId="cut-days">{t('launch.cut')}</Button>}
       </div>
     </Dock>
   );
@@ -207,7 +219,8 @@ function Ascent(): React.JSX.Element {
   const release = (): void => { if (ascent.t >= BEATS.release && !ascent.released) ascent.released = 0.001; };
   const wings = (): void => { if (ascent.released >= 1 && !ascent.wings) { setPhase('wings'); ascent.wings = 0.001; } };
   const enter = (): void => { if (useGame.getState().phase !== 'wings') return; setPhase('orbit'); void director.go('orbit', 'cut'); };
-  const act = beat === 'release' ? release : beat === 'wings' ? wings : beat === 'done' ? enter : null;
+  const cut = (beat === 'drift' || beat === 'unfold') && flownBefore() ? (): void => { ascent.hurry = true; } : null;
+  const act = beat === 'release' ? release : beat === 'wings' ? wings : beat === 'done' ? enter : cut;
   useKeys(act ? { ' ': act } : {}, { active: Boolean(act) });
   const early = !['release', 'drift', 'wings', 'unfold', 'done'].includes(beat);
   return (
@@ -226,6 +239,7 @@ function Ascent(): React.JSX.Element {
         {beat === 'release' && <><Prompt k="launch.release_prompt" /><Button look="primary" control="launch.release" data-autofocus onClick={release} cue="" testId="release">{t('launch.release')}</Button></>}
         {beat === 'wings' && <><Prompt k="launch.wings_prompt" /><Button look="primary" control="launch.wings" data-autofocus onClick={wings} cue="" testId="wings">{t('launch.wings')}</Button></>}
         {beat === 'done' && <><Prompt k="launch.alive" /><Button look="primary" data-autofocus onClick={enter} testId="enter-orbit">{t('launch.enter_ops')}</Button></>}
+        {cut && <Button look="quiet" onClick={cut} testId="cut-move">{t('launch.cut')}</Button>}
         {early && <Button look="quiet" onClick={() => { ascent.t = BEATS.release - 0.05; }} testId="skip">{t('launch.skip')}</Button>}
       </Foot>
     </>
@@ -239,7 +253,7 @@ function Hud(): React.JSX.Element {
     crew.toTable();
     stopCalendar();
     // The clock of the climb belongs to this visit. The World may be built anew in between, after a lost picture.
-    return () => { stopCalendar(); Object.assign(ascent, { t: 0, released: 0, wings: 0 }); useBeat.setState({ beat: 'dawn', count: 10 }); };
+    return () => { stopCalendar(); Object.assign(ascent, { t: 0, released: 0, wings: 0, hurry: false }); useBeat.setState({ beat: 'dawn', count: 10 }); };
   }, []);
   // The buttons of the ascent take the focus as they appear, for the keyboard.
   useEffect(() => { document.querySelector<HTMLElement>('.sp-foot [data-autofocus]')?.focus({ preventScroll: true }); }, [beat]);
