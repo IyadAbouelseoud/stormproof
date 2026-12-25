@@ -1,4 +1,25 @@
 Status: done
+# Launch, the look of the ascent (after wave 2)
+
+**Nobody has heard it.** Sound was only moved to the new times.
+
+## What is new
+- `places/pad/clouds.ts` marches the dawn's clouds once into a panorama, a tile a frame; dome, sea and reflections look it up (`panoAt` in `sky.ts`).
+- The climb: long lens (38), under the deck from an aircraft (`UNDER_DECK` 40.6), out of the deck (45), speed of sound (47.6), down on the coast (50.6), the whole trail (54.6), space (60.4). Release is at 95. Real heights of the clouds: `RAGS`, `DECK` in `ascent.ts`.
+- `volume.ts` kind `high` marches trail, rags and deck. Its coarse grid moves every frame (`uShift`) and relies on the temporal gathering. A ray that grazes the dust must take long steps, or it ends before the cloud: that was the gap under the smoke.
+- `LowEarth` in `Air.tsx` lays dawn, cloud and a drawn coast on the dark Earth from the cut to the sunrise. It is art, not a map.
+- From the second flight on drift, wings and calendar take a third less; one press goes past each (`hurry`, `hurryCalendar`).
+- The hall is hidden from 54.6 on: it cost half the picture there.
+
+## Frame times
+1440 x 900, High, big rocket, screen's pace, moments jumped to (`time=1 screen=1`): median 8.3 to 8.4 ms and 95th at most 16.7 ms at 5, 10, 26, 36, 45.5, 49, 52, 57 and 63 s. Light rocket, Medium and Low were looked at, not measured.
+
+## Weak
+- `glGetProgramiv: Program object expected` still appears in some runs; cause unknown.
+- The long lens at 38 to 40.6 s is the plainest picture of the climb.
+
+The section below is from wave 2; its times of beats and frames are old.
+
 # Launch, wave 2
 
 Everything is built. **Nobody has heard it**: a person has to watch it once with the sound on. On a quiet computer the whole launch keeps its frame budget on High; the freeze at the cut to space is gone (below).
