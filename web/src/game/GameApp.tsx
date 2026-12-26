@@ -11,7 +11,8 @@ import { enteredScene, fixtureMission, startMission } from './core/mission';
 import { parseRoute, type DeepLink } from './core/route';
 import { startSettings, useGameSettings } from './core/settings';
 import { useText } from './core/text';
-import { detectWebGL2 } from './core/webgl';
+import { chipName, detectWebGL2 } from './core/webgl';
+import { useSettings } from './state/settingsStore';
 import { openOverlay, Shell } from './hud/shell';
 import type { SceneId } from './core/contracts';
 
@@ -75,9 +76,10 @@ function boot(link: DeepLink | null): Promise<boolean> {
 export default function GameApp(): React.JSX.Element {
   const { t } = useText();
   const [route] = useState(() => parseRoute(window.location.hash));
-  const [webgl, setWebgl] = useState(() => detectWebGL2());
+  const [webgl, setWebgl] = useState(true);
+  const [awake, setAwake] = useState(false);
   const [data, setData] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const { scene, travelling, veil, mods } = useDirector();
+  const { scene, travelling, veil, mods, waiting, coming } = useDirector();
   const presentation = useGameSettings((s) => s.presentation);
   const link = route.kind === 'game' ? route.link : null;
   const playing = webgl && route.kind === 'game';
@@ -88,6 +90,26 @@ export default function GameApp(): React.JSX.Element {
     document.documentElement.dataset.theme = 'night';
     if (playing) void boot(link).then((ok) => setData(ok ? 'ready' : 'failed'));
   }, [link, playing]);
+
+  // Waking the graphics chip stops everything for a moment, on a slow phone for a second or two. The title's words are on
+  // the screen before that; every other scene has nothing to show without it.
+  const words = Boolean(scene) && !travelling;
+  useEffect(() => {
+    if (!playing || awake || !(words || (link && link.scene !== 'title'))) return undefined;
+    let on = true;
+    const wake = (): void => {
+      if (!on) return;
+      on = false;
+      const ok = detectWebGL2();
+      if (ok) useSettings.getState().meet(chipName());
+      setWebgl(ok);
+      setAwake(ok);
+    };
+    if (!words) { wake(); return undefined; }
+    requestAnimationFrame(() => setTimeout(wake, 0)); // after the words have been painted
+    const hidden = setTimeout(wake, 300); // a hidden tab paints nothing
+    return () => { on = false; clearTimeout(hidden); };
+  }, [playing, awake, words, link]);
 
   // Keyboard and screen readers land on the new scene's heading or first control.
   useEffect(() => {
@@ -111,8 +133,11 @@ export default function GameApp(): React.JSX.Element {
   const Hud = scene && !travelling ? mods[scene]?.Hud : undefined;
   return (
     <main className="sp-game" data-scene={scene ?? 'boot'} data-depth={presentation}>
-      <Suspense fallback={null}><Stage onLeave={() => setWebgl(false)} /></Suspense>
+      {awake && <Suspense fallback={null}><Stage onLeave={() => setWebgl(false)} /></Suspense>}
       <div className="sp-veil" data-on={veil > 0} />
+      {/* The page's own first sight (index.html) stays until there is a scene to put in its place. */}
+      {!scene && data === 'loading' && <p className="boot">STORMPROOF</p>}
+      {(waiting || (coming && scene)) && <div className="sp-coming" aria-hidden="true" />}
       {data === 'failed' ? (
         <div className="sp-plain" role="alert"><p>{t('error.data')}</p><button type="button" className="sp-key" onClick={() => window.location.reload()}>{t('common.retry')}</button></div>
       ) : (

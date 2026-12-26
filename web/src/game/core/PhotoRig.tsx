@@ -11,8 +11,8 @@ import { START, cancelPicture, freeze, handOver, lensOf, photoCamera, pictureWan
 import { reducedMotion } from './settings';
 
 /** Frames gathered for one picture, and its size in millions of dots. */
-const GATHER = { low: 3, medium: 30, high: 44, ultra: 64 } as const;
-const SIZE = { low: 2.5, medium: 3.7, high: 8.3, ultra: 8.3 } as const;
+const GATHER = { lite: 3, low: 3, medium: 30, high: 44, ultra: 64 } as const;
+const SIZE = { lite: 1.6, low: 2.5, medium: 3.7, high: 8.3, ultra: 8.3 } as const;
 
 export function PhotoRig(): null {
   const get = useThree((s) => s.get);

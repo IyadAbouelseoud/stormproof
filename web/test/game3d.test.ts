@@ -1,7 +1,7 @@
 // Can this browser draw, and how well should it.
 import { describe, expect, it } from 'vitest';
 import { detectWebGL2 } from '../src/game/core/webgl';
-import { createSettingsStore, qualityProfile, suggestQuality, type DeviceHints } from '../src/game/state/settingsStore';
+import { createSettingsStore, qualityProfile, suggestLevel, suggestQuality, type DeviceHints } from '../src/game/state/settingsStore';
 
 describe('detectWebGL2', () => {
   it('is true when a webgl2 context is created, and releases the probe context', () => {
@@ -37,6 +37,29 @@ describe('settings store and quality profile', () => {
     expect(qualityProfile('high', { ...desktop, dpr: 1 }).dpr).toEqual([1, 1]);
   });
 
+  it('knows the small chips of low-cost phones by name', () => {
+    const on = (chip: string) => suggestLevel({ ...phone, chip });
+    for (const c of ['ANGLE (ARM, Mali-G52 MC2, OpenGL ES 3.2)', 'Mali-G57 MC2', 'Adreno (TM) 610', 'Adreno (TM) 506', 'PowerVR Rogue GE8320']) expect(on(c), c).toBe('lite');
+    for (const c of ['Mali-G68 MC4', 'Adreno (TM) 619', 'Adreno (TM) 642L']) expect(['lite', 'low'], c).toContain(on(c));
+    for (const c of ['Apple GPU', 'Adreno (TM) 740', 'Mali-G715', '']) expect(on(c), c).toBe('medium');
+    expect(suggestLevel({ ...desktop, chip: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU Direct3D11)' })).toBe('high');
+    expect(suggestLevel({ ...desktop, chip: 'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics)' })).toBe('high');
+  });
+  it('steps down by itself, but never over the player\'s own choice', () => {
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } };
+    const a = createSettingsStore(store, phone);
+    expect(a.getState().stepDown(true)).toBe(true);
+    expect(a.getState().level).toBe('low');
+    expect(createSettingsStore(store, phone).getState().level).toBe('low'); // the next visit starts there
+    a.getState().meet('Mali-G52 MC2');
+    expect(a.getState().level).toBe('lite');
+    expect(a.getState().stepDown(true)).toBe(false);
+    a.getState().setQuality('high');
+    a.getState().meet('Mali-G52 MC2');
+    expect(a.getState().stepDown(true)).toBe(false);
+    expect(createSettingsStore(store, phone).getState().level).toBe('high');
+  });
   it('suggests medium on phones and high on desktop', () => {
     expect(suggestQuality(phone)).toBe('medium');
     expect(suggestQuality(desktop)).toBe('high');

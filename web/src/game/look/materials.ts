@@ -14,6 +14,7 @@ import hallLib from '../../../../assets/materials/hall.json';
 import launchLib from '../../../../assets/materials/launch.json';
 import controlLib from '../../../../assets/materials/control-room.json';
 import { useSettings, type Level } from '../state/settingsStore';
+import { light } from './models';
 import { QUALITY_TAPS, U } from './state';
 
 interface Entry {
@@ -45,16 +46,15 @@ const EMIT = { night: 0, lamp: 1, work: 2 } as const;
 const bitmap = (flip: boolean): ImageBitmapLoader => new ImageBitmapLoader().setOptions({ imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 const upright = bitmap(true);
 const asIs = bitmap(false);
-/** Below high quality every picture goes to the card at half its size: a quarter of the memory. Decided as it loads. */
-const fit = (b: ImageBitmap): Promise<ImageBitmap> | ImageBitmap => (useSettings.getState().quality === 'high' ? b
-  : createImageBitmap(b, { resizeWidth: b.width >> 1, resizeHeight: b.height >> 1, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then((s) => { b.close(); return s; }));
+/** Below high quality every picture is the half-size copy (assets/textures/half.py): a quarter of the memory and of the wait. Decided as it loads. */
+export const fitUrl = (url: string): string => (useSettings.getState().quality === 'high' ? url : url.replace(/\.webp$/, '.half.webp'));
 const images = new Map<string, { tex: Texture; ready: Promise<void> }>();
 function image(url: string): { tex: Texture; ready: Promise<void> } {
   let e = images.get(url);
   if (!e) {
     const tex = new Texture();
     tex.flipY = false; // the bitmap is turned already
-    const ready = upright.loadAsync(url).then(fit).then((b) => { tex.image = b; tex.needsUpdate = true; }, () => { console.warn(`[look] texture missing: ${url}`); });
+    const ready = upright.loadAsync(fitUrl(url)).then((b) => { tex.image = b; tex.needsUpdate = true; }, () => { console.warn(`[look] texture missing: ${url}`); });
     tex.wrapS = tex.wrapT = RepeatWrapping;
     tex.colorSpace = NoColorSpace;
     tex.minFilter = LinearMipmapLinearFilter;
@@ -72,7 +72,8 @@ export function preloadMaterials(names: readonly string[]): Promise<void> {
     const set = LIB[n]?.set;
     if (!set) continue;
     sharedMaterial(n);
-    for (const f of ['color', 'normal', ...(NO_ROUGH.has(set) ? [] : ['rough'])]) jobs.push(image(setUrl(set, f)).ready);
+    const lite = useSettings.getState().level === 'lite';
+    for (const f of lite ? ['color', ...(set === 'kapton' ? ['normal'] : [])] : ['color', 'normal', ...(NO_ROUGH.has(set) ? [] : ['rough'])]) jobs.push(image(setUrl(set, f)).ready);
   }
   return Promise.all(jobs).then(() => undefined);
 }
@@ -281,7 +282,12 @@ const AO = `${ShaderChunk.aomap_fragment}
   reflectedLight.directDiffuse *= mix( 0.72, 1.0, lkAO );
   reflectedLight.directSpecular *= mix( 0.6, 1.0, lkAO );
 #endif
-#if defined( LK_CELL ) && defined( USE_CLEARCOAT )
+#if defined( LK_CELL ) && defined( LK_LITE )
+  if ( uGlass.w > 0.001 ) {
+    vec3 lkW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+    reflectedLight.indirectSpecular += lkGlass( lkW, reflect( normalize( lkW - cameraPosition ), inverseTransformDirection( geometryNormal, viewMatrix ) ) ) * uGlass.w;
+  }
+#elif defined( LK_CELL ) && defined( USE_CLEARCOAT )
   if ( uGlass.w > 0.001 ) {
     vec3 lkW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
     vec3 lkR = reflect( normalize( lkW - cameraPosition ), inverseTransformDirection( geometryClearcoatNormal, viewMatrix ) );
@@ -363,6 +369,27 @@ function patch(shader: WebGLProgramParametersWithUniforms, v: Variant): void {
   shader.fragmentShader = f;
 }
 
+/** What a library material wears at full quality and at lite. */
+const dress = new WeakMap<Material, (few: boolean) => void>();
+function plain(m: MeshStandardMaterial, lite: boolean): void {
+  dress.get(m)?.(lite);
+  const p = m as MeshPhysicalMaterial;
+  if (p.isMeshPhysicalMaterial) { p.userData.coat ??= p.clearcoat; p.clearcoat = lite ? 0 : (p.userData.coat as number); }
+  if (lite) m.defines!.LK_LITE = 1; else delete m.defines!.LK_LITE;
+}
+/** Any material on stage, the library's or a scene's own, as this level draws it. Asks for a new shader only if something changed. */
+export function fitMaterial(m: Material, q: Level): void {
+  // Drawn back and front one after the other, three.js looks its shader up twice in every frame. Thin sheets look the same in one go.
+  if (m.transparent && m.side === DoubleSide) m.forceSinglePass = true;
+  const s = m as MeshStandardMaterial;
+  if (!s.isMeshStandardMaterial || loose.has(s)) return;
+  const lite = q === 'lite';
+  s.defines ??= {};
+  if (Boolean(s.defines.LK_LITE) === lite) return;
+  if (lite) s.defines.LK_LITE = 1; else delete s.defines.LK_LITE;
+  s.needsUpdate = true;
+}
+
 // ---- making them ------------------------------------------------------------------------------
 const made = new Map<string, MeshStandardMaterial>();
 const loose = new Set<MeshStandardMaterial>();
@@ -376,6 +403,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
   };
   if (d.emissive) { p.emissive = new Color(d.emissive); p.emissiveIntensity = d.emissiveIntensity ?? 1; }
   if (glass) { p.transparent = true; p.opacity = d.opacity; p.depthWrite = false; }
+  const lite = useSettings.getState().level === 'lite';
   const coat = (d.clearcoat ?? 0) > 0;
   if (coat) { p.clearcoat = d.clearcoat; p.clearcoatRoughness = d.clearcoatRough ?? 0.05; }
   const m = coat ? new MeshPhysicalMaterial(p) : new MeshStandardMaterial(p);
@@ -391,10 +419,17 @@ function build(name: string, v: Variant): MeshStandardMaterial {
       return c;
     };
     m.map = put('color');
-    m.normalMap = put('normal');
     m.normalScale.setScalar(NORMAL_SCALE[d.set] ?? 0.8);
-    if (!NO_ROUGH.has(d.set)) m.roughnessMap = put('rough');
-    if (LARGE.has(d.set)) defines.LK_LARGE = 1;
+    const set = d.set;
+    let fine: { normal: Texture; rough: Texture | null } | null = null;
+    /** Lite reads one picture a surface. Foil is nothing but its creases, so it keeps them. */
+    dress.set(m, (few) => {
+      if (!few) fine ??= { normal: put('normal'), rough: NO_ROUGH.has(set) ? null : put('rough') };
+      const crease = few && set === 'kapton' ? (fine?.normal ?? put('normal')) : null;
+      m.normalMap = few ? crease : fine!.normal;
+      m.roughnessMap = few ? null : fine!.rough;
+      if (LARGE.has(set) && !few) m.defines!.LK_LARGE = 1; else delete m.defines!.LK_LARGE;
+    });
     if (d.set === 'paintworn') { m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   }
   if (glass) defines.LK_GLASS = 1;
@@ -412,6 +447,7 @@ function build(name: string, v: Variant): MeshStandardMaterial {
   if (name === 'solar_cell') { defines.LK_CELL = 1; defines.USE_UV = ''; }
   if (!v.light && !glass) defines.LK_FINE = name === 'kapton_gold' ? '0.27' : name === 'alu_brushed' ? '0.45' : d.metal && d.metal > 0.5 ? '0.5' : '0.3';
   m.defines = defines;
+  plain(m, lite);
   if (name === 'vinyl_clear') v = { ...v, sway: true };
   m.onBeforeCompile = (s) => patch(s, v);
   m.customProgramCacheKey = () => `lk:${v.ao ? 1 : 0}${v.light ? 1 : 0}${v.heat ? 1 : 0}${v.sway ? 1 : 0}`;
@@ -460,13 +496,16 @@ export function applySharedMaterials(root: Object3D, v: Omit<Variant, 'ao'> = {}
 /** Shadow samples follow the quality setting. */
 export function setMaterialQuality(q: Level): void {
   for (const m of loose) {
-    if (m.defines && m.defines.LK_TAPS !== QUALITY_TAPS[q]) { m.defines.LK_TAPS = QUALITY_TAPS[q]; m.needsUpdate = true; }
+    if (!m.defines || m.defines.LK_TAPS === QUALITY_TAPS[q]) continue;
+    m.defines.LK_TAPS = QUALITY_TAPS[q];
+    if (Boolean(m.defines.LK_LITE) !== (q === 'lite')) plain(m, q === 'lite');
+    m.needsUpdate = true;
   }
 }
 
 /** Light maps are data: linear, no mipmaps, clamped. */
 export function loadLightMaps(id: string, url: (group: string) => string, range: { night: number; lamp: number; work: number }, box: boolean): Promise<LightMaps> {
-  const one = (g: string): Promise<Texture> => asIs.loadAsync(url(g)).then(box ? fit : (b) => b).then((b) => {
+  const one = (g: string): Promise<Texture> => asIs.loadAsync(box || light() ? fitUrl(url(g)) : url(g)).then((b) => {
     const t = new Texture(b);
     t.colorSpace = NoColorSpace;
     t.generateMipmaps = false;

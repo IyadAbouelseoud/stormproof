@@ -1,0 +1,32 @@
+// What each scene asks of a weak phone: milliseconds on this graphics chip at the phone's size (compare, do not read as the phone's own),
+// milliseconds of script a frame with the processor slowed down, drawing calls, triangles.
+//   sh qa/play/turn.sh measure timeout 100 node qa/play/weak.mjs [port=3032] [quality=medium] [only=launch,orbit] [cpu=4] [out=weak]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
+const o = { port: '3032', quality: 'medium', cpu: '4', out: 'weak', wait: '5000', ...Object.fromEntries(process.argv.slice(2).map((x) => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)])) };
+const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--enable-webgl-developer-extensions'] });
+const shots = [];
+for (const id of (o.only ?? 'title,briefing,hangar,planning,launch,climb,orbit,debrief,archive').split(',')) {
+  const p = await b.newPage({ viewport: { width: 360, height: 720 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); p.on('pageerror', (e) => console.log(id, String(e).slice(0, 200)));
+  const scene = id === 'climb' ? 'launch' : id;
+  await p.goto(`http://localhost:${o.port}/#scene=${scene}&mission=angola&flown=1&quality=${o.quality}`);
+  await p.waitForFunction(() => document.documentElement.dataset.arrived && window.__three, null, { timeout: 60000 }); await p.waitForTimeout(Number(o.wait));
+  if (id === 'climb') { for (let i = 0; i < 40; i++) { const k = await p.evaluate(() => { for (const x of ['poll-start', 'vote-go', 'commit', 'rollout', 'go']) { const e = document.querySelector(`[data-testid=${x}]`); if (e && !e.disabled && e.getBoundingClientRect().width) { const h = e.dataset.hold === 'hold'; if (h) { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; } e.click(); } } return document.querySelector('[data-beat]')?.dataset.beat ?? null; }); if (Array.isArray(k)) { await p.mouse.move(...k); await p.mouse.down(); await p.waitForTimeout(2300); await p.mouse.up(); } if (await p.getByTestId('skip').count()) break; await p.waitForTimeout(400); } await p.waitForTimeout(9000); }
+  const gpu = await p.evaluate(async () => {
+    const { gl, post } = window.__three; const c = gl.getContext(); const ext = c.getExtension('EXT_disjoint_timer_query_webgl2'); const rec = {}; const open = [];
+    if (!ext) return null; const un = [];
+    post.composer.passes.forEach((x, i) => { const n = `${i} ${x.name}`; const own = x.render; const r = own.bind(x); x.render = (...a) => { const q = c.createQuery(); c.beginQuery(ext.TIME_ELAPSED_EXT, q); try { r(...a); } finally { c.endQuery(ext.TIME_ELAPSED_EXT); } open.push([n, q]); }; un.push(() => { delete x.render; }); });
+    await new Promise((res) => { let k = 70; const go = () => { for (let i = open.length - 1; i >= 0; i--) { const [n, q] = open[i]; if (c.getQueryParameter(q, c.QUERY_RESULT_AVAILABLE)) { (rec[n] ??= []).push(c.getQueryParameter(q, c.QUERY_RESULT) / 1e6); open.splice(i, 1); } } if (k-- > 0) requestAnimationFrame(go); else res(); }; requestAnimationFrame(go); });
+    const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1]; const by = Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, +med(v).toFixed(2)]));
+    const scene = post.composer.passes[0]; void scene; const at = async (k) => { window.__three.get().setDpr(k); await new Promise((r) => { setTimeout(r, 350); }); for (const x in rec) delete rec[x]; await new Promise((r) => { setTimeout(r, 900); }); for (let i = open.length - 1; i >= 0; i--) { const [n, q] = open[i]; if (c.getQueryParameter(q, c.QUERY_RESULT_AVAILABLE)) { (rec[n] ??= []).push(c.getQueryParameter(q, c.QUERY_RESULT) / 1e6); } } open.length = 0; const s = Object.values(rec).reduce((a, v) => a + med(v), 0); return [s, (gl.domElement.width * gl.domElement.height) / 1e6]; };
+    const was = window.__three.get().viewport.dpr; const [t1, p1] = await at(0.25); const [t2, p2] = await at(2.5); window.__three.get().setDpr(was); const perPixel = (t2 - t1) / (p2 - p1); const fixed = t1 - perPixel * p1; un.forEach((f) => f()); await new Promise((r) => { setTimeout(r, 300); });
+    gl.info.autoReset = false; gl.info.reset(); await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }); gl.info.reset(); await new Promise((r) => { requestAnimationFrame(r); }); const { calls, triangles } = gl.info.render; gl.info.autoReset = true;
+    return { fixed: +fixed.toFixed(2), perPixel: +perPixel.toFixed(2), total: +Object.values(by).reduce((a, x) => a + x, 0).toFixed(2), by, calls, triangles, size: `${gl.domElement.width}x${gl.domElement.height}`, programs: gl.info.programs.length };
+  });
+  const cdp = await p.context().newCDPSession(p); if (Number(o.cpu) > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(o.cpu) }); await cdp.send('Performance.enable'); const read = async () => { const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); return m; };
+  const a = await read(); const n = await p.evaluate(() => new Promise((r) => { let k = 0; const t = performance.now(); const f = () => { k++; if (performance.now() - t > 2500) r(k); else requestAnimationFrame(f); }; requestAnimationFrame(f); })); const z = await read();
+  console.log(`${id.padEnd(9)} ${o.quality.padEnd(6)} gpu ${String(gpu?.total).padEnd(5)} ms (fixed ${gpu?.fixed} + ${gpu?.perPixel}/Mpx)  script ${(((z.TaskDuration - a.TaskDuration) * 1000) / n).toFixed(1)} ms/frame (x${o.cpu}, ${(n / 2.5).toFixed(0)} fps)  ${gpu?.calls} calls ${Math.round((gpu?.triangles ?? 0) / 1000)}k tri  ${gpu?.size}  ${gpu?.programs} programs  ${JSON.stringify(gpu?.by)}`);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); shots.push([id, (await p.screenshot({ type: 'jpeg', quality: 85 })).toString('base64')]); await p.close();
+}
+const s = await b.newPage({ viewport: { width: 1900, height: 500 } }); await s.setContent(`<body style="margin:0;background:#444;color:#fff;font:13px sans-serif;display:grid;gap:4px;grid-template-columns:repeat(9,1fr)">${shots.map(([n, x]) => `<div>${n}<img style="width:100%;display:block" src="data:image/jpeg;base64,${x}"></div>`).join('')}`);
+await s.screenshot({ path: `qa/play/shots/${o.out}.jpg`, type: 'jpeg', quality: 88, fullPage: true }); await b.close();

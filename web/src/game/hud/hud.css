@@ -36,6 +36,10 @@ html:not([data-input='keyboard']) .sp-game [tabindex='-1']:focus-visible { outli
 .game-canvas__actions button { min-block-size: 44px; padding-inline: 20px; background: var(--night-3); border: 1px solid var(--line); border-radius: 3px; }
 .sp-veil { position: absolute; inset: 0; background: #05070a; opacity: 0; pointer-events: none; transition: opacity 320ms linear; z-index: 10; }
 .sp-veil[data-on='true'] { opacity: 1; }
+.sp-game > .boot { z-index: 11; }
+/* files of the next scene are still coming in: the line under the name of the first page, along the top edge */
+.sp-coming { position: absolute; inset: 0 0 auto; height: 2px; z-index: 11; pointer-events: none; background: linear-gradient(90deg, transparent, var(--brass-hi), transparent) 0 0 / 40% 100% no-repeat; animation: boot 1.6s ease-in-out infinite; }
+html[data-motion='reduced'] .sp-coming { animation: none; background-size: 100% 100%; }
 
 /* ---- type ---- */
 .sp-engraved { font: 600 calc(11.5px * var(--text-scale)) / 1.3 var(--ui); letter-spacing: .13em; text-transform: uppercase; color: var(--brass-hi); text-shadow: 0 -1px 0 rgb(0 0 0 / .7); }

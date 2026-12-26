@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { BufferAttribute, BufferGeometry, Mesh, type Group, type Material, type Matrix4, type Object3D } from 'three';
+import { BufferAttribute, BufferGeometry, InterleavedBufferAttribute, Mesh, type Group, type Material, type Matrix4, type Object3D } from 'three';
+import { readDeviceHints, useSettings } from '../state/settingsStore';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
@@ -11,11 +12,30 @@ loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<Group>>();
 const ready = new Map<string, Group>();
 
+/** Baked colour comes with three or four numbers a corner, the fourth always 1. A material shared by both kinds would be
+ *  set up again at every change from one to the other, dozens of times a frame: all are read as three. */
+function threeColours(root: Object3D): void {
+  root.traverse((o) => {
+    const g = (o as Mesh).geometry as BufferGeometry | undefined;
+    const c = g?.getAttribute('color');
+    if (g && c instanceof InterleavedBufferAttribute && c.itemSize === 4) g.setAttribute('color', new InterleavedBufferAttribute(c.data, 3, c.offset, c.normalized));
+  });
+}
+
+/** The lighter copies (assets/blender/lite.mjs) are for the lite picture and for phones below High, whose screens are too
+ *  small to show the difference. A model that is on stage already stays as it is. */
+export function light(): boolean {
+  const { level, quality } = useSettings.getState();
+  const h = readDeviceHints();
+  return level === 'lite' || (quality !== 'high' && h.coarse && h.minSide < 600);
+}
+
 /** `path` is under public/, e.g. models/hall/bench.glb. A failed load may be tried again. */
 export function loadModel(path: string): Promise<Group> {
+  const real = light() && !path.endsWith('/land.glb') ? path.replace('models/', 'models/lite/') : path;
   let p = cache.get(path);
   if (!p) {
-    p = loader.loadAsync(BASE + path).then((g) => { ready.set(path, g.scene); return g.scene; });
+    p = loader.loadAsync(BASE + real).then((g) => { threeColours(g.scene); ready.set(path, g.scene); return g.scene; });
     cache.set(path, p);
     p.catch((e: unknown) => { cache.delete(path); console.warn(`[look] model missing: ${path}`, e instanceof Error ? e.message : e); });
   }

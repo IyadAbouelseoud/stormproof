@@ -67,7 +67,15 @@ export const SKY: SkyIndex = { ...packed, sun: [...sunList('171', 'AIA 171'), ..
 const days = (d: string): number => Date.parse(`${d.length === 7 ? `${d}-15` : d}T00:00:00Z`) / 86_400_000;
 
 /** The Sun picture nearest a date. standIn = more than 31 days away: the caller must say so. */
-export function sunNear(date: string, wavelength: SunPicture['wavelength'] = 'AIA 171'): (SunPicture & { standIn: boolean }) | null {
+type Near = (SunPicture & { standIn: boolean }) | null;
+const nearest = new Map<string, Near>();
+export function sunNear(date: string, wavelength: SunPicture['wavelength'] = 'AIA 171'): Near {
+  const key = date + wavelength;
+  let v = nearest.get(key);
+  if (v === undefined) nearest.set(key, (v = searchSun(date, wavelength)));
+  return v;
+}
+function searchSun(date: string, wavelength: SunPicture['wavelength']): Near {
   let best: SunPicture | null = null;
   for (const p of SKY.sun) if (p.wavelength === wavelength && (!best || Math.abs(days(p.date) - days(date)) < Math.abs(days(best.date) - days(date)))) best = p;
   return best && { ...best, standIn: Math.abs(days(best.date) - days(date)) > 31 };

@@ -12,12 +12,15 @@ import { director, useDirector } from './director';
 import { drawn } from './drawn';
 import { GameCanvas } from './GameCanvas';
 import { RoomLamps } from './RoomLamps';
-import { useSettings } from '../state/settingsStore';
+import { readDeviceHints, useSettings } from '../state/settingsStore';
 import { SiteStage } from './SiteStage';
 import { PhotoRig } from './PhotoRig';
 import { usePhoto } from './photo';
 import { Pace, useSteady } from './steady';
 import { useText } from './text';
+
+/** Lets a script watch the picture being adjusted (qa/play/slow.mjs). */
+const forced = Boolean(import.meta.env.VITE_QA) && typeof location !== 'undefined' && location.search.includes('pace');
 
 function Heartbeat(): null {
   const forward = useMemo(() => new Vector3(), []);
@@ -28,13 +31,28 @@ function Heartbeat(): null {
   const pace = useMemo(() => new Pace(), []);
   // For looking and measuring in development, never in the shipped game.
   if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __stage: { get, camera: rig, look, orbitView, moods: MOODS, pace, steady: useSteady, director } });
-  useEffect(() => { pace.reset(); useSteady.setState({ share: 1 }); }, [pace, level]);
+  useEffect(() => { pace.reset(level === 'lite' ? 2 : undefined); useSteady.setState({ share: 1 }); }, [pace, level]);
+  const phone = useMemo(() => readDeviceHints().coarse, []);
+  /** Time since the last picture, and the browser's own clock for it (even steps, unlike `dt`). */
+  const since = useRef({ dt: 0, at: 0 });
+  // A lower level means new shaders, which take a moment: it comes with the next scene, behind the dark, unless this one is hopeless.
+  const scene = useDirector((s) => s.scene);
+  useEffect(() => { if (pace.lower) useSettings.getState().stepDown(phone); pace.again(); }, [pace, scene, phone]);
   useEffect(() => { drawn.live = true; return () => { drawn.live = false; }; }, []);
   useFrame(({ gl }, dt) => {
-    if (gl.info.render.frame !== last.current) { last.current = gl.info.render.frame; drawn.count++; }
+    if (gl.info.render.frame !== last.current) { last.current = gl.info.render.frame; if (!drawn.partial) drawn.count++; }
     tickClock(dt);
     // Never while a script takes pictures or times: those must compare like with like.
-    if (!navigator.webdriver && !document.hidden && !usePhoto.getState().on && pace.push(dt)) useSteady.setState({ share: pace.share });
+    const now = phone ? Number(document.timeline?.currentTime ?? performance.now()) : 0;
+    since.current.dt += dt;
+    drawn.skip = phone && !usePhoto.getState().on && now - since.current.at < 10.5;
+    if (!drawn.skip) {
+      if ((!navigator.webdriver || forced) && !document.hidden && !usePhoto.getState().on) {
+        if (pace.push(since.current.dt)) useSteady.setState({ share: pace.share });
+        if (pace.hopeless) useSettings.getState().stepDown(phone);
+      }
+      since.current = { dt: 0, at: now };
+    }
     camera.getWorldDirection(forward);
     look.focus = rig.distance;
     audio.setListener(camera.position.toArray(), forward.toArray());

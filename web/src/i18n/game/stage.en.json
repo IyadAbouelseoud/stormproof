@@ -60,6 +60,7 @@
   "bus.effects": "Effects",
   "bus.voice": "Voices",
   "bus.interface": "Buttons",
+  "quality.lite": "Lightest",
   "quality.low": "Low",
   "quality.medium": "Medium",
   "quality.high": "High",

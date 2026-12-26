@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { useI18nStore, type Language } from '../../i18n';
-import { useSettings } from '../state/settingsStore';
+import { useSettings, type Level } from '../state/settingsStore';
 import type { Bus, Presentation } from './contracts';
 
 export { useSettings as useQualitySettings, QUALITIES, LEVELS, type Level, type Quality } from '../state/settingsStore';
@@ -129,18 +129,20 @@ function mirror(): void {
   root.dataset.motion = reducedMotion() ? 'reduced' : 'full';
 }
 
-export function startSettings(visit?: Partial<GameSettings> & { quality?: 'low' | 'medium' | 'high' | 'ultra' }): void {
+export function startSettings(visit?: Partial<GameSettings> & { quality?: Level }): void {
   if (visit) {
     visitOnly = true;
     const { quality, ...rest } = visit;
     useGameSettings.setState(rest);
-    if (quality) useSettings.setState({ quality: quality === 'ultra' ? 'high' : quality, level: quality });
+    if (quality) useSettings.setState({ quality: quality === 'ultra' ? 'high' : quality === 'lite' ? 'low' : quality, level: quality, chosen: true });
   }
   mirror();
   if (typeof window !== 'undefined') window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', mirror);
 }
 
-const systemReduced = (): boolean => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+/** Asked several times a frame, so the question is put to the browser once and its live answer read. */
+let calm: MediaQueryList | undefined;
+const systemReduced = (): boolean => typeof window !== 'undefined' && Boolean((calm ??= window.matchMedia?.('(prefers-reduced-motion: reduce)'))?.matches);
 export function reducedMotion(): boolean {
   const m = useGameSettings.getState().motion;
   return m === 'reduced' || (m === 'system' && systemReduced());

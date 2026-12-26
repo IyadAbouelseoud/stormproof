@@ -10,7 +10,7 @@ import { PAD } from './moods/pad';
 import { SPACE } from './moods/space';
 
 /** Few, because the picture gathers them over time; low does not gather. */
-export const QUALITY_TAPS = { low: 5, medium: 5, high: 7, ultra: 14 } as const;
+export const QUALITY_TAPS = { lite: 1, low: 5, medium: 5, high: 7, ultra: 14 } as const;
 
 /** x = night (windows, moon), y = lamp, z = work panels. */
 export const U = {

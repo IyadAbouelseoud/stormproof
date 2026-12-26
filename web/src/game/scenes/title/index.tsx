@@ -43,7 +43,7 @@ function Hud(): React.JSX.Element {
 }
 
 const scene: SceneModule = {
-  id: 'title', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['briefing', 'hangar'],
+  id: 'title', space: 'site', mood: 'lamp', places: ['hall'], music: 'hall', next: ['briefing', 'hangar'], early: true,
   World: TitleWorld, Hud,
   preload: preloadHall,
   // The words stand at the reading side, so the satellite stands at the other; on a phone it stands above them.

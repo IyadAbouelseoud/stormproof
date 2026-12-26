@@ -19,6 +19,20 @@ vec2 lkDisk( int i, int n, float phi ) {
   return vec2( cos( t ), sin( t ) ) * r;
 }
 float lkMetres( float d ) { return ${(SHADOW_NEAR * SHADOW_FAR).toFixed(4)} / ( ${SHADOW_FAR.toFixed(4)} - d * ${(SHADOW_FAR - SHADOW_NEAR).toFixed(4)} ); }
+vec4 lkEdge4( sampler2D map, vec2 a, vec2 b, float z ) { return step( vec4( z ), vec4( lkDepth( map, a ), lkDepth( map, vec2( b.x, a.y ) ), lkDepth( map, vec2( a.x, b.y ) ), lkDepth( map, b ) ) ); }
+#ifdef LK_LITE
+// One look with a soft edge a texel wide. The bias grows with the slope, as there is nothing here to hide a stripe.
+float lkSpotShadow( sampler2D map, vec2 size, float intensity, float bias, float radius, vec4 coord ) {
+  float slope = fwidth( coord.w ) * 1.5;
+  coord.xyz /= coord.w;
+  if ( coord.x <= 0.0 || coord.x >= 1.0 || coord.y <= 0.0 || coord.y >= 1.0 || coord.z >= 1.0 || coord.z <= 0.0 ) return 1.0;
+  float zr = lkMetres( coord.z ) - bias - min( slope, 0.006 );
+  float z = ( ${SHADOW_FAR.toFixed(4)} - ${(SHADOW_NEAR * SHADOW_FAR).toFixed(4)} / zr ) / ${(SHADOW_FAR - SHADOW_NEAR).toFixed(4)};
+  vec2 p = coord.xy * size - 0.5, f = fract( p ), a = ( floor( p ) + 0.5 ) / size;
+  vec4 d = lkEdge4( map, a, a + 1.0 / size, z );
+  return mix( 1.0, mix( mix( d.x, d.y, f.x ), mix( d.z, d.w, f.x ), f.y ), intensity );
+}
+#else
 float lkSpotShadow( sampler2D map, vec2 size, float intensity, float bias, float radius, vec4 coord ) {
   float slope = fwidth( coord.w ) * 1.5; // for a spot, w is the distance along its axis
   coord.xyz /= coord.w;
@@ -45,19 +59,23 @@ float lkSpotShadow( sampler2D map, vec2 size, float intensity, float bias, float
   }
   return mix( 1.0, lit / float( LK_TAPS ), intensity );
 }
+#endif
 `;
 /** Parallel light (Sun): a small fixed softness, five taps with two-by-two filtering. */
 const SOFT_BASIC = /* glsl */ `
   float lkTap( sampler2D map, vec2 uv, vec2 size, float z ) {
     vec2 p = uv * size - 0.5, f = fract( p );
     vec2 a = ( floor( p ) + 0.5 ) / size, b = a + 1.0 / size;
-    vec4 d = step( vec4( z ), vec4( lkDepth( map, a ), lkDepth( map, vec2( b.x, a.y ) ), lkDepth( map, vec2( a.x, b.y ) ), lkDepth( map, b ) ) );
+    vec4 d = lkEdge4( map, a, b, z );
     return mix( mix( d.x, d.y, f.x ), mix( d.z, d.w, f.x ), f.y );
   }
   float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
     shadowCoord.xyz /= shadowCoord.w;
     shadowCoord.z += shadowBias;
     if ( shadowCoord.x <= 0.0 || shadowCoord.x >= 1.0 || shadowCoord.y <= 0.0 || shadowCoord.y >= 1.0 || shadowCoord.z > 1.0 ) return 1.0;
+    #ifdef LK_LITE
+      return mix( 1.0, lkTap( shadowMap, shadowCoord.xy, shadowMapSize, shadowCoord.z ), shadowIntensity );
+    #endif
     float phi = lkNoise1( gl_FragCoord.xy ) * 6.2831853;
     float s = 0.0;
     for ( int i = 0; i < 5; i ++ ) s += lkTap( shadowMap, shadowCoord.xy + lkDisk( i, 5, phi ) * shadowRadius / shadowMapSize, shadowMapSize, shadowCoord.z );
@@ -96,7 +114,8 @@ export function installShadows(): void {
   ShaderChunk.lights_fragment_begin = ShaderChunk.lights_fragment_begin.replace('getShadow( spotShadowMap', 'LK_SPOT_SHADOW( spotShadowMap');
 }
 
-export function fitSpot(l: SpotLight, radiusM: number, size: number): void {
+/** `coarse`: one look at the map (lite), so its steps have to be hidden by standing off further. */
+export function fitSpot(l: SpotLight, radiusM: number, size: number, coarse = false): void {
   const s = l.shadow;
   if (s.mapSize.x !== size) {
     s.mapSize.set(size, size);
@@ -105,8 +124,8 @@ export function fitSpot(l: SpotLight, radiusM: number, size: number): void {
   }
   s.camera.near = SHADOW_NEAR;
   s.camera.far = SHADOW_FAR;
-  s.bias = 0.0012; // metres, used by lkSpotShadow
-  s.normalBias = 0.0012;
+  s.bias = coarse ? 0.004 : 0.0012; // metres, used by lkSpotShadow
+  s.normalBias = coarse ? 0.005 : 0.0012;
   s.radius = radiusM / (2 * Math.tan(l.angle * s.focus));
 }
 export function fitSun(l: DirectionalLight, half: number, size: number): void {

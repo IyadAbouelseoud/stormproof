@@ -139,7 +139,11 @@ const MAP: Record<Kind, string> = {
   // from high up the grain is gone and only the large shapes are left: no tile shows
   float grain = 1.0 - smoothstep( 90.0, 320.0, dist );
   vec3 sand = diffuseColor.rgb * 2.0 * mix( vec3( 0.5 ), oMix( map, su, sx, sy, k ), grain ) * mix( 0.82, 1.16, a.r ) * mix( 0.93, 1.07, c.g );
-  vec3 nS = oMix( normalMap, su, sx, sy, k ) * 2.0 - 1.0;
+  #ifdef USE_NORMALMAP
+    vec3 nS = oMix( normalMap, su, sx, sy, k ) * 2.0 - 1.0;
+  #else
+    vec3 nS = vec3( 0.0, 0.0, 1.0 );
+  #endif
   nS.xy *= grain * 0.42 * ( 1.0 - smoothstep( 14.0, 90.0, dist ) ); // wind ripples only underfoot: at a distance they line up
   float damp = vColor.b;
   sand *= mix( 1.0, 0.40, damp );
@@ -183,7 +187,11 @@ const MAP: Record<Kind, string> = {
   float cover = tar * ( 1.0 - 0.62 * drift );
   diffuseColor.rgb = mix( sand, asphalt, cover );
   oRough = mix( oRough, 0.80 - 0.18 * smoothstep( 0.5, 0.75, a.g ), cover );
-  vec3 nA = oMix( uAsN, au, ax, ay, a.r * 9.0 ) * 2.0 - 1.0;
+  #ifdef USE_NORMALMAP
+    vec3 nA = oMix( uAsN, au, ax, ay, a.r * 9.0 ) * 2.0 - 1.0;
+  #else
+    vec3 nA = vec3( 0.0, 0.0, 1.0 );
+  #endif
   vec3 n = mix( nS * vec3( vec2( 1.0 - 0.8 * turf - 0.6 * damp ), 1.0 ), nA, cover );
   oN = vec3( n.x, 0.0, n.y );
 }
@@ -321,7 +329,11 @@ if ( uAir.w > 0.001 && dot( oW.xz - vec2( 500.0, 0.0 ), oW.xz - vec2( 500.0, 0.0
     #if O_LAMPS == 1
       oL.color *= smoothstep( 0.02, 0.4, vColor.g );
     #endif
-    RE_Direct( oL, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    #ifdef LK_LITE
+      reflectedLight.directDiffuse += oL.color * saturate( dot( geometryNormal, oL.direction ) ) * RECIPROCAL_PI * material.diffuseColor;
+    #else
+      RE_Direct( oL, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    #endif
   }
   #if O_LAMPS == 1
     reflectedLight.directDiffuse = oKeep;
@@ -481,7 +493,7 @@ export function outdoor(name: string, kind: Kind, x: Extra = {}): MeshStandardMa
     const a = sharedMaterial('asphalt') as MeshStandardMaterial;
     own.uAsC = { value: a.map };
     own.uAsN = { value: a.normalMap };
-    m.normalMap!.repeat.set(1, 1);
+    m.normalMap?.repeat.set(1, 1);
     m.map!.repeat.set(1, 1);
   }
   m.onBeforeCompile = (s) => patch(s, kind, own);

@@ -27,7 +27,7 @@ export function RoomLamp({ position, color, intensity, distance, gain }: { posit
 const shown = (g: Group): boolean => { for (let o: Group | null = g; o; o = o.parent as Group | null) if (!o.visible) return false; return true; };
 
 export function RoomLamps(): React.JSX.Element {
-  const count = useQualitySettings((s) => (s.quality === 'low' ? 3 : 5));
+  const count = useQualitySettings((s) => (s.level === 'lite' ? 2 : s.quality === 'low' ? 3 : 5));
   const lights = useRef<(PointLight | null)[]>([]);
   const below = useRef<HemisphereLight>(null);
   useFrame(({ camera }) => {

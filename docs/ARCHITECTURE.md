@@ -54,7 +54,7 @@ The types are in `web/src/game/core/contracts.ts`, with comments, and that file 
 | Sound | `audio/` | `audio.play(cue)`, `audio.loop`, `audio.music(state)`, `say(line, from)`. Cues are in `audio/cues/*.ts`; `audio/places.ts` runs the sound of each room. |
 | Settings | `core/settings.ts` | Quality, language, depth, motion, shake, flashes, text size, volumes, "take your time". |
 
-**Any scene alone:** `#scene=<id>&mission=angola|jeddah-flood&mode=cadet|engineer&crew=1&lang=ar&quality=low|medium|high&motion=reduced&day=400&flown=1&challenge=<id>`. It uses a fixture mission with fixed luck and never touches the save.
+**Any scene alone:** `#scene=<id>&mission=angola|jeddah-flood&mode=cadet|engineer&crew=1&lang=ar&quality=lite|low|medium|high|ultra&motion=reduced&day=400&flown=1&challenge=<id>`. It uses a fixture mission with fixed luck and never touches the save.
 
 **Text:** every lane writes in `web/src/i18n/game/source/<lane>.txt` (stage, story, plan, launch, orbit, hangar, debrief), one line per key: `key | English | Arabic`. Run `node qa/play/text.mjs` to make the JSON; do not edit the JSON by hand.
 
@@ -70,6 +70,10 @@ The types are in `web/src/game/core/contracts.ts`, with comments, and that file 
 | `node qa/play/stage.mjs mission=jeddah-flood mode=engineer crew=1 lang=ar size=390x844 input=touch` | Plays title to debrief with ordinary controls: 0 console errors, 0 outside requests, layout faults, one contact sheet. Also `input=keyboard`, `motion=reduced`, `reload=1`, `film=1`, `strip=send`, `storm=safe` |
 | `node qa/play/run.mjs "scene=orbit&day=400" shot:a key:Space shot:b --size=390x844` | A few steps in one scene, one picture |
 | `node qa/play/pace.mjs [scenes] [quality]` | Frame time, and what blocks the page for longer than 50 ms |
+| `node qa/play/first.mjs phone=1 mbps=10 cpu=4` | The first visit on a slow line: when the button and the lamp are there, the largest files, a filmstrip. `start.mjs` says what the page was doing meanwhile |
+| `node qa/play/weak.mjs quality=lite` | Every scene at a cheap phone's size: graphics time split into fixed and per dot, script time, draws, triangles, one picture |
+| `node qa/play/walk.mjs cpu=5` | A walk from title to planning on a slow phone: frames a second and seconds lost in stalls. `slow.mjs` watches the game adjust itself; `script.mjs`, `browser.mjs`, `tris.mjs` find the cost |
+| `node qa/play/levels.mjs scene=orbit levels=lite,low,medium` | One scene at several quality levels, side by side |
 | `node qa/play/keys.mjs` | Text keys that are used and missing |
 | `node web/scripts/byte-budget.mjs [dist] --list` | Megabytes per scene against `docs/ART.md` |
 

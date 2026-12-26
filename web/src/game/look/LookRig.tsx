@@ -1,20 +1,22 @@
 // Mounted once inside the canvas by core. Owns the live lights, the reflections, exposure and the post chain,
 // and draws the frame. Scenes never touch any of it: they name a mood, or take the lamp by hand (look.lamp).
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset, type Pass } from 'postprocessing';
-import { N8AOPostPass } from 'n8ao';
+import type { N8AOPostPass } from 'n8ao';
 import {
   BasicShadowMap, HalfFloatType, NoToneMapping, Vector3, type DirectionalLight, type Mesh, type Object3D, type PerspectiveCamera, type SpotLight, type Texture,
   type Camera, type Points, type Scene, type ShaderMaterial, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import type { LightMood } from '../core/contracts';
-import { useSettings, type Level } from '../state/settingsStore';
+import { LEVELS, useSettings, type Level } from '../state/settingsStore';
 import { GradeEffect } from './grade';
-import { setMaterialQuality } from './materials';
+import { fitMaterial, setMaterialQuality } from './materials';
 import { Reflections } from './reflections';
 import { fitSpot, fitSun, installShadows } from './shadows';
 import { MOODS, U, look } from './state';
+import { useDirector } from '../core/director';
+import { drawn, room as roomFiles } from '../core/drawn';
 import { reducedMotion } from '../core/settings';
 import { FILM, real, usePhoto } from '../core/photo';
 import { LensPass } from './lens';
@@ -26,11 +28,18 @@ installShadows();
 
 /** `gather`: edges and grain are smoothed over time (temporal.ts); without it, after the picture (smaa). */
 const LEVEL: Record<Level, { gather: boolean; ao: 'Low' | 'Medium' | 'High' | null; aoHalf: boolean; bloom: boolean; smaa: boolean; shadow: number; panels: number }> = {
+  lite: { gather: false, ao: null, aoHalf: true, bloom: false, smaa: false, shadow: 1024, panels: 0 },
   low: { gather: false, ao: null, aoHalf: true, bloom: false, smaa: true, shadow: 512, panels: 0 },
   medium: { gather: true, ao: 'Low', aoHalf: true, bloom: true, smaa: false, shadow: 1024, panels: 1 },
   high: { gather: true, ao: 'Low', aoHalf: true, bloom: true, smaa: false, shadow: 2048, panels: 2 },
   ultra: { gather: true, ao: 'High', aoHalf: false, bloom: true, smaa: false, shadow: 4096, panels: 2 },
 };
+
+/** Contact shadows are a large file that phones at Low and Lightest never use: fetched only where they are drawn. */
+type AO = typeof N8AOPostPass;
+let contact: AO | null = null;
+const fetchContact = (): Promise<AO> => import('n8ao').then((m) => (contact = m.N8AOPostPass));
+if (useSettings.getState().quality === 'high') fetchContact().catch(() => undefined); // the others: once the chip is known
 
 const ONE = [1, 1, 1] as const;
 /** How far the first picture has come up out of black, 0..1: after a load or a lost context a scene can wait for it. */
@@ -104,6 +113,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const moon = useRef<SpotLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const taken = useRef(0);
+  const wanted = useRef({ n: 0, at: 0 });
   const first = useRef(true);
   const shown = useRef(0);
   const room = useRef(1);
@@ -111,16 +121,16 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   const refl = useRef<Reflections | null>(null);
   const extra = useRef<{ pass: Pass | null; of: EffectComposer | null }>({ pass: null, of: null });
   /** Shaders of everything on stage, built before they are drawn: for which set of meshes, whether it is going on, and since when. */
-  const built = useRef({ key: -1, busy: false, at: 0, first: 0 });
+  const built = useRef({ lights: -1, known: new WeakSet<Object3D>(), whole: true, busy: false, at: 0, first: 0 });
 
   useEffect(() => {
     gl.debug.checkShaderErrors = import.meta.env.DEV; // asking the driver for its log makes every shader wait its turn
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = BasicShadowMap;
     gl.toneMapping = NoToneMapping;
-    refl.current = new Reflections(gl);
+    refl.current = new Reflections(gl, useSettings.getState().level === 'lite' ? 128 : 256);
     scene.environment = refl.current.black;
-    built.current = { key: -1, busy: false, at: 0, first: 0 };
+    built.current = { lights: -1, known: new WeakSet(), whole: true, busy: false, at: 0, first: 0 };
     ready.current = null;
     const done = waiting(gl.domElement);
     picture.shown = shown.current = 0;
@@ -129,15 +139,21 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
   }, [gl, scene]);
   const ready = useRef<unknown>(null);
   const chosen = useSettings((s) => s.level);
+  const beat = useRef(0);
   useEffect(() => setMaterialQuality(chosen), [chosen]);
+
+  const [ao3, setAo3] = useState<AO | false | null>(() => contact);
+  useEffect(() => { if (level.ao && !ao3) fetchContact().then((c) => setAo3(() => c), () => setAo3(false)); }, [level, ao3]);
+  /** Not yet known whether there will be contact shadows: no picture, or everything would be built twice. */
+  const undecided = Boolean(level.ao) && ao3 === null;
 
   const post = useMemo(() => {
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType, multisampling: 0, stencilBuffer: false });
     const render = new RenderPass(scene, camera);
     composer.addPass(render);
     let ao: N8AOPostPass | null = null;
-    if (level.ao) {
-      ao = new N8AOPostPass(scene, camera, 1, 1);
+    if (level.ao && ao3) {
+      ao = new ao3(scene, camera, 1, 1);
       ao.setQualityMode(level.ao);
       Object.assign(ao.configuration, { aoRadius: 0.16, distanceFalloff: 0.35, intensity: 2.2, halfRes: level.aoHalf, gammaCorrection: false });
       ao.autoDetectTransparency = false; // set by hand, below
@@ -156,20 +172,25 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     if (lens) composer.addPass(lens);
     const temporal = level.gather ? new TemporalPass(camera, scene) : null;
     if (temporal) composer.addPass(temporal);
-    const grade = new GradeEffect();
+    const grade = new GradeEffect(chosen === 'lite');
     const finish = new EffectPass(camera, ...(bloom ? [bloom] : []), grade);
     composer.addPass(finish);
     let last: EffectPass | null = null;
     if (level.smaa) { last = new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.MEDIUM })); composer.addPass(last); }
     return { composer, render, ao, lens, temporal, bloom, grade, finish, last };
-  }, [gl, scene, camera, level, quality]);
+  }, [gl, scene, camera, level, quality, chosen, ao3]);
   // For the capture scripts, in development only.
   useEffect(() => { if (import.meta.env.DEV || import.meta.env.VITE_QA) Object.assign(window, { __three: { gl, get, post } }); }, [gl, get, post]);
   useEffect(() => () => { if (look.extra && post.composer.passes.includes(look.extra)) post.composer.removePass(look.extra); post.composer.dispose(); }, [post]);
   useEffect(() => { post.composer.setSize(size.width, size.height); }, [post, size, dpr]);
 
   const tmp = useMemo(() => new Vector3(), []);
-  useFrame((_, rawDt) => {
+  const owed = useRef(0);
+  useFrame((_, frameDt) => {
+    owed.current += frameDt;
+    if (drawn.skip || undecided) return;
+    const rawDt = owed.current;
+    owed.current = 0;
     const dt = Math.min(rawDt, 0.1);
     const def = MOODS[mood];
     const L = lamp.current;
@@ -213,24 +234,27 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       if (cd > 0.002 && l.intensity <= 0.002) l.shadow.needsUpdate = true;
       l.intensity = cd;
       l.color.setRGB(color[0]!, color[1]!, color[2]!);
-      l.shadow.autoUpdate = cd > 0.002 && !look.still;
+      // Lite draws them every third time: what moves on the bench moves slowly.
+      l.shadow.autoUpdate = cd > 0.002 && !look.still && (chosen !== 'lite' || beat.current % 3 === 0);
     };
     const LAMP_CD = look.lampLight.cd;
     const PANEL_CD = look.panelLight.cd;
     const site = !def.sun || mood === 'dawn';
+    beat.current++;
     live(L, site ? LAMP_CD * g.y : 0, look.lampLight.color);
     live(A, site ? PANEL_CD * g.z : 0, look.panelLight.color);
     // The cold edge from behind. It has no shadow, and rooms do not see it: it is for what stands on the bench.
     const R = refl.current;
     const M = moon.current;
     if (M) {
+      M.visible = chosen !== 'lite';
       place(M, look.moon.from, look.aim);
-      M.intensity = site && mood !== 'dawn' && !R?.busy ? look.moon.cd * Math.min(1, (2.5 / look.now.exposure) ** 1.3) : 0; // an eye used to the dark needs less
+      M.intensity = site && mood !== 'dawn' ? look.moon.cd * Math.min(1, (2.5 / look.now.exposure) ** 1.3) : 0; // an eye used to the dark needs less
       M.color.setRGB(look.moon.color[0], look.moon.color[1], look.moon.color[2]);
     }
     U.uGlass.value.set(look.bulb[0], look.bulb[1], look.bulb[2], site && mood !== 'dawn' ? Math.min(1, 2.5 / look.now.exposure) : 0);
     live(B, site ? PANEL_CD * g.z : 0, look.panelLight.color);
-    fitSpot(L, 0.028, level.shadow);
+    fitSpot(L, 0.028, level.shadow, chosen === 'lite');
     fitSpot(A, 0.22, Math.min(1024, level.shadow));
     fitSpot(B, 0.22, Math.min(1024, level.shadow));
 
@@ -258,42 +282,60 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     U.uRoomWork.value = 1;
     // Whatever is new on stage, and every new set of lights, needs shaders. They are built side by side in the driver
     // while the last picture (or the black before the first) stands, instead of one by one in the middle of a frame.
-    let key = S.visible ? 0.5 : 0;
-    scene.traverse((o) => { if ((o as Mesh).isMesh) key += o.id * 1.618 + 1; });
     const c = built.current;
+    const lights = (S.visible ? 0.5 : 0) + LEVELS.indexOf(chosen) * 2;
+    if (lights !== c.lights) { c.lights = lights; c.known = new WeakSet(); c.whole = true; }
+    const fresh: Mesh[] = [];
+    scene.traverse((o) => { if ((o as Mesh).isMesh && !c.known.has(o)) fresh.push(o as Mesh); });
     if (warm) {
       if (mood === 'space' || !warm.stage.parent) warm = null;
       else if (!c.busy) warmStep(warm, gl, scene, camera, S, post.composer.inputBuffer);
     }
-    if (!c.busy && key !== c.key) {
-      c.key = key;
+    if (!c.busy && (fresh.length > 0 || ready.current !== post)) {
+      const now = [...fresh];
+      for (const o of now) { const m = o.material; if (Array.isArray(m)) for (const x of m) fitMaterial(x, chosen); else fitMaterial(m, chosen); }
       const keep = gl.getRenderTarget();
       const had = gl.info.programs?.length ?? 0;
       gl.setRenderTarget(post.composer.inputBuffer); // shaders differ between a target and the screen
       let job: Promise<unknown> = Promise.resolve();
-      if (mood === 'space') withoutSite(scene, () => { job = gl.compileAsync(scene, camera); });
-      else job = gl.compileAsync(scene, camera);
-      if (ready.current !== post) { ready.current = post; job = Promise.all([job, buildPasses(gl, post.composer.passes, post.composer.inputBuffer)]); }
+      if (mood === 'space' && c.whole) withoutSite(scene, () => { job = gl.compileAsync(scene, camera); });
+      else if (c.whole) job = gl.compileAsync(scene, camera);
+      // A few new things among hundreds: only theirs are looked at.
+      else if (now.length) job = gl.compileAsync({ traverse: (f: (o: Object3D) => void) => now.forEach(f), traverseVisible: () => undefined } as unknown as Object3D, camera, scene);
+      if (ready.current !== post) { ready.current = post; c.whole = true; job = Promise.all([job, buildPasses(gl, post.composer.passes, post.composer.inputBuffer)]); }
       gl.setRenderTarget(keep);
       c.busy = (gl.info.programs?.length ?? 0) > had;
       c.at = performance.now();
-      void job.catch(() => undefined).then(() => { c.busy = false; });
+      const known = c.known;
+      const done = (): void => { for (const o of now) known.add(o); c.busy = false; if (known === c.known) c.whole = false; };
+      if (c.busy) void job.catch(() => undefined).then(done); else { done(); fresh.length = 0; }
     }
-    if (c.busy && performance.now() - c.at < 8000) return;
-    // Scenes without the hall have nobody to say that the room is in: they wait a moment and go on.
+    drawn.partial = false;
+    if (c.busy && performance.now() - c.at < 8000) {
+      // New things in a room that is on screen already (a part, the far end of the hall, the scene we are about to walk to):
+      // the picture goes on without them until they are ready. After a cut there is nothing right to show, so the last one stands.
+      const d = useDirector.getState();
+      if (c.whole || shown.current < 1 || (d.travelling && d.leaving === null)) return;
+      drawn.partial = true;
+    }
+    if (roomFiles.coming) return;
     c.first ||= performance.now();
     if (site && look.captured === 0 && look.captureWanted < 2 && performance.now() - c.first < 1500) return;
     if (R) {
-      if (look.captureWanted !== taken.current && !R.busy && site) { taken.current = look.captureWanted; R.start(); }
-      if (R.busy && site) {
+      // Things arrive one after another: the room is taken again once they have settled, not once for each.
+      if (look.captureWanted !== wanted.current.n) wanted.current = { n: look.captureWanted, at: performance.now() };
+      const settled = shown.current < 1 || performance.now() - wanted.current.at > 450;
+      if (look.captureWanted !== taken.current && settled && !drawn.partial && !R.busy && site) { taken.current = look.captureWanted; R.start(); }
+      if (R.busy && site && !drawn.partial) {
         R.step(scene, (only) => {
-          const keep = [L.intensity, A.intensity, B.intensity, S.visible] as const;
+          const keep = [L.intensity, A.intensity, B.intensity, S.visible, M?.intensity ?? 0] as const;
+          if (M) M.intensity = 0;
           L.intensity = LAMP_CD * only[1];
           A.intensity = B.intensity = PANEL_CD * only[2];
           L.shadow.needsUpdate = only[1] > 0;
           A.shadow.needsUpdate = B.shadow.needsUpdate = only[2] > 0;
-          return () => { L.intensity = keep[0]; A.intensity = keep[1]; B.intensity = keep[2]; S.visible = keep[3]; };
-        });
+          return () => { L.intensity = keep[0]; A.intensity = keep[1]; B.intensity = keep[2]; S.visible = keep[3]; if (M) M.intensity = keep[4]; };
+        }, shown.current >= 1);
         if (!R.busy) look.captured++;
       }
       const outside = Boolean(def.sky);
@@ -362,7 +404,10 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
       t.shutter = reducedMotion() ? 0 : look.shutter;
       t.before();
     }
+    const left = drawn.partial ? fresh.filter((o) => o.visible) : [];
+    for (const o of left) o.visible = false;
     post.composer.render(dt);
+    for (const o of left) o.visible = true;
     t?.after();
   }, 1);
 

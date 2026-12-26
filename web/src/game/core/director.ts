@@ -3,7 +3,7 @@ import type { Vector3Tuple } from 'three';
 import { create } from 'zustand';
 import { camera } from './camera';
 import type { CameraPose, Director, LightMood, SceneId, SceneModule, SitePlace, SpaceId, Travel } from './contracts';
-import { pictured } from './drawn';
+import { pictured, room } from './drawn';
 import { usePhoto } from './photo';
 import { reducedMotion } from './settings';
 
@@ -37,9 +37,13 @@ export interface DirectorState {
   space: SpaceId;
   visits: Partial<Record<SceneId, number>>;
   failed: SceneId | null;
+  /** On the way to a scene whose files are still coming in. */
+  waiting: boolean;
+  /** The first scene's words are up and its room is still coming in. */
+  coming: boolean;
 }
 export const useDirector = create<DirectorState>(() => ({
-  scene: null, leaving: null, travelling: false, veil: 1, mods: {}, mood: 'dark', space: 'site', visits: {}, failed: null,
+  scene: null, leaving: null, travelling: false, veil: 1, mods: {}, mood: 'dark', space: 'site', visits: {}, failed: null, waiting: false, coming: false,
 }));
 
 /** The code of the rooms a scene looks into: without it the first picture would have a hole. */
@@ -53,7 +57,13 @@ const loaded: Partial<Record<SceneId, Promise<SceneModule>>> = {};
 export function preload(id: SceneId): Promise<SceneModule> {
   loaded[id] ??= LOADERS[id]()
     .then(async (m) => {
-      await Promise.all([m.default.preload(), ...(m.default.space === 'site' ? m.default.places ?? ['hall'] : []).map((p) => ROOMS[p]().catch(() => undefined))]);
+      const files = Promise.all([m.default.preload(), ...(m.default.space === 'site' ? m.default.places ?? ['hall'] : []).map((p) => ROOMS[p]().catch(() => undefined))]);
+      if (m.default.early && useDirector.getState().scene === null) {
+        room.coming = true;
+        useDirector.setState({ coming: true });
+        const done = (): void => { room.coming = false; useDirector.setState({ coming: false }); };
+        files.then(done, () => { done(); delete loaded[id]; useDirector.setState({ failed: id }); });
+      } else await files;
       useDirector.setState((s) => ({ mods: { ...s.mods, [id]: m.default } }));
       return m.default;
     })
@@ -121,12 +131,16 @@ async function travel(to: SceneId, how: Travel | undefined, history: 'push' | 'r
   if (to !== 'title' && !(await gate())) return; // no numbers: the page says so itself
   if (wanted !== to) return;
   let mod: SceneModule;
+  const slow = setTimeout(() => useDirector.setState({ waiting: before.scene !== null }), 250);
   try {
     mod = await preload(to);
   } catch (e) {
     console.error(`[director] ${to} did not load`, e);
     useDirector.setState({ failed: to, veil: 0 });
     return;
+  } finally {
+    clearTimeout(slow);
+    useDirector.setState({ waiting: false });
   }
   usePhoto.setState({ on: false }); // the camera has to be free to travel
   const from = before.scene;

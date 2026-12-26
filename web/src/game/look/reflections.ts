@@ -2,7 +2,7 @@
 // of moon, lamp and panels is exact and a mood change needs no new picture. Outside: a painted sky.
 import {
   BackSide, Color, CubeCamera, HalfFloatType, Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, Vector3,
-  WebGLCubeRenderTarget, type Object3D, type Texture, type WebGLRenderTarget, type WebGLRenderer,
+  WebGLCubeRenderTarget, type Object3D, type PerspectiveCamera, type Texture, type WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
 import { U, look, type MoodDef } from './state';
 
@@ -15,13 +15,16 @@ const SHOTS: { key: keyof RoomProbe; groups: [number, number, number]; glow: [nu
   { key: 'workSoft', groups: [0, 0, 1], glow: [0, 0, 0] },
 ];
 
-/** Takes the room one shot per call, so no frame pays for all of it. */
+/** Takes the room one shot per call, or one side of a shot (`gentle`), so no frame pays for all of it. The lite picture
+ *  (small `size`) makes do with one shot of the work lights. */
 export class Reflections {
   private pmrem: PMREMGenerator;
   private cube: WebGLCubeRenderTarget;
   private cam: CubeCamera;
   private targets: Partial<Record<keyof RoomProbe | 'sky', WebGLRenderTarget | WebGLCubeRenderTarget>> = {};
-  private next = SHOTS.length;
+  private next: number;
+  private side = 0;
+  private readonly shots: typeof SHOTS;
   private skyKey = '';
   readonly room: Partial<RoomProbe> = {};
   sky: Texture | null = null;
@@ -29,7 +32,9 @@ export class Reflections {
   readonly black: Texture;
   private blackTarget: WebGLRenderTarget;
 
-  constructor(private gl: WebGLRenderer, size = 256) {
+  constructor(private gl: WebGLRenderer, private size = 256) {
+    this.shots = size < 256 ? SHOTS.slice(0, 3) : SHOTS;
+    this.next = this.shots.length;
     this.pmrem = new PMREMGenerator(gl);
     this.cube = new WebGLCubeRenderTarget(size, { type: HalfFloatType, generateMipmaps: true });
     this.cam = new CubeCamera(0.24, 60, this.cube);
@@ -42,12 +47,12 @@ export class Reflections {
     this.blackTarget = this.pmrem.fromCubemap(this.cube.texture);
     this.black = this.blackTarget.texture;
   }
-  start(): void { this.next = 0; }
-  get busy(): boolean { return this.next < SHOTS.length; }
+  start(): void { this.next = this.side = 0; }
+  get busy(): boolean { return this.next < this.shots.length; }
 
   /** One group of the room. `lit` sets the live lights for that group alone and returns how to put them back. */
-  step(scene: Scene, lit: (groups: [number, number, number]) => () => void): void {
-    const shot = SHOTS[this.next];
+  step(scene: Scene, lit: (groups: [number, number, number]) => () => void, gentle = false): void {
+    const shot = this.shots[this.next];
     if (!shot) return;
     const keep = {
       groups: U.uGroups.value.clone(), glow: U.uGlow.value.clone(), probe: U.uProbe.value.w,
@@ -63,7 +68,7 @@ export class Reflections {
     const back = lit(shot.groups);
     this.cam.position.set(U.uProbe.value.x, U.uProbe.value.y, U.uProbe.value.z);
     this.cam.updateMatrixWorld();
-    this.cam.update(this.gl, scene);
+    if (gentle) this.one(scene); else { this.cam.update(this.gl, scene); this.side = 6; }
     back();
     for (const o of hidden) o.visible = true;
     U.uGroups.value.copy(keep.groups);
@@ -71,14 +76,34 @@ export class Reflections {
     U.uProbe.value.w = keep.probe;
     scene.environment = keep.env;
     scene.background = keep.background;
-    const old = this.targets[shot.key];
-    const made = this.pmrem.fromCubemap(this.cube.texture);
-    old?.dispose();
-    this.targets[shot.key] = made;
-    this.room[shot.key] = made.texture;
+    if (this.side >= 6) {
+      const old = this.targets[shot.key];
+      const made = this.pmrem.fromCubemap(this.cube.texture);
+      old?.dispose();
+      this.targets[shot.key] = made;
+      this.room[shot.key] = made.texture;
+      if (this.shots.length < SHOTS.length && shot.key === 'work') this.room.workSoft = made.texture;
+      this.side = 0;
+      this.next++;
+    }
     this.gl.setRenderTarget(keep.target);
     this.gl.autoClear = keep.clear;
-    this.next++;
+  }
+  /** One of the six sides, as CubeCamera.update draws them. */
+  private one(scene: Scene): void {
+    const eye = this.cam.children[this.side] as PerspectiveCamera;
+    if (this.cam.coordinateSystem !== this.gl.coordinateSystem) {
+      this.cam.coordinateSystem = this.gl.coordinateSystem;
+      this.cam.updateCoordinateSystem();
+      this.cam.updateMatrixWorld();
+    }
+    const t = this.cube.texture as Texture & { mipmapsAutoUpdate: boolean };
+    const auto = t.mipmapsAutoUpdate;
+    t.mipmapsAutoUpdate = this.side === 5 && auto; // the smaller sizes are made with the last side
+    this.gl.setRenderTarget(this.cube, this.side);
+    this.gl.render(scene, eye);
+    t.mipmapsAutoUpdate = auto;
+    this.side++;
   }
 
   /** A soft sky for the pad and for orbit: zenith, horizon, ground, and a glow round the Sun's bearing. */
@@ -101,7 +126,7 @@ export class Reflections {
     });
     const ball = new Mesh(new SphereGeometry(5, 32, 16), mat);
     scene.add(ball);
-    const made = this.pmrem.fromScene(scene, 0, 0.1, 20);
+    const made = this.pmrem.fromScene(scene, 0, 0.1, 20, { size: this.size });
     ball.geometry.dispose();
     mat.dispose();
     this.targets.sky?.dispose();

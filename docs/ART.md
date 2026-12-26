@@ -110,7 +110,9 @@ Starting targets, set by us; measure on the owner's machine (Intel Arc, Windows 
 | Triangles in view | 1,000,000 | 300,000 |
 | Texture memory | 512 MB | 192 MB |
 
-First playable title within 10 MB of downloads. Each further scene within 25 MB, loaded while the player is busy in the one before.
+**Low-cost phones** (Mali-G52, Adreno 610 and the like) start at *Lightest*, chosen by the chip's name: at most 0.32 million dots, one look at each shadow, colour pictures only, two room lamps, and the light copies of the models. Budget: 130,000 triangles and 160 draws in view, 2 ms of graphics time on the owner's laptop at phone size. If a device still cannot keep up, the game first draws smaller (`core/steady.ts`) and then goes one level down with the next scene (`settingsStore.stepDown`). It never touches a level the player chose. Phones are held to 60 pictures a second.
+
+The title's words and button within 1 MB, before any model; the first playable title within 5 MB on a phone and 11 MB on a computer. Each further scene within 25 MB, loaded while the player is busy in the one before.
 
 ## How we judge the look
 Not with a self-scored table. For each scene:

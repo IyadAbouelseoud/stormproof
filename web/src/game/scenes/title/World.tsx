@@ -11,8 +11,9 @@ import { BenchSet } from '../hangar/Bench';
 import { dressBench } from '../hangar/store';
 import { Patches, TitleHands, lampKey } from './Hands';
 
-/** Seconds of darkness once the room is there, before the switch. */
-const DARK = 1.2;
+/** Seconds of darkness once the room is there, before the switch: short for who has already waited. */
+const dark = (): number => (from0 > 4000 ? 0.35 : 1.2);
+let from0 = 0;
 /** The lamp comes on once per visit; later the title is simply lit. */
 let lit = false;
 /** Resolves when the title's picture is complete: whatever only later scenes need waits for this. */
@@ -61,8 +62,8 @@ export function TitleWorld(): React.JSX.Element {
       return;
     }
     if (!hallReady.bench || !whole.current || look.captured === 0) return;
-    from.current ||= performance.now();
-    const on = (performance.now() - from.current) / 1000 - DARK;
+    from.current ||= from0 = performance.now();
+    const on = (performance.now() - from.current) / 1000 - dark();
     if (on < 0) return;
     if (!clicked.current) {
       clicked.current = true;

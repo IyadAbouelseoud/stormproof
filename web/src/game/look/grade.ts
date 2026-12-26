@@ -33,6 +33,26 @@ vec3 gradeAgx( vec3 c ) {
   return clamp( fromRec * c, 0.0, 1.0 );
 }
 float gradeHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+#ifdef GRADE_LITE
+// The whole after-work of the lite picture in one go: steps along edges are melted (after FXAA), then exposure and film. No grain.
+vec3 liteAt( vec2 o ) { vec3 c = min( texture2D( inputBuffer, vUv + o * texelSize ).rgb * uExposure, 64.0 ); return c / ( 1.0 + max( c.r, max( c.g, c.b ) ) ); }
+void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {
+  const vec3 W = vec3( 0.2126, 0.7152, 0.0722 );
+  vec3 c = liteAt( vec2( 0.0 ) );
+  float m = dot( c, W ), a = dot( liteAt( vec2( -1.0, -1.0 ) ), W ), b = dot( liteAt( vec2( 1.0, -1.0 ) ), W ), d = dot( liteAt( vec2( -1.0, 1.0 ) ), W ), e = dot( liteAt( vec2( 1.0, 1.0 ) ), W );
+  float lo = min( m, min( min( a, b ), min( d, e ) ) ), hi = max( m, max( max( a, b ), max( d, e ) ) );
+  if ( hi - lo > max( 0.02, hi * 0.10 ) ) {
+    vec2 dir = vec2( - ( ( a + b ) - ( d + e ) ), ( a + d ) - ( b + e ) );
+    dir = clamp( dir / ( min( abs( dir.x ), abs( dir.y ) ) + max( ( a + b + d + e ) * 0.03, 0.008 ) ), -8.0, 8.0 );
+    vec3 p = 0.5 * ( liteAt( dir * -0.1667 ) + liteAt( dir * 0.1667 ) ), q = p * 0.5 + 0.25 * ( liteAt( dir * -0.5 ) + liteAt( dir * 0.5 ) );
+    float l = dot( q, W ); c = l < lo || l > hi ? p : q;
+  }
+  vec2 r = ( uv - 0.5 ) * vec2( min( aspect, 1.6 ), 1.0 );
+  c = c / max( 1.0 - max( c.r, max( c.g, c.b ) ), 1e-3 ) * uBalance * ( 1.0 - uVignette * smoothstep( 0.12, 0.85, dot( r, r ) ) );
+  c = gradeAgx( any( isnan( c ) ) ? vec3( 0.0 ) : c );
+  outputColor = vec4( clamp( c + ( gradeHash( uv * resolution ) - 0.5 ) / 255.0, 0.0, 1.0 ), 1.0 );
+}
+#else
 void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {
   vec2 d = ( uv - 0.5 ) * vec2( min( aspect, 1.6 ), 1.0 );
   float v = 1.0 - uVignette * smoothstep( 0.12, 0.85, dot( d, d ) );
@@ -49,11 +69,13 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor
   c += n * uGrain * ( 0.35 + 0.65 * sqrt( l ) * ( 1.0 - l ) * 2.0 ) * max( sqrt( l ), 0.12 );
   outputColor = vec4( clamp( c, 0.0, 1.0 ), 1.0 );
 }
+#endif
 `;
 
 export class GradeEffect extends Effect {
-  constructor() {
+  constructor(lite = false) {
     super('GradeEffect', FRAG, {
+      defines: new Map(lite ? [['GRADE_LITE', '1']] : []),
       blendFunction: BlendFunction.SRC,
       uniforms: new Map<string, Uniform>([
         ['uExposure', new Uniform(1)], ['uBalance', new Uniform(new Vector3(1, 1, 1))], ['uVignette', new Uniform(0.55)], ['uGrain', new Uniform(0.022)],

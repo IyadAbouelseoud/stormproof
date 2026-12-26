@@ -59,6 +59,8 @@ export interface SceneModule {
   Hud: ComponentType;
   /** Resolves when the first frame can draw with nothing popping in. */
   preload(): Promise<void>;
+  /** Its words may stand before its room is there. */
+  early?: boolean;
   /** Where the director's move ends. */
   arrival: CameraPose;
   /** Rooms this scene can see. Default ['hall'] for site scenes. */

@@ -1,0 +1,16 @@
+// What the main thread does during the first visit, until the lamp is on. Needs an unminified build: script.mjs says how.
+// sh qa/play/turn.sh measure timeout 60 node qa/play/start.mjs [port=3034] [cpu=4] [quality=] [phone=1] [mbps=10]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
+const o = { port: '3034', cpu: '4', quality: '', phone: '1', mbps: '10', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }; const phone = o.phone === '1';
+const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await b.newPage(phone ? { viewport: { width: 360, height: 720 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+if (o.quality) await p.addInitScript((q) => localStorage.setItem('sp-quality', q), o.quality);
+await p.addInitScript(() => { window.__long = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); window.__saw = {}; const t = setInterval(() => { const a = document.documentElement; if (document.querySelector('[data-testid=start]') && !window.__saw.button) window.__saw.button = performance.now() | 0; if (document.querySelector('canvas') && !window.__saw.canvas) window.__saw.canvas = performance.now() | 0; if (a.dataset.lamp) { window.__saw.lamp = performance.now() | 0; clearInterval(t); } }, 20); });
+const c = await p.context().newCDPSession(p); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 60, downloadThroughput: Number(o.mbps) * 125000, uploadThroughput: 1e6 }); await c.send('Emulation.setCPUThrottlingRate', { rate: Number(o.cpu) });
+await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 500 }); await c.send('Profiler.start'); await p.goto(`http://localhost:${o.port}/`); await p.waitForFunction(() => document.documentElement.dataset.lamp, null, { timeout: 45000 });
+const { profile } = await c.send('Profiler.stop'); console.log(await p.evaluate(() => JSON.stringify({ ...window.__saw, long: window.__long })));
+const dt = profile.timeDeltas; const own = new Map(); profile.samples.forEach((id, i) => own.set(id, (own.get(id) ?? 0) + dt[i])); const node = new Map(profile.nodes.map((n) => [n.id, n])); const all = {}; const self = {}; const parent = new Map(); for (const n of profile.nodes) for (const k of n.children ?? []) parent.set(k, n.id);
+const name = (n) => `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.split('/').pop().replace(/-[\w-]{8}\.js/, '')}:${n.callFrame.lineNumber}`;
+for (const [id, t] of own) { const seen = new Set(); self[name(node.get(id))] = (self[name(node.get(id))] ?? 0) + t; for (let k = id; k; k = parent.get(k)) { const s = name(node.get(k)); if (!seen.has(s)) { seen.add(s); all[s] = (all[s] ?? 0) + t; } } }
+const top = (m, n) => Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => `${Math.round(v / 1000)} ${k}`).join(' | '); console.log('own ms:', top(self, 25)); console.log('all ms:', top(all, 60)); await b.close();

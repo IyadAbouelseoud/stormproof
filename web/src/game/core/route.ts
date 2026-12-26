@@ -10,7 +10,7 @@ export interface DeepLink {
   mode?: Presentation;
   crew?: boolean;
   lang?: Language;
-  quality?: 'low' | 'medium' | 'high' | 'ultra';
+  quality?: 'lite' | 'low' | 'medium' | 'high' | 'ultra';
   motion?: 'reduced' | 'full';
   day?: number;
   /** The mission has been flown before (planning and briefing may show the real Sun). */
@@ -40,7 +40,7 @@ export function parseRoute(hash: string): Route {
       mode: one('mode', ['cadet', 'engineer']),
       crew: q.has('crew') ? q.get('crew') === '1' : undefined,
       lang: one('lang', ['en', 'ar']),
-      quality: one('quality', ['low', 'medium', 'high', 'ultra']),
+      quality: one('quality', ['lite', 'low', 'medium', 'high', 'ultra']),
       motion: one('motion', ['reduced', 'full']),
       day: day !== null && Number.isFinite(Number(day)) ? Number(day) : undefined,
       flown: q.get('flown') === '1',

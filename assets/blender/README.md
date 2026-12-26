@@ -45,6 +45,10 @@ PowerShell: `$env:BLENDER_BIN = "D:\blender.exe"; node assets/blender/build.mjs`
 
 Scripts only, without a window; the Blender MCP is not used. The loop (write, check one contact sheet, edit, show) is in `docs/ARCHITECTURE.md`, "Working in Blender". Export only through `build.mjs`.
 
+## Light copies
+
+`node assets/blender/lite.mjs` makes `web/public/models/lite/` from the finished models: same nodes, names and materials, a quarter of the triangles, half the bytes. No Blender. Phones below High load them (`look/models.ts`). **Run it again after every model build**, or phones keep the old shape. Each model's allowed error in metres is in the table at the top. The same goes for pictures: `assets/textures/half.py` writes a `.half.webp` beside each `.webp` for every level below High.
+
 ## Models
 
 `hall/`, `satellite/`, `launch/` and `control-room/`, one folder per place. Files starting with `_` are helpers, bakes and views. What each model holds is in `web/public/models/manifests/`.
