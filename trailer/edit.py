@@ -3,7 +3,7 @@
     ... edit.py master [--from=0 --to=90 --part=a]                                                       -> out/master[-a].mov (3840x2160, ProRes 422 HQ 10 bit)
     ... edit.py stills 1.2,5.8,33                                                                        -> out/look/<t>.png
 Everything between the pictures is a function of time below: the cut list, the hits, the wipes, the light."""
-import json, math, subprocess, sys, threading, queue
+import os, json, math, subprocess, sys, threading, queue
 from pathlib import Path
 import numpy as np
 import moderngl
@@ -66,7 +66,7 @@ SUBS = json.loads((HERE / "subs.json").read_text(encoding="utf-8"))
 class Reader:
     def __init__(self, file, at, frames, fmt="x2bgr10le", hold=True):
         vf = f"scale={W}:{H}:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt709" if fmt != "rgba" else f"scale={W}:{H}:flags=lanczos"
-        self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, at):.5f}", "-i", str(file), "-frames:v", str(frames), "-vf", vf + f",format={fmt}", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, bufsize=0)
+        self.file = file; self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, at):.5f}", "-i", str(file), "-frames:v", str(frames), "-vf", vf + f",format={fmt}", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, bufsize=0)
         self.q = queue.Queue(3); self.last = None; self.stop = False; threading.Thread(target=self.run, daemon=True).start()
     def run(self):
         size = W * H * 4
@@ -76,7 +76,9 @@ class Reader:
                 k = self.p.stdout.readinto(m[n:])
                 if not k: break
                 n += k
-            if n < size: self.put(None); return
+            if n < size:
+                if self.p.wait() and not self.stop: print("a clip stopped early:", self.file, flush=True); os._exit(1)      # never hold its last picture and carry on
+                self.put(None); return
             self.put(b)
     def put(self, b):
         while not self.stop:
