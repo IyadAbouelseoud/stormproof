@@ -1,4 +1,4 @@
-Status: done, on `v2`; not on the live site until Iyad says yes
+Status: done and live (`main` at `b6fb759`, 26 December 2026)
 
 # Faster start, smoother on weak phones
 
@@ -23,6 +23,8 @@ First visit, empty cache, released version against this one:
 | Phone, 10 Mbit/s, processor slowed 4 times | 7.8 -> 2.3 s | 13.0 -> 5.8 s | 10.1 -> 3.8 MB |
 | Laptop, 30 Mbit/s | 5.0 -> 2.2 s | 8.1 -> 6.4 s | 10.1 -> 10.1 MB |
 
+Those were measured on local servers. The live site itself, same slowed phone and line, over the internet: button 3.0 to 3.5 s, lit room 7.6 to 7.8 s (2.7 MB); laptop 2.9 s and 7.6 s. The old site was not measured that way. One visit in the first minutes after publishing took 25 s to show its words, with a mission playing beside it; it did not happen again in seven more visits. One whole mission was played on the live site at 360 x 720: 0 faults.
+
 The phone went from Medium, which it used to get, to Lightest, which its chip gets now. A phone on Medium: button 2.2 s, room 8.3 s, 4.5 MB.
 
 At 360 x 720, Medium before against Lightest now: graphics time 3.2 to 5.5 ms -> 0.9 to 1.7 ms a frame; script about 3.7 -> 2.2 ms; triangles in the hangar 443,000 -> 100,000.
@@ -32,5 +34,6 @@ A walk from title to planning with the processor slowed 5 times (`walk.mjs`), ru
 Laptop at High: the pictures match side by side; the middle frame is the same everywhere measured, the title's 95th percentile 25.0 -> 16.8 ms.
 
 ## Watch out
+- `data-arrived` on the title means the words are there, not the room. For the lit room wait for `data-lamp="on"`, as `qa/play/first.mjs` does.
 - Models that are on stage keep their weight when the level changes in the middle of a visit; a reload brings the light ones.
 - Arabic to check: "الأخف" (Lightest).
