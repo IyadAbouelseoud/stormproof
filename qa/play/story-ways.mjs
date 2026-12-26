@@ -1,7 +1,7 @@
 // As stage.mjs, and: players=2|3 shares the stations, flip=1 changes Cadet and Engineer in every scene. Owner: Story.
 // Plays the whole game with ordinary controls, title to debrief, and reports what went wrong.
 //   node qa/play/story-ways.mjs [mission=angola|jeddah-flood] [mode=cadet|engineer] [crew=1] [lang=en|ar] [size=1440x900]
-//        [input=mouse|touch|keyboard] [motion=reduced] [reload=1] [film=1] [again=1] [strip=hold|send] [storm=ride|safe] [quality=low|medium|high] [port=3011]
+//        [input=mouse|touch|keyboard] [motion=reduced] [reload=1] [film=1] [again=1] [strip=hold|send] [storm=ride|safe] [quality=low|medium|high] [port=3011] [site=https://…/ plays a published site]
 // film=1 watches the ascent and the fall instead of skipping them. again=1 flies the suggested change too, to a second debrief.
 // Serve a build first (qa/play/serve.sh). Several runs can go side by side. Pictures: qa/play/shots/play/<run>/.
 import { mkdirSync, rmSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../../web/package.json', import.meta.url))('@playwright/test');
 const a = Object.fromEntries(process.argv.slice(2).map((x) => x.split('=')));
 const o = { quality: 'low', mission: 'angola', mode: 'cadet', lang: 'en', size: '1440x900', input: 'mouse', strip: 'hold', storm: 'ride', port: '3011', ...a };
+const home = o.site ?? `http://localhost:${o.port}/`;
 const [width, height] = o.size.split('x').map(Number);
 const run = [o.mission, o.mode, o.crew ? `crew${o.players ?? ''}` : 'solo', o.flip && 'flip', o.lang, o.size, o.input, o.motion, o.reload && 'reload', o.film && 'film'].filter(Boolean).join('_');
 const dir = `qa/play/shots/play/${run}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
@@ -21,7 +22,7 @@ p.setDefaultTimeout(20000);
 await p.addInitScript((q) => { if (!localStorage.getItem('sp-quality')) localStorage.setItem('sp-quality', q); }, o.quality);
 p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 240)); });
 p.on('pageerror', (e) => errors.push(String(e.stack).slice(0, 300)));
-p.on('request', (r) => { const u = new URL(r.url()); if (/^(http|ws)/.test(u.protocol) && u.hostname !== 'localhost') outside.push(r.url()); });
+p.on('request', (r) => { const u = new URL(r.url()); if (/^(http|ws)/.test(u.protocol) && u.hostname !== new URL(home).hostname) outside.push(r.url()); });
 p.on('response', (r) => { if (r.status() >= 400) fault(`HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
 
 const shots = []; const seen = new Set(); let n = 0;
@@ -75,7 +76,7 @@ async function press(id) {
   fault(`keyboard cannot reach ${id}`); return l.click();
 }
 const t0 = Date.now(); const log = []; const mark = (s) => log.push(`${((Date.now() - t0) / 1000).toFixed(0)}s ${s}`);
-await p.goto(`http://localhost:${o.port}/`);
+await p.goto(home);
 await p.waitForFunction(() => document.documentElement.dataset.arrived === 'title', null, { timeout: 60000 }); mark('title'); await look('title');
 if (o.input === 'keyboard') await p.keyboard.press('Tab');
 
