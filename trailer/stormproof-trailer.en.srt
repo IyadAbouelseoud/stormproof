@@ -1,0 +1,83 @@
+1
+00:00:01,450 --> 00:00:02,680
+Orbit: One wing is gone.
+
+2
+00:00:02,720 --> 00:00:04,200
+Orbit: Battery is holding.
+
+3
+00:00:04,300 --> 00:00:05,900
+Orbit: I can still hear y—
+
+4
+00:00:09,750 --> 00:00:11,750
+Lead: The hall is yours.
+
+5
+00:00:19,150 --> 00:00:20,750
+Lead: The forecast promises
+
+6
+00:00:20,750 --> 00:00:23,850
+Lead: 1,219 days.
+
+7
+00:00:24,050 --> 00:00:24,950
+Lead: Go.
+
+8
+00:00:25,050 --> 00:00:25,950
+Science: Go.
+
+9
+00:00:26,050 --> 00:00:26,950
+Spacecraft: Go.
+
+10
+00:00:27,050 --> 00:00:27,950
+Orbit: Go.
+
+11
+00:00:30,750 --> 00:00:32,000
+Ground: Ignition.
+
+12
+00:00:45,000 --> 00:00:46,500
+Science: There is the Sun.
+
+13
+00:00:46,950 --> 00:00:48,000
+Orbit: It’s free.
+
+14
+00:00:50,550 --> 00:00:52,000
+Orbit: We’re lower than the plan.
+
+15
+00:00:52,700 --> 00:00:54,000
+Orbit: Big storm coming thr—
+
+16
+00:00:57,250 --> 00:00:58,200
+Orbit: losing y—
+
+17
+00:01:02,450 --> 00:01:03,950
+Lead: Again, then.
+
+18
+00:01:05,550 --> 00:01:07,400
+Lead: Change one thing.
+
+19
+00:01:16,750 --> 00:01:18,450
+Lead: Still talking to us.
+
+20
+00:01:18,550 --> 00:01:19,950
+Lead: Look at that.
+
+21
+00:01:27,050 --> 00:01:28,600
+Orbit: I can still hear you.

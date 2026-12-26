@@ -1,6 +1,6 @@
 # STORMPROOF trailer: the plan
 
-Status: waiting for Iyad's yes. Nothing is built. Written 26 December 2026.
+Status: approved by Iyad and being built. How it is made and rebuilt: `trailer/README.md`. The locked cut runs ninety seconds; the exact times are the lists at the top of `trailer/edit.py`.
 
 ## The idea
 **You watch her die first. Then you find out you built her.**
