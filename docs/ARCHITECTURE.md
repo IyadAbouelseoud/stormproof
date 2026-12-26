@@ -101,7 +101,7 @@ Every model, room, bake and review render is a Python script in `assets/blender/
 The shipped game makes no network request. Libraries that fetch by default need their local option: drei `Environment` presets and `Text` without a font, Draco decoder paths, detect-gpu, and star or cloud data in `@takram/*`. The play-through scripts count external requests and must find none.
 
 ## From the first version
-The seven old screens (`#classic`), their styles, pictures and models were removed in wave 3; they are in git before that, and on `main` until release. What the game still uses from then: `engine/`, `engineAdapter.ts`, `store.ts`, `content.ts`, `i18n/`, `game/state/`, `game/assembly/` (which part fits where) and `content/assembly/` (its data). `node qa/reach.mjs` lists source files the game no longer reaches.
+The seven old screens (`#classic`), their styles, pictures and models were removed in wave 3; they are in git before that (`07b7de9`). What the game still uses from then: `engine/`, `engineAdapter.ts`, `store.ts`, `content.ts`, `i18n/`, `game/state/`, `game/assembly/` (which part fits where) and `content/assembly/` (its data). `node qa/reach.mjs` lists source files the game no longer reaches.
 
 Old addresses still open: `#hangar`, `#spike3d` and `#assets3d` the hangar, `#classic`, `#gallery` and `#tokens` the title. A browser without WebGL 2 gets a plain page that says what to do.
 

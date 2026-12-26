@@ -2,9 +2,9 @@
 
 Updated 26 December 2026.
 
-**Now:** all three waves of the rebuild are finished and on `v2`. The live site still runs the old version.
+**Now:** all three waves of the rebuild are finished and released: Iyad said yes on 26 December 2026, and `main` was moved forward to `v2`. The last commit of the old version is `07b7de9`.
 
-**Next, on the owner's word:** when Iyad says "release", merge `v2` into `main`. Nothing goes to `main` before that.
+**Next:** Iyad has a few minor changes in mind for later. Work on `v2` as before; the next merge into `main` needs his yes again.
 
 **Read first:** `docs/handoff/finish.md` (wave 3: what is new, what was decided, what is weak), then `docs/ARCHITECTURE.md`. Older notes by part: `hangar.md`, `launch.md`, `orbit.md`, `story.md`, `stage.md`, `engine.md`, `sky.md`; where they and `finish.md` differ, `finish.md` is right.
 

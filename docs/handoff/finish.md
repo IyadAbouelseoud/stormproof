@@ -41,7 +41,7 @@ How any of it feels to play; every sound, voice and level; all Arabic; a real ph
 ## Decided for Iyad
 - Jeddah became winnable by counting what the engine had left out: an orbit's tilt and radar's looks at night. That is rules version 2; every old design and code still gives its old result, byte for byte.
 - Only the 6U frame is offered on the bench: the engine showed that smaller frames can finish neither mission. Old designs in a small frame still open and fly.
-- drei is gone, and with it 35 packages. The old screens, their words, scripts and `DEMO.md` are gone from `v2`; the live site still runs the old version.
+- drei is gone, and with it 35 packages. The old screens, their words, scripts and `DEMO.md` are gone; they are in git up to `07b7de9`.
 - The globe's colours are drawn, not photographed. So are lightning's moments, cirrus, the folds of the aurora and the fire at the end; the menu says so to Engineers.
 - Text can go to 200 %, one-letter keys can be switched off, the camera can be moved without dragging.
 
