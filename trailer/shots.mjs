@@ -21,7 +21,7 @@ const n1=(t,s)=>Math.sin(t*7.3+s*12.9)*.5+Math.sin(t*13.7+s*78.2)*.3+Math.sin(t*
 /* a hand on the camera: amount in metres at the subject's distance */
 const hand=(P,t,a,rate=1)=>({...P,p:P.p.map((x,i)=>x+a*n1(t*rate,i)),l:P.l.map((x,i)=>x+a*.6*n1(t*rate,i+5)),roll:(P.roll??0)+a*0});
 const [PX,PY,PZ]=[500,3.2,window.__pz??7.6];const rk=()=>{const s=Math.max(0,A().t-27),y=.95*s*s+.085*s**3;return [PX+6e-5*y*y,PY+y,PZ]};
-window.__noGhost=()=>{if(window.__g)return;let n=0;window.__stage.get().scene.traverse(o=>{if(o.isLine||o.isLine2||o.isLineSegments2){o.layers.mask=0;n++}if(o.isGroup&&Math.abs(o.position.x+1.3)<.02&&Math.abs(o.position.z-.62)<.02){o.traverse(m=>{m.layers.mask=0});n+=100}});if(n>=100)window.__g=n};
+window.__noGhost=()=>{const O=window.__ops;if(O.getState().beat!=='coming')O.setState({beat:'coming'})};
 window.__noNames=()=>{let n=0;const S=window.__stage.get().scene;S.traverse(o=>{if(o.isMesh&&o.renderOrder===8&&o.material?.map?.isCanvasTexture){o.layers.mask=0;n++}});for(const e of document.querySelectorAll('.plan-rocket'))e.style.visibility='hidden';return n};
 const E=()=>window.__flight, O=()=>window.__ops, A=()=>window.__launch.ascent;
 `;
@@ -64,6 +64,8 @@ const bench = (upto) => async (page) => {
     await press('place-part'); await page.waitForFunction((x) => window.__bench.s().doc.installed[x] && !window.__bench.s().seating && !window.__bench.s().securing, slot, { timeout: 15000 }); await page.waitForTimeout(300);
   }
 };
+/** Presses a button of the climb when it comes, and waits until its move has begun. */
+const clicked = (p, id, what, past) => p.waitForFunction(([i, w, k]) => { if (window.__launch.ascent[w] > k) return true; const e = document.querySelector(`[data-testid="${i}"]`); if (e && !window.__launch.ascent[w]) e.click(); return false; }, [id, what, past], { timeout: 25000, polling: 50 });
 const raw0 = (x) => ({ toString: () => x, __raw: true });
 const MS = [0.02, 0.48, 0.98];
 const FALLS = [0.02, 0.2, 0.4, 0.6, 0.8, 0.98];
@@ -109,7 +111,7 @@ export const SHOTS = [
   { id: 'l2', dur: 1, ...L(12), pre: 60, stills: [0.02, 0.98], pose: (t, k) => ({ p: [PX - 14, PY + 40 + 4 * outE(k), PZ + 16], l: [PX, PY + 52, PZ], fov: 46, roll: -20 + 6 * k }) },
   { id: 'l3', dur: 1, ...L(21.4), pre: 40, stills: [0.02, 0.98], pose: (t, k) => ({ p: [PX - 23 + 3 * outE(k), PY - 1.4, PZ + 13], l: [PX, PY + 6, PZ], fov: 52, roll: 9 }) },
   { id: 'l4', dur: 1, ...L(15), pre: 60, stills: [0.02, 0.98], pose: (t, k) => ({ p: [PX - 5.5, PY + 0.2, PZ + 6.5], l: [PX - 0.6, PY + 40, PZ + 0.4], fov: 74, roll: 20 - 30 * outE(k) }) },
-  { id: 'l0', dur: 4, ...L(17.2), pre: 60, speed: 0.6, stills: FALLS, pose: (t, k) => ({ p: [PX - mix(150, 128, k), 3.4, PZ + mix(54, 40, k)], l: [PX, PY + mix(34, 38, k), PZ], fov: 34 }) },
+  { id: 'l0', dur: 4, subs: 4, ...L(17.2), pre: 60, speed: 0.6, stills: FALLS, pose: (t, k) => ({ p: [PX - mix(150, 128, k), 3.4, PZ + mix(54, 40, k)], l: [PX, PY + mix(34, 38, k), PZ], fov: 34 }) },
   { id: 'l5', dur: 2, ...L(23.3), pre: 40, stills: FALLS, speed: 1.35, pose: (t, k) => hand({ p: [PX - 27, PY - 1.2, PZ + 15], l: [PX + 1, PY + 5 + 8 * inE(k, 2), PZ], fov: 60, roll: 7 }, t, 0.16 * ss(t, 0.2, 0.7), 4) },
   { id: 'l6', dur: 2, ...L(27.9), pre: 40, stills: FALLS, speed: 1.25, pose: (t, k) => hand({ p: [PX - 38, 1.2, PZ + 16], l: [PX, mix(PY + 34, rk()[1] + 40, 0.85), PZ], fov: 64, roll: mix(-8, 12, k) }, t, 0.3, 4) },
   { id: 'l7', dur: 1.5, ...L(30.4), pre: 40, stills: FALLS, speed: 1.3, pose: (t, k) => ({ p: [PX - 13, 165, PZ + 9], l: [PX, 20, PZ], fov: 64, roll: 20 + 40 * k }) },
@@ -118,8 +120,8 @@ export const SHOTS = [
   { id: 'l10', dur: 1.5, ...L(56.8), pre: 60, stills: FALLS },
   // ---- 0:43 the Sun
   { id: 's1', dur: 3.5, ...L(78.2), pre: 90, stills: FALLS },
-  { id: 's2', dur: 1.5, ...L(94), pre: 100, speed: 2.4, stills: FALLS, begin: () => { document.querySelector('[data-testid="release"]')?.click(); }, each: () => {} },
-  { id: 's3', dur: 2.5, ...L(94), ready: async (p) => { await launchAt(94.4)(p); await p.waitForFunction(() => { const e = document.querySelector('[data-testid="release"]'); if (!e) return false; e.click(); return true; }, null, { timeout: 20000 }); await p.waitForFunction(() => window.__launch.ascent.released >= 1, null, { timeout: 20000 }); await p.waitForFunction(() => { const e = document.querySelector('[data-testid="wings"],[data-testid="open-wings"],[data-testid="unfold"]'); if (e) e.click(); return window.__launch.ascent.wings > 0; }, null, { timeout: 15000, polling: 60 }); }, settle: 0, stills: FALLS, pre: 20, speed: 2.3, pose: (t, k) => ({ p: way([[-0.5, 0.26, 0.72], [-0.7, 0.28, 0.72], [-0.98, 0.26, 0.6]], ss(k)), l: [0, 0.02, 0], fov: 50, roll: mix(-16, 5, k) }) },
+  { id: 's2', dur: 1.5, ...L(94), ready: async (p) => { await launchAt(94.4)(p); await clicked(p, 'release', 'released', 0); }, settle: 0, pre: 70, speed: 2, stills: FALLS },
+  { id: 's3', dur: 2.5, ...L(94), ready: async (p) => { await launchAt(94.4)(p); await clicked(p, 'release', 'released', 0.999); await clicked(p, 'wings', 'wings', 0); }, begin: raw0(over(-14, 10, 30, 1)), settle: 0, stills: FALLS, pre: 20, speed: 2.3, pose: (t, k) => spin([0, 0, 0], 0.8, 112, 158, 15, ss(k), 54) },
   // ---- 0:50.5 the flight and the storm
   { id: 'o1', dur: 1.5, set: 'orbit', stills: FALLS, pre: 60, begin: raw0(over(-16, 6, 40, 1)), pose: (t, k) => ({ p: way([[0.66, 0.2, -0.86], [0.78, 0.24, -0.72], [0.92, 0.28, -0.52]], ss(k)), l: [-0.12, 0.06, 0.1], fov: 52, roll: mix(8, -6, k) }) },
   { id: 'o2', dur: 2, set: 'orbit', stills: FALLS, pre: 90, begin: raw0(over(47, -92, 180, 9)), pose: (t, k) => ({ p: way([[0.75, 0.42, 1.35], [0.3, 0.3, 1.25], [-0.35, 0.34, 1.05]], k), l: [0.05, -0.08, -0.2], fov: 64, roll: mix(16, -10, k) }) },
@@ -142,11 +144,11 @@ export const SHOTS = [
   { id: 'm7', dur: 1, set: 'orbit', stills: MS, pre: 60, begin: raw0(over(10, 20, 30, 1)), pose: (t, k) => spin([0, 0, 0], 0.72, 120, 165, 16, k, 56) },
   { id: 'm8', dur: 1, set: 'orbit', stills: MS, pre: 90, begin: raw0(over(47, -92, 180, 9)), pose: (t, k) => spin([0, 0.02, 0], 0.8, -150, -105, 14, k, 60) },
   { id: 'm9', dur: 1, ...falling(12, 150), stills: MS, speed: 1.2, pose: (t, k) => hand(spin([0, 0, 0.04], 0.82, 60, 104, 8, k, 60), t, 0.01, 3) },
-  { id: 'm10', dur: 1, set: 'wall', stills: MS, pose: (t, k) => spin([6.4, 4.4, -14.9], 1.15, -26, 10, 4, k, 52) },
+  { id: 'm10', dur: 1, set: 'title', stills: MS, pre: 60, begin: () => { window.__stage.look.lamp = 0; }, each: (t) => { const L = window.__stage.look; L.lamp = 1 - Math.exp(-Math.max(0, t - 0.05) / 0.06); L.exposure = 1; }, pose: (t, k) => spin([-2, 1.24, 0], 0.95, 18, 56, 10, k, 52) },
 
   // ---- 0:80 the name over a sunrise, and the lamp
   // She crosses the rising Sun: the camera stands behind her on the line of its light.
-  { id: 't1', dur: 8, set: 'far', stills: FALLS, pre: 90, begin: raw0(over(20, 30, 116, 1)), each: (t, dt, k) => { window.__noGhost(); window.__sun = mix(115.5, 109, outE(k, 1.5)); }, pose: (t, k) => { const S = window.__stage.orbitView.view.sun, h = Math.hypot(S.x, S.z), x = S.x / h, z = S.z / h, r = mix(5.2, 7.5, k), a = mix(0.1, -0.03, ss(k)), dx = x * Math.cos(a) - z * Math.sin(a), dz = z * Math.cos(a) + x * Math.sin(a), y = 1.7; return { p: [-dx * r, y, -dz * r], l: [-dx * r + x * 10, y - 1.55, -dz * r + z * 10], fov: 46, roll: mix(-2.5, 0, ss(k)) }; } },
-  { id: 'e1', dur: 3, set: 'title', stills: FALLS, pre: 60, begin: () => { window.__stage.look.lamp = 1; }, each: (t) => { const L = window.__stage.look; L.lamp = t < 1.6 ? 1 : Math.exp(-(t - 1.6) / 0.05); L.exposure = 1; }, pose: (t, k) => { const b = window.__stage.look.bulb; return { p: [b[0] + mix(1.25, 1.15, k), b[1] - 0.2, b[2] + mix(1.4, 1.28, k)], l: [b[0] - 0.05, b[1] - 0.2, b[2]], fov: 46, roll: mix(-2, 0, k) }; } },
+  { id: 't1', dur: 8, subs: 4, set: 'far', stills: FALLS, pre: 90, begin: raw0(over(20, 30, 116, 1)), each: (t, dt, k) => { window.__noGhost(); window.__sun = mix(117.2, 113.4, outE(k, 1.7)); }, pose: (t, k) => { const S = window.__stage.orbitView.view.sun, h = Math.hypot(S.x, S.z), x = S.x / h, z = S.z / h, r = mix(5.2, 7.5, k), a = mix(0.1, -0.03, ss(k)), dx = x * Math.cos(a) - z * Math.sin(a), dz = z * Math.cos(a) + x * Math.sin(a), y = 1.7; return { p: [-dx * r, y, -dz * r], l: [-dx * r + x * 10, y - 0.42, -dz * r + z * 10], fov: 46, roll: mix(-2.5, 0, ss(k)) }; } },
+  { id: 'e1', dur: 3, subs: 4, set: 'title', stills: FALLS, pre: 60, begin: () => { window.__stage.look.lamp = 1; }, each: (t) => { const L = window.__stage.look; L.lamp = t < 1.6 ? 1 : Math.exp(-(t - 1.6) / 0.05); L.exposure = 1; }, pose: (t, k) => { const b = window.__stage.look.bulb; return { p: [b[0] + mix(1.25, 1.15, k), b[1] - 0.2, b[2] + mix(1.4, 1.28, k)], l: [b[0] - 0.05, b[1] - 0.2, b[2]], fov: 46, roll: mix(-2, 0, k) }; } },
 ];
 for (const s of SHOTS) if (typeof s.begin === 'string') s.begin = raw(s.begin);

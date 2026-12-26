@@ -110,7 +110,7 @@ S("flight-fall", 58.5, 1.5, 9.5, 12, fout=.02); S("flight-breakup", 59.4, 1, 0, 
 S("board-pin-1", 64.0, 9); S("touch-paper-1", 63.75, 2); S("plan-take", 65.6, 0)
 for i, t in enumerate([65.9, 66.05, 66.2, 66.4]): S(f"plan-click-{i % 3 + 1}", t, -4)
 S("plan-stop", 66.9, 0)
-LOOP = dict(latch=("part-latch-2", 2), ring=("plan-stop", 0), pad=("launch-go-2", -3), fire=("launch-ignite", 0), up=("launch-pass", 0), sun=("launch-fairing", 3), wing=("wing-lock-1", 0), storm=("flight-crackle-1", 0), fall=("flight-breakup", -2), pin=("board-pin-2", 5))
+LOOP = dict(latch=("part-latch-2", 2), ring=("plan-stop", 0), pad=("launch-go-2", -3), fire=("launch-ignite", 0), up=("launch-pass", 0), sun=("launch-fairing", 3), wing=("wing-lock-1", 0), storm=("flight-crackle-1", 0), fall=("flight-breakup", -2), pin=("lamp-switch", 7))
 order = ["latch", "ring", "pad", "fire", "up", "sun", "wing", "storm", "fall", "pin"]
 for i in range(10): n, g = LOOP[order[i]]; S(n, 67.5 + i * .5, g, 0, .6, fout=.15, pan=.25 * (-1) ** i)
 for i in range(14): n, g = LOOP[order[i % 10]]; S(n, 72.5 + i * .25, g - 2, 0, .32, fout=.1, pan=.3 * (-1) ** i)
@@ -118,7 +118,7 @@ S("orbit-carrier", 76.5, -5, 0, 4, fin=.6, fout=1); S("launch-signal", 76.9, -4)
 S("lamp-hum", 86.6, -6, 0, 2, fin=.3, fout=.01); S("lamp-switch", 88.6, 7)
 
 # ---- the crew -------------------------------------------------------------------------------------
-LINES = [("wing", 1.45, 1), ("battery", 2.72, 1), ("hear", 4.3, 1.5), ("hall", 9.75, 0), ("promise", 19.15, 1), ("go-lead", 24.05, 2), ("go-science", 25.05, 2), ("go-power", 26.05, 2), ("go-orbit", 27.05, 2), ("ignition", 30.75, 1), ("sun", 45.0, 2.5), ("free", 46.95, 1),
+LINES = [("wing", 1.45, 3.5), ("battery", 2.72, 3.5), ("hear", 4.3, 4), ("hall", 9.75, 0), ("promise", 19.15, 2), ("go-lead", 24.05, 2), ("go-science", 25.05, 2), ("go-power", 26.05, 2), ("go-orbit", 27.05, 2), ("ignition", 30.75, 1), ("sun", 45.0, 2.5), ("free", 46.95, 1),
          ("lower", 50.55, 1), ("storm-1", 52.7, 2.5), ("storm-2", 57.25, 2.5), ("again", 62.45, 1.5), ("change", 65.55, 2), ("talking", 76.75, 0), ("look", 78.55, 0), ("still", 87.05, 0)]
 CUT = {"hear": .97, "storm-1": 1.13, "storm-2": .62}
 rt = int(1.1 * SR); room = r.standard_normal((rt, 2)) * np.exp(-np.arange(rt) / SR / .22)[:, None]; room = filt(filt(room, "low", 3800), "high", 300); room /= np.sqrt(np.sum(room ** 2, 0))
@@ -143,7 +143,7 @@ talk = np.pad(talk, ((0, len(music.x) - len(talk)), (0, 0)))[SR // 25:]; talk = 
 punch = np.pad(punch, ((0, len(music.x) - len(punch)), (0, 0)))
 mid = filt(music.x, "band", [500, 4200])               # the band speech lives in gives way more than the rest
 bed = music.x * db(-6.5) * (1 - .30 * talk) - mid * db(-6.5) * .38 * talk
-out = bed * (1 - .25 * punch) + drums.x * db(-8) * (1 - .4 * talk) + fx.x * db(-8.5) * (1 - .42 * talk) + hits.x * db(-6) * (1 - .3 * talk) + voice.x * db(-3.2)
+out = bed * (1 - .25 * punch) + drums.x * db(-8) * (1 - .45 * talk) + fx.x * db(-8.5) * (1 - .6 * talk) + hits.x * db(-6) * (1 - .3 * talk) + voice.x * db(-3.2)
 out = filt(out, "high", 24)
 # Held breath and black: what the plan calls silence is silence.
 out = out[:N]
@@ -159,10 +159,11 @@ def limit(x, ceil=db(-1.4), look=.004, rel=.09):
     """Looks ahead, so that peaks are turned down before they come, never cut."""
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
     up = np.abs(np.stack([np.interp(np.arange(0, len(x), .25), np.arange(len(x)), x[:, i]) for i in (0, 1)], 1)).max(1); up = up[: len(up) // 4 * 4].reshape(-1, 4).max(1); up = np.pad(up, (0, len(x) - len(up)), "edge")
-    need = np.minimum(1, ceil / np.maximum(up, 1e-9)); w = int(look * SR); need = -maximum_filter1d(-need, 2 * w + 1)
-    g = np.empty(len(need)); a = 1.0; k = 1 - np.exp(-1 / (rel * SR))
+    B = 24; pad = -len(x) % B; need = np.minimum(1, ceil / np.maximum(np.pad(up, (0, pad)), 1e-9)).reshape(-1, B).min(1); w = int(look * SR / B); need = -maximum_filter1d(-need, 2 * w + 1)
+    g = np.empty(len(need)); a = 1.0; k = 1 - np.exp(-B / (rel * SR))
     for i, v in enumerate(need): a = v if v < a else a + (v - a) * k; g[i] = a
-    return x * uniform_filter1d(g, w)[:, None]
+    g = uniform_filter1d(g, w)
+    return x * np.interp(np.arange(len(x)), (np.arange(len(g)) + .5) * B, g)[:, None]
 
 
 def lufs(x):
@@ -180,3 +181,5 @@ print(f"{len(y) / SR:.2f} s, {L:.1f} LUFS, true peak {P:.1f} dB")
 for n in spoken: print(f"{n[0]:11} {n[1]:6.2f} - {n[2]:6.2f}")
 for name, b, g in [("music", music, -6.5), ("drums", drums, -8), ("fx", fx, -8.5), ("hits", hits, -6), ("voice", voice, -3.2)]:
     q = b.x[:N] * db(g); print(f"{name:6}", " ".join(f"{20 * np.log10(np.sqrt(np.mean(q[i * SR * 4:(i + 1) * SR * 4] ** 2)) + 1e-6):5.0f}" for i in range(22)))
+vb = filt(voice.x[:N] * db(-3.2), "band", [300, 4000]); rb = filt(out - voice.x[:N] * db(-3.2), "band", [300, 4000])
+print("voice over the rest, 300-4000 Hz, dB:", " ".join(f"{n}:{10 * np.log10(np.mean(vb[int(a * SR):int(b * SR)] ** 2) / (np.mean(rb[int(a * SR):int(b * SR)] ** 2) + 1e-12)):.0f}" for n, a, b in spoken))

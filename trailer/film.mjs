@@ -1,7 +1,7 @@
 // Films the real game frame by frame: time is ours, the camera is ours, every pixel is the game's.
 //   node trailer/film.mjs still  <shot...> [--at=0,.5,1]      one contact sheet, small
 //   node trailer/film.mjs draft  <shot...>                    960x540, one sample a frame
-//   node trailer/film.mjs final  <shot...> [--subs=8]         3840x2160, blended samples, ProRes 4444 10 bit
+//   node trailer/film.mjs final  <shot...> [--subs=8]         3840x2160, blended samples, near-lossless 10 bit 4:4:4
 // Shots are in shots.mjs. Needs the QA build in trailer/out/site (VITE_QA=1 vite build).
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -98,10 +98,10 @@ const inPage = () => {
         const dt = Math.max(0, tf - film.last); film.last = tf;
         S.each?.(tf, dt * sp, tf / S.dur); film.pose = S.pose ? S.pose(tf, tf / S.dur) : null;
         // The camera is moved after the scene, so a pose that follows something reads it one step late; small steps make that nothing.
-        await film.draw(dt * sp * 1000);
-        if (send) G.add(1 / subs);
+        const T = film.time ??= { draw: 0, add: 0, read: 0, post: 0 }; let a = rNow(); await film.draw(dt * sp * 1000); let b = rNow(); T.draw += b - a;
+        if (send) { G.add(1 / subs); T.add += rNow() - b; }
       }
-      if (send) { const r = await fetch('/frame', { method: 'POST', body: G.read(i) }); await r.arrayBuffer(); }
+      if (send) { let a = rNow(); const px = G.read(i); let b = rNow(); film.time.read += b - a; await film.sent; film.sent = fetch('/frame', { method: 'POST', body: px.slice() }).then((r) => r.arrayBuffer()); film.time.post += rNow() - b; }
     },
   };
 };
@@ -111,7 +111,7 @@ const errors = new Set(), sheet = [];
 const px = final ? 3840 : mode === 'draft' ? 960 : Number(flag('px', '960'));
 for (const set of [...new Set(shots.map((s) => s.set))]) {
   for (const shot of shots.filter((s) => s.set === set)) {
-    const t0 = Date.now(); try {
+    const t0 = Date.now(), done = path.join(out, `${shot.id}.mov`); if (final && process.argv.includes('--missing') && fs.existsSync(done)) continue; try {
     const browser = await open();
     const page = await browser.newPage({ viewport: shot.hud ? { width: 1280, height: 720 } : { width: 1920, height: 1080 }, deviceScaleFactor: final && shot.hud ? 3 : 1 });
     page.on('console', (m) => m.type() === 'error' && errors.add(`${shot.id}: ${m.text().slice(0, 300)}`)); page.on('pageerror', (e) => errors.add(`${shot.id}! ${String(e.stack).slice(0, 400)}`));
@@ -122,7 +122,7 @@ for (const set of [...new Set(shots.map((s) => s.set))]) {
     if (!shot.hud) await page.evaluate(() => { document.documentElement.dataset.photo = ''; });
     await page.addScriptTag({ content: LIB });
     await S.ready?.(page); await shot.ready?.(page);
-    await page.evaluate((d) => window.__stage.get().setDpr(d), px / (shot.hud ? 1280 : 1920));
+    await page.evaluate((d) => { const g = window.__stage.get; g().setDpr(d); g().setDpr = () => {}; }, px / (shot.hud ? 1280 : 1920));
     await page.waitForTimeout(shot.settle ?? S.settle ?? 1500);
     const src = (f) => (typeof f === "function" || f?.__raw ? `(${f.toString()})` : JSON.stringify(f));
     await page.evaluate(`window.__shot={dur:${shot.dur},shutter:${shot.shutter ?? 0.5},speed:${src(shot.speed ?? 1)},each:${shot.each ? src(shot.each) : 'null'},pose:${shot.pose ? src(shot.pose) : 'null'},begin:${shot.begin ? src(shot.begin) : 'null'}}`);
@@ -133,7 +133,7 @@ for (const set of [...new Set(shots.map((s) => s.set))]) {
       for (let i = 0; i < pre; i++) { S.each?.(0, 0, 0); await F.draw(1000 / 60); if (i % 10 === 9) await F.real(1); }
       const c = window.__stage.get().gl.domElement; return [c.width, c.height];
     }, { pre: shot.pre ?? 30 });
-    const n = Math.round(shot.dur * FPS);
+    const n = Math.min(Number(flag('frames', 1e9)), Math.round(shot.dur * FPS));
     if (mode === 'still') {
       const at = flag('at') ? flag('at').split(',').map(Number) : shot.stills ?? [0.02, 0.35, 0.68, 0.98];
       let i = 0;
@@ -142,11 +142,11 @@ for (const set of [...new Set(shots.map((s) => s.set))]) {
         if (flag('keep')) fs.writeFileSync(path.join(out, `${shot.id}-${Math.round(a * 100)}.jpg`), Buffer.from(pic, 'base64'));
         sheet.push([`${shot.id}  ${(a * shot.dur).toFixed(2)} s`, pic]); }
     } else {
-      const [w, h] = size, subs = final ? Number(flag('subs', shot.subs ?? 8)) : 1;
-      const file = path.join(out, `${shot.id}.${final ? 'mov' : 'mp4'}`);
+      const [w, h] = size; if (final && w !== 3840) throw new Error(`not 4K: ${w}x${h}`); const subs = final ? Number(flag('subs', shot.subs ?? 8)) : 1;
+      const file = path.join(out, `${final ? 'part-' : ''}${shot.id}.${final ? 'mov' : 'mp4'}`);
       const input = shot.hud ? ['-f', 'image2pipe', '-c:v', final ? 'png' : 'mjpeg', '-framerate', '60', '-i', '-'] : ['-f', 'rawvideo', '-pix_fmt', 'x2bgr10le', '-s', `${w}x${h}`, '-framerate', '60', '-i', '-'];
       const to709 = 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+lanczos';
-      const code = final ? ['-vf', `${to709},format=yuv444p10le`, '-c:v', 'prores_ks', '-profile:v', '4444', '-vendor', 'apl0', '-qscale:v', '4'] : ['-vf', `scale=960:540:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-g', '10'];
+      const code = final ? ['-vf', `${to709},format=yuv444p10le`, '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '6', '-g', '8', '-bf', '0', '-threads', '10'] : ['-vf', `scale=960:540:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-g', '10'];
       const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...input, ...code, '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', file], { stdio: ['pipe', 'inherit', 'inherit'] });
       sink = ff.stdin; sink.setMaxListeners(0);
       if (!shot.hud) await page.evaluate(([w, h]) => window.__film.begin(w, h), [w, h]);
@@ -154,8 +154,10 @@ for (const set of [...new Set(shots.map((s) => s.set))]) {
         await page.evaluate(([i, subs, send, w]) => window.__film.frame(i, subs, 60, send, w), [i, shot.hud ? 1 : subs, !shot.hud, w]);
         if (shot.hud) { await page.evaluate(() => window.__film.shown()); const b = await page.screenshot(final ? { type: 'png', scale: 'device' } : { type: 'jpeg', quality: 90 }); if (!sink.write(b)) await new Promise((ok) => sink.once('drain', ok)); }
       }
+      const T = shot.hud ? null : await page.evaluate(async () => { await window.__film.sent; return window.__film.time; });
       await new Promise((ok) => { ff.on('close', ok); sink.end(); });
-      console.log(`${shot.id}: ${n} frames ${w}x${h}, ${((Date.now() - t0) / 1000).toFixed(0)} s, ${((Date.now() - t0) / n).toFixed(0)} ms a frame, ${(fs.statSync(file).size / 1e6).toFixed(0)} MB`);
+      const bytes = fs.statSync(file).size; if (final) fs.renameSync(file, done);
+      console.log(`${shot.id}: ${n} frames ${w}x${h}, ${((Date.now() - t0) / 1000).toFixed(0)} s, ${((Date.now() - t0) / n).toFixed(0)} ms a frame, ${(bytes / 1e6).toFixed(0)} MB${T ? `  | ms a frame: ${Object.entries(T).map(([k, v]) => `${k} ${(v / n).toFixed(0)}`).join(', ')}` : ''}`);
     }
     await browser.close();
     if (mode === 'still') console.log(shot.id, ((Date.now() - t0) / 1000).toFixed(0), 's');
