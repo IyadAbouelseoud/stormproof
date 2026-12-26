@@ -293,3 +293,5 @@ body:has(.kit) .sp-game { position: fixed; }
 .sp-game:is([data-scene='briefing'], [data-scene='archive'], [data-scene='debrief']) .sp-subtitles { inset-block: auto calc(var(--edge-b) + 66px); }
 @media (max-width: 760px) { .sp-game[data-scene='briefing'] .sp-subtitles { inset-block: 62px auto; } }
 [dir='rtl'] .sp-icon--arrow { scale: -1 1; }
+/* 360 px phones: five choices in one row */
+@media (max-width: 380px) { .sp-seg__key { padding-inline: 5px; font-size: calc(13.5px * var(--text-scale)); } .sp-seg__row { gap: 1px; grid-auto-columns: auto; } }

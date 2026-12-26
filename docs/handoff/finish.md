@@ -24,9 +24,9 @@ Fresh `look-reviewer` agents saw pairs with the sides shuffled, not told which w
 ## Weak
 - Clouds during the climb are soft and smeared close to the camera, and the rocket is small or pale inside them. Every reviewer said so.
 - Moment 14, Jeddah under solid cloud, is true to NASA's picture and so almost a blank white square.
-- The title on High drops frames for its first five seconds. The briefing on High takes 16.6 ms, not 11. The whole Earth from outside takes 16.6 ms.
+The briefing on High takes 16.6 ms, not 11. The whole Earth from outside takes 16.6 ms.
 - The wall of past flights: a few small words fall to 4.1 to 4.5 against 4.5 on the lightest specks of cork; the typical value passes.
-- A cold start on a 10 Mbit/s line: the name shows at once, the title scene after about 10 s.
+- A cold start on a 10 Mbit/s line and a slow phone: words and button after about 2 s, the lit room after about 8 s. See `speed.md`.
 - On a phone the planning label "1,095 days needed" lies over the globe.
 - Not made in the control room: rain on the window, swaying cords, turning tape reels.
 

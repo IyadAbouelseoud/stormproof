@@ -4,6 +4,8 @@ Updated 26 December 2026.
 
 **Now:** all three waves of the rebuild are finished and released: Iyad said yes on 26 December 2026, and `main` was moved forward to `v2`. The last commit of the old version is `07b7de9`.
 
+**On `v2`, not yet live:** a fast first load and a *Lightest* picture for low-cost phones (`docs/handoff/speed.md`), asked for by Iyad for his Redmi 14C.
+
 **Next:** Iyad has a few minor changes in mind for later. Work on `v2` as before; the next merge into `main` needs his yes again.
 
 **Read first:** `docs/handoff/finish.md` (wave 3: what is new, what was decided, what is weak), then `docs/ARCHITECTURE.md`. Older notes by part: `hangar.md`, `launch.md`, `orbit.md`, `story.md`, `stage.md`, `engine.md`, `sky.md`; where they and `finish.md` differ, `finish.md` is right.

@@ -79,3 +79,5 @@
 }
 @media (max-height: 800px) and (min-width: 761px) { .sp-bench__in { gap: 8px; } .sp-parts { gap: 4px; } .sp-part { padding-block: 2px; min-block-size: 44px; } .sp-parts + .sp-hangar__keys, .sp-hangar .sp-bench__what:has(+ .sp-parts) { margin: 0; } .sp-bench__what:has(+ .sp-parts) { display: none; } }
 @media (forced-colors: active) { .sp-slot, .sp-part, .sp-did, .sp-strip { border: 1px solid; } .sp-slot[aria-pressed='true'], .sp-frames [aria-pressed='true'] { outline: 2px solid; } }
+/* 360 px phones: seven keys a thumb can hit */
+@media (max-width: 380px) { .sp-slots { gap: 2px; margin-inline: -6px; } }

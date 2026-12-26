@@ -324,7 +324,7 @@ export function LookRig({ mood }: { mood: LightMood }): React.JSX.Element {
     if (R) {
       // Things arrive one after another: the room is taken again once they have settled, not once for each.
       if (look.captureWanted !== wanted.current.n) wanted.current = { n: look.captureWanted, at: performance.now() };
-      const settled = shown.current < 1 || performance.now() - wanted.current.at > 450;
+      const settled = shown.current < 1 || (chosen === 'lite' ? performance.now() - wanted.current.at > 2000 && !useDirector.getState().travelling : performance.now() - wanted.current.at > 450);
       if (look.captureWanted !== taken.current && settled && !drawn.partial && !R.busy && site) { taken.current = look.captureWanted; R.start(); }
       if (R.busy && site && !drawn.partial) {
         R.step(scene, (only) => {
