@@ -26,9 +26,10 @@ The satellite launches on 15 April 2023, so day 391 falls on the great storm of 
 It fails if it looks like a tech demo, if the loop is not understood with the sound off, or if anything in it is not in the game.
 
 ## Length and grid
-82 seconds, 120 beats a minute. A beat is half a second (30 frames), a bar is two seconds, and every cut lands on the grid.
+90 seconds as cut (this plan said 82), 120 beats a minute. A beat is half a second (30 frames), a bar is two seconds, and every cut lands on the grid.
 
 ## Shot by shot
+The order is as filmed; the times are the first plan's. The exact ones are in `trailer/edit.py`.
 | Time | What we see | What we hear | Why it is there |
 |---|---|---|---|
 | **0:00-0:06 The hook** | First frame is already fire. The camera rides on the satellite as a wing bends and tears off. No logo, no fade in | Roar through the hull. Orbit: "One wing is gone. Battery is holding. I can still hear y" | A question the viewer needs answered. Motion and danger from frame one |

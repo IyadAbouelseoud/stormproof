@@ -11,6 +11,7 @@ Ninety seconds, filmed in the real game frame by frame. Nothing in `out/` or `in
 | `voices.py` | The crew's new lines, in the game's own voices |
 | `mix.py` | Music, drums, the game's effects, made impacts and voices into `out/mix.wav` |
 | `lut.py`, `grade.cube` | The grade, drawn in PhotoCraft on real frames and kept as a table |
+| `film-all.sh`, `titles.sh`, `export.sh` | Every take, every card, the finished files |
 | `edit.py` | The cut list, wipes, hits, glow, grade, grain, words: `rough`, `stills <seconds>`, `master` |
 
 ## Make it again
@@ -19,11 +20,16 @@ Run from the root of the repository. Needs Chrome, ffmpeg, Node 22, uv, and the 
 VITE_QA=1 pnpm --filter @stormproof/web exec vite build --outDir ../trailer/out/site
 uv run --no-project --python 3.12 --with kokoro-onnx==0.6.1 --with onnxruntime==1.32.0 --with scipy python trailer/voices.py assets/audio/models
 uv run --no-project --python 3.12 --with numpy --with scipy python trailer/mix.py
-node trailer/subs.mjs && uv run --no-project python trailer/titles.py      # then in each titles/<name>: npx hyperframes render --format mov --resolution landscape-4k -f 60 -o ../../out/titles/<name>.mov
-node trailer/film.mjs final all                                            # hours; name a few shots at a time
+node trailer/subs.mjs && uv run --no-project python trailer/titles.py      && sh trailer/titles.sh dead ghost day toll change loop name call
+sh trailer/film-all.sh h1 h2 ...                                           # every shot in shots.mjs; about 90 minutes; films only what is missing
 uv run --no-project --python 3.12 --with moderngl --with numpy python trailer/edit.py master
+sh trailer/export.sh                                                       # the finished files, in deliver/
 ```
 To change a cut, a hit or a word: the lists at the top of `edit.py`, `mix.py`, `titles.py` and `subs.mjs`. They share one clock, in seconds.
+
+## Learned the hard way
+- Frames leave the page as a `Blob`. Sent as plain bytes, the browser driver copies every 33 MB frame into its own log and filming is seven times slower. Sent frames must also be let go (`gc()`), or the page fails after about 85 of them.
+- One film browser at a time: two at 4K run a 16 GB computer out of memory and lose the take.
 
 ## Where things came from
 - Pictures: this game. The numbers on screen (1,219 promised, 833 flown, 834) are the engine's, for the demo flights in `content/demo/angola-demo.json`.
