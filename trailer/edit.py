@@ -9,6 +9,7 @@ import numpy as np
 import moderngl
 
 HERE = Path(__file__).resolve().parent; OUT = HERE / "out"; FPS = 60; END = 90.0
+PIECE = 1 << 20                                     # Windows refuses a whole 33 MB picture in one go when memory is short: it travels in pieces
 mode = sys.argv[1]; flag = lambda n, d: next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{n}=")), d)
 SRC = flag("src", "draft" if mode == "rough" else "final"); W, H = (960, 540) if mode == "rough" or flag("size", "") == "small" else (3840, 2160)
 
@@ -66,7 +67,7 @@ SUBS = json.loads((HERE / "subs.json").read_text(encoding="utf-8"))
 class Reader:
     def __init__(self, file, at, frames, fmt="x2bgr10le", hold=True):
         vf = f"scale={W}:{H}:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt709" if fmt != "rgba" else f"scale={W}:{H}:flags=lanczos"
-        self.file = file; self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, at):.5f}", "-i", str(file), "-frames:v", str(frames), "-vf", vf + f",format={fmt}", "-f", "rawvideo", "-"], stdout=subprocess.PIPE, bufsize=0)
+        self.file = file; self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, at):.5f}", "-i", str(file), "-frames:v", str(frames), "-vf", vf + f",format={fmt}", "-f", "rawvideo", "-blocksize", str(PIECE), "pipe:1"], stdout=subprocess.PIPE, bufsize=0)
         self.q = queue.Queue(3); self.last = None; self.stop = False; threading.Thread(target=self.run, daemon=True).start()
     def run(self):
         size = W * H * 4
@@ -253,6 +254,6 @@ def main():
     if mode == "rough": file = OUT / f"rough{part}.mp4"; cmd = head + ["-ss", str(a), "-i", str(mix), "-t", str(b - a), "-vf", conv + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-b:a", "192k", *tags, str(file)]
     else: file = OUT / f"master{part and '-' + part}.mov"; cmd = head + ["-vf", conv + ",format=yuv422p10le", "-c:v", "prores_ks", "-profile:v", "3", "-vendor", "apl0", "-qscale:v", "5", *tags, str(file)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE); import time; s = time.time()
-    render([n / FPS for n in range(n0, n1)], lambda _, x: p.stdin.write(x)); p.stdin.close(); p.wait(); e = time.time() - s
+    render([n / FPS for n in range(n0, n1)], lambda _, x: [p.stdin.write(x[k:k + PIECE]) for k in range(0, len(x), PIECE)]); p.stdin.close(); p.wait(); e = time.time() - s
     print(f"{file.name}: {n1 - n0} frames in {e:.0f} s, {(n1 - n0) / e:.1f} a second, {file.stat().st_size / 1e6:.0f} MB")
 main()
