@@ -101,12 +101,12 @@ const inPage = () => {
         const T = film.time ??= { draw: 0, add: 0, read: 0, post: 0 }; let a = rNow(); await film.draw(dt * sp * 1000); let b = rNow(); T.draw += b - a;
         if (send) { G.add(1 / subs); T.add += rNow() - b; }
       }
-      if (send) { let a = rNow(); const px = G.read(i); let b = rNow(); film.time.read += b - a; await film.sent; film.sent = fetch('/frame', { method: 'POST', body: px.slice() }).then((r) => r.arrayBuffer()); film.time.post += rNow() - b; }
+      if (send) { let a = rNow(); const px = G.read(i); let b = rNow(); film.time.read += b - a; await film.sent; if (i % 8 === 7) globalThis.gc?.(); /* a sent frame is let go only when the page tidies up */ film.sent = fetch('/frame', { method: 'POST', body: new Blob([px]) }).then((r) => r.arrayBuffer()); film.time.post += rNow() - b; }
     },
   };
 };
 
-const open = () => chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--force-color-profile=srgb', '--disable-background-timer-throttling'] });
+const open = () => chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--force-color-profile=srgb', '--disable-background-timer-throttling', '--js-flags=--expose-gc'] });
 const errors = new Set(), sheet = [];
 const px = final ? 3840 : mode === 'draft' ? 960 : Number(flag('px', '960'));
 for (const set of [...new Set(shots.map((s) => s.set))]) {
@@ -144,9 +144,11 @@ for (const set of [...new Set(shots.map((s) => s.set))]) {
     } else {
       const [w, h] = size; if (final && w !== 3840) throw new Error(`not 4K: ${w}x${h}`); const subs = final ? Number(flag('subs', shot.subs ?? 8)) : 1;
       const file = path.join(out, `${final ? 'part-' : ''}${shot.id}.${final ? 'mov' : 'mp4'}`);
+      const test = flag('frames'); if (test && flag('hide') && !shot.hud) await page.evaluate(() => { document.documentElement.style.visibility = 'hidden'; window.__stage.get().gl.domElement.style.visibility = 'hidden'; });
+      const f0 = Date.now(); if (test) console.log(`ready after ${((f0 - t0) / 1000).toFixed(0)} s`);
       const input = shot.hud ? ['-f', 'image2pipe', '-c:v', final ? 'png' : 'mjpeg', '-framerate', '60', '-i', '-'] : ['-f', 'rawvideo', '-pix_fmt', 'x2bgr10le', '-s', `${w}x${h}`, '-framerate', '60', '-i', '-'];
       const to709 = 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+lanczos';
-      const code = final ? ['-vf', `${to709},format=yuv444p10le`, '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '6', '-g', '8', '-bf', '0', '-threads', '10'] : ['-vf', `scale=960:540:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-g', '10'];
+      const code = final ? ['-vf', `${to709},format=yuv444p10le`, '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '6', '-g', '8', '-bf', '0', '-threads', '8', '-x264-params', 'sliced-threads=1:rc-lookahead=0:ref=1'] : ['-vf', `scale=960:540:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-g', '10'];
       const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...input, ...code, '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', file], { stdio: ['pipe', 'inherit', 'inherit'] });
       sink = ff.stdin; sink.setMaxListeners(0);
       if (!shot.hud) await page.evaluate(([w, h]) => window.__film.begin(w, h), [w, h]);
@@ -154,9 +156,10 @@ for (const set of [...new Set(shots.map((s) => s.set))]) {
         await page.evaluate(([i, subs, send, w]) => window.__film.frame(i, subs, 60, send, w), [i, shot.hud ? 1 : subs, !shot.hud, w]);
         if (shot.hud) { await page.evaluate(() => window.__film.shown()); const b = await page.screenshot(final ? { type: 'png', scale: 'device' } : { type: 'jpeg', quality: 90 }); if (!sink.write(b)) await new Promise((ok) => sink.once('drain', ok)); }
       }
+      const f1 = Date.now(); if (test) console.log(`frames took ${((f1 - f0) / n).toFixed(0)} ms each`);
       const T = shot.hud ? null : await page.evaluate(async () => { await window.__film.sent; return window.__film.time; });
       await new Promise((ok) => { ff.on('close', ok); sink.end(); });
-      const bytes = fs.statSync(file).size; if (final) fs.renameSync(file, done);
+      const bytes = fs.statSync(file).size; if (final) { if (test) fs.rmSync(file); else fs.renameSync(file, done); }
       console.log(`${shot.id}: ${n} frames ${w}x${h}, ${((Date.now() - t0) / 1000).toFixed(0)} s, ${((Date.now() - t0) / n).toFixed(0)} ms a frame, ${(bytes / 1e6).toFixed(0)} MB${T ? `  | ms a frame: ${Object.entries(T).map(([k, v]) => `${k} ${(v / n).toFixed(0)}`).join(', ')}` : ''}`);
     }
     await browser.close();

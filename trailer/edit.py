@@ -13,23 +13,23 @@ mode = sys.argv[1]; flag = lambda n, d: next((a.split("=", 1)[1] for a in sys.ar
 SRC = flag("src", "draft" if mode == "rough" else "final"); W, H = (960, 540) if mode == "rough" or flag("size", "") == "small" else (3840, 2160)
 
 # ---- the cut: start, shot, seconds into the take, fade in ------------------------------------------
-CUT = [(0, "h1"), (2, "h2"), (3.5, "h3"), (6, None), (8, "b0"), (9.5, "b1"), (12, "b2"), (12.75, "b3"), (13.5, "b4"), (14.5, "b5"), (16, "b6"), (19.5, "p1"), (21, "p2"), (22.5, "p3"),
-       (24, "l1"), (25, "l2"), (26, "l3"), (27, "l4"), (28, "l0"), (32, "l5"), (34, "l6"), (36, "l7"), (37.5, "l8"), (39.5, "l9"), (41.5, "l10"), (43, "s1"), (46.5, "s2"), (48, "s3"),
-       (50.5, "o1"), (52, "o2"), (54, "o3"), (55.5, "o4"), (57, "o5"), (58.5, "f1"), (60.5, None), (64, "w1", 1.05), (65.5, "p4")]
+CUT = [(0, "h1"), (2, "h2"), (3.5, "h3"), (6, None), (8, "b0"), (9.5, "b1"), (12, "b5"), (13.5, "b2"), (14.25, "b3"), (15, "b4"), (16, "b6"), (19.5, "p1"), (20.75, "p3"), (22.75, "p2"),
+       (24, "l1"), (25, "l2"), (26, "l3"), (27, "l4"), (28, "l0"), (29.5, "c2"), (30.5, "c1"), (32, "l5"), (34, "l6"), (36, "l7"), (37.5, "l8"), (39.5, "l9"), (41.5, "l10"), (43, "s1", .06), (46.5, "s2"), (48, "s3"),
+       (50.5, "o1"), (52, "o2"), (54, "o3"), (55, "o4"), (57, "o5"), (58.5, "f1"), (60.5, None), (64, "w1", .9), (65.5, "p4")]
 CUT += [(67.5 + i * .5, f"m{i + 1}") for i in range(10)] + [(72.5 + i * .25, f"m{i % 10 + 1}", .5 if i < 10 else .75) for i in range(14)]
 CUT += [(76, "y1"), (80, "t1", 0, .35), (87, "e1", 0, .3)]
 CUT = [(c + (0, 0))[:4] for c in CUT]
-CARDS = [(6.0, "dead", 2), (60.5, "toll", 3.5), (67.5, "loop", 12), (80.0, "name", 7), (80.0, "call", 7)]
+CARDS = [(6.0, "dead", 2), (50.5, "ghost", 1.5), (58.5, "day", 1.8), (60.5, "toll", 3.5), (65.5, "change", 2), (67.5, "loop", 12), (80.0, "name", 7), (80.0, "call", 7)]
 
 # ---- what happens at a moment ------------------------------------------------------------------------
-HITS = {0: .5, 2: .5, 3.5: .6, 12.3: .22, 13.05: .22, 13.84: .3, 32: 1, 34: .5, 44: .8, 52: .7, 57: .9, 58.5: .7, 64: .8, 67.5: .4, 72.5: .4, 80: .9}
+HITS = {0: .5, 2: .5, 3.5: .6, 13.8: .22, 14.55: .22, 15.34: .3, 32: 1, 34: .5, 44: .8, 52: .7, 57: .9, 58.5: .7, 64: .8, 67.5: .4, 72.5: .4, 80: .9}
 # Light that spreads from a place: colour, strength, and where (from the bottom left).
 FLASH = {32: (1, .60, .26, 1.5, .42, .30), 44: (1, .66, .34, 2.4, .636, .606), 80: (1, .66, .36, 1.8, .5, .30)}
-WHIP = {9.5: (-1, .15), 16: (.7, -.4), 19.5: (1, 0), 21: (0, 1), 22.5: (-.8, 0), 34: (0, -1), 36: (0, 1), 37.5: (0, 1), 46.5: (.8, .2), 50.5: (-1, 0), 54: (1, .1), 65.5: (1, .3), 67.5: (1, 0)}
+WHIP = {9.5: (-1, .15), 16: (.7, -.4), 19.5: (1, 0), 20.75: (0, 1), 22.75: (-.8, 0), 34: (0, -1), 36: (0, 1), 37.5: (0, 1), 46.5: (.8, .2), 50.5: (-1, 0), 54: (1, .1), 65.5: (1, .3), 67.5: (1, 0)}
 WHIP |= {67.5 + i * .5: (1, 0) for i in range(1, 10)}
 GLITCH = [(5.42, 6.0, .25, 1), (53.72, 53.95, .5, .2), (57.5, 58.5, .1, .8), (60.32, 60.5, .6, 1)]
 # Shots with the interface: pushed in on what must be read. Zoom from, to, and the point held (from the top left).
-PUSH = {"b5": (1.04, 1.5, .99, .93), "p3": (1.12, 1.75, .99, .86), "o4": (1.06, 1.34, .99, .50), "w1": (1.0, 1.7, .86, .22)}
+PUSH = {"b5": (1.0, 1.12, .7, .8), "p3": (1.06, 1.5, .99, .05), "o4": (1.0, 1.3, .99, .62), "w1": (1.25, 1.7, .86, .25)}
 ease = lambda x: x * x * (3 - 2 * x)
 clamp = lambda x, a=0.0, b=1.0: min(b, max(a, x))
 
@@ -130,16 +130,19 @@ void main(){vec2 u=v-.5;float as=res.x/res.y;u.x*=as;float c=cos(roll),s=sin(rol
  if(glitch>0.){float g=h(vec3(floor(gl_FragCoord.xy/res*vec2(960,270)),floor(t*60.)));float band=smoothstep(.0,.06,abs(fract(v.y*1.3-t*2.1)-.5)-.42);col=mix(col,vec3(g*g)*vec3(.62,.66,.8)*.55,clamp(glitch*glitch*.8+band*glitch*.5,0.,1.));}
  o=vec4(col,1);}""")
 OVER = prog("uniform sampler2D a,b;uniform float k;out vec4 o;void main(){vec4 c=texture(b,v);o=vec4(mix(texture(a,v).rgb,c.rgb,c.a*k),1);}")
-# Light passes between the letters: only the bright sky the name does not cover goes into the shafts.
-MASK = prog("uniform sampler2D a,b;uniform float hasB;uniform vec2 sun;out vec4 o;void main(){vec3 c=texture(a,v).rgb;float l=dot(c,vec3(.2126,.7152,.0722));vec2 d=(v-sun)*vec2(res.x/res.y,1);c*=smoothstep(.10,.7,l);c+=vec3(1.,.66,.36)*.9*exp(-dot(d,d)*26.);o=vec4(c*(1.-hasB*texture(b,v).a),1);}")
-RAYS = prog("uniform sampler2D a;uniform vec2 sun;out vec4 o;void main(){vec3 c=vec3(0);float w=1.,s=0.;vec2 d=(sun-v)*.92/64.;vec2 u=v+d*h(vec3(gl_FragCoord.xy,t));for(int i=0;i<64;i++){c+=texture(a,u).rgb*w;s+=w;w*=.972;u+=d;}o=vec4(c/s,1);}")
+# Beams from the Sun: they differ by angle, fade with distance, and the letters stand in their way.
+RAYS = prog("""uniform sampler2D b;uniform float hasB;uniform vec2 sun;out vec4 o;void main(){vec2 as=vec2(res.x/res.y,1.),d=(v-sun)*as;float r=length(d),a=atan(d.x,d.y),occ=0.;
+ if(hasB>.0)for(int i=0;i<56;i++){float k=(float(i)+h(vec3(gl_FragCoord.xy,floor(t*60.))))/56.;occ+=texture(b,mix(sun,v,k)).a;}
+ float s=.5+.5*(sin(a*19.+t*.23)*.42+sin(a*43.-t*.17+1.3)*.33+sin(a*101.+t*.11+4.)*.25);s=pow(s,2.2);
+ float V=exp(-occ/56.*r*22.*hasB);
+ o=vec4(mix(vec3(1.,.42,.14),vec3(1.,.74,.44),exp(-r*2.4))*(s*.85+.10)*exp(-r*2.7)*V*smoothstep(0.,.05,r),1);}""")
 DOWN = prog("uniform sampler2D a;uniform float knee;out vec4 o;void main(){vec2 p=.5/vec2(textureSize(a,0));vec3 c=(texture(a,v+p*vec2(1,1)).rgb+texture(a,v+p*vec2(-1,1)).rgb+texture(a,v+p*vec2(1,-1)).rgb+texture(a,v-p).rgb)*.25;if(knee>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(knee*.5,knee*2.,l);}o=vec4(c,1);}")
 BLUR = prog("uniform sampler2D a;uniform vec2 d;out vec4 o;void main(){vec2 p=d/vec2(textureSize(a,0));vec3 c=texture(a,v).rgb*.1964;float w[4]=float[4](.2969,.0945,.0104,.0004);float x[4]=float[4](1.4118,3.2941,5.1765,7.0588);for(int i=0;i<4;i++)c+=(texture(a,v+p*x[i]).rgb+texture(a,v-p*x[i]).rgb)*w[i];o=vec4(c,1);}")
 FIN = prog("""uniform sampler2D a,g1,g2,g3,rays;uniform sampler3D lut;uniform vec3 flash;uniform vec2 flashat;uniform float fade,raysk,grade,quiet;out vec4 o;
 void main(){vec3 c=texture(a,v).rgb;
  // glow: a tight one, a wide one, and the red ring that film gets round a lamp
  c+=texture(g1,v).rgb*.055+texture(g2,v).rgb*.06+texture(g3,v).rgb*vec3(.085,.045,.022);
- c+=texture(rays,v).rgb*raysk*vec3(1.,.70,.42);
+ c+=texture(rays,v).rgb*raysk;
  vec2 fd=(v-flashat)*vec2(res.x/res.y,1.);c+=flash*(exp(-dot(fd,fd)*7.)+.10*exp(-dot(fd,fd)*.8));vec2 d=(v-.5)*vec2(res.x/res.y,1.);c*=mix(1.,1.-.42*smoothstep(.45,1.12,length(d)),quiet);
  vec3 e=enc(c);e=e/(1.+max(e-.86,0.)*.55);e=clamp(e,0.,1.);
  vec3 l=texture(lut,e*(32./33.)+.5/33.).rgb;o=vec4(mix(e,l,grade)*fade,1);}""")
@@ -160,7 +163,7 @@ def cube(f):
 LUT = cube(HERE / "grade.cube")
 
 raw_t = [packed() for _ in range(2)]; src = [target(W, H) for _ in range(2)]; comp, comp2, look, look2 = (target(W, H) for _ in range(4))
-sizes = [(W // 4, H // 4), (W // 16, H // 16), (W // 40, H // 40)]; halves = target(W // 2, H // 2); glow = [(target(*s), target(*s)) for s in sizes]; ray, ray2 = target(W // 4, H // 4), target(W // 4, H // 4)
+sizes = [(W // 4, H // 4), (W // 16, H // 16), (W // 40, H // 40)]; halves = target(W // 2, H // 2); glow = [(target(*s), target(*s)) for s in sizes]; ray, ray2 = target(W // 2, H // 2), target(W // 2, H // 2)
 rawcard = packed(); cards = {n: target(W, H) for _, n, _ in CARDS}; cgl = target(W // 8, H // 8), target(W // 8, H // 8); tiny = target(160, 90)
 packt = gl.texture((W, H), 1, dtype="u4"); packf = gl.framebuffer([packt])
 black = gl.texture((1, 1), 4, bytes(4)); gl.disable(moderngl.BLEND)
@@ -219,8 +222,8 @@ def render(ts, emit):
         nm = next((k for n, k in live if n == "name"), None)
         if name == "t1":
             draw(DOWN, tiny[1], a=x[0], knee=0.0); q = np.frombuffer(tiny[1].read(components=3, dtype="f4"), "f4").reshape(90, 160, 3).sum(-1); q = np.where(q >= q.max() * .8, q, 0); yy, xx = np.mgrid[0:90, 0:160]
-            sun = (float((q * xx).sum() / q.sum() + .5) / 160, float((q * yy).sum() / q.sum() + .5) / 90); r = (W // 4, H // 4)
-            draw(MASK, ray[1], a=x[0], b=cards["name"][0], hasB=float(nm or 0), res=r, sun=sun); draw(RAYS, ray2[1], a=ray[0], res=r, t=t, sun=sun); draw(RAYS, ray[1], a=ray2[0], res=r, t=t + .3, sun=sun); rays = ray[0]; raysk = 1.15 * clamp((t - 80) / 1.4) * (nm or 1)
+            sun = (float((q * xx).sum() / q.sum() + .5) / 160, float((q * yy).sum() / q.sum() + .5) / 90); r = (W // 2, H // 2)
+            draw(RAYS, ray[1], b=cards["name"][0], hasB=float(nm or 0), res=r, t=t, sun=sun); draw(BLUR, ray2[1], a=ray[0], d=(.6, 0.0)); draw(BLUR, ray[1], a=ray2[0], d=(0.0, .6)); rays = ray[0]; raysk = .62  * clamp((t - 80) / 1.4) * (nm or 1)
         if nm: draw(OVER, comp2[1], a=x[0], b=cards["name"][0], k=nm * .94); x = comp2
         glows(x[0])
         draw(FIN, look[1], a=x[0], g1=glow[0][0][0], g2=glow[1][0][0], g3=glow[2][0][0], rays=rays, lut=LUT, flash=m["flash"], flashat=m["flashat"], fade=m["fade"], raysk=raysk, grade=1.0, quiet=1.0, res=(W, H)); y, z = look, look2
