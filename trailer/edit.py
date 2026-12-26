@@ -193,7 +193,7 @@ def render(ts, emit):
             if not f.exists():
                 if name not in missing: missing.add(name); print("missing", name, flush=True)
                 return False
-            open_[i] = Reader(f, off + (t - s) + .001 if t > s + 1e-6 or off else 0, 99999)
+            open_[i] = Reader(f, max(0, off + (t - s) - .004), 99999)
         b = open_[i].next()
         if b is not None: raw_t[slot].write(b); draw(UNPACK, src[slot][1], s=raw_t[slot], res=(W, H)); held[i] = slot
         return True
@@ -212,7 +212,7 @@ def render(ts, emit):
         for at, n, d in CARDS:
             if at - 1e-6 <= t < at + d - 1e-6:
                 f = OUT / "titles" / f"{n}.mov"
-                if n not in cr and f.exists(): cr[n] = Reader(f, t - at + (.001 if t > at else 0), 99999, "rgba")
+                if n not in cr and f.exists(): cr[n] = Reader(f, max(0, t - at - .004), 99999, "rgba")
                 if n in cr:
                     b = cr[n].next()
                     if b is not None: rawcard.write(b); draw(UNRGBA, cards[n][1], s=rawcard, res=(W, H))
