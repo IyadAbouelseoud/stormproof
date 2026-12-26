@@ -4,7 +4,7 @@ const here = path.dirname(new URL(import.meta.url).pathname.slice(1)); const { c
 // id, who, words, from, to (the words start where mix.py puts them)
 const L = [
   ['wing', 'Orbit', 'One wing is gone.', 1.45, 2.68], ['battery', 'Orbit', 'Battery is holding.', 2.72, 4.2], ['hear', 'Orbit', 'I can still hear y—', 4.3, 5.9],
-  ['hall', 'Lead', 'The hall is yours.', 9.75, 11.75], ['promise-a', 'Lead', 'The forecast promises', 19.15, 20.75], ['promise-b', 'Lead', '1,219 days.', 20.75, 23.85],
+  ['hall', 'Lead', 'The hall is yours.', 9.75, 11.75], ['promise-a', 'Lead', 'The forecast promises', 19.15, 21.3], ['promise-b', 'Lead', '1,219 days.', 21.3, 23.85],
   ['go-lead', 'Lead', 'Go.', 24.05, 24.95], ['go-science', 'Science', 'Go.', 25.05, 25.95], ['go-power', 'Spacecraft', 'Go.', 26.05, 26.95], ['go-orbit', 'Orbit', 'Go.', 27.05, 27.95],
   ['ignition', 'Ground', 'Ignition.', 30.75, 32], ['sun', 'Science', 'There is the Sun.', 45, 46.5], ['free', 'Orbit', 'It’s free.', 46.95, 48], ['lower', 'Orbit', 'We’re lower than the plan.', 50.55, 52],
   ['storm-1', 'Orbit', 'Big storm coming thr—', 52.7, 54], ['storm-2', 'Orbit', 'losing y—', 57.25, 58.2], ['again', 'Lead', 'Again, then.', 62.45, 63.95], ['change', 'Lead', 'Change one thing.', 65.55, 67.4],

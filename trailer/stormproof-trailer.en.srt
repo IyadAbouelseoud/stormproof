@@ -15,11 +15,11 @@ Orbit: I can still hear y—
 Lead: The hall is yours.
 
 5
-00:00:19,150 --> 00:00:20,750
+00:00:19,150 --> 00:00:21,300
 Lead: The forecast promises
 
 6
-00:00:20,750 --> 00:00:23,850
+00:00:21,300 --> 00:00:23,850
 Lead: 1,219 days.
 
 7

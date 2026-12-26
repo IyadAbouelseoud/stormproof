@@ -30,7 +30,7 @@ WHIP = {9.5: (-1, .15), 16: (.7, -.4), 19.5: (1, 0), 20.75: (0, 1), 22.75: (-.8,
 WHIP |= {67.5 + i * .5: (1, 0) for i in range(1, 10)}
 GLITCH = [(5.42, 6.0, .25, 1), (53.72, 53.95, .5, .2), (57.5, 58.5, .1, .8), (60.32, 60.5, .6, 1)]
 # Shots with the interface: pushed in on what must be read. Zoom from, to, and the point held (from the top left).
-PUSH = {"b5": (1.0, 1.12, .7, .8), "p3": (1.06, 1.5, .99, .05), "o4": (1.0, 1.3, .99, .62), "w1": (1.25, 1.7, .86, .25)}
+PUSH = {"p3": (1.06, 1.5, .99, .05), "o4": (1.0, 1.3, .99, .62), "w1": (1.25, 1.7, .86, .25)}
 ease = lambda x: x * x * (3 - 2 * x)
 clamp = lambda x, a=0.0, b=1.0: min(b, max(a, x))
 
